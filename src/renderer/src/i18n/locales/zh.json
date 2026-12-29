@@ -1,6 +1,5 @@
 {
   "gitPipeline": {
-    "trigger": "分支 {{branch}}",
     "dialog": "Git 分支状态",
     "branchUnknown": "分支",
     "subtitle": "从 {{base}} 分出 · {{date}}抓取",
@@ -730,7 +729,21 @@
     "translationProvider": "翻译供应商",
     "chooseProvider": "选择供应商",
     "chooseModel": "选择已配置模型",
-    "searchTerms": "translation 翻译 译文 API CC Switch DeepSeek"
+    "searchTerms": "translation 翻译 译文 API CC Switch DeepSeek",
+    "confirmRemove": "确认清理",
+    "idleSleep": "空闲自动休眠",
+    "idleSleepDescription": "10 分钟不用自动释放内存",
+    "localEnabled": "已启用",
+    "localModel": "本地模型",
+    "localModelHint": "安装后自动启用，免密钥、离线可用",
+    "localSleeping": "已就绪 · 已休眠",
+    "localStarting": "正在启动…",
+    "localVerifying": "正在校验…",
+    "mode": "翻译方式",
+    "modeApi": "使用 API",
+    "modeLocal": "本机免费",
+    "oneClickInstall": "一键安装",
+    "removeModel": "清理"
   },
   "agentLaunch": {
     "connectSsh": "连接到此工作区的 SSH 主机，然后重试。",
@@ -928,7 +941,6 @@
       "claudeProxyNodePrefix": "代理自动切节点风险 · ",
       "claudeUrlOptional": "指定 Claude 代理（可选）",
       "autoProxyExample": "留空时自动使用系统代理，例如 http://127.0.0.1:7890",
-      "panelTitle": "网络",
       "routeUnknownShort": "未知",
       "routeCache": "缓存",
       "cacheEvidence": "命中缓存，未观察到网络路线。",
@@ -1579,7 +1591,8 @@
     "followSymlinkedDirectoriesDescription": "在快速打开中搜索链接文件夹，并在文件资源管理器中展开本地链接文件夹",
     "accounts": {
       "codexRemoveHome": "Tavro 会删除此账户在 {{host}} 上的 Codex 文件夹，包括其中的登录信息和 MCP 登录。此操作无法撤销。如果此账户被选中，你下次启动的 Codex 将使用系统默认",
-      "claudeRemoveProfile": "Tavro 会删除此账户在 {{host}} 上自己的 Claude 文件夹及其中保存的登录信息，你的系统默认登录以及与其共享的聊天记录会保留。如果此账户被选中，你下次启动的 Claude 将使用系统默认"
+      "claudeRemoveProfile": "Tavro 会删除此账户在 {{host}} 上自己的 Claude 文件夹及其中保存的登录信息，你的系统默认登录以及与其共享的聊天记录会保留。如果此账户被选中，你下次启动的 Claude 将使用系统默认",
+      "grokWebUnsupported": "Grok 账号需要在运行 Tavro 的电脑上管理。"
     },
     "sourceControl": {
       "gitOperationInAnotherWorkspace": "其他工作区正在运行 Git 操作",
@@ -2774,9 +2787,6 @@
       "ce37cf5279": "切换侧边栏 ({{value0}})",
       "e4b9e7dff7": "切换侧边栏",
       "pluginCommandFailed": "无法运行插件命令",
-      "appBundleUpdated": "重启生效",
-      "appBundleUpdatedTooltip": "新版本已就绪，点击立即重启生效",
-      "appBundleUpdatedDismiss": "关闭",
       "appBundleUpdatedTitle": "新版本已就绪",
       "appBundleUpdatedDescription": "重启后即可使用最新功能与修复",
       "appBundleUpdatedRestart": "立即重启",
@@ -6889,24 +6899,6 @@
         }
       },
       "stats": {
-        "modelPricing": {
-          "title": "自定义模型单价",
-          "back": "返回本会话用量",
-          "resetAll": "恢复默认",
-          "subtitle": "为指定模型覆盖美元/百万 Token 单价，保存后立即重算本会话估算费用。",
-          "sessionModels": "当前会话：",
-          "modelLabel": "模型名称",
-          "modelPlaceholder": "例如 deepseek-chat 或 claude-sonnet-4-5",
-          "inputRate": "输入 ($/1M)",
-          "cachedRate": "缓存 ($/1M)",
-          "outputRate": "输出 ($/1M)",
-          "invalidModel": "请输入有效的模型名称。",
-          "invalidRates": "单价必须为非负数字（美元 / 百万 Token）。",
-          "save": "保存单价",
-          "editModel": "编辑 {{model}}",
-          "removeModel": "删除 {{model}}",
-          "empty": "暂无自定义覆盖，当前使用内置参考单价。"
-        },
         "ClaudeUsageDailyChart": {
           "2a6360c7cb": "缓存写入",
           "61c58f8976": "缓存读取",
@@ -13580,22 +13572,12 @@
         },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "显示来自 Grok CLI 登录的每周额度使用量(会话文件 ~/.grok/auth.json)",
           "0d8e77bc40": "Grok 命令行文档",
           "ad47a33f72": "正在加载…",
-          "b2c3d4e5f6": "已登录",
-          "e5f6a7b8c9": "未登录 Grok CLI",
-          "f6a7b8c9d0": "在终端运行 grok login，然后点击此处的刷新使用量",
           "3325d996cb": "刷新使用量",
           "a8f3e2c1b4": "每周额度",
-          "b7e2d9f0a3": "与终端中 grok /usage 屏幕显示的每周额度百分比相同",
-          "c6d1a8f4e2": "{{when}} 重置",
           "e6dadc1e2b": "每月用量",
-          "75e396bf42": "Grok 统一计费账户的月度已用额度",
-          "b36fa2c908": "已登录，Tavro 读取存储在磁盘上的 Grok CLI 会话",
-          "f08c41de73": "会话已过期 — 在运行 Tavro 的计算机上运行 grok 并等待其启动，如果提示，请完成登录，然后点击刷新使用量，无需发送聊天消息",
-          "0bb18642b7": "用量",
-          "a8f4139350": "Grok 未返回此账户的用量百分比"
+          "f08c41de73": "会话已过期 — 在运行 Tavro 的计算机上运行 grok 并等待其启动，如果提示，请完成登录，然后点击刷新使用量，无需发送聊天消息"
         },
         "AppearanceWindowSidebarSection": {
           "usagePercentageDisplayUsed": "已用",
@@ -21369,7 +21351,6 @@
     },
     "rightSidebar": {
       "network": {
-        "noAgentActivity": "当前还没有智能体产生联网活动，开始对话后会自动显示",
         "settings": "设置",
         "seenBySites": "网站看到的",
         "tabTitle": "网络",
@@ -21390,7 +21371,6 @@
         "ipUnchanged": "IP 保持不变",
         "pendingCheck": "待检测",
         "yourOwnIp": "你自己的 IP",
-        "notOnline": "还没有联网",
         "naturallyDirect": "本来就直连",
         "openedBy": "{{source}} 打开",
         "gradeLine": "{{country}}，评分 {{grade}}",
@@ -21473,10 +21453,6 @@
         "abuseBogon": "保留或无效地址",
         "abuseCrawler": "爬虫节点",
         "abuseListSeparator": "、",
-        "detailProxyClient": "代理工具",
-        "detailGrade": "线路评分",
-        "detailRegion": "出口地区",
-        "detailOrg": "服务商",
         "colService": "服务",
         "colLive": "实时",
         "colResponse": "延迟",
@@ -21509,7 +21485,6 @@
         "claudeBlockViewDetails": "查看拦截明细",
         "claudeBlockViewDetailsCount": "查看拦截明细 ({{count}})",
         "claudeBlockDetailsTitle": "已拦截的 Claude 请求",
-        "claudeBlockDetailsSubtitleBlocked": "代理异常期间，发往 Claude 的请求会自动拦在本机，避免走错网络；恢复代理后即可正常继续。",
         "claudeBlockDetailsSubtitleRecovered": "代理已恢复正常，下方展示本次断流保护期间拦截到的历史记录。",
         "claudeBlockDetailsClose": "关闭",
         "claudeBlockSummaryReason": "拦截原因",
@@ -21552,7 +21527,18 @@
         "claudeResidueItemAccountLink": "旧账号登录关联记录",
         "claudeResidueItemDeviceId": "旧设备用户编号",
         "claudeResidueItemAnonymousId": "旧设备匿名标识",
-        "claudeResidueItemFeatureCacheField": "旧账号功能开关缓存"
+        "claudeResidueItemFeatureCacheField": "旧账号功能开关缓存",
+        "connectionAgent": "归属智能体",
+        "connectionRoute": "路由方式",
+        "connectionRegion": "出口地区",
+        "connectionRequests": "请求次数",
+        "connectionTraffic": "流量",
+        "connectionNoTraffic": "还没有采到流量",
+        "connectionLastSeen": "最近连接",
+        "connectionSubdomains": "包含子域名",
+        "domainCopied": "已复制域名",
+        "copyDomain": "复制域名",
+        "copied": "已复制"
       }
     },
     "native-chat": {
@@ -21785,7 +21771,8 @@
         "autoRetryLabel": "切换后自动重试上一条",
         "switchAndContinue": "切换并继续",
         "sessionAndWeeklyRemaining": "5h {{session}}% · 周 {{weekly}}%",
-        "switchFailed": "暂时无法完成切换，请改选其他账号或模型重试。"
+        "switchFailed": "暂时无法完成切换，请改选其他账号或模型重试。",
+        "systemDefault": "系统默认"
       },
       "retryNotice": {
         "reconnecting": "正在重连 {{provider}}…",
@@ -21971,7 +21958,6 @@
           "guideContainerDesc": "在独立虚拟环境里运行，宿主机文件完全看不到。",
           "guideRecommended": "推荐",
           "guideTurnOffBtn": "关闭防护",
-          "guideVmSetupHint": "隔离环境还没准备好，点下面的按钮就能开始配置。",
           "guideVmMissingBody": "这台电脑还没安装隔离环境。先下载 OrbStack，装好后点「重新检测」。",
           "guideVmStoppedBody": "隔离环境已经安装，但还没打开。",
           "guideVmImageBody": "隔离环境需要更新后，才能开启完全隔离。",
@@ -21994,7 +21980,17 @@
           "switchToHostToast": "已切回本机运行，当前会话将在下条消息生效",
           "switchToHostDeferredToast": "已切回本机运行，进行中的对话结束后将自动切回，其余会话将在下条消息生效",
           "switchToContainerToast": "已开启完全隔离，当前会话将在下条消息生效",
-          "switchToContainerDeferredToast": "已开启完全隔离，进行中的对话结束后将自动切换，其余会话将在下条消息生效"
+          "switchToContainerDeferredToast": "已开启完全隔离，进行中的对话结束后将自动切换，其余会话将在下条消息生效",
+          "nodeHostLabel": "主机地址",
+          "upstreamProxy": "上游代理",
+          "defaultAccount": "默认账号",
+          "web": {
+            "autoConfigureUnsupported": "Web 客户端不支持自动识别本机代理",
+            "launchVmUnsupported": "请使用 macOS 桌面端启动虚拟环境",
+            "isolationUnsupported": "请使用 macOS 桌面端开启完全隔离",
+            "probeUnsupported": "Web 客户端不支持本地代理探测",
+            "reclaimUnsupported": "请使用 macOS 桌面端释放虚拟环境内存"
+          }
         },
         "planMode": "规划",
         "send": "发送",
@@ -22736,11 +22732,6 @@
       "contextUsage": {
         "label": "上下文 {{used}}/{{window}} token，已用 {{percent}}%",
         "metricLabel": "上下文 {{percent}}%",
-        "title": "背景信息窗口：",
-        "percentUsed": "{{percent}}% 已用（剩余 {{remaining}}%）",
-        "tokenSummary": "已用 {{used}} 标记，共 {{window}}",
-        "estimated": "根据上一次响应的估算值",
-        "deferredNote": "按需加载，不计入已用总量。",
         "inspector": {
           "title": "上下文",
           "close": "关闭",
@@ -23361,13 +23352,10 @@
       "creationChatNotOpened": "你的工作树已就绪，但聊天未能打开，请重试以打开聊天并带上你的消息",
       "usage": {
         "description": "显示当前会话所用智能体账号的额度和用量",
-        "loading": "正在加载 Codex 用量…",
         "agentLoading": "正在查看 {{agent}} 额度…",
-        "failed": "无法加载 Codex 用量，请重试",
         "agentFailed": "暂时无法获取 {{agent}} 额度，请稍后重试",
         "codexVersion": "此 Codex 版本不报告用量，请更新 Codex",
         "apiKeyAuth": "使用 API 密钥时无法查看 Codex 用量，请使用 ChatGPT 账户登录 Codex 以查看用量",
-        "title": "Codex 用量",
         "agentTitle": "{{agent}} 额度与用量",
         "payAsYouGoTitle": "按量计费 · 随时可用",
         "payAsYouGoCopy": "{{provider}} 按实际用量计费，没有 5 小时或每周固定额度上限，可直接正常使用。",
@@ -25272,6 +25260,26 @@
         "finish": "完成",
         "pasteLanded": "登录后，请粘贴最终跳转到的页面地址"
       }
+    },
+    "stats": {
+      "modelPricing": {
+        "back": "返回本会话用量",
+        "cachedRate": "缓存 ($/1M)",
+        "editModel": "编辑 {{model}}",
+        "empty": "暂无自定义覆盖，当前使用内置参考单价。",
+        "inputRate": "输入 ($/1M)",
+        "invalidModel": "请输入有效的模型名称。",
+        "invalidRates": "单价必须为非负数字（美元 / 百万 Token）。",
+        "modelLabel": "模型名称",
+        "modelPlaceholder": "例如 deepseek-chat 或 claude-sonnet-4-5",
+        "outputRate": "输出 ($/1M)",
+        "removeModel": "删除 {{model}}",
+        "resetAll": "恢复默认",
+        "save": "保存单价",
+        "sessionModels": "当前会话：",
+        "subtitle": "为指定模型覆盖美元/百万 Token 单价，保存后立即重算本会话估算费用。",
+        "title": "自定义模型单价"
+      }
     }
   },
   "dashboardPopout": {
@@ -26760,7 +26768,8 @@
     "copy": "复制",
     "delete": "删除",
     "close": "关闭",
-    "clear": "清除"
+    "clear": "清除",
+    "save": "保存"
   },
   "fileExplorer": {
     "filterPlaceholder": "筛选文件名…",
@@ -27830,7 +27839,20 @@
       "deadline": "请在 {{deadline}} 前重启，Tavro 会在重启前保存你的会话",
       "download": "打开下载页面"
     },
-    "remoteUpdateBusy": "此服务器已在更新中。请在更新完成后重新检查"
+    "remoteUpdateBusy": "此服务器已在更新中。请在更新完成后重新检查",
+    "center": {
+      "viewChangelog": "更新日志"
+    },
+    "startupChangelog": {
+      "close": "关闭",
+      "dismiss": "关闭",
+      "policyAlways": "每次显示",
+      "policyLabel": "启动时显示",
+      "policyOff": "关闭自动",
+      "policyOnUpdate": "仅更新时",
+      "remoteBadge": "最新发布",
+      "title": "更新日志"
+    }
   },
   "onboarding": {
     "language": {
@@ -29333,7 +29355,6 @@
       },
       "active": "活跃会话",
       "activity": "活动与评论",
-      "attention_other": "{{count}} 项需确认",
       "backToBot": "返回 {{name}}",
       "close": "关闭",
       "confirm": "待确认 · {{task}}",
@@ -29349,20 +29370,15 @@
       "more_other": "再显示 {{count}} 项",
       "noMatch": "没有匹配的会话",
       "overview": "任务概览",
-      "replying": "正在回复",
       "returnToBot": "返回 {{name}} 主聊天",
       "search": "搜索派发会话",
       "searchHint": "搜索会话、项目或工作者",
       "moreActions": "更多操作",
       "steerHint": "可直接在此子会话插话纠偏",
-      "subsessionLabel": "子会话",
-      "triggerAria": "派发会话 ({{ratio}})",
-      "triggerLabel": "派发会话",
       "unifiedIdle": "后台任务 ({{count}})",
       "unifiedNeedsYou": "{{count}} 项待确认",
       "unifiedRunning": "{{count}} 个任务运行中",
-      "viewSubsession": "查看子会话",
-      "workers_other": "工作者 {{count}}"
+      "viewSubsession": "查看子会话"
     },
     "needsYou": {
       "bannerLabel": "需你确认",
@@ -32676,7 +32692,6 @@
       "tooltip": "这些服务器上的 bot 和智能体可以向 {{name}} 提问，无需每次征得你的同意。"
     },
     "homeBanner": {
-      "status": "Bot 状态",
       "openPanel": "打开 Bot 概览"
     },
     "handover": {

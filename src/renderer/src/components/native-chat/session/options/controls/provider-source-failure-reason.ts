@@ -73,16 +73,28 @@ const AUTH_ERROR_RE = /401|403|auth|login|sign in|token|credential|expired|unaut
 export function localizeUnavailableReason(reason: string, t: Translate = translate): string {
   const normalized = reason.trim()
   if (/unsupported api/i.test(normalized)) {
-    return t('modelRoute.failureUnsupportedApi', '当前提供商配置的接口协议暂不支持')
+    return t(
+      'modelRoute.failureUnsupportedApi',
+      'This provider’s API protocol is not supported yet'
+    )
   }
   if (/usable api key|key variable/i.test(normalized)) {
-    return t('modelRoute.failureMissingApiKey', '缺少可用的 API 密钥，请检查配置')
+    return t(
+      'modelRoute.failureMissingApiKey',
+      'Missing a usable API key in this provider’s configuration'
+    )
   }
   if (/https api address|local\/private http endpoint/i.test(normalized)) {
-    return t('modelRoute.failureInvalidApiAddress', '接口地址无效，请填写 HTTPS 或局域网 HTTP 地址')
+    return t(
+      'modelRoute.failureInvalidApiAddress',
+      'Invalid API address; use HTTPS or a local/LAN HTTP endpoint'
+    )
   }
   if (/configuration is missing|invalid cc switch configuration|invalid model/i.test(normalized)) {
-    return t('modelRoute.failureInvalidConfig', '提供商配置无效或损坏，请检查配置')
+    return t(
+      'modelRoute.failureInvalidConfig',
+      'This provider’s configuration is invalid or unreadable'
+    )
   }
   return normalized
 }

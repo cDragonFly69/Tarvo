@@ -8953,22 +8953,12 @@
         },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "Mostra o uso semanal de créditos a partir do seu login na Grok CLI (arquivo de sessão ~/.grok/auth.json).",
           "0d8e77bc40": "Documentação da Grok CLI",
           "ad47a33f72": "Carregando…",
-          "b2c3d4e5f6": "Conectado",
-          "e5f6a7b8c9": "Não conectado à Grok CLI",
-          "f6a7b8c9d0": "Em um terminal, execute grok login e depois clique em Atualizar uso aqui.",
           "3325d996cb": "Atualizar uso",
           "a8f3e2c1b4": "Créditos semanais",
-          "b7e2d9f0a3": "Mesma % de créditos semanais da tela grok /usage no terminal.",
-          "c6d1a8f4e2": "Reinicia {{when}}",
           "e6dadc1e2b": "Uso mensal",
-          "75e396bf42": "Uso mensal incluído para contas Grok com cobrança unificada.",
-          "b36fa2c908": "Conectado. O Tavro lê a sessão da Grok CLI armazenada no disco.",
-          "f08c41de73": "Sessão expirada — execute grok no computador que está executando o Tavro e espere ele iniciar. Se solicitado, conclua o login e depois clique em Atualizar uso. Não é necessário enviar uma mensagem de chat.",
-          "0bb18642b7": "Uso",
-          "a8f4139350": "O Grok não relatou uma porcentagem de uso para esta conta."
+          "f08c41de73": "Sessão expirada — execute grok no computador que está executando o Tavro e espere ele iniciar. Se solicitado, conclua o login e depois clique em Atualizar uso. Não é necessário enviar uma mensagem de chat."
         },
         "RemoteServerUpdateDialog": {
           "versionUnavailable": "Versão indisponível",
@@ -23215,10 +23205,7 @@
         "folderUnavailable": "Este computador não consegue abrir a pasta {{value0}}"
       },
       "contextUsage": {
-        "label": "Contexto: {{used}} de {{window}} tokens, {{percent}}% usado",
-        "title": "Contexto",
-        "estimated": "Estimado a partir da última resposta.",
-        "deferredNote": "Carregado sob demanda. Não conta no total usado."
+        "label": "Contexto: {{used}} de {{window}} tokens, {{percent}}% usado"
       },
       "contextMenu": {
         "copyTavroSessionId": "Copiar ID de sessão do Tavro",
@@ -23948,11 +23935,8 @@
       "creationChatNotOpened": "O worktree está pronto, mas o chat não pôde ser aberto. Tente abri-lo novamente com sua mensagem.",
       "usage": {
         "description": "Mostrar o uso da conta Codex deste chat",
-        "loading": "Carregando uso do Codex…",
-        "failed": "O uso do Codex não pôde ser carregado. Tente novamente.",
         "codexVersion": "Esta versão do Codex não informa o uso. Atualize o Codex.",
         "apiKeyAuth": "O uso do Codex não está disponível com uma chave de API. Faça login no Codex com uma conta ChatGPT para visualizar o uso.",
-        "title": "Uso do Codex",
         "account": "Conta usada por este chat",
         "retry": "Tentar novamente",
         "resetFailed": "Os limites do Codex não puderam ser redefinidos. Tente novamente.",

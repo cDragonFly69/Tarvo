@@ -30,7 +30,7 @@ function statusSummary(
 ): { label: string; tone: 'safe' | 'warn' | 'muted' } {
   if (tier === 'off') {
     return {
-      label: t('components.native-chat.composer.shield.guideStatusOff', '防护已关闭'),
+      label: t('components.native-chat.composer.shield.guideStatusOff', 'Protection off'),
       tone: 'muted'
     }
   }
@@ -38,19 +38,22 @@ function statusSummary(
     return {
       label: t(
         'components.native-chat.composer.shield.guideStatusBlocked',
-        '已暂停发送 · 需要处理'
+        'Sending paused · action needed'
       ),
       tone: 'warn'
     }
   }
   if (tier === 'container') {
     return {
-      label: t('components.native-chat.composer.shield.guideStatusIsolated', '完全隔离已开启'),
+      label: t(
+        'components.native-chat.composer.shield.guideStatusIsolated',
+        'Full isolation is on'
+      ),
       tone: 'safe'
     }
   }
   return {
-    label: t('components.native-chat.composer.shield.guideStatusStandard', '网络观测中'),
+    label: t('components.native-chat.composer.shield.guideStatusStandard', 'Watching traffic'),
     tone: 'safe'
   }
 }
@@ -67,34 +70,34 @@ export function TavroShieldGuide({
   const exit = snapshot.exit
   const exitSummary = exit
     ? `${exit.ip} · ${exit.region ? `${exit.country} · ${exit.region}` : exit.country}`
-    : t('components.native-chat.composer.shield.guideExitPending', '出口信息检测中…')
+    : t('components.native-chat.composer.shield.guideExitPending', 'Checking exit…')
 
   const tiers: readonly TierCard[] = [
     {
       id: 'off',
       icon: ShieldOff,
-      title: t('components.native-chat.composer.shield.guideOffTitle', '关闭防护'),
+      title: t('components.native-chat.composer.shield.guideOffTitle', 'Turn off protection'),
       description: t(
         'components.native-chat.composer.shield.guideOffDesc',
-        '不开启隔离或观测，按本机默认方式运行。'
+        'Run directly on this computer with default permissions.'
       )
     },
     {
       id: 'standard',
       icon: Waves,
-      title: t('components.native-chat.composer.shield.guideStandardTitle', '透明观测'),
+      title: t('components.native-chat.composer.shield.guideStandardTitle', 'Transparent watch'),
       description: t(
         'components.native-chat.composer.shield.guideStandardDesc',
-        '不挡对话，实时看到每次连接去了哪里。'
+        "Doesn't block chats; shows where each connection goes."
       )
     },
     {
       id: 'container',
       icon: Mountain,
-      title: t('components.native-chat.composer.shield.guideContainerTitle', '完全隔离'),
+      title: t('components.native-chat.composer.shield.guideContainerTitle', 'Full isolation'),
       description: t(
         'components.native-chat.composer.shield.guideContainerDesc',
-        '独立虚拟环境里运行，宿主机文件完全看不到。'
+        'Runs in a separate environment; host files are hidden.'
       )
     }
   ]
@@ -120,7 +123,7 @@ export function TavroShieldGuide({
                 />
               )}
               <span className="font-semibold tracking-tight">
-                {t('components.native-chat.composer.shield.guideTitle', '网络与隔离')}
+                {t('components.native-chat.composer.shield.guideTitle', 'Network & isolation')}
               </span>
               <span
                 data-testid="shield-guide-status"
@@ -145,7 +148,7 @@ export function TavroShieldGuide({
               >
                 {t(
                   'components.native-chat.composer.shield.guideHostBot',
-                  '管家留在本机调度，项目工作区已完全隔离'
+                  'The agent steward stays on this computer so it can coordinate work. Project workspaces stay fully isolated.'
                 )}
               </p>
             )}
@@ -155,8 +158,8 @@ export function TavroShieldGuide({
             variant="ghost"
             size="icon-xs"
             data-testid="shield-guide-close-btn"
-            aria-label={t('common.close', '关闭')}
-            title={t('common.close', '关闭')}
+            aria-label={t('common.close', 'Close')}
+            title={t('common.close', 'Close')}
             onClick={onClose}
             className="-mt-1 -mr-1 size-7 shrink-0 text-muted-foreground hover:bg-accent hover:text-foreground"
           >
@@ -168,7 +171,10 @@ export function TavroShieldGuide({
       <div
         className="grid gap-1.5"
         role="radiogroup"
-        aria-label={t('components.native-chat.composer.shield.guideModeGroup', '选择运行方式')}
+        aria-label={t(
+          'components.native-chat.composer.shield.guideModeGroup',
+          'Choose how chats run'
+        )}
       >
         {tiers.map((tier) => {
           const active = snapshot.settings.tier === tier.id
@@ -214,7 +220,7 @@ export function TavroShieldGuide({
                   <span className="text-xs font-medium text-foreground">{tier.title}</span>
                   {tier.id === 'standard' && (
                     <span className="rounded bg-status-success-background px-1 py-px text-3xs font-medium text-status-success">
-                      {t('components.native-chat.composer.shield.guideRecommended', '推荐')}
+                      {t('components.native-chat.composer.shield.guideRecommended', 'Recommended')}
                     </span>
                   )}
                 </span>
@@ -273,7 +279,7 @@ export function TavroShieldGuide({
             onClick={() => void panel.updateSettings({ tier: 'off' })}
             className="h-8 shrink-0 px-2.5 text-2xs text-muted-foreground hover:bg-accent hover:text-foreground"
           >
-            {t('components.native-chat.composer.shield.guideTurnOffBtn', '关闭防护')}
+            {t('components.native-chat.composer.shield.guideTurnOffBtn', 'Turn off')}
           </Button>
         )}
         <Button
@@ -286,7 +292,10 @@ export function TavroShieldGuide({
           className="h-8 flex-1 justify-between gap-2 px-2.5 text-2xs"
         >
           <span className="truncate">
-            {t('components.native-chat.composer.shield.guideOpenNetwork', '查看实时网络流量与连接')}
+            {t(
+              'components.native-chat.composer.shield.guideOpenNetwork',
+              'View live traffic & connections'
+            )}
           </span>
           <ArrowRight className="size-3.5 shrink-0" aria-hidden />
         </Button>

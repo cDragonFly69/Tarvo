@@ -50,8 +50,8 @@ export function ChatTranslationSetting() {
     }
   }
   const modeOptions: readonly { value: TranslationMode; label: string }[] = [
-    { value: 'local', label: t('chatTranslation.modeLocal', '本机免费') },
-    { value: 'api', label: t('chatTranslation.modeApi', '使用 API') }
+    { value: 'local', label: t('chatTranslation.modeLocal', 'Free, on this computer') },
+    { value: 'api', label: t('chatTranslation.modeApi', 'Use an API') }
   ]
   const visibleError =
     error ??
@@ -85,11 +85,11 @@ export function ChatTranslationSetting() {
         {state && (
           <>
             <SettingsRow
-              label={t('chatTranslation.mode', '翻译方式')}
+              label={t('chatTranslation.mode', 'Translation method')}
               control={
                 <SettingsSegmentedControl
                   size="sm"
-                  ariaLabel={t('chatTranslation.mode', '翻译方式')}
+                  ariaLabel={t('chatTranslation.mode', 'Translation method')}
                   value={state.mode}
                   options={modeOptions}
                   onChange={(nextMode) => {

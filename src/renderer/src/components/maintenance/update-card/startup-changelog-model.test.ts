@@ -50,7 +50,7 @@ describe('local changelog data', () => {
     expect(batches[0]?.groups).toEqual([
       {
         kind: 'release',
-        title: '最新发布',
+        title: '',
         entries: [{ lead: 'DeepSeek', text: '修复状态栏配色' }, { text: '更新 Antigravity 槽位' }]
       }
     ])

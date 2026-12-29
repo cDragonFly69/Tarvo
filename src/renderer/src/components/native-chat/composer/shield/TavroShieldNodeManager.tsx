@@ -302,7 +302,7 @@ export function TavroShieldNodeManager({
                 'components.native-chat.composer.shield.nodeHost',
                 'Host (e.g. 127.0.0.1)'
               )}
-              aria-label={t('components.native-chat.composer.shield.nodeHost', 'Host')}
+              aria-label={t('components.native-chat.composer.shield.nodeHostLabel', 'Host')}
               className="col-span-2 h-7 font-mono text-2xs"
             />
             <Input

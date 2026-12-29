@@ -117,7 +117,7 @@ function Transcript({ copy, frame }: { copy: ChatDemoCopy; frame: ChatDemoFrame 
         <div className="mt-3 flex min-h-6 items-center gap-1.5 text-chat-foreground-faint">
           <LoadingSpinner className="size-4 shrink-0" />
           <span className="text-chat-foreground">
-            {t('components.native-chat.status.working', 'Working…')}
+            {t('components.native-chat.status.working', 'Thinking…')}
           </span>
         </div>
       </FeatureTipRevealRow>

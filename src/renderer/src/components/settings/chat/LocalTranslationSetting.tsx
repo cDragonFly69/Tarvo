@@ -58,7 +58,10 @@ export function LocalTranslationSetting({
 
   const modelDescription =
     !isSelectedInstalled && !isInstalling
-      ? t('chatTranslation.localModelHint', '安装后自动启用，免密钥、离线可用')
+      ? t(
+          'chatTranslation.localModelHint',
+          'Turns on after installation. No API key needed; works offline.'
+        )
       : undefined
 
   const renderActionArea = () => {
@@ -68,9 +71,9 @@ export function LocalTranslationSetting({
         installState.status === 'downloading' ? formatSpeed(installState.bytesPerSec) : ''
       const progressLabel =
         installState.status === 'verifying'
-          ? t('chatTranslation.localVerifying', '正在校验…')
+          ? t('chatTranslation.localVerifying', 'Verifying…')
           : installState.status === 'starting'
-            ? t('chatTranslation.localStarting', '正在启动…')
+            ? t('chatTranslation.localStarting', 'Starting…')
             : speedText
               ? `${percent}% · ${speedText}`
               : `${percent}%`
@@ -101,7 +104,7 @@ export function LocalTranslationSetting({
             className="h-7 px-2 text-xs text-muted-foreground"
             onClick={() => void onCancelInstall()}
           >
-            {t('chatTranslation.cancel', '取消')}
+            {t('chatTranslation.cancel', 'Cancel')}
           </Button>
         </div>
       )
@@ -110,8 +113,8 @@ export function LocalTranslationSetting({
     if (isSelectedInstalled) {
       const statusText =
         runtimeState === 'sleeping'
-          ? t('chatTranslation.localSleeping', '已就绪 · 已休眠')
-          : t('chatTranslation.localEnabled', '已启用')
+          ? t('chatTranslation.localSleeping', 'Ready · Sleeping')
+          : t('chatTranslation.localEnabled', 'Enabled')
 
       return (
         <div className="flex items-center gap-2">
@@ -132,7 +135,7 @@ export function LocalTranslationSetting({
                   void onRemove(selectedModelId)
                 }}
               >
-                {t('chatTranslation.confirmRemove', '确认清理')}
+                {t('chatTranslation.confirmRemove', 'Confirm removal')}
               </Button>
               <Button
                 type="button"
@@ -142,7 +145,7 @@ export function LocalTranslationSetting({
                 className="h-7 px-2 text-xs text-muted-foreground"
                 onClick={() => setConfirmingRemove(false)}
               >
-                {t('chatTranslation.cancel', '取消')}
+                {t('chatTranslation.cancel', 'Cancel')}
               </Button>
             </div>
           ) : (
@@ -154,7 +157,7 @@ export function LocalTranslationSetting({
               className="h-7 px-2 text-xs text-muted-foreground"
               onClick={() => setConfirmingRemove(true)}
             >
-              {t('chatTranslation.removeModel', '清理')}
+              {t('chatTranslation.removeModel', 'Remove')}
             </Button>
           )}
         </div>
@@ -172,7 +175,7 @@ export function LocalTranslationSetting({
           void onInstall(selectedModelId)
         }}
       >
-        {t('chatTranslation.oneClickInstall', '一键安装')}
+        {t('chatTranslation.oneClickInstall', 'Install')}
       </Button>
     )
   }
@@ -180,7 +183,7 @@ export function LocalTranslationSetting({
   return (
     <>
       <SettingsRow
-        label={t('chatTranslation.localModel', '本地模型')}
+        label={t('chatTranslation.localModel', 'Local model')}
         description={modelDescription}
         control={
           <div className="flex flex-wrap items-center justify-end gap-2">
@@ -194,7 +197,7 @@ export function LocalTranslationSetting({
             >
               <SelectTrigger
                 size="sm"
-                aria-label={t('chatTranslation.localModel', '本地模型')}
+                aria-label={t('chatTranslation.localModel', 'Local model')}
                 className="max-w-full min-w-0"
               >
                 <SelectValue>
@@ -214,8 +217,11 @@ export function LocalTranslationSetting({
         }
       />
       <SettingsSwitchRow
-        label={t('chatTranslation.idleSleep', '空闲自动休眠')}
-        description={t('chatTranslation.idleSleepDescription', '10 分钟不用自动释放内存')}
+        label={t('chatTranslation.idleSleep', 'Sleep when idle')}
+        description={t(
+          'chatTranslation.idleSleepDescription',
+          'Frees memory after 10 minutes without use'
+        )}
         checked={local.idleSleepEnabled}
         disabled={pending}
         onChange={() => void onUpdateSettings({ idleSleepEnabled: !local.idleSleepEnabled })}

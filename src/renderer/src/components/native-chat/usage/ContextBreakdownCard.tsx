@@ -44,7 +44,7 @@ export function ContextBreakdownCard({
     <div data-context-breakdown="" className="w-[340px] text-xs text-foreground">
       <div className="flex items-center justify-between gap-3 px-3 pt-2.5">
         <h2 className="text-sm font-medium">
-          {t('components.native-chat.contextUsage.inspector.title', '上下文')}
+          {t('components.native-chat.contextUsage.inspector.title', 'Context')}
         </h2>
         <div className="flex items-center gap-1.5">
           <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-2xs text-foreground">
@@ -56,7 +56,7 @@ export function ContextBreakdownCard({
           <button
             type="button"
             className="flex size-6 items-center justify-center rounded-md text-base leading-none text-muted-foreground hover:bg-accent"
-            aria-label={t('components.native-chat.contextUsage.inspector.close', '关闭')}
+            aria-label={t('components.native-chat.contextUsage.inspector.close', 'Close')}
             onClick={onClose}
           >
             ×
@@ -155,14 +155,14 @@ export function ContextBreakdownCard({
       </ul>
       <div className="mx-3 border-t border-border pt-2">
         <Rollup
-          label={t('components.native-chat.contextUsage.inspector.session', '本会话')}
+          label={t('components.native-chat.contextUsage.inspector.session', 'This session')}
           total={report.sessionTotals.totalTokens}
           input={report.sessionTotals.inputTokens}
           output={report.sessionTotals.outputTokens}
           cache={report.sessionTotals.cacheHitPercent}
         />
         <Rollup
-          label={t('components.native-chat.contextUsage.inspector.lastRequest', '上次请求')}
+          label={t('components.native-chat.contextUsage.inspector.lastRequest', 'Last request')}
           total={report.lastRequest.totalTokens}
           input={report.lastRequest.inputTokens}
           output={report.lastRequest.outputTokens}
@@ -177,7 +177,7 @@ export function ContextBreakdownCard({
       >
         <span className="inline-flex items-center gap-2">
           <span aria-hidden="true">∿</span>
-          {t('components.native-chat.contextUsage.inspector.perRequest', '每次请求')}
+          {t('components.native-chat.contextUsage.inspector.perRequest', 'Per request')}
         </span>
         <span aria-hidden="true">›</span>
       </button>
@@ -209,13 +209,13 @@ function Rollup({
       </span>
       <span />
       <span className="text-right text-2xs text-muted-foreground tabular-nums">
-        {t('components.native-chat.contextUsage.inspector.input', '输入')}{' '}
+        {t('components.native-chat.contextUsage.inspector.input', 'Input')}{' '}
         {formatInspectorTokens(input, locale)}
         {' · '}
-        {t('components.native-chat.contextUsage.inspector.output', '输出')}{' '}
+        {t('components.native-chat.contextUsage.inspector.output', 'Output')}{' '}
         {formatInspectorTokens(output, locale)}
         {' · '}
-        {t('components.native-chat.contextUsage.inspector.cacheHit', '缓存命中')} {cache}%
+        {t('components.native-chat.contextUsage.inspector.cacheHit', 'Cache hit')} {cache}%
       </span>
     </div>
   )

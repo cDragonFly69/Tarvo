@@ -206,8 +206,8 @@ export function DshPurgeChip({ agent }: { agent?: string }): React.JSX.Element |
                     type="button"
                     variant="ghost"
                     size="icon-xs"
-                    aria-label={t('common.close', '关闭')}
-                    title={t('common.close', '关闭')}
+                    aria-label={t('common.close', 'Close')}
+                    title={t('common.close', 'Close')}
                     data-testid="dsh-purge-close-btn"
                     onClick={() => setOpen(false)}
                     className="size-7 shrink-0 text-muted-foreground hover:bg-accent hover:text-foreground"

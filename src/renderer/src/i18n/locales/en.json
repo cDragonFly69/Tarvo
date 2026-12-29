@@ -1,6 +1,5 @@
 {
   "gitPipeline": {
-    "trigger": "Branch {{branch}}",
     "dialog": "Git branch status",
     "branchUnknown": "Branch",
     "subtitle": "Branched from {{base}} · fetched {{date}}",
@@ -743,7 +742,21 @@
     "translationProvider": "Translation provider",
     "chooseProvider": "Choose a provider",
     "chooseModel": "Choose a configured model",
-    "searchTerms": "translation API CC Switch DeepSeek"
+    "searchTerms": "translation API CC Switch DeepSeek",
+    "confirmRemove": "Confirm removal",
+    "idleSleep": "Sleep when idle",
+    "idleSleepDescription": "Frees memory after 10 minutes without use",
+    "localEnabled": "Enabled",
+    "localModel": "Local model",
+    "localModelHint": "Turns on after installation. No API key needed; works offline.",
+    "localSleeping": "Ready · Sleeping",
+    "localStarting": "Starting…",
+    "localVerifying": "Verifying…",
+    "mode": "Translation method",
+    "modeApi": "Use an API",
+    "modeLocal": "Free, on this computer",
+    "oneClickInstall": "Install",
+    "removeModel": "Remove"
   },
   "agentLaunch": {
     "connectSsh": "Connect to this workspace’s SSH host, then try again.",
@@ -1768,7 +1781,6 @@
       "claudeNodeRestoreError": "Failed to switch back. Check the control address and secret.",
       "claudeHealthCheckFailed": "Connection check failed. Please check again.",
       "claudeProxyNodePrefix": "Auto node-switch risk · ",
-      "panelTitle": "Network",
       "routeUnknownShort": "Unknown",
       "routeCache": "Cache",
       "cacheEvidence": "Served from cache; no network route observed.",
@@ -2422,7 +2434,8 @@
     "followSymlinkedDirectoriesDescription": "Search linked folders in Quick Open and expand local linked folders in File Explorer.",
     "accounts": {
       "codexRemoveHome": "Tavro deletes this account's Codex folder on {{host}}, including its sign-in and MCP logins. This cannot be undone. If it is selected, the next Codex you start uses System default.",
-      "claudeRemoveProfile": "Tavro deletes this account's own Claude folder and the sign-in saved in it on {{host}}. Your System default login and chat history shared with it stay. If it is selected, the next Claude you start uses System default."
+      "claudeRemoveProfile": "Tavro deletes this account's own Claude folder and the sign-in saved in it on {{host}}. Your System default login and chat history shared with it stay. If it is selected, the next Claude you start uses System default.",
+      "grokWebUnsupported": "Grok accounts are managed on the computer running Tavro."
     },
     "sourceControl": {
       "gitOperationInAnotherWorkspace": "Git operation running elsewhere",
@@ -3627,9 +3640,6 @@
       "ce37cf5279": "Toggle sidebar ({{value0}})",
       "e4b9e7dff7": "Toggle sidebar",
       "pluginCommandFailed": "Could not run the plugin command.",
-      "appBundleUpdated": "Restart to update",
-      "appBundleUpdatedTooltip": "A new version is ready. Click to restart.",
-      "appBundleUpdatedDismiss": "Dismiss",
       "appBundleUpdatedTitle": "Update ready",
       "appBundleUpdatedDescription": "Restart to apply the latest update",
       "appBundleUpdatedRestart": "Restart now",
@@ -7841,24 +7851,6 @@
         }
       },
       "stats": {
-        "modelPricing": {
-          "title": "Custom model pricing",
-          "back": "Back to session usage",
-          "resetAll": "Reset defaults",
-          "subtitle": "Override USD per 1M tokens for specific models. Takes effect immediately for session estimates.",
-          "sessionModels": "In session:",
-          "modelLabel": "Model ID",
-          "modelPlaceholder": "e.g. deepseek-chat or claude-sonnet-4-5",
-          "inputRate": "Input ($/1M)",
-          "cachedRate": "Cached ($/1M)",
-          "outputRate": "Output ($/1M)",
-          "invalidModel": "Enter a valid model name.",
-          "invalidRates": "Rates must be non-negative numbers ($ / 1M tokens).",
-          "save": "Save rate",
-          "editModel": "Edit {{model}}",
-          "removeModel": "Remove {{model}}",
-          "empty": "No custom overrides yet. Built-in reference rates are active."
-        },
         "ClaudeUsageDailyChart": {
           "2a6360c7cb": "Cache write",
           "61c58f8976": "Cache read",
@@ -14581,22 +14573,12 @@
         },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "Shows weekly credit usage from your Grok CLI sign-in (session file ~/.grok/auth.json).",
           "0d8e77bc40": "Grok CLI docs",
           "ad47a33f72": "Loading…",
-          "b2c3d4e5f6": "Signed in",
-          "e5f6a7b8c9": "Not signed in to Grok CLI",
-          "f6a7b8c9d0": "In a terminal, run grok login, then click Refresh usage here.",
           "3325d996cb": "Refresh usage",
           "a8f3e2c1b4": "Weekly credits",
-          "b7e2d9f0a3": "Same weekly credit % as the grok /usage screen in the terminal.",
-          "c6d1a8f4e2": "Resets {{when}}",
           "e6dadc1e2b": "Monthly usage",
-          "75e396bf42": "Included monthly usage for Grok unified-billing accounts.",
-          "b36fa2c908": "Signed in. Tavro reads the Grok CLI session stored on disk.",
-          "f08c41de73": "Session expired — run grok on the computer running Tavro and wait for it to start. If prompted, complete sign-in, then click Refresh usage. No chat message is needed.",
-          "0bb18642b7": "Usage",
-          "a8f4139350": "Grok reported no usage percentage for this account."
+          "f08c41de73": "Session expired — run grok on the computer running Tavro and wait for it to start. If prompted, complete sign-in, then click Refresh usage. No chat message is needed."
         },
         "AppearanceWindowSidebarSection": {
           "usagePercentageDisplayUsed": "Used",
@@ -22475,7 +22457,6 @@
     },
     "rightSidebar": {
       "network": {
-        "noAgentActivity": "No agent has used the network yet. They show up here after a conversation starts.",
         "settings": "Settings",
         "seenBySites": "Sites see",
         "tabTitle": "Network",
@@ -22496,7 +22477,6 @@
         "ipUnchanged": "IP unchanged",
         "pendingCheck": "Waiting for a check",
         "yourOwnIp": "Your own IP",
-        "notOnline": "Not online yet",
         "naturallyDirect": "Already direct",
         "openedBy": "Opened by {{source}}",
         "gradeLine": "{{country}}, grade {{grade}}",
@@ -22579,10 +22559,6 @@
         "abuseBogon": "Reserved address",
         "abuseCrawler": "Crawler node",
         "abuseListSeparator": ", ",
-        "detailProxyClient": "Proxy client",
-        "detailGrade": "Grade",
-        "detailRegion": "Region",
-        "detailOrg": "Provider",
         "colService": "Service",
         "colLive": "Live",
         "colResponse": "Latency",
@@ -22615,7 +22591,6 @@
         "claudeBlockViewDetails": "View blocked details",
         "claudeBlockViewDetailsCount": "View blocked details ({{count}})",
         "claudeBlockDetailsTitle": "Blocked Claude requests",
-        "claudeBlockDetailsSubtitleBlocked": "While the proxy is unavailable, requests to Claude are held locally to keep traffic on the right network. They resume once the proxy recovers.",
         "claudeBlockDetailsSubtitleRecovered": "The proxy is back online. Below are the recent requests caught during the pause.",
         "claudeBlockDetailsClose": "Close",
         "claudeBlockSummaryReason": "Reason",
@@ -22658,7 +22633,18 @@
         "claudeResidueItemAccountLink": "Previous account sign-in link",
         "claudeResidueItemDeviceId": "Previous device user ID",
         "claudeResidueItemAnonymousId": "Previous anonymous device ID",
-        "claudeResidueItemFeatureCacheField": "Previous account feature cache"
+        "claudeResidueItemFeatureCacheField": "Previous account feature cache",
+        "connectionAgent": "Agent",
+        "connectionRoute": "Route",
+        "connectionRegion": "Exit region",
+        "connectionRequests": "Requests",
+        "connectionTraffic": "Traffic",
+        "connectionNoTraffic": "No traffic recorded yet",
+        "connectionLastSeen": "Last seen",
+        "connectionSubdomains": "Subdomains",
+        "domainCopied": "Domain copied",
+        "copyDomain": "Copy domain",
+        "copied": "Copied"
       }
     },
     "onboarding": {
@@ -23015,7 +23001,8 @@
         "autoRetryLabel": "Auto-retry last message after switching",
         "switchAndContinue": "Switch & continue",
         "sessionAndWeeklyRemaining": "5h {{session}}% · Wk {{weekly}}%",
-        "switchFailed": "Could not switch right now. Please try another account or model."
+        "switchFailed": "Could not switch right now. Please try another account or model.",
+        "systemDefault": "System Default"
       },
       "retryNotice": {
         "reconnecting": "Reconnecting to {{provider}}…",
@@ -23271,7 +23258,6 @@
           "guideContainerDesc": "Runs in a separate environment; host files are hidden.",
           "guideRecommended": "Recommended",
           "guideTurnOffBtn": "Turn off",
-          "guideVmSetupHint": "Isolation isn't ready yet. Use the button below to set it up.",
           "guideVmMissingBody": "This computer doesn't have an isolation app yet. Download OrbStack, then check again.",
           "guideVmStoppedBody": "The isolation app is installed, but it isn't open yet.",
           "guideVmImageBody": "The isolation environment needs an update before full isolation can run.",
@@ -23294,7 +23280,17 @@
           "switchToHostToast": "Switched back to this computer. Active chats will use it on the next message.",
           "switchToHostDeferredToast": "Switched back to this computer. Running chats will switch after they finish; others on the next message.",
           "switchToContainerToast": "Full isolation is on. Active chats will switch on the next message.",
-          "switchToContainerDeferredToast": "Full isolation is on. Running chats will switch after they finish; others on the next message."
+          "switchToContainerDeferredToast": "Full isolation is on. Running chats will switch after they finish; others on the next message.",
+          "nodeHostLabel": "Host",
+          "upstreamProxy": "Upstream proxy",
+          "defaultAccount": "Default account",
+          "web": {
+            "autoConfigureUnsupported": "The web client can't detect a local proxy.",
+            "launchVmUnsupported": "Use Tavro on macOS to start the virtual environment.",
+            "isolationUnsupported": "Use Tavro on macOS to turn on full isolation.",
+            "probeUnsupported": "The web client can't test local proxies.",
+            "reclaimUnsupported": "Use Tavro on macOS to release virtual environment memory."
+          }
         },
         "send": "Send",
         "pause": "Pause task",
@@ -24030,11 +24026,6 @@
       "contextUsage": {
         "label": "Context {{used}} of {{window}} tokens, {{percent}}% used",
         "metricLabel": "Context {{percent}}%",
-        "title": "Context window:",
-        "percentUsed": "{{percent}}% used ({{remaining}}% left)",
-        "tokenSummary": "{{used}} tokens used, {{window}} total",
-        "estimated": "Estimated from the last response.",
-        "deferredNote": "Loaded on demand. Not counted in the used total.",
         "inspector": {
           "title": "Context",
           "close": "Close",
@@ -24613,13 +24604,10 @@
       },
       "usage": {
         "description": "Show usage and quota for this chat’s agent account",
-        "loading": "Loading Codex usage…",
         "agentLoading": "Checking {{agent}} quota…",
-        "failed": "Codex usage couldn’t be loaded. Try again.",
         "agentFailed": "Couldn’t load {{agent}} quota. Try again.",
         "codexVersion": "This Codex version doesn’t report usage. Update Codex.",
         "apiKeyAuth": "Codex usage isn’t available with an API key. Sign in to Codex with a ChatGPT account to view usage.",
-        "title": "Codex usage",
         "agentTitle": "{{agent}} usage & quota",
         "payAsYouGoTitle": "Pay-as-you-go · Ready",
         "payAsYouGoCopy": "{{provider}} is billed by usage with no 5-hour or weekly cap, so you can keep chatting freely.",
@@ -26472,6 +26460,26 @@
         "filesStayLine": "Its files stay on {{host}}.",
         "removing": "Removing…"
       }
+    },
+    "stats": {
+      "modelPricing": {
+        "back": "Back to session usage",
+        "cachedRate": "Cached ($/1M)",
+        "editModel": "Edit {{model}}",
+        "empty": "No custom overrides yet. Built-in reference rates are active.",
+        "inputRate": "Input ($/1M)",
+        "invalidModel": "Enter a valid model name.",
+        "invalidRates": "Rates must be non-negative numbers ($ / 1M tokens).",
+        "modelLabel": "Model ID",
+        "modelPlaceholder": "e.g. deepseek-chat or claude-sonnet-4-5",
+        "outputRate": "Output ($/1M)",
+        "removeModel": "Remove {{model}}",
+        "resetAll": "Reset defaults",
+        "save": "Save rate",
+        "sessionModels": "In session:",
+        "subtitle": "Override USD per 1M tokens for specific models. Takes effect immediately for session estimates.",
+        "title": "Custom model pricing"
+      }
     }
   },
   "dashboardPopout": {
@@ -27277,7 +27285,8 @@
     "copy": "Copy",
     "delete": "Delete",
     "close": "Close",
-    "clear": "Clear"
+    "clear": "Clear",
+    "save": "Save"
   },
   "terminal": {
     "recentImages": {
@@ -28202,10 +28211,20 @@
     },
     "remoteUpdateBusy": "This server is already updating. Check again once it finishes.",
     "postUpdate": {
-      "title": "已更新至 v{{version}}",
-      "loading": "正在加载本次更新内容…",
-      "viewReleaseNotesShort": "发布说明",
-      "close": "开始使用"
+      "viewReleaseNotesShort": "发布说明"
+    },
+    "center": {
+      "viewChangelog": "Changelog"
+    },
+    "startupChangelog": {
+      "close": "Close",
+      "dismiss": "Close",
+      "policyAlways": "Every launch",
+      "policyLabel": "Show on launch",
+      "policyOff": "Never",
+      "policyOnUpdate": "After updates",
+      "remoteBadge": "Latest release",
+      "title": "Changelog"
     }
   },
   "jira": {
@@ -29757,8 +29776,6 @@
       },
       "active": "Active sessions",
       "activity": "Activity and comments",
-      "attention_one": "{{count}} awaiting approval",
-      "attention_other": "{{count}} awaiting approval",
       "backToBot": "Back to {{name}}",
       "close": "Close",
       "confirm": "Needs approval · {{task}}",
@@ -29775,24 +29792,16 @@
       "more_other": "Show {{count}} more",
       "noMatch": "No matching sessions",
       "overview": "Task overview",
-      "replying": "Replying",
       "returnToBot": "Back to {{name}} home chat",
       "search": "Search dispatched sessions",
       "searchHint": "Search sessions, projects, or workers",
       "moreActions": "More actions",
       "steerHint": "Send a message to steer this session",
-      "subsessionLabel": "Subsession",
-      "triggerAria": "Dispatched sessions ({{ratio}})",
-      "triggerLabel": "Dispatched sessions",
       "unifiedIdle": "Background tasks ({{count}})",
       "unifiedNeedsYou": "{{count}} awaiting approval",
       "unifiedRunning": "{{count}} tasks running",
       "viewSubsession": "View session",
-      "workers_one": "Workers {{count}}",
-      "workers_other": "Workers {{count}}",
-      "more": "Show {{count}} more",
-      "attention": "{{count}} awaiting approval",
-      "workers": "Workers {{count}}"
+      "more": "Show {{count}} more"
     },
     "needsYou": {
       "bannerLabel": "Needs you",
@@ -33121,7 +33130,6 @@
       }
     },
     "homeBanner": {
-      "status": "Bot status",
       "openPanel": "Open bot overview"
     },
     "handover": {

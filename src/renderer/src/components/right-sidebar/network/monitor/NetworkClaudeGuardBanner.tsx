@@ -66,12 +66,12 @@ export function NetworkClaudeGuardBanner({
     blockedCount > 0
       ? t(
           'components.rightSidebar.network.claudeBlockViewDetailsCount',
-          '查看拦截明细 ({{count}})',
+          'View blocked details ({{count}})',
           {
             count: blockedCount
           }
         )
-      : t('components.rightSidebar.network.claudeBlockViewDetails', '查看拦截明细')
+      : t('components.rightSidebar.network.claudeBlockViewDetails', 'View blocked details')
 
   return (
     <>
@@ -123,7 +123,7 @@ export function NetworkClaudeGuardBanner({
                     <span>
                       {t(
                         'components.rightSidebar.network.claudeBlockSwitchSystemProxy',
-                        '一键切换到系统代理'
+                        'Switch to system proxy'
                       )}
                     </span>
                   </button>
@@ -140,7 +140,7 @@ export function NetworkClaudeGuardBanner({
                     <span>
                       {t(
                         'components.rightSidebar.network.claudeBlockTrustNewEgress',
-                        '已固定节点 · 重置并恢复'
+                        'Node pinned · Reset and resume'
                       )}
                     </span>
                   </button>
@@ -168,7 +168,7 @@ export function NetworkClaudeGuardBanner({
                       className={cn('shrink-0', recheckingProxyGuard && 'animate-spin')}
                     />
                     <span>
-                      {t('components.rightSidebar.network.claudeBlockRecheck', '重新检测')}
+                      {t('components.rightSidebar.network.claudeBlockRecheck', 'Recheck')}
                     </span>
                   </button>
                 )}

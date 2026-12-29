@@ -100,7 +100,10 @@ function ManagedNetworkForm({ api }: { api: SettingsApi }): React.JSX.Element {
             () =>
               current &&
               setError(
-                t('settings.managedNetwork.claudeHealthCheckFailed', '联网体检失败，请重新体检。')
+                t(
+                  'settings.managedNetwork.claudeHealthCheckFailed',
+                  'Connection check failed. Please check again.'
+                )
               )
           )
           .finally(() => current && setCheckingHealth(false))

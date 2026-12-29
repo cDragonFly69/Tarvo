@@ -14,7 +14,7 @@ export function nativeChatTurnStatusLabel(
     case 'stopping':
       return t('components.native-chat.status.stopping', 'Stopping…')
     case 'working':
-      return t('components.native-chat.status.working', 'Working…')
+      return t('components.native-chat.status.working', 'Thinking…')
   }
 }
 

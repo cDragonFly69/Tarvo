@@ -44,27 +44,27 @@ export function ShieldVmSetupCallout({
     : action === 'download'
       ? t(
           'components.native-chat.composer.shield.guideVmMissingBody',
-          '这台电脑还没安装隔离环境。先下载 OrbStack，装好后点「重新检测」。'
+          "This computer doesn't have an isolation app yet. Download OrbStack, then check again."
         )
       : action === 'launch'
         ? t(
             'components.native-chat.composer.shield.guideVmStoppedBody',
-            '隔离环境已经安装，但还没打开。'
+            "The isolation app is installed, but it isn't open yet."
           )
         : action === 'retry'
           ? null
           : t(
               'components.native-chat.composer.shield.guideVmImageBody',
-              '隔离环境需要更新后，才能开启完全隔离。'
+              'The isolation environment needs an update before full isolation can run.'
             )
   const label =
     action === 'download'
-      ? t('components.native-chat.composer.shield.guideVmDownloadBtn', '一键下载 OrbStack')
+      ? t('components.native-chat.composer.shield.guideVmDownloadBtn', 'Download OrbStack')
       : action === 'launch'
-        ? t('components.native-chat.composer.shield.guideVmLaunchBtn', '一键启动并配置')
+        ? t('components.native-chat.composer.shield.guideVmLaunchBtn', 'Start and set up')
         : action === 'retry'
-          ? t('components.native-chat.composer.shield.guideVmRetryBtn', '重试配置')
-          : t('components.native-chat.composer.shield.guideVmConfigureBtn', '一键配置隔离环境')
+          ? t('components.native-chat.composer.shield.guideVmRetryBtn', 'Try setup again')
+          : t('components.native-chat.composer.shield.guideVmConfigureBtn', 'Set up isolation')
 
   const run = (): void => {
     if (action === 'download') {
@@ -133,7 +133,7 @@ export function ShieldVmSetupCallout({
             onClick={onRedetect}
             className="h-7 px-2.5 text-2xs"
           >
-            {t('components.native-chat.composer.shield.guideVmRedetectBtn', '重新检测')}
+            {t('components.native-chat.composer.shield.guideVmRedetectBtn', 'Check again')}
           </Button>
         )}
       </div>

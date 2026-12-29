@@ -12482,22 +12482,12 @@
         },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "Grok CLI サインインから週次クレジット使用量を表示します (セッションファイル ~/.grok/auth.json)。",
           "0d8e77bc40": "Grok CLI ドキュメント",
           "ad47a33f72": "読み込み中…",
-          "b2c3d4e5f6": "サインイン済み",
-          "e5f6a7b8c9": "Grok CLI にサインインしていません",
-          "f6a7b8c9d0": "ターミナルで grok login を実行してから、ここで「使用状況を更新」をクリックしてください。",
           "3325d996cb": "使用状況を更新",
           "a8f3e2c1b4": "週次クレジット",
-          "b7e2d9f0a3": "ターミナルの grok /usage 画面と同じ週次クレジット率です。",
-          "c6d1a8f4e2": "{{when}} にリセット",
           "e6dadc1e2b": "月間の使用状況",
-          "75e396bf42": "Grok の統合請求アカウントに含まれる月間使用量。",
-          "b36fa2c908": "サインイン済み。Tavro は、ディスクに保存された Grok CLI のセッションを読み取ります。",
-          "f08c41de73": "セッションの有効期限が切れました。Tavro を実行しているコンピュータで grok を実行し、起動するまで待ちます。サインインを求められた場合は完了してから、[使用状況を更新] をクリックしてください。チャットメッセージを送る必要はありません。",
-          "0bb18642b7": "使用量",
-          "a8f4139350": "Grok は、このアカウントの使用率を報告しませんでした。"
+          "f08c41de73": "セッションの有効期限が切れました。Tavro を実行しているコンピュータで grok を実行し、起動するまで待ちます。サインインを求められた場合は完了してから、[使用状況を更新] をクリックしてください。チャットメッセージを送る必要はありません。"
         },
         "AppearanceWindowSidebarSection": {
           "usagePercentageDisplayUsed": "使用済み",
@@ -21111,10 +21101,7 @@
         "folderUnavailable": "このコンピュータではフォルダー {{value0}} を開けません"
       },
       "contextUsage": {
-        "label": "コンテキスト {{used}} / {{window}} トークン、{{percent}}% 使用済み",
-        "title": "コンテキスト",
-        "estimated": "最後の応答から推定。",
-        "deferredNote": "必要時に読み込まれます。使用量には含まれません。"
+        "label": "コンテキスト {{used}} / {{window}} トークン、{{percent}}% 使用済み"
       },
       "dismissDeliveryNotice": "閉じる",
       "editDeliveryNotice": "編集",
@@ -21563,11 +21550,8 @@
       },
       "usage": {
         "description": "このチャットの Codex アカウントの使用量を表示",
-        "loading": "Codex の使用量を読み込み中…",
-        "failed": "Codex の使用量を読み込めませんでした。もう一度お試しください。",
         "codexVersion": "このバージョンの Codex は使用量を報告しません。Codex を更新してください。",
         "apiKeyAuth": "APIキーでは Codex の使用量を確認できません。使用量を表示するには、ChatGPT アカウントで Codex にサインインしてください。",
-        "title": "Codex の使用量",
         "account": "このチャットで使用するアカウント",
         "retry": "再試行",
         "resetFailed": "Codex の制限をリセットできませんでした。もう一度お試しください。",

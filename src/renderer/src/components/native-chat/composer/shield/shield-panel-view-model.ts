@@ -1,3 +1,4 @@
+import { translate } from '@/i18n/i18n'
 import { agentRuntimeId } from '../../../../../../shared/native-chat/agent-runtime'
 import type {
   ClaudeLeakHealthReport,
@@ -145,7 +146,10 @@ export function createFallbackShieldSnapshot(
     ? [
         {
           id: 'default-upstream',
-          label: 'Upstream Proxy',
+          label: translate(
+            'components.native-chat.composer.shield.upstreamProxy',
+            'Upstream proxy'
+          ),
           protocol: parsedProtocol,
           host: parsedHost,
           port: parsedPort
@@ -157,7 +161,7 @@ export function createFallbackShieldSnapshot(
     engine,
     account: {
       id: 'default',
-      label: 'Default Account',
+      label: translate('components.native-chat.composer.shield.defaultAccount', 'Default account'),
       boundNodeId: null,
       trustedExit: null
     },

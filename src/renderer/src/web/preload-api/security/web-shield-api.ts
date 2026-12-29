@@ -6,6 +6,7 @@ import {
   type ShieldSettings,
   type ShieldSnapshot
 } from '../../../../../shared/security/shield-types'
+import { translate } from '@/i18n/i18n'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
 export function createWebShieldApi(): ShieldApi {
@@ -50,12 +51,18 @@ export function createWebShieldApi(): ShieldApi {
     autoConfigureShieldProxy: async () => ({
       ok: false,
       snapshot: snapshot(),
-      message: 'Web 客户端不支持自动识别本机代理'
+      message: translate(
+        'components.native-chat.composer.shield.web.autoConfigureUnsupported',
+        "The web client can't detect a local proxy."
+      )
     }),
     launchShieldVmApp: async () => ({
       ok: false,
       vmRuntime: { ...vmRuntime },
-      message: '请使用 macOS 桌面端启动虚拟环境'
+      message: translate(
+        'components.native-chat.composer.shield.web.launchVmUnsupported',
+        'Use Tavro on macOS to start the virtual environment.'
+      )
     }),
     setupShieldVmIsolation: async () => ({
       runId: 'web-unsupported',
@@ -63,8 +70,14 @@ export function createWebShieldApi(): ShieldApi {
       step: 'failed',
       stepIndex: 1,
       totalSteps: 3,
-      message: '请使用 macOS 桌面端开启完全隔离',
-      error: '请使用 macOS 桌面端开启完全隔离',
+      message: translate(
+        'components.native-chat.composer.shield.web.isolationUnsupported',
+        'Use Tavro on macOS to turn on full isolation.'
+      ),
+      error: translate(
+        'components.native-chat.composer.shield.web.isolationUnsupported',
+        'Use Tavro on macOS to turn on full isolation.'
+      ),
       vmRuntime: { ...vmRuntime },
       updatedAt: Date.now()
     }),
@@ -100,7 +113,10 @@ export function createWebShieldApi(): ShieldApi {
     testShieldNode: async (nodeId) => ({
       ok: false,
       nodeId,
-      error: 'Web 客户端不支持本地代理探测'
+      error: translate(
+        'components.native-chat.composer.shield.web.probeUnsupported',
+        "The web client can't test local proxies."
+      )
     }),
     bindShieldAccount: async (binding) => {
       const exists = settings.bindings.some(
@@ -141,7 +157,10 @@ export function createWebShieldApi(): ShieldApi {
       ...snapshot(),
       vmMemoryReclaim: {
         state: 'idle',
-        message: '请使用 macOS 桌面端释放虚拟环境内存'
+        message: translate(
+          'components.native-chat.composer.shield.web.reclaimUnsupported',
+          'Use Tavro on macOS to release virtual environment memory.'
+        )
       }
     }),
     exportRedactedShieldReport: async () => ({

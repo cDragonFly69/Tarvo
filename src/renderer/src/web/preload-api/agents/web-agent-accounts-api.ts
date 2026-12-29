@@ -100,7 +100,10 @@ export function createGrokAccountsApi(): NonNullable<Partial<PreloadApi>['grokAc
       Promise.resolve({
         outcome: 'failed' as const,
         state: emptyAccounts,
-        error: 'Grok accounts are managed on the computer running Tavro.'
+        error: translate(
+          'settings.accounts.grokWebUnsupported',
+          'Grok accounts are managed on the computer running Tavro.'
+        )
       }),
     cancelLogin: () => Promise.resolve(false),
     getLoginState: () => Promise.resolve({ status: 'idle' as const }),

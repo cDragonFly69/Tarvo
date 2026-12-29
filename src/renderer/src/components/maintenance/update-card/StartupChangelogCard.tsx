@@ -37,15 +37,19 @@ import {
   useStartupChangelogCardOpen
 } from './startup-changelog-store'
 
-const POLICY_OPTIONS: readonly {
-  value: ChangelogDisplayPolicy
-  labelKey: string
-  label: string
-}[] = [
-  { value: 'on-update', labelKey: 'updates.startupChangelog.policyOnUpdate', label: '仅更新时' },
-  { value: 'always', labelKey: 'updates.startupChangelog.policyAlways', label: '每次显示' },
-  { value: 'off', labelKey: 'updates.startupChangelog.policyOff', label: '关闭自动' }
-]
+const POLICY_OPTIONS: readonly ChangelogDisplayPolicy[] = ['on-update', 'always', 'off']
+
+function changelogPolicyLabel(
+  policy: ChangelogDisplayPolicy,
+  t: ReturnType<typeof useTranslate>
+): string {
+  if (policy === 'on-update') {
+    return t('updates.startupChangelog.policyOnUpdate', 'After updates')
+  }
+  return policy === 'always'
+    ? t('updates.startupChangelog.policyAlways', 'Every launch')
+    : t('updates.startupChangelog.policyOff', 'Never')
+}
 
 const GROUP_TONES = {
   features: {
@@ -97,7 +101,7 @@ function ChangelogGroupHeading({
   if (group.kind === 'release') {
     return (
       <span className="rounded-full bg-muted px-2 py-0.5 text-3xs font-semibold text-muted-foreground">
-        {t('updates.startupChangelog.remoteBadge', '最新发布')}
+        {t('updates.startupChangelog.remoteBadge', 'Latest release')}
       </span>
     )
   }
@@ -223,7 +227,7 @@ export function StartupChangelogCard(): JSX.Element | null {
   return (
     <div
       role="region"
-      aria-label={t('updates.startupChangelog.title', '更新日志')}
+      aria-label={t('updates.startupChangelog.title', 'Changelog')}
       data-startup-changelog-card=""
       data-startup-changelog-policy-current={policy}
       className="fixed bottom-4 left-4 z-[60] flex w-[380px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-floating outline-none motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200 motion-safe:ease-out"
@@ -238,7 +242,7 @@ export function StartupChangelogCard(): JSX.Element | null {
             className="size-8 shrink-0 rounded-lg object-contain shadow-xs"
           />
           <h2 className="truncate text-sm font-semibold tracking-tight text-foreground">
-            {t('updates.startupChangelog.title', '更新日志')}
+            {t('updates.startupChangelog.title', 'Changelog')}
           </h2>
           <span className="shrink-0 rounded-full border border-border/70 bg-muted px-2 py-0.5 font-mono text-3xs font-medium leading-none text-muted-foreground">
             v{baseVersion}
@@ -257,7 +261,7 @@ export function StartupChangelogCard(): JSX.Element | null {
           variant="ghost"
           size="icon-xs"
           onClick={handleClose}
-          aria-label={t('updates.startupChangelog.close', '关闭')}
+          aria-label={t('updates.startupChangelog.close', 'Close')}
           data-startup-changelog-close=""
           className="-mr-1 shrink-0"
         >
@@ -329,19 +333,19 @@ export function StartupChangelogCard(): JSX.Element | null {
       <div className="flex items-center justify-between gap-2 border-t border-border/60 bg-muted/30 px-4 py-2.5">
         <div
           role="group"
-          aria-label={t('updates.startupChangelog.policyLabel', '启动时显示')}
+          aria-label={t('updates.startupChangelog.policyLabel', 'Show on launch')}
           data-startup-changelog-policy=""
           className="flex items-center gap-0.5 rounded-lg bg-muted/70 p-0.5"
         >
           {POLICY_OPTIONS.map((option) => {
-            const active = policy === option.value
+            const active = policy === option
             return (
               <button
-                key={option.value}
+                key={option}
                 type="button"
                 aria-pressed={active}
-                data-startup-changelog-policy-option={option.value}
-                onClick={() => handlePolicyChange(option.value)}
+                data-startup-changelog-policy-option={option}
+                onClick={() => handlePolicyChange(option)}
                 className={cn(
                   'cursor-pointer rounded-md px-2 py-1 text-2xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   active
@@ -349,7 +353,7 @@ export function StartupChangelogCard(): JSX.Element | null {
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
-                {t(option.labelKey, option.label)}
+                {changelogPolicyLabel(option, t)}
               </button>
             )
           })}
@@ -362,7 +366,7 @@ export function StartupChangelogCard(): JSX.Element | null {
           data-startup-changelog-dismiss=""
           className="shrink-0"
         >
-          {t('updates.startupChangelog.dismiss', '关闭')}
+          {t('updates.startupChangelog.dismiss', 'Close')}
         </Button>
       </div>
     </div>

@@ -384,7 +384,7 @@ export function AgentCliUpdateCenterBody(props: {
               className="inline-flex shrink-0 cursor-pointer items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               <ScrollText className="size-3" aria-hidden />
-              <span>{t('updates.center.viewChangelog', '更新日志')}</span>
+              <span>{t('updates.center.viewChangelog', 'Changelog')}</span>
             </button>
           ) : null}
           <button

@@ -297,7 +297,7 @@ describe('NetworkMonitorPanel Claude guard UI', () => {
       expect(dialog.textContent).toContain('api.anthropic.com:443')
       expect(dialog.textContent).toContain('claude.ai:443')
       expect(dialog.textContent).not.toMatch(
-        /Kill-Switch|Seatbelt|StallGuard|CONNECT|ECONNREFUSED/i
+        /Kill-Switch|Seatbelt|StallGuard|\bCONNECT\b|ECONNREFUSED/i
       )
 
       fireEvent.click(

@@ -13309,22 +13309,12 @@
         },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "Zeigt den wöchentlichen Credit-Verbrauch für das bei Grok CLI angemeldete Konto an (Sitzungsdatei ~/.grok/auth.json).",
           "0d8e77bc40": "Dokumentation zu Grok CLI",
           "ad47a33f72": "Wird geladen…",
-          "b2c3d4e5f6": "Angemeldet",
-          "e5f6a7b8c9": "Nicht bei Grok CLI angemeldet",
-          "f6a7b8c9d0": "In einem Terminal grok login ausführen und dann hier auf „Nutzung aktualisieren“ klicken.",
           "3325d996cb": "Nutzung aktualisieren",
           "a8f3e2c1b4": "Wöchentliche Credits",
-          "b7e2d9f0a3": "Derselbe wöchentliche Credit-Verbrauch in % wie in der Ansicht grok /usage im Terminal.",
-          "c6d1a8f4e2": "Wird {{when}} zurückgesetzt",
           "e6dadc1e2b": "Monatliche Nutzung",
-          "75e396bf42": "Enthaltene monatliche Nutzung für Grok-Konten mit einheitlicher Abrechnung.",
-          "b36fa2c908": "Angemeldet. Tavro liest die auf dem Datenträger gespeicherte Sitzung von Grok CLI.",
-          "f08c41de73": "Sitzung abgelaufen – grok auf dem Computer ausführen, auf dem Tavro läuft, und auf den Start warten. Bei Aufforderung die Anmeldung abschließen und dann auf „Nutzung aktualisieren“ klicken. Eine Chat-Nachricht ist nicht erforderlich.",
-          "0bb18642b7": "Nutzung",
-          "a8f4139350": "Grok hat für dieses Konto keinen Nutzungsprozentsatz gemeldet."
+          "f08c41de73": "Sitzung abgelaufen – grok auf dem Computer ausführen, auf dem Tavro läuft, und auf den Start warten. Bei Aufforderung die Anmeldung abschließen und dann auf „Nutzung aktualisieren“ klicken. Eine Chat-Nachricht ist nicht erforderlich."
         },
         "AppearanceWindowSidebarSection": {
           "usagePercentageDisplayUsed": "Verbraucht",
@@ -22111,10 +22101,7 @@
         "folderUnavailable": "Dieser Computer kann den Ordner {{value0}} nicht öffnen"
       },
       "contextUsage": {
-        "label": "Kontext: {{used}} von {{window}} Token, {{percent}} % genutzt",
-        "title": "Kontext",
-        "estimated": "Anhand der letzten Antwort geschätzt.",
-        "deferredNote": "Bei Bedarf geladen. Nicht in der Nutzung enthalten."
+        "label": "Kontext: {{used}} von {{window}} Token, {{percent}} % genutzt"
       },
       "contextMenu": {
         "copyTavroSessionId": "Tavro-Sitzungs-ID kopieren",
@@ -22499,11 +22486,8 @@
       },
       "usage": {
         "description": "Nutzung für das Codex-Konto dieses Chats anzeigen",
-        "loading": "Codex-Nutzung wird geladen…",
-        "failed": "Die Codex-Nutzung konnte nicht geladen werden. Erneut versuchen.",
         "codexVersion": "Diese Codex-Version meldet keine Nutzung. Codex aktualisieren.",
         "apiKeyAuth": "Die Codex-Nutzung ist mit einem API-Schlüssel nicht verfügbar. Zum Anzeigen der Nutzung bei Codex mit einem ChatGPT-Konto anmelden.",
-        "title": "Codex-Nutzung",
         "account": "Von diesem Chat verwendetes Konto",
         "retry": "Erneut versuchen",
         "resetFailed": "Die Codex-Limits konnten nicht zurückgesetzt werden. Erneut versuchen.",

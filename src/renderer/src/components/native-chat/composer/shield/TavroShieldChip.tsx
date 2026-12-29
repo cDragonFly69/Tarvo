@@ -130,7 +130,7 @@ function TavroShieldChipInner({
         sideOffset={8}
         collisionPadding={8}
         role="dialog"
-        aria-label={t('components.native-chat.composer.shield.guideTitle', '网络与隔离')}
+        aria-label={t('components.native-chat.composer.shield.guideTitle', 'Network & isolation')}
         className="w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-popover p-0 text-popover-foreground shadow-floating"
         onOpenAutoFocus={(event) => event.preventDefault()}
         onPointerDownOutside={(event) => {

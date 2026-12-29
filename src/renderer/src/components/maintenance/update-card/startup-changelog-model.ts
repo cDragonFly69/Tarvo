@@ -92,7 +92,7 @@ export function buildStartupChangelogBatches(input: {
       version: versionLabel,
       title: input.remoteRelease?.title?.trim() || `Tavro v${versionLabel}`,
       summary: '',
-      groups: [{ kind: 'release', title: '最新发布', entries: remoteEntries }],
+      groups: [{ kind: 'release', title: '', entries: remoteEntries }],
       source: 'remote',
       releaseNotesUrl: input.remoteRelease?.releaseNotesUrl?.trim() || undefined
     })

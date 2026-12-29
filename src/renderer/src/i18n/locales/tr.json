@@ -13578,22 +13578,12 @@
         },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "Grok CLI oturumunuzdan (oturum dosyası ~/.grok/auth.json) haftalık kredi kullanımını gösterir.",
           "0d8e77bc40": "Grok CLI belgeleri",
           "ad47a33f72": "Yükleniyor…",
-          "b2c3d4e5f6": "Oturum açıldı",
-          "e5f6a7b8c9": "Grok CLI'de oturum açılmadı",
-          "f6a7b8c9d0": "Bir terminalde grok login komutunu çalıştırın, ardından buradan Kullanımı yenile'ye tıklayın.",
           "3325d996cb": "Kullanımı yenile",
           "a8f3e2c1b4": "Haftalık krediler",
-          "b7e2d9f0a3": "Terminaldeki grok /usage ekranıyla aynı haftalık kredi yüzdesi.",
-          "c6d1a8f4e2": "Sıfırlanma: {{when}}",
           "e6dadc1e2b": "Aylık kullanım",
-          "75e396bf42": "Grok birleşik faturalandırma hesapları için dahil aylık kullanım.",
-          "b36fa2c908": "Oturum açıldı. Tavro, diskte saklanan Grok CLI oturumunu okur.",
-          "f08c41de73": "Oturum süresi doldu; Tavro'yı çalıştıran bilgisayarda grok komutunu çalıştırın ve başlamasını bekleyin. İstenirse girişi tamamlayın, ardından Kullanımı yenile'ye tıklayın. Sohbet mesajı gerekmez.",
-          "0bb18642b7": "Kullanım",
-          "a8f4139350": "Grok bu hesap için kullanım yüzdesi bildirmedi."
+          "f08c41de73": "Oturum süresi doldu; Tavro'yı çalıştıran bilgisayarda grok komutunu çalıştırın ve başlamasını bekleyin. İstenirse girişi tamamlayın, ardından Kullanımı yenile'ye tıklayın. Sohbet mesajı gerekmez."
         },
         "AppearanceWindowSidebarSection": {
           "usagePercentageDisplayUsed": "Kullanılan",
@@ -22379,10 +22369,7 @@
         "folderUnavailable": "Bu bilgisayar {{value0}} klasörünü açamıyor"
       },
       "contextUsage": {
-        "label": "Bağlam: {{used}} / {{window}} token kullanıldı (%{{percent}})",
-        "title": "Bağlam",
-        "estimated": "Son yanıta göre tahmin edilmiştir.",
-        "deferredNote": "İhtiyaç olduğunda yüklenir. Kullanılan toplama dahil değildir."
+        "label": "Bağlam: {{used}} / {{window}} token kullanıldı (%{{percent}})"
       },
       "contextMenu": {
         "copyTavroSessionId": "Tavro Oturum Kimliğini Kopyala",
@@ -22836,11 +22823,8 @@
       },
       "usage": {
         "description": "Bu sohbette kullanılan Codex hesabının kullanım bilgilerini göster",
-        "loading": "Codex kullanım bilgileri yükleniyor…",
-        "failed": "Codex kullanım bilgileri yüklenemedi. Yeniden deneyin.",
         "codexVersion": "Bu Codex sürümü kullanım bilgilerini bildirmiyor. Codex’i güncelleyin.",
         "apiKeyAuth": "API anahtarıyla Codex kullanım bilgileri görüntülenemez. Kullanım bilgilerini görmek için Codex’te bir ChatGPT hesabıyla oturum açın.",
-        "title": "Codex kullanımı",
         "account": "Bu sohbetin kullandığı hesap",
         "retry": "Yeniden dene",
         "resetFailed": "Codex kullanım sınırları sıfırlanamadı. Yeniden deneyin.",

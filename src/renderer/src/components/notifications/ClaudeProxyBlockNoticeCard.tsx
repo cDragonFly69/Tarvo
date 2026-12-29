@@ -215,12 +215,12 @@ export function ClaudeProxyBlockNoticeCard({
     blockedCount > 0
       ? t(
           'components.rightSidebar.network.claudeBlockViewDetailsCount',
-          '查看拦截明细 ({{count}})',
+          'View blocked details ({{count}})',
           {
             count: blockedCount
           }
         )
-      : t('components.rightSidebar.network.claudeBlockViewDetails', '查看拦截明细')
+      : t('components.rightSidebar.network.claudeBlockViewDetails', 'View blocked details')
 
   return (
     <>
@@ -242,7 +242,7 @@ export function ClaudeProxyBlockNoticeCard({
                 <CardTitle id="claude-proxy-block-notice-heading" className="text-sm">
                   {t(
                     'components.rightSidebar.network.claudeBlockCardTitle',
-                    '已自动拦住 Claude 请求'
+                    'Claude requests paused'
                   )}
                 </CardTitle>
               </div>
@@ -252,8 +252,8 @@ export function ClaudeProxyBlockNoticeCard({
                 size="icon-sm"
                 onClick={dismiss}
                 data-claude-proxy-block-close=""
-                aria-label={t('components.rightSidebar.network.claudeBlockDetailsClose', '关闭')}
-                title={t('components.rightSidebar.network.claudeBlockDetailsClose', '关闭')}
+                aria-label={t('components.rightSidebar.network.claudeBlockDetailsClose', 'Close')}
+                title={t('components.rightSidebar.network.claudeBlockDetailsClose', 'Close')}
                 className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
               >
                 <X className="size-3.5" aria-hidden />
@@ -266,7 +266,10 @@ export function ClaudeProxyBlockNoticeCard({
             </CardDescription>
             {guardState.proxyEndpoint && (
               <p className="truncate font-mono text-[11px] text-muted-foreground">
-                {t('components.rightSidebar.network.claudeBlockCurrentProxyPrefix', '当前代理：')}
+                {t(
+                  'components.rightSidebar.network.claudeBlockCurrentProxyPrefix',
+                  'Current proxy: '
+                )}
                 {guardState.proxyEndpoint}
               </p>
             )}
@@ -283,7 +286,7 @@ export function ClaudeProxyBlockNoticeCard({
                   <ArrowRightLeft className="size-3" aria-hidden />
                   {t(
                     'components.rightSidebar.network.claudeBlockSwitchSystemProxy',
-                    '一键切换到系统代理'
+                    'Switch to system proxy'
                   )}
                 </Button>
               )}
@@ -299,7 +302,7 @@ export function ClaudeProxyBlockNoticeCard({
                   <CheckCircle2 className="size-3" aria-hidden />
                   {t(
                     'components.rightSidebar.network.claudeBlockTrustNewEgress',
-                    '已固定节点 · 重置并恢复'
+                    'Node pinned · Reset and resume'
                   )}
                 </Button>
               )}
@@ -322,7 +325,7 @@ export function ClaudeProxyBlockNoticeCard({
                 data-claude-proxy-block-recheck=""
               >
                 <RefreshCw className={cn('size-3', rechecking && 'animate-spin')} aria-hidden />
-                {t('components.rightSidebar.network.claudeBlockRecheck', '重新检测')}
+                {t('components.rightSidebar.network.claudeBlockRecheck', 'Recheck')}
               </Button>
               <Button
                 type="button"
@@ -332,7 +335,10 @@ export function ClaudeProxyBlockNoticeCard({
                 data-claude-proxy-block-settings=""
               >
                 <Settings2 className="size-3" aria-hidden />
-                {t('components.rightSidebar.network.claudeBlockNetworkSettings', '网络设置')}
+                {t(
+                  'components.rightSidebar.network.claudeBlockNetworkSettings',
+                  'Network settings'
+                )}
               </Button>
             </div>
           </CardContent>

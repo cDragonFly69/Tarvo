@@ -83,22 +83,22 @@ export function RequestInspectorPanel({
       <button
         type="button"
         className="absolute inset-0 bg-black/20"
-        aria-label={t('components.native-chat.contextUsage.inspector.close', '关闭')}
+        aria-label={t('components.native-chat.contextUsage.inspector.close', 'Close')}
         onClick={onClose}
       />
       <aside
         role="dialog"
-        aria-label={t('components.native-chat.contextUsage.inspector.requestsTitle', '请求')}
+        aria-label={t('components.native-chat.contextUsage.inspector.requestsTitle', 'Requests')}
         className="relative flex h-full w-[420px] max-w-[92vw] flex-col border-l border-border bg-background text-xs shadow-xl"
       >
         <header className="flex items-center justify-between border-b border-border px-3 py-2">
           <h2 className="text-sm font-medium">
-            {t('components.native-chat.contextUsage.inspector.requestsTitle', '请求')}
+            {t('components.native-chat.contextUsage.inspector.requestsTitle', 'Requests')}
           </h2>
           <button
             type="button"
             className="flex size-7 items-center justify-center rounded-md text-base hover:bg-accent"
-            aria-label={t('components.native-chat.contextUsage.inspector.close', '关闭')}
+            aria-label={t('components.native-chat.contextUsage.inspector.close', 'Close')}
             onClick={onClose}
           >
             ×
@@ -107,7 +107,7 @@ export function RequestInspectorPanel({
         <p className="px-3 pt-3 text-2xs text-muted-foreground">
           {t(
             'components.native-chat.contextUsage.inspector.sourceLine',
-            '{{count}} 次请求 · 读自 {{provider}} 的会话记录',
+            '{{count}} requests · Read from {{provider}} session log',
             {
               count:
                 totals.requestCount ??
@@ -118,35 +118,38 @@ export function RequestInspectorPanel({
         </p>
         <div className="mx-3 mt-2 grid grid-cols-5 gap-1 rounded-lg border border-border px-2 py-2 text-center">
           <Metric
-            label={t('components.native-chat.contextUsage.inspector.requestsShort', '请求')}
+            label={t('components.native-chat.contextUsage.inspector.requestsShort', 'Requests')}
             value={String(totals.requestCount ?? 0)}
           />
           <Metric
-            label={t('components.native-chat.contextUsage.inspector.input', '输入')}
+            label={t('components.native-chat.contextUsage.inspector.input', 'Input')}
             value={formatInspectorTokens(totals.inputTokens, locale)}
           />
           <Metric
-            label={t('components.native-chat.contextUsage.inspector.cacheHit', '缓存命中')}
+            label={t('components.native-chat.contextUsage.inspector.cacheHit', 'Cache hit')}
             value={`${totals.cacheHitPercent}%`}
           />
           <Metric
-            label={t('components.native-chat.contextUsage.inspector.output', '输出')}
+            label={t('components.native-chat.contextUsage.inspector.output', 'Output')}
             value={formatInspectorTokens(totals.outputTokens, locale)}
           />
           <Metric
-            label={t('components.native-chat.contextUsage.inspector.reasoning', '推理')}
+            label={t('components.native-chat.contextUsage.inspector.reasoning', 'Reasoning')}
             value={formatInspectorTokens(totals.reasoningTokens, locale)}
           />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3 scrollbar-sleek">
           <p className="mb-2 text-2xs text-muted-foreground">
-            {t('components.native-chat.contextUsage.inspector.sessionStarts', '会话从这里开始')}
+            {t(
+              'components.native-chat.contextUsage.inspector.sessionStarts',
+              'Session starts here'
+            )}
           </p>
           {report.turns.length === 0 ? (
             <p className="py-4 text-center text-2xs text-muted-foreground">
               {t(
                 'components.native-chat.contextUsage.inspector.emptyRequests',
-                '当前会话暂无可追踪的请求记录。'
+                'No recorded requests for this session yet.'
               )}
             </p>
           ) : null}
@@ -163,7 +166,7 @@ export function RequestInspectorPanel({
                   <span className="min-w-0 truncate font-medium">
                     {t(
                       'components.native-chat.contextUsage.inspector.turnTitle',
-                      '第 {{index}} 轮 你: {{preview}}',
+                      'Turn {{index}} You: {{preview}}',
                       {
                         index: String(turn.turnIndex),
                         preview: turn.userPreview || '…'
@@ -173,7 +176,7 @@ export function RequestInspectorPanel({
                   <span className="shrink-0 text-2xs text-muted-foreground">
                     {t(
                       'components.native-chat.contextUsage.inspector.turnMeta',
-                      '{{count}} 次请求 · {{duration}}',
+                      '{{count}} requests · {{duration}}',
                       {
                         count: turn.requestCount,
                         duration: formatInspectorDuration(turn.durationMs, locale)
@@ -186,19 +189,22 @@ export function RequestInspectorPanel({
                   <div>
                     <div className="grid grid-cols-[1.85fr_0.65fr_0.6fr_0.55fr_0.65fr] gap-1 px-1 py-1 text-2xs text-muted-foreground">
                       <span>
-                        {t('components.native-chat.contextUsage.inspector.requestsShort', '请求')}
+                        {t(
+                          'components.native-chat.contextUsage.inspector.requestsShort',
+                          'Requests'
+                        )}
                       </span>
                       <span>
-                        {t('components.native-chat.contextUsage.inspector.input', '输入')}
+                        {t('components.native-chat.contextUsage.inspector.input', 'Input')}
                       </span>
                       <span>
-                        {t('components.native-chat.contextUsage.inspector.output', '输出')}
+                        {t('components.native-chat.contextUsage.inspector.output', 'Output')}
                       </span>
                       <span>
-                        {t('components.native-chat.contextUsage.inspector.cache', '缓存')}
+                        {t('components.native-chat.contextUsage.inspector.cache', 'Cache')}
                       </span>
                       <span>
-                        {t('components.native-chat.contextUsage.inspector.duration', '用时')}
+                        {t('components.native-chat.contextUsage.inspector.duration', 'Time')}
                       </span>
                     </div>
                     {turn.requests.map((request) => (
@@ -276,10 +282,10 @@ function RequestRow({
             <div key={`${request.id}-${index}-${tool.name}`}>{tool.name}</div>
           ))}
           <div className="tabular-nums">
-            {t('components.native-chat.contextUsage.inspector.cacheRead', '缓存读取')}{' '}
+            {t('components.native-chat.contextUsage.inspector.cacheRead', 'Cache read')}{' '}
             {formatInspectorTokens(request.detail.cacheReadTokens, locale)}
             {' · '}
-            {t('components.native-chat.contextUsage.inspector.cacheWrite', '缓存写入')}{' '}
+            {t('components.native-chat.contextUsage.inspector.cacheWrite', 'Cache write')}{' '}
             {formatInspectorTokens(request.detail.cacheWriteTokens, locale)}
           </div>
         </div>

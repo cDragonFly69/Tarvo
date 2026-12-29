@@ -12608,22 +12608,12 @@
         },
         "GrokAccountsSection": {
           "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "Grok CLI 로그인에서 주간 크레딧 사용량을 표시합니다(세션 파일 ~/.grok/auth.json).",
           "0d8e77bc40": "Grok CLI 문서",
           "ad47a33f72": "로드 중…",
-          "b2c3d4e5f6": "로그인됨",
-          "e5f6a7b8c9": "Grok CLI에 로그인되어 있지 않음",
-          "f6a7b8c9d0": "터미널에서 grok login을 실행한 다음 여기에서 사용량 새로 고침을 클릭하세요.",
           "3325d996cb": "사용량 새로 고침",
           "a8f3e2c1b4": "주간 크레딧",
-          "b7e2d9f0a3": "터미널의 grok /usage 화면과 같은 주간 크레딧 비율입니다.",
-          "c6d1a8f4e2": "{{when}}에 재설정",
           "e6dadc1e2b": "월간 사용량",
-          "75e396bf42": "Grok 통합 결제 계정에 포함된 월간 사용량입니다.",
-          "b36fa2c908": "로그인되었습니다. Tavro가 디스크에 저장된 Grok CLI 세션을 읽어옵니다.",
-          "f08c41de73": "세션이 만료되었습니다. Tavro가 실행 중인 컴퓨터에서 grok을 실행하고 시작될 때까지 기다리세요. 로그인 요청이 나오면 완료한 뒤 사용량 새로 고침을 클릭하세요. 채팅 메시지는 보내지 않아도 됩니다.",
-          "0bb18642b7": "사용량",
-          "a8f4139350": "Grok은 이 계정에 대한 사용 비율을 보고하지 않았습니다."
+          "f08c41de73": "세션이 만료되었습니다. Tavro가 실행 중인 컴퓨터에서 grok을 실행하고 시작될 때까지 기다리세요. 로그인 요청이 나오면 완료한 뒤 사용량 새로 고침을 클릭하세요. 채팅 메시지는 보내지 않아도 됩니다."
         },
         "AppearanceWindowSidebarSection": {
           "usagePercentageDisplayUsed": "사용",
@@ -21392,10 +21382,7 @@
         "folderUnavailable": "이 컴퓨터에서 {{value0}} 폴더를 열 수 없습니다"
       },
       "contextUsage": {
-        "label": "컨텍스트 {{used}}/{{window}} 토큰, {{percent}}% 사용",
-        "title": "컨텍스트",
-        "estimated": "마지막 응답 기준 추정치입니다.",
-        "deferredNote": "필요할 때 불러옵니다. 사용량에 포함되지 않습니다."
+        "label": "컨텍스트 {{used}}/{{window}} 토큰, {{percent}}% 사용"
       },
       "dismissDeliveryNotice": "닫기",
       "editDeliveryNotice": "편집",
@@ -21883,11 +21870,8 @@
       },
       "usage": {
         "description": "이 채팅의 Codex 계정 사용량 표시",
-        "loading": "Codex 사용량을 불러오는 중…",
-        "failed": "Codex 사용량을 불러오지 못했습니다. 다시 시도하세요.",
         "codexVersion": "이 Codex 버전은 사용량을 보고하지 않습니다. Codex를 업데이트하세요.",
         "apiKeyAuth": "API 키로는 Codex 사용량을 볼 수 없습니다. 사용량을 보려면 ChatGPT 계정으로 Codex에 로그인하세요.",
-        "title": "Codex 사용량",
         "account": "이 채팅이 사용하는 계정",
         "retry": "다시 시도",
         "resetFailed": "Codex 한도를 초기화하지 못했습니다. 다시 시도하세요.",

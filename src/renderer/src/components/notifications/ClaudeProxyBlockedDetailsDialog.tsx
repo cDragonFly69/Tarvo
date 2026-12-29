@@ -65,10 +65,10 @@ export function ClaudeProxyBlockedDetailsDialog({
   )
   const reasonLabel = isBlocked
     ? getPlainBlockReasonLabel(t, guardState?.reason)
-    : t('components.rightSidebar.network.claudeBlockStatusRecovered', '代理已恢复正常')
+    : t('components.rightSidebar.network.claudeBlockStatusRecovered', 'Proxy recovered')
   const proxyLabel =
     guardState?.proxyEndpoint ||
-    t('components.rightSidebar.network.claudeBlockProxyNone', '未检测到代理地址')
+    t('components.rightSidebar.network.claudeBlockProxyNone', 'No proxy detected')
   const canClear = Boolean(onClear) && (items.length > 0 || totalCount > 0)
 
   return (
@@ -91,7 +91,7 @@ export function ClaudeProxyBlockedDetailsDialog({
               <DialogTitle className="text-sm font-semibold text-foreground">
                 {t(
                   'components.rightSidebar.network.claudeBlockDetailsTitle',
-                  '已拦截的 Claude 请求'
+                  'Blocked Claude requests'
                 )}
               </DialogTitle>
             </div>
@@ -100,7 +100,7 @@ export function ClaudeProxyBlockedDetailsDialog({
                 ? getPlainBlockBannerText(t, guardState?.reason, guardState)
                 : t(
                     'components.rightSidebar.network.claudeBlockDetailsSubtitleRecovered',
-                    '代理已恢复正常，下方展示本次断流保护期间拦截到的历史记录。'
+                    'The proxy is back online. Below are the recent requests caught during the pause.'
                   )}
             </DialogDescription>
           </DialogHeader>
@@ -110,8 +110,8 @@ export function ClaudeProxyBlockedDetailsDialog({
             size="icon-sm"
             onClick={() => onOpenChange(false)}
             data-claude-blocked-details-close=""
-            aria-label={t('components.rightSidebar.network.claudeBlockDetailsClose', '关闭')}
-            title={t('components.rightSidebar.network.claudeBlockDetailsClose', '关闭')}
+            aria-label={t('components.rightSidebar.network.claudeBlockDetailsClose', 'Close')}
+            title={t('components.rightSidebar.network.claudeBlockDetailsClose', 'Close')}
             className="size-7 shrink-0 rounded-md border border-border/70 bg-background/60 text-foreground/80 hover:bg-accent hover:text-foreground"
           >
             <X className="size-4" aria-hidden />
@@ -126,7 +126,7 @@ export function ClaudeProxyBlockedDetailsDialog({
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <div className="min-w-0">
                 <div className="text-[11px] text-muted-foreground">
-                  {t('components.rightSidebar.network.claudeBlockSummaryReason', '拦截原因')}
+                  {t('components.rightSidebar.network.claudeBlockSummaryReason', 'Reason')}
                 </div>
                 <div
                   className={cn(
@@ -142,7 +142,7 @@ export function ClaudeProxyBlockedDetailsDialog({
               </div>
               <div className="min-w-0">
                 <div className="text-[11px] text-muted-foreground">
-                  {t('components.rightSidebar.network.claudeBlockSummaryProxy', '当前检测代理')}
+                  {t('components.rightSidebar.network.claudeBlockSummaryProxy', 'Detected proxy')}
                 </div>
                 <div
                   className="mt-0.5 truncate font-mono text-[11px] text-foreground"
@@ -153,7 +153,7 @@ export function ClaudeProxyBlockedDetailsDialog({
               </div>
               <div className="min-w-0">
                 <div className="text-[11px] text-muted-foreground">
-                  {t('components.rightSidebar.network.claudeBlockSummaryCount', '已拦截总条数')}
+                  {t('components.rightSidebar.network.claudeBlockSummaryCount', 'Total blocked')}
                 </div>
                 <div
                   className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-foreground"
@@ -182,7 +182,7 @@ export function ClaudeProxyBlockedDetailsDialog({
                     <ArrowRightLeft className="size-3" aria-hidden />
                     {t(
                       'components.rightSidebar.network.claudeBlockSwitchSystemProxy',
-                      '一键切换到系统代理'
+                      'Switch to system proxy'
                     )}
                   </Button>
                 )}
@@ -203,7 +203,7 @@ export function ClaudeProxyBlockedDetailsDialog({
                     <CheckCircle2 className="size-3" aria-hidden />
                     {t(
                       'components.rightSidebar.network.claudeBlockTrustNewEgress',
-                      '已固定节点 · 重置并恢复'
+                      'Node pinned · Reset and resume'
                     )}
                   </Button>
                 )}
@@ -217,7 +217,7 @@ export function ClaudeProxyBlockedDetailsDialog({
                     data-claude-blocked-details-recheck=""
                   >
                     <RefreshCw className={cn('size-3', rechecking && 'animate-spin')} aria-hidden />
-                    {t('components.rightSidebar.network.claudeBlockRecheck', '重新检测')}
+                    {t('components.rightSidebar.network.claudeBlockRecheck', 'Recheck')}
                   </Button>
                 )}
                 {onClear && (
@@ -230,7 +230,7 @@ export function ClaudeProxyBlockedDetailsDialog({
                     data-claude-blocked-details-clear=""
                   >
                     <Trash2 className="size-3" aria-hidden />
-                    {t('components.rightSidebar.network.claudeBlockClearLog', '清空记录')}
+                    {t('components.rightSidebar.network.claudeBlockClearLog', 'Clear log')}
                   </Button>
                 )}
               </div>
@@ -252,7 +252,7 @@ export function ClaudeProxyBlockedDetailsDialog({
                 <p className="max-w-[360px] text-xs leading-5 text-muted-foreground">
                   {t(
                     'components.rightSidebar.network.claudeBlockEmptyHint',
-                    '已开启断流保护，目前还没有被拦下的具体请求；代理恢复前新发起的 Claude 请求都会自动拦在这里。'
+                    'Disconnect protection is active, and no specific Claude requests have been blocked yet. Any new Claude requests will be caught here until the proxy recovers.'
                   )}
                 </p>
               </div>

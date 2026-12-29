@@ -65,19 +65,19 @@ export function showShieldEnvironmentSwitchToast(input: {
   const { prevTier, nextTier, environmentSwitch } = input
   const hostMessage = translate(
     'components.native-chat.composer.shield.switchToHostToast',
-    '已切回本机运行，当前会话将在下条消息生效'
+    'Switched back to this computer. Active chats will use it on the next message.'
   )
   const hostDeferredMessage = translate(
     'components.native-chat.composer.shield.switchToHostDeferredToast',
-    '已切回本机运行，进行中的对话结束后将自动切回，其余会话将在下条消息生效'
+    'Switched back to this computer. Running chats will switch after they finish; others on the next message.'
   )
   const containerMessage = translate(
     'components.native-chat.composer.shield.switchToContainerToast',
-    '已开启完全隔离，当前会话将在下条消息生效'
+    'Full isolation is on. Active chats will switch on the next message.'
   )
   const containerDeferredMessage = translate(
     'components.native-chat.composer.shield.switchToContainerDeferredToast',
-    '已开启完全隔离，进行中的对话结束后将自动切换，其余会话将在下条消息生效'
+    'Full isolation is on. Running chats will switch after they finish; others on the next message.'
   )
   if (environmentSwitch) {
     if (environmentSwitch.target === 'host') {

@@ -852,5 +852,117 @@
     "dynamic": false,
     "count": 1,
     "reason": "Stable provider, plan, or mascot brand name; retain the product spelling in all languages."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/skill-stats/SkillStatsDailyChart.tsx",
+    "kind": "object-property:label",
+    "text": "Claude",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Agent product name; keep the product spelling in every language."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/skill-stats/SkillStatsDailyChart.tsx",
+    "kind": "object-property:label",
+    "text": "Codex",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Agent product name; keep the product spelling in every language."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/skill-stats/SkillStatsDailyChart.tsx",
+    "kind": "object-property:label",
+    "text": "Antigravity",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Agent product name; keep the product spelling in every language."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/skill-stats/SkillStatsDailyChart.tsx",
+    "kind": "object-property:label",
+    "text": "DeepSeek",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Agent product name; keep the product spelling in every language."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/skill-stats/SkillStatsDailyChart.tsx",
+    "kind": "object-property:label",
+    "text": "OpenCode",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Agent product name; keep the product spelling in every language."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/skill-stats/SkillStatsDailyChart.tsx",
+    "kind": "object-property:label",
+    "text": "Other",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Never rendered: the chart shows skillStats.engineOther for this engine."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/composer/shield/TavroShieldNodeManager.tsx",
+    "kind": "jsx-text",
+    "text": "SOCKS5",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Proxy protocol name; not translated."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/composer/shield/TavroShieldNodeManager.tsx",
+    "kind": "jsx-text",
+    "text": "HTTP",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Proxy protocol name; not translated."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/composer/shield/TavroShieldNodeManager.tsx",
+    "kind": "jsx-text",
+    "text": "HTTPS",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Proxy protocol name; not translated."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/composer/shield/TavroShieldNodeManager.tsx",
+    "kind": "jsx-text",
+    "text": "ms",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Unit symbol for milliseconds."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/composer/shield/TavroShieldPopoverHeader.tsx",
+    "kind": "jsx-text",
+    "text": "Tavro Shield",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Tavro feature name; keep the product spelling in every language."
+  },
+  {
+    "filePath": "src/renderer/src/components/native-chat/usage/SessionUsageCapsulePopover.tsx",
+    "kind": "jsx-text",
+    "text": "tok/s",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Unit symbol for tokens per second."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/t3-code/usage-modal-options.ts",
+    "kind": "object-property:label",
+    "text": "Skills",
+    "dynamic": false,
+    "count": 1,
+    "reason": "These are source-message identifiers. Every T3UsageModal consumer renders them through useUsageMessages (gt)."
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotProviderBrandIcon.tsx",
+    "kind": "object-property:label",
+    "text": "DeepSeek",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Agent product name; keep the product spelling in every language."
   }
 ]

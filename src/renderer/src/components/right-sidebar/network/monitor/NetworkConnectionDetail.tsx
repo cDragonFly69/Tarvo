@@ -1,6 +1,7 @@
 import { Check, Copy } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { NetworkRecentConnection } from '../../../../../../shared/security/network-monitor-types'
+import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
   formatConnectionClock,
@@ -34,6 +35,7 @@ export function NetworkConnectionDetail({
 }: {
   connection: NetworkRecentConnection
 }): React.JSX.Element {
+  const t = useTranslate()
   const [copied, setCopied] = useState(false)
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -63,24 +65,41 @@ export function NetworkConnectionDetail({
 
   const bytes = connection.bytesTotal ?? 0
   const rows: DetailRow[] = [
-    { label: '归属智能体', value: NETWORK_AGENT_LABELS[connection.agent] },
     {
-      label: '路由方式',
+      label: t('components.rightSidebar.network.connectionAgent', 'Agent'),
+      value: NETWORK_AGENT_LABELS[connection.agent]
+    },
+    {
+      label: t('components.rightSidebar.network.connectionRoute', 'Route'),
       value: NETWORK_ROUTE_LABELS[connection.routeType],
       tone: ROUTE_TONE[connection.routeType]
     },
-    { label: '出口地区', value: formatRegionWithCode(connection.countryCode) },
-    { label: '请求次数', value: `×${connection.count}` },
     {
-      label: '流量',
-      value: bytes > 0 ? formatTrafficBytes(bytes) : '还没有采到流量'
+      label: t('components.rightSidebar.network.connectionRegion', 'Exit region'),
+      value: formatRegionWithCode(connection.countryCode)
     },
     {
-      label: '最近连接',
+      label: t('components.rightSidebar.network.connectionRequests', 'Requests'),
+      value: `×${connection.count}`
+    },
+    {
+      label: t('components.rightSidebar.network.connectionTraffic', 'Traffic'),
+      value:
+        bytes > 0
+          ? formatTrafficBytes(bytes)
+          : t('components.rightSidebar.network.connectionNoTraffic', 'No traffic recorded yet')
+    },
+    {
+      label: t('components.rightSidebar.network.connectionLastSeen', 'Last seen'),
       value: `${formatConnectionMoment(connection.lastSeenAt)} · ${formatConnectionClock(connection.lastSeenAt)}`
     },
     ...(connection.subdomains && connection.subdomains.length > 1
-      ? [{ label: '包含子域名', value: connection.subdomains.join('、') }]
+      ? [
+          {
+            label: t('components.rightSidebar.network.connectionSubdomains', 'Subdomains'),
+            value: connection.subdomains.join('、')
+          }
+        ]
       : [])
   ]
 
@@ -99,7 +118,11 @@ export function NetworkConnectionDetail({
             event.stopPropagation()
             handleCopy()
           }}
-          aria-label={copied ? '已复制域名' : '复制域名'}
+          aria-label={
+            copied
+              ? t('components.rightSidebar.network.domainCopied', 'Domain copied')
+              : t('components.rightSidebar.network.copyDomain', 'Copy domain')
+          }
           data-network-copy-domain=""
           className={cn(
             'flex h-5 shrink-0 items-center gap-1 rounded px-1.5 text-3xs font-medium transition-colors',
@@ -108,7 +131,9 @@ export function NetworkConnectionDetail({
           )}
         >
           {copied ? <Check size={11} aria-hidden /> : <Copy size={11} aria-hidden />}
-          {copied ? '已复制' : '复制域名'}
+          {copied
+            ? t('components.rightSidebar.network.copied', 'Copied')
+            : t('components.rightSidebar.network.copyDomain', 'Copy domain')}
         </button>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-2xs">

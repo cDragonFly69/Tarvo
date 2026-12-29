@@ -67,7 +67,7 @@ afterEach(() => {
 })
 
 describe('ClaudeProxyBlockNoticeCard', () => {
-  it('renders plain-language Chinese copy without internal engineering jargon', async () => {
+  it('renders plain-language copy without internal engineering jargon', async () => {
     const api: ClaudeProxyBlockNoticeApi = {
       getClaudeProxyGuardState: vi.fn().mockResolvedValue(BLOCKED_STATE),
       onClaudeProxyGuardChange: vi.fn().mockReturnValue(() => {})
@@ -75,9 +75,9 @@ describe('ClaudeProxyBlockNoticeCard', () => {
     render(<ClaudeProxyBlockNoticeCard api={api} />)
 
     const card = await screen.findByRole('alert')
-    expect(card.textContent).toContain('已自动拦住 Claude 请求')
+    expect(card.textContent).toContain('Claude requests paused')
     expect(card.textContent).toContain(
-      '代理已断开或无流量，已自动拦住 Claude 请求以保护您的网络与隐私；恢复代理后即可继续。'
+      'Claude requests are paused locally to protect your network and privacy'
     )
     expect(card.textContent).not.toMatch(/Kill-Switch|Seatbelt|Fail-Closed|出口漂移硬拦截|Wave/i)
   })
@@ -108,7 +108,7 @@ describe('ClaudeProxyBlockNoticeCard', () => {
 
     // 1. Dismiss via top-right × button.
     await screen.findByRole('alert')
-    fireEvent.click(screen.getByLabelText('关闭'))
+    fireEvent.click(screen.getByLabelText('Close'))
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
 
     // 2. New incident re-appears -> dismiss via Esc.
@@ -162,7 +162,9 @@ describe('ClaudeProxyBlockNoticeCard', () => {
     })
     expect(dialog.textContent).toContain('api.anthropic.com:443')
     expect(dialog.textContent).toContain('claude.ai:443')
-    expect(dialog.textContent).not.toMatch(/Kill-Switch|Seatbelt|StallGuard|CONNECT|ECONNREFUSED/i)
+    expect(dialog.textContent).not.toMatch(
+      /Kill-Switch|Seatbelt|StallGuard|\bCONNECT\b|ECONNREFUSED/i
+    )
 
     // Clear log transitions to friendly empty state
     fireEvent.click(

@@ -409,17 +409,17 @@ describe('NetworkMonitorPanel', () => {
     )
     const detailA = rowA.closest('li')!.querySelector('[data-network-connection-detail]')!
     expect(detailA.textContent).toContain('api.anthropic.com')
-    expect(detailA.textContent).toContain('归属智能体')
+    expect(detailA.textContent).toContain('Agent')
     expect(detailA.textContent).toContain('Claude')
     expect(detailA.textContent).toContain('经代理转发（安全）')
-    expect(detailA.textContent).toContain('出口地区')
+    expect(detailA.textContent).toContain('Exit region')
     expect(detailA.textContent).toContain('美国 (US)')
-    expect(detailA.textContent).toContain('请求次数')
+    expect(detailA.textContent).toContain('Requests')
     expect(detailA.textContent).toContain('×41')
     expect(detailA.textContent).toContain('185 KB')
-    expect(detailA.textContent).toContain('最近连接')
+    expect(detailA.textContent).toContain('Last seen')
     expect(
-      within(detailA.parentElement as HTMLElement).getByRole('button', { name: '复制域名' })
+      within(detailA.parentElement as HTMLElement).getByRole('button', { name: 'Copy domain' })
     ).toBeTruthy()
 
     fireEvent.click(rowA)
@@ -434,7 +434,7 @@ describe('NetworkMonitorPanel', () => {
     const detailB = rowB.closest('li')!.querySelector('[data-network-connection-detail]')!
     expect(detailB.textContent).toContain('西班牙 (ES)')
     expect(detailB.textContent).toContain('Antigravity')
-    expect(detailB.textContent).toContain('还没有采到流量')
+    expect(detailB.textContent).toContain('No traffic recorded yet')
 
     fireEvent.click(rowA)
     expect(rowA.getAttribute('aria-expanded')).toBe('true')
@@ -478,16 +478,16 @@ describe('NetworkMonitorPanel', () => {
       expect(detail.textContent).toContain('2 KB')
       expect(detail.textContent).toContain('美国 (US)')
       const copyButton = within(detail.parentElement as HTMLElement).getByRole('button', {
-        name: '复制域名'
+        name: 'Copy domain'
       })
       fireEvent.click(copyButton)
       await vi.waitFor(() => expect(writeClipboardText).toHaveBeenCalledWith(longDomain))
       await vi.waitFor(() =>
         expect(
-          within(detail.parentElement as HTMLElement).getByRole('button', { name: '已复制域名' })
+          within(detail.parentElement as HTMLElement).getByRole('button', { name: 'Domain copied' })
         ).toBeTruthy()
       )
-      expect(within(detail.parentElement as HTMLElement).getByText('已复制')).toBeTruthy()
+      expect(within(detail.parentElement as HTMLElement).getByText('Copied')).toBeTruthy()
     } finally {
       delete (window as { api?: unknown }).api
     }

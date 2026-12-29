@@ -1,13 +1,15 @@
 // @vitest-environment happy-dom
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   ShieldVmRuntimeStatus,
   ShieldVmSetupProgress
 } from '../../../../../../shared/security/shield-types'
 import { TavroShieldChip } from './TavroShieldChip'
 import type { ShieldSnapshot, TavroShieldApi } from './shield-panel-types'
+
+const NOW = Date.UTC(2026, 11, 29, 12)
 
 vi.mock('@/i18n/use-translate', () => ({
   useTranslate: () => (_key: string, fallback?: string) => fallback ?? _key
@@ -43,7 +45,7 @@ function snapshot(
     trustedExit: null,
     driftDetected: false,
     proxyConnected: true,
-    lastProbedAt: Date.now(),
+    lastProbedAt: NOW,
     checks: [],
     nodes: [],
     vmRuntime: vm
@@ -93,7 +95,12 @@ async function openGuide(): Promise<void> {
   await screen.findByTestId('tavro-shield-guide')
 }
 
+beforeEach(() => {
+  vi.useFakeTimers({ now: NOW, toFake: ['Date'] })
+})
+
 afterEach(() => {
+  vi.useRealTimers()
   cleanup()
   delete (window as unknown as { api?: unknown }).api
 })
@@ -103,7 +110,7 @@ describe('TavroShieldPopover full isolation setup', () => {
     install(snapshot('container', runtime()))
     await openGuide()
     expect(screen.getByTestId('shield-guide-vm-setup-btn').textContent).toContain(
-      '一键配置隔离环境'
+      'Set up isolation'
     )
   })
 
@@ -160,7 +167,7 @@ describe('TavroShieldPopover full isolation setup', () => {
     const error = await screen.findByTestId('shield-guide-vm-error')
     expect(error.textContent).not.toMatch(/ECONNREFUSED|invoking remote method/i)
     const retry = screen.getByTestId('shield-guide-vm-setup-btn')
-    expect(retry.textContent).toContain('重试配置')
+    expect(retry.textContent).toContain('Try setup again')
     expect(retry.hasAttribute('disabled')).toBe(false)
     fireEvent.click(retry)
     await waitFor(() => expect(screen.queryByTestId('shield-guide-vm-setup-btn')).toBeNull())

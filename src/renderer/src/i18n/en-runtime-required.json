@@ -67,11 +67,6 @@
     }
   },
   "auto": {
-    "App": {
-      "appBundleUpdated": "Restart to update",
-      "appBundleUpdatedDismiss": "Dismiss",
-      "appBundleUpdatedTooltip": "A new version is ready. Click to restart."
-    },
     "components": {
       "GitHubItemDialog": {
         "filesViewed_one": "{{viewed}} / {{count}} file viewed",
@@ -685,18 +680,6 @@
           "4d03dec2d0": "Read app interface trees and perform requested actions.",
           "6b5a2cd3a5": "Accessibility"
         },
-        "GrokAccountsSection": {
-          "0bb18642b7": "Usage",
-          "75e396bf42": "Included monthly usage for Grok unified-billing accounts.",
-          "a8f4139350": "Grok reported no usage percentage for this account.",
-          "b2c3d4e5f6": "Signed in",
-          "b36fa2c908": "Signed in. Tavro reads the Grok CLI session stored on disk.",
-          "b7e2d9f0a3": "Same weekly credit % as the grok /usage screen in the terminal.",
-          "c6d1a8f4e2": "Resets {{when}}",
-          "e5f6a7b8c9": "Not signed in to Grok CLI",
-          "f6a7b8c9d0": "In a terminal, run grok login, then click Refresh usage here.",
-          "f6e5d4c3b2": "Shows weekly credit usage from your Grok CLI sign-in (session file ~/.grok/auth.json)."
-        },
         "McpConfigSection": {
           "detectedServers_one": "{{detected}} detected · {{count}} server",
           "detectedServers_other": "{{detected}} detected · {{count}} servers"
@@ -1143,24 +1126,6 @@
         "UsageOverviewPane": {
           "sessionCount_one": "{{formatted}} session",
           "sessionCount_other": "{{formatted}} sessions"
-        },
-        "modelPricing": {
-          "back": "Back to session usage",
-          "cachedRate": "Cached ($/1M)",
-          "editModel": "Edit {{model}}",
-          "empty": "No custom overrides yet. Built-in reference rates are active.",
-          "inputRate": "Input ($/1M)",
-          "invalidModel": "Enter a valid model name.",
-          "invalidRates": "Rates must be non-negative numbers ($ / 1M tokens).",
-          "modelLabel": "Model ID",
-          "modelPlaceholder": "e.g. deepseek-chat or claude-sonnet-4-5",
-          "outputRate": "Output ($/1M)",
-          "removeModel": "Remove {{model}}",
-          "resetAll": "Reset defaults",
-          "save": "Save rate",
-          "sessionModels": "In session:",
-          "subtitle": "Override USD per 1M tokens for specific models. Takes effect immediately for session estimates.",
-          "title": "Custom model pricing"
         },
         "usage": {
           "overview": {
@@ -1684,8 +1649,6 @@
       "needYou_other": "{{count}} need you"
     },
     "dispatches": {
-      "attention_one": "{{count}} awaiting approval",
-      "attention_other": "{{count}} awaiting approval",
       "closed": {
         "descCompleted": "The result was reported to the bot. It was closed automatically to free resources.",
         "descFailed": "The error details were synced to the bot and the item card on the right.",
@@ -1695,10 +1658,7 @@
         "titleStopped": "Subsession stopped and closed"
       },
       "more_one": "Show {{count}} more",
-      "more_other": "Show {{count}} more",
-      "subsessionLabel": "Subsession",
-      "workers_one": "Workers {{count}}",
-      "workers_other": "Workers {{count}}"
+      "more_other": "Show {{count}} more"
     },
     "failures": {
       "attachmentExpired": "{{names}}: this attachment expired. Attach it again.",
@@ -2449,9 +2409,6 @@
       "manyOtherSites_other": "Read and change your data on {{hosts}} and {{count}} other sites"
     }
   },
-  "chatTranslation": {
-    "cancel": "Cancel"
-  },
   "codeHost": {
     "bitbucketConnect": {
       "accessTokenRequired": "Enter an access token.",
@@ -2526,9 +2483,6 @@
       "remoteRefMissing": "Remote ref {{ref}} does not exist after fetch.",
       "repoNotFound": "Repo not found"
     }
-  },
-  "common": {
-    "close": "Close"
   },
   "components": {
     "RepositoryBrowserProfileSection": {
@@ -2800,47 +2754,9 @@
         "fileCount_other": "{{count}} files",
         "placeholder": "Ask anything, @ to mention files, / for commands",
         "shield": {
-          "autoStopVmHint": "When no other containers are running, the virtual environment pauses 2 minutes after full isolation is turned off.",
-          "autoStopVmTitle": "Release memory after closing isolation",
-          "guideContainerDesc": "Runs in a separate environment; host files are hidden.",
-          "guideContainerTitle": "Full isolation",
-          "guideExitPending": "Checking exit…",
-          "guideHostBot": "The agent steward stays on this computer so it can coordinate work. Project workspaces stay fully isolated.",
-          "guideModeGroup": "Choose how chats run",
-          "guideOffDesc": "Run directly on this computer with default permissions.",
-          "guideOffTitle": "Turn off protection",
-          "guideOpenNetwork": "View live traffic & connections",
-          "guideRecommended": "Recommended",
-          "guideStandardDesc": "Doesn't block chats; shows where each connection goes.",
-          "guideStandardTitle": "Transparent watch",
-          "guideStatusBlocked": "Sending paused · action needed",
-          "guideStatusIsolated": "Full isolation is on",
-          "guideStatusOff": "Protection off",
-          "guideStatusStandard": "Watching traffic",
-          "guideTitle": "Network & isolation",
-          "guideTurnOffBtn": "Turn off",
-          "guideVmConfigureBtn": "Set up isolation",
-          "guideVmDownloadBtn": "Download OrbStack",
-          "guideVmImageBody": "The isolation environment needs an update before full isolation can run.",
-          "guideVmLaunchBtn": "Start and set up",
-          "guideVmMissingBody": "This computer doesn't have an isolation app yet. Download OrbStack, then check again.",
-          "guideVmRedetectBtn": "Check again",
-          "guideVmRetryBtn": "Try setup again",
-          "guideVmSetupHint": "Isolation isn't ready yet. Use the button below to set it up.",
-          "guideVmStoppedBody": "The isolation app is installed, but it isn't open yet.",
-          "nodeHost": "Host (e.g. 127.0.0.1)",
           "reclaimActiveSessions": "Isolation sessions are still running, so the virtual environment stays on.",
-          "reclaimKept": "Other containers are still running, so the virtual environment stays on.",
-          "reclaimNow": "Release memory now",
           "reclaimProbeUnavailable": "Could not confirm whether other containers are running, so the virtual environment stays on.",
-          "reclaimReclaimed": "The virtual environment is paused and memory is released.",
-          "reclaimScheduled": "The virtual environment will pause in 2 minutes and release memory.",
-          "reclaimUnsupported": "This virtual environment cannot be paused safely, so it stays on to avoid affecting other software on this computer.",
-          "reclaimingMemory": "Releasing memory…",
-          "switchToContainerDeferredToast": "Full isolation is on. Running chats will switch after they finish; others on the next message.",
-          "switchToContainerToast": "Full isolation is on. Active chats will switch on the next message.",
-          "switchToHostDeferredToast": "Switched back to this computer. Running chats will switch after they finish; others on the next message.",
-          "switchToHostToast": "Switched back to this computer. Active chats will use it on the next message."
+          "reclaimUnsupported": "This virtual environment cannot be paused safely, so it stays on to avoid affecting other software on this computer."
         }
       },
       "composerErrors": {
@@ -2857,35 +2773,6 @@
         "earlierMessages": "{{count}} earlier messages in the thread",
         "earlierMessages_one": "{{count}} earlier message in the thread",
         "earlierMessages_other": "{{count}} earlier messages in the thread"
-      },
-      "contextUsage": {
-        "deferredNote": "Loaded on demand. Not counted in the used total.",
-        "estimated": "Estimated from the last response.",
-        "inspector": {
-          "cache": "Cache",
-          "cacheHit": "Cache hit",
-          "cacheRead": "Cache read",
-          "cacheWrite": "Cache write",
-          "close": "Close",
-          "duration": "Time",
-          "emptyRequests": "No recorded requests for this session yet.",
-          "input": "Input",
-          "lastRequest": "Last request",
-          "output": "Output",
-          "perRequest": "Per request",
-          "reasoning": "Reasoning",
-          "requestsShort": "Requests",
-          "requestsTitle": "Requests",
-          "session": "This session",
-          "sessionStarts": "Session starts here",
-          "sourceLine": "{{count}} requests · Read from {{provider}} session log",
-          "title": "Context",
-          "turnMeta": "{{count}} requests · {{duration}}",
-          "turnTitle": "Turn {{index}} You: {{preview}}"
-        },
-        "percentUsed": "{{percent}}% used ({{remaining}}% left)",
-        "title": "Context window:",
-        "tokenSummary": "{{used}} tokens used, {{window}} total"
       },
       "failureWords": {
         "accountSwitchInProgress": "{{agent}}'s setup is changing on this host. Try again after it finishes.",
@@ -3173,10 +3060,8 @@
         "queueAfterStop": "Queue a message to run after the stop",
         "responding": "Responding…",
         "sendAfterStop": "Send a message to run after the stop",
-        "timelineWorking": "Thinking",
         "toggleDetails": "Toggle turn details",
         "workedFor": "Worked for {{value0}}",
-        "working": "Thinking…",
         "workingFor": "Thinking for {{value0}}"
       },
       "subagents": {
@@ -3282,11 +3167,6 @@
       "turnDiff": {
         "changedFiles_one": "{{count}} changed file",
         "changedFiles_other": "{{count}} changed files"
-      },
-      "usage": {
-        "failed": "Codex usage couldn’t be loaded. Try again.",
-        "loading": "Loading Codex usage…",
-        "title": "Codex usage"
       },
       "workerDock": {
         "clearAllLabel_one": "Clear failed worker",
@@ -3394,16 +3274,6 @@
       "needsYou_other": "{{count}} need you",
       "workers_one": "{{count}} worker",
       "workers_other": "{{count}} workers"
-    },
-    "rightSidebar": {
-      "network": {
-        "detailGrade": "Grade",
-        "detailOrg": "Provider",
-        "detailProxyClient": "Proxy client",
-        "detailRegion": "Region",
-        "noAgentActivity": "No agent has used the network yet. They show up here after a conversation starts.",
-        "notOnline": "Not online yet"
-      }
     },
     "settings": {
       "workspaceCleanup": {
@@ -3598,9 +3468,6 @@
       "suspendExitedWithoutCode": "Suspend exited with code unknown."
     }
   },
-  "gitPipeline": {
-    "trigger": "Branch {{branch}}"
-  },
   "jira": {
     "workspace": {
       "linkedCount_one": "{{count}} workspace linked to {{key}}",
@@ -3625,12 +3492,6 @@
     "toggleFullScreen": "Toggle Full Screen",
     "unhide": "Show All",
     "zoom": "Zoom"
-  },
-  "modelRoute": {
-    "failureInvalidApiAddress": "Invalid API address; use HTTPS or a local/LAN HTTP endpoint",
-    "failureInvalidConfig": "This provider’s configuration is invalid or unreadable",
-    "failureMissingApiKey": "Missing a usable API key in this provider’s configuration",
-    "failureUnsupportedApi": "This provider’s API protocol is not supported yet"
   },
   "muyu": {
     "environmentCheck": {
@@ -3923,9 +3784,6 @@
         "general": "General",
         "system": "Account & System"
       }
-    },
-    "managedNetwork": {
-      "panelTitle": "Network"
     },
     "mcp": {
       "serverCount_one": "{{count}} server",
@@ -4261,6 +4119,19 @@
       "turns_other": "{{count}} turns"
     }
   },
+  "statusBar": {
+    "clock": {
+      "zones": {
+        "americaLosAngeles": "Los Angeles",
+        "americaNewYork": "New York",
+        "asiaShanghai": "Beijing / Shanghai",
+        "asiaSingapore": "Singapore",
+        "asiaTokyo": "Tokyo",
+        "europeLondon": "London",
+        "utc": "UTC"
+      }
+    }
+  },
   "t3Usage": {
     "source": {
       "30d": "30 days",
@@ -4419,11 +4290,6 @@
       "unknownReleaseChannel": "Unknown release channel \"{{channel}}\".",
       "unsignedDevChannel": "{{channel}} builds are unsigned, and this signed build only installs updates signed by Tavro's publisher. Download the installer from the release page and run it once — updates work normally from there, including back to Stable.",
       "updateServerUnreachable": "Couldn't reach the update server. Try again in a few minutes."
-    },
-    "postUpdate": {
-      "close": "开始使用",
-      "loading": "正在加载本次更新内容…",
-      "title": "已更新至 v{{version}}"
     }
   },
   "workspace": {

@@ -40,22 +40,25 @@ export function ShieldVmMemoryReclaimControls({
   const state = reclaim?.state ?? 'idle'
   const title = t(
     'components.native-chat.composer.shield.autoStopVmTitle',
-    '关闭隔离后自动释放内存'
+    'Release memory after closing isolation'
   )
   const status =
     state === 'scheduled'
       ? t(
           'components.native-chat.composer.shield.reclaimScheduled',
-          '将在 2 分钟后暂停虚拟环境并释放内存'
+          'The virtual environment will pause in 2 minutes and release memory.'
         )
       : state === 'reclaiming'
-        ? t('components.native-chat.composer.shield.reclaimingMemory', '正在释放内存…')
+        ? t('components.native-chat.composer.shield.reclaimingMemory', 'Releasing memory…')
         : state === 'reclaimed'
-          ? t('components.native-chat.composer.shield.reclaimReclaimed', '已暂停虚拟环境释放内存')
+          ? t(
+              'components.native-chat.composer.shield.reclaimReclaimed',
+              'The virtual environment is paused and memory is released.'
+            )
           : state === 'kept-other-containers'
             ? t(
                 'components.native-chat.composer.shield.reclaimKept',
-                '检测到还有其他容器在运行，已保留虚拟环境'
+                'Other containers are still running, so the virtual environment stays on.'
               )
             : state === 'idle' && reclaim?.reason
               ? t(...IDLE_REASON_COPY[reclaim.reason])
@@ -69,7 +72,7 @@ export function ShieldVmMemoryReclaimControls({
           <span className="block text-3xs leading-snug text-muted-foreground">
             {t(
               'components.native-chat.composer.shield.autoStopVmHint',
-              '无其他容器运行时，关闭完全隔离 2 分钟后自动暂停虚拟环境'
+              'When no other containers are running, the virtual environment pauses 2 minutes after full isolation is turned off.'
             )}
           </span>
         </span>
@@ -101,8 +104,8 @@ export function ShieldVmMemoryReclaimControls({
           className="text-2xs font-medium text-primary disabled:opacity-60"
         >
           {state === 'reclaiming'
-            ? t('components.native-chat.composer.shield.reclaimingMemory', '正在释放内存…')
-            : t('components.native-chat.composer.shield.reclaimNow', '立即释放内存')}
+            ? t('components.native-chat.composer.shield.reclaimingMemory', 'Releasing memory…')
+            : t('components.native-chat.composer.shield.reclaimNow', 'Release memory now')}
         </button>
       )}
     </div>

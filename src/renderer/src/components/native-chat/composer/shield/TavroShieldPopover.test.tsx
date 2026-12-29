@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   ShieldApi as SharedShieldApi,
   ShieldVmSetupProgress
@@ -12,6 +12,8 @@ import { useTavroShieldPanel } from './use-tavro-shield-panel'
 import { useAppStore } from '@/store/index'
 import type { ShieldSnapshot, TavroShieldApi } from './shield-panel-types'
 import { buildRedactedDiagnosticReport, SHIELD_STALE_THRESHOLD_MS } from './shield-panel-view-model'
+
+const NOW = Date.UTC(2026, 11, 29, 12)
 
 vi.mock('@/i18n/use-translate', () => ({
   useTranslate: () => (_k: string, d?: string, opts?: Record<string, unknown>) => {
@@ -62,7 +64,7 @@ function createMockSnapshot(overrides: Partial<ShieldSnapshot> = {}): ShieldSnap
     },
     driftDetected: false,
     proxyConnected: true,
-    lastProbedAt: Date.now(),
+    lastProbedAt: NOW,
     checks: [
       { id: 'seatbelt', status: 'ok' },
       { id: 'killSwitch', status: 'ok' },
@@ -142,7 +144,7 @@ function installMockShieldApi(initial: ShieldSnapshot): TavroShieldApi {
     probeShieldHealth: vi.fn(async () => {
       state = {
         ...state,
-        lastProbedAt: Date.now()
+        lastProbedAt: NOW
       }
       return state
     }),
@@ -152,7 +154,10 @@ function installMockShieldApi(initial: ShieldSnapshot): TavroShieldApi {
   return api
 }
 
+beforeEach(() => void vi.useFakeTimers({ now: NOW, toFake: ['Date'] }))
+
 afterEach(() => {
+  vi.useRealTimers()
   cleanup()
   delete (window as unknown as { api?: unknown }).api
   resetRightSidebar()
@@ -197,7 +202,7 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
 
     const chip = await screen.findByTestId('tavro-shield-chip')
     expect(chip.dataset.shieldEngine).toBe(expectedEngine)
-    expect(chip.dataset.shieldTone).toBe('protected')
+    await waitFor(() => expect(chip.dataset.shieldTone).toBe('protected'))
   })
 
   it('does not render shield chip for non-target engines', () => {
@@ -206,7 +211,7 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
   })
 
   it('shows exit health, dims stale (>30m) probes, and handles exit drift re-trust', async () => {
-    const staleTimestamp = Date.now() - SHIELD_STALE_THRESHOLD_MS - 60_000
+    const staleTimestamp = NOW - SHIELD_STALE_THRESHOLD_MS - 60_000
     const api = installMockShieldApi(
       createMockSnapshot({
         lastProbedAt: staleTimestamp,
@@ -387,7 +392,7 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
           state: 'running' as const,
           installHint: ''
         },
-        probedAt: Date.now(),
+        probedAt: NOW,
         staleAfterMs: 30 * 60 * 1000,
         dnsLeak: false,
         ipv6Leak: false,
@@ -435,7 +440,7 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
         })),
         probeShieldHealth,
         exportRedactedShieldReport: vi.fn(async () => ({
-          generatedAt: new Date().toISOString(),
+          generatedAt: new Date(NOW).toISOString(),
           markdown: '# ok',
           summary: {
             enabled: true,
@@ -706,7 +711,7 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
             totalSteps: 3 as const,
             appName: 'OrbStack' as const,
             message: '正在等待虚拟环境就绪…',
-            updatedAt: Date.now()
+            updatedAt: NOW
           }
         : null
     )
@@ -726,7 +731,7 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
       appName: 'OrbStack',
       message: '等待 OrbStack 启动超时，请确认软件已正常运行后点击重试。',
       error: '等待 OrbStack 启动超时，请确认软件已正常运行后点击重试。',
-      updatedAt: Date.now()
+      updatedAt: NOW
     })
 
     await screen.findByTestId('shield-vm-setup-error')
@@ -773,8 +778,9 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
 
     const callsBeforeUnmount = probeVm.mock.calls.length
     unmount()
+    vi.useFakeTimers()
     fireEvent(window, new Event('focus'))
-    await new Promise((r) => setTimeout(r, 300))
+    await vi.advanceTimersByTimeAsync(300)
     expect(probeVm.mock.calls.length).toBe(callsBeforeUnmount)
   })
   it('closes the shield guide from the × button, outside click, Escape, and chip toggle with no leftover overlay', async () => {
@@ -791,8 +797,8 @@ describe('TavroShieldChip & TavroShieldPopover', () => {
 
     fireEvent.click(chip)
     const closeBtn = await screen.findByTestId('shield-guide-close-btn')
-    expect(closeBtn.getAttribute('aria-label')).toBe('关闭')
-    expect(closeBtn.getAttribute('title')).toBe('关闭')
+    expect(closeBtn.getAttribute('aria-label')).toBe('Close')
+    expect(closeBtn.getAttribute('title')).toBe('Close')
     fireEvent.click(closeBtn)
     await waitFor(() => expect(screen.queryByTestId('tavro-shield-guide')).toBeNull())
 

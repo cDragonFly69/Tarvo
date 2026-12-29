@@ -17,7 +17,7 @@ export function WorkerMentionStatusBadge({
   const t = useTranslate()
   const label =
     status === 'working'
-      ? t('components.native-chat.status.timelineWorking', 'Working')
+      ? t('components.native-chat.status.timelineWorking', 'Thinking')
       : status === 'idle'
         ? t('components.native-chat.workerDock.idle', 'Idle')
         : t('bots.items.group.closed', 'Closed')

@@ -73,13 +73,13 @@ export function getSuggestedSystemProxyNotice(
   if (current) {
     return t(
       'components.rightSidebar.network.claudeProxySuggestedSwitchNotice',
-      '当前配置的 {{current}} 已关闭，检测到系统代理 {{suggested}} 正常可用。',
+      'Configured proxy {{current}} is closed, while system proxy {{suggested}} is running and reachable.',
       { current, suggested }
     )
   }
   return t(
     'components.rightSidebar.network.claudeProxySuggestedOnlyNotice',
-    '当前代理不可用，检测到系统代理 {{suggested}} 正常可用，可一键切换。',
+    'Current proxy is unavailable, while system proxy {{suggested}} is running and reachable.',
     { suggested }
   )
 }
@@ -108,11 +108,11 @@ export function getPlainBlockBannerText(
       detail.currentIpStableSince == null
         ? t(
             'components.rightSidebar.network.claudeWaitingVerification',
-            'Waiting for exit and DNS verification.'
+            'Claude paused pending exit and DNS verification.'
           )
         : t(
             'components.rightSidebar.network.claudeWaitingStability',
-            'Stable for {{minutes}} min. Claude resumes after {{total}} stable minutes ({{remaining}} min left).',
+            'Waiting for a stable exit. Stable for {{minutes}} min. Claude resumes after {{total}} stable minutes ({{remaining}} min left).',
             {
               minutes: Math.floor(elapsed / 60_000),
               total: Math.ceil(detail.requiredStableMs / 60_000),
@@ -127,13 +127,13 @@ export function getPlainBlockBannerText(
     if (prev && curr) {
       return t(
         'components.rightSidebar.network.claudeProxyCountryJumpNotice',
-        '出口地区从{{prev}}跳变为{{curr}}，已暂停 Claude 请求防触发风控。',
+        'Exit region changed from {{prev}} to {{curr}}. Claude requests are paused to avoid risk checks.',
         { prev, curr }
       )
     }
     return t(
       'components.rightSidebar.network.claudeProxyCountryJumpFallbackNotice',
-      '出口地区发生变化，已暂停 Claude 请求防触发风控；确认信任新出口后即可继续。'
+      'Exit region changed. Claude requests are paused to avoid risk checks; trust the new exit to continue.'
     )
   }
   if (reason === 'ip-change') {
@@ -142,19 +142,19 @@ export function getPlainBlockBannerText(
     if (prevIp && currIp) {
       return t(
         'components.rightSidebar.network.claudeProxyIpChangeNotice',
-        '出口 IP 已从 {{prev}} 变更为 {{curr}}，已暂停 Claude 请求，确认后即可继续。',
+        'Exit IP changed from {{prev}} to {{curr}}. Claude requests are paused until you confirm.',
         { prev: prevIp, curr: currIp }
       )
     }
     return t(
       'components.rightSidebar.network.claudeProxyIpChangeFallbackNotice',
-      '当前出口 IP 已变更，已暂停 Claude 请求，确认信任新出口后即可继续。'
+      'Current exit IP changed. Claude requests are paused until you trust the new exit.'
     )
   }
   if (reason === 'dns-mismatch') {
     return t(
       'components.rightSidebar.network.claudeProxyDnsMismatchNotice',
-      '检测到 DNS 地区与代理出口地区不一致，已暂停 Claude 请求以防位置泄露。'
+      'DNS region does not match the proxy exit region. Claude requests are paused to prevent location leaks.'
     )
   }
   if (reason === 'restricted-region') {
@@ -162,13 +162,13 @@ export function getPlainBlockBannerText(
     if (curr) {
       return t(
         'components.rightSidebar.network.claudeProxyRestrictedRegionNotice',
-        '当前出口位于受限地区（{{region}}），已暂停 Claude 请求以保护账号安全，请切换节点后重试。',
+        'Current exit is in a restricted region ({{region}}). Claude requests are paused; switch to a supported region and retry.',
         { region: curr }
       )
     }
     return t(
       'components.rightSidebar.network.claudeProxyRestrictedRegionFallbackNotice',
-      '当前出口位于受限地区，已暂停 Claude 请求以保护账号安全，请切换节点后重试。'
+      'Current exit is in a restricted region. Claude requests are paused; switch to a supported region and retry.'
     )
   }
   if (reason === 'datacenter-ip') {
@@ -180,18 +180,18 @@ export function getPlainBlockBannerText(
   if (reason === 'system-suspending') {
     return t(
       'components.rightSidebar.network.claudeProxySuspendingNotice',
-      '电脑休眠中，已暂停 Claude 请求；唤醒并确认代理正常后会自动恢复。'
+      'Computer is going to sleep. Claude requests are paused and will resume after wake once the proxy responds.'
     )
   }
   if (reason === 'proxy-missing') {
     return t(
       'components.rightSidebar.network.claudeProxyMissingNotice',
-      '当前未检测到可用代理，已自动拦住 Claude 请求以保护您的网络与隐私；开启代理后即可继续。'
+      'No available proxy detected. Claude requests are paused locally to protect your network and privacy; enable your proxy to continue.'
     )
   }
   return t(
     'components.rightSidebar.network.claudeProxyBlockedNotice',
-    '代理已断开或无流量，已自动拦住 Claude 请求以保护您的网络与隐私；恢复代理后即可继续。'
+    'Proxy disconnected or idle. Claude requests are paused locally to protect your network and privacy; resume once the proxy is back.'
   )
 }
 
@@ -201,19 +201,28 @@ export function getPlainBlockReasonLabel(
 ): string {
   switch (reason) {
     case 'proxy-missing':
-      return t('components.rightSidebar.network.claudeBlockReasonMissing', '未检测到可用代理')
+      return t(
+        'components.rightSidebar.network.claudeBlockReasonMissing',
+        'No available proxy detected'
+      )
     case 'proxy-stalled':
-      return t('components.rightSidebar.network.claudeBlockReasonStalled', '代理长时间无数据返回')
+      return t(
+        'components.rightSidebar.network.claudeBlockReasonStalled',
+        'Proxy returned no data for too long'
+      )
     case 'frequent-ip-change':
       return t('components.rightSidebar.network.claudeFrequentIp', 'Exit IP changed frequently')
     case 'country-jump':
-      return t('components.rightSidebar.network.claudeBlockReasonCountryJump', '出口地区发生跳变')
+      return t(
+        'components.rightSidebar.network.claudeBlockReasonCountryJump',
+        'Exit region changed'
+      )
     case 'ip-change':
-      return t('components.rightSidebar.network.claudeBlockReasonIpChange', '出口 IP 已变更')
+      return t('components.rightSidebar.network.claudeBlockReasonIpChange', 'Exit IP changed')
     case 'dns-mismatch':
       return t(
         'components.rightSidebar.network.claudeBlockReasonDnsMismatch',
-        'DNS 地区与代理出口不一致'
+        'DNS region differs from proxy exit'
       )
     case 'datacenter-ip':
       return t(
@@ -223,36 +232,45 @@ export function getPlainBlockReasonLabel(
     case 'restricted-region':
       return t(
         'components.rightSidebar.network.claudeBlockReasonRestrictedRegion',
-        '当前出口位于受限地区'
+        'Exit is in a restricted region'
       )
     case 'system-suspending':
-      return t('components.rightSidebar.network.claudeBlockReasonSuspending', '电脑休眠保护中')
+      return t(
+        'components.rightSidebar.network.claudeBlockReasonSuspending',
+        'Paused while computer sleeps'
+      )
     case 'egress-anomaly':
-      return t('components.rightSidebar.network.claudeBlockReasonEgress', '网络出口异常')
+      return t(
+        'components.rightSidebar.network.claudeBlockReasonEgress',
+        'Network exit anomaly detected'
+      )
     case 'proxy-unreachable':
     default:
-      return t('components.rightSidebar.network.claudeBlockReasonUnreachable', '代理已断开或未响应')
+      return t(
+        'components.rightSidebar.network.claudeBlockReasonUnreachable',
+        'Proxy disconnected or unresponsive'
+      )
   }
 }
 
 export function getPlainRequestKindLabel(t: Translate, kind: ClaudeBlockedRequestKind): string {
   switch (kind) {
     case 'http':
-      return t('components.rightSidebar.network.claudeBlockKindHttp', '普通请求')
+      return t('components.rightSidebar.network.claudeBlockKindHttp', 'Standard request')
     case 'connect':
-      return t('components.rightSidebar.network.claudeBlockKindConnect', '加密连接')
+      return t('components.rightSidebar.network.claudeBlockKindConnect', 'Encrypted connection')
     case 'websocket':
-      return t('components.rightSidebar.network.claudeBlockKindWebsocket', '实时长连接')
+      return t('components.rightSidebar.network.claudeBlockKindWebsocket', 'Live connection')
     case 'tunnel_cut':
-      return t('components.rightSidebar.network.claudeBlockKindTunnelCut', '已切断活跃连接')
+      return t('components.rightSidebar.network.claudeBlockKindTunnelCut', 'Active connection cut')
   }
 }
 
 export function getPlainActionBadgeLabel(t: Translate, kind: ClaudeBlockedRequestKind): string {
   if (kind === 'tunnel_cut') {
-    return t('components.rightSidebar.network.claudeBlockActionCut', '已切断连接')
+    return t('components.rightSidebar.network.claudeBlockActionCut', 'Connection cut')
   }
-  return t('components.rightSidebar.network.claudeBlockActionBlocked', '已拦截')
+  return t('components.rightSidebar.network.claudeBlockActionBlocked', 'Blocked')
 }
 
 export function formatBlockedTimestamp(timestamp: number): string {

@@ -81,7 +81,9 @@ describe('TavroShieldGuide host bot note', () => {
         onClose={() => {}}
       />
     )
-    expect(screen.getByTestId('shield-guide-host-bot').textContent).toContain('管家留在本机调度')
+    expect(screen.getByTestId('shield-guide-host-bot').textContent).toContain(
+      'The agent steward stays on this computer'
+    )
   })
 
   it('stays quiet for a normal project workspace', () => {

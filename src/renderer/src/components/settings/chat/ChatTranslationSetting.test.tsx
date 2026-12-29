@@ -122,30 +122,32 @@ describe('ChatTranslationSetting', () => {
 
     expect(screen.getByText('Translate before sending')).toBeTruthy()
     expect(screen.getByText('Translate completed replies')).toBeTruthy()
-    expect(screen.getByRole('radio', { name: '本机免费' }).getAttribute('aria-checked')).toBe(
-      'true'
-    )
-    expect(screen.getByRole('radio', { name: '使用 API' }).getAttribute('aria-checked')).toBe(
+    expect(
+      screen.getByRole('radio', { name: 'Free, on this computer' }).getAttribute('aria-checked')
+    ).toBe('true')
+    expect(screen.getByRole('radio', { name: 'Use an API' }).getAttribute('aria-checked')).toBe(
       'false'
     )
 
-    expect(screen.getByText('本地模型')).toBeTruthy()
-    expect(screen.getByText('安装后自动启用，免密钥、离线可用')).toBeTruthy()
-    expect(screen.getByText('空闲自动休眠')).toBeTruthy()
-    expect(screen.getByText('10 分钟不用自动释放内存')).toBeTruthy()
+    expect(screen.getByText('Local model')).toBeTruthy()
+    expect(
+      screen.getByText('Turns on after installation. No API key needed; works offline.')
+    ).toBeTruthy()
+    expect(screen.getByText('Sleep when idle')).toBeTruthy()
+    expect(screen.getByText('Frees memory after 10 minutes without use')).toBeTruthy()
 
     // Ensure no engineering jargon appears in user-facing text.
     expect(container.textContent).not.toMatch(
       /llama\.cpp|llama-server|GGUF|Metal|127\.0\.0\.1|OpenAI-compatible|Wave|SSE/i
     )
 
-    fireEvent.click(screen.getByRole('button', { name: '一键安装' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Install' }))
     await waitFor(() => expect(installLocalModel).toHaveBeenCalledWith('qwen2.5-3b'))
-    await waitFor(() => expect(screen.getByText('已启用')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('Enabled')).toBeTruthy())
 
     // Remove requires inline confirmation.
-    fireEvent.click(screen.getByRole('button', { name: '清理' }))
-    fireEvent.click(screen.getByRole('button', { name: '确认清理' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm removal' }))
     await waitFor(() => expect(removeLocalModel).toHaveBeenCalledWith('qwen2.5-3b'))
   })
 
@@ -188,23 +190,23 @@ describe('ChatTranslationSetting', () => {
         }
       })
     )
-    await waitFor(() => expect(screen.getByText('已就绪 · 已休眠')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('Ready · Sleeping')).toBeTruthy())
   })
 
   it('toggles idle sleep and switches between local and API modes without losing API config', async () => {
     render(<ChatTranslationSetting />)
 
-    const idleSwitch = screen.getByRole('switch', { name: '空闲自动休眠' })
+    const idleSwitch = screen.getByRole('switch', { name: 'Sleep when idle' })
     fireEvent.click(idleSwitch)
     await waitFor(() => expect(setLocalSettings).toHaveBeenCalledWith({ idleSleepEnabled: false }))
 
-    fireEvent.click(screen.getByRole('radio', { name: '使用 API' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Use an API' }))
     await waitFor(() => expect(setMode).toHaveBeenCalledWith('api'))
 
     // Existing saved API profile is still intact and visible!
     await waitFor(() => expect(screen.getByText('DeepSeek 官方')).toBeTruthy())
 
-    fireEvent.click(screen.getByRole('radio', { name: '本机免费' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Free, on this computer' }))
     await waitFor(() => expect(setMode).toHaveBeenCalledWith('local'))
     expect(currentState.source).toEqual({
       kind: 'profile',
