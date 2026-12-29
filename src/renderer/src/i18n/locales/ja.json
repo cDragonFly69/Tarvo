@@ -24099,11 +24099,6 @@
       "botHistoryBadge": "ボットの履歴",
       "showLess": "折りたたむ",
       "showMore": "もっと表示 (+{{count}})"
-    },
-    "update": {
-      "collapse": "更新の詳細を隠す",
-      "details": "更新の詳細を表示",
-      "downloadingPercent": "更新をダウンロード中 ({{percent}}%)"
     }
   },
   "editor": {
@@ -28495,10 +28490,7 @@
     "customize": "カスタマイズ",
     "pageRegion": "ページ",
     "account": "アカウント",
-    "signIn": "サインイン",
-    "updates": {
-      "restartNow": "再起動してインストール"
-    }
+    "signIn": "サインイン"
   },
   "chats": {
     "delete": {

@@ -2786,11 +2786,7 @@
       "064bd07810": "返回",
       "ce37cf5279": "切换侧边栏 ({{value0}})",
       "e4b9e7dff7": "切换侧边栏",
-      "pluginCommandFailed": "无法运行插件命令",
-      "appBundleUpdatedTitle": "新版本已就绪",
-      "appBundleUpdatedDescription": "重启后即可使用最新功能与修复",
-      "appBundleUpdatedRestart": "立即重启",
-      "appBundleUpdatedLater": "稍后"
+      "pluginCommandFailed": "无法运行插件命令"
     },
     "web": {
       "WebConnect": {
@@ -26066,11 +26062,16 @@
       "showMore": "展开显示 (+{{count}})"
     },
     "update": {
-      "collapse": "收起更新详情",
-      "details": "查看更新详情",
-      "downloadingPercent": "正在下载更新 ({{percent}}%)",
       "downloadingShort": "更新中",
-      "restartPill": "重启更新"
+      "restartPill": "重启更新",
+      "restartTitle": "重启并使用新版本？",
+      "restartInterrupts": "{{running}} 个对话正在运行，重启会中断",
+      "restartSafe": "没有检测到正在运行的对话",
+      "restartAnyway": "仍要重启",
+      "restartNow": "重启",
+      "later": "稍后",
+      "failed": "更新失败",
+      "available": "有可用更新"
     }
   },
   "editor": {
@@ -33105,9 +33106,6 @@
     "pet": {
       "hide": "隐藏 Tavro 宠物",
       "show": "显示 Tavro 宠物"
-    },
-    "updates": {
-      "restartNow": "重启安装"
     }
   },
   "chats": {

@@ -1181,11 +1181,16 @@
       "showMore": "Show more (+{{count}})"
     },
     "update": {
-      "collapse": "Hide update details",
-      "details": "View update details",
-      "downloadingPercent": "Downloading update ({{percent}}%)",
       "downloadingShort": "Updating",
-      "restartPill": "Restart to update"
+      "restartPill": "Restart to update",
+      "restartTitle": "Restart to use the new version?",
+      "restartInterrupts": "Chats still running: {{running}}. Restarting interrupts them.",
+      "restartSafe": "No running chats detected.",
+      "restartAnyway": "Restart anyway",
+      "restartNow": "Restart",
+      "later": "Later",
+      "failed": "Update failed",
+      "available": "Updates available"
     }
   },
   "app": {
@@ -3639,11 +3644,7 @@
       "064bd07810": "Go back",
       "ce37cf5279": "Toggle sidebar ({{value0}})",
       "e4b9e7dff7": "Toggle sidebar",
-      "pluginCommandFailed": "Could not run the plugin command.",
-      "appBundleUpdatedTitle": "Update ready",
-      "appBundleUpdatedDescription": "Restart to apply the latest update",
-      "appBundleUpdatedRestart": "Restart now",
-      "appBundleUpdatedLater": "Later"
+      "pluginCommandFailed": "Could not run the plugin command."
     },
     "web": {
       "WebConnect": {
@@ -33612,8 +33613,7 @@
       "availableHint": "点击下载并自动安装重启",
       "installFailed": "自动安装更新失败，请点击重试",
       "downloadFailed": "开始下载更新失败",
-      "upToDate": "当前已是最新版本",
-      "restartNow": "Restart to install"
+      "upToDate": "当前已是最新版本"
     }
   },
   "chats": {

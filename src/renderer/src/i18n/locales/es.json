@@ -25354,11 +25354,6 @@
       "botHistoryBadge": "Historial del bot",
       "showLess": "Mostrar menos",
       "showMore": "Mostrar más (+{{count}})"
-    },
-    "update": {
-      "collapse": "Ocultar detalles de la actualización",
-      "details": "Ver detalles de la actualización",
-      "downloadingPercent": "Descargando actualización ({{percent}}%)"
     }
   },
   "rendererRecovery": {
@@ -29316,10 +29311,7 @@
     "customize": "Personalizar",
     "pageRegion": "Página",
     "account": "Cuenta",
-    "signIn": "Iniciar sesión",
-    "updates": {
-      "restartNow": "Reiniciar para instalar"
-    }
+    "signIn": "Iniciar sesión"
   },
   "chats": {
     "delete": {

@@ -38,21 +38,18 @@ function providerFirst(providers: readonly ProviderRateLimits[], first: Provider
 export function SidebarAccountSwitcher(
   props: {
     pinnedSlot?: HTMLElement | null
-    stacked?: boolean
   } = {}
 ): React.JSX.Element | null {
   if (typeof window === 'undefined' || !window.api?.preflight) {
     return null
   }
-  return <SidebarAccountSwitcherInner pinnedSlot={props.pinnedSlot} stacked={props.stacked} />
+  return <SidebarAccountSwitcherInner pinnedSlot={props.pinnedSlot} />
 }
 
 function SidebarAccountSwitcherInner({
-  pinnedSlot,
-  stacked = false
+  pinnedSlot
 }: {
   pinnedSlot?: HTMLElement | null
-  stacked?: boolean
 }): React.JSX.Element | null {
   const [popoverMode, setPopoverMode] = useState<SidebarQuotaPopoverMode>('closed')
   const [focusedProvider, setFocusedProvider] = useState<Provider>()
@@ -312,7 +309,6 @@ function SidebarAccountSwitcherInner({
           <SidebarQuotaRingsStrip
             anchorRef={anchorRef}
             rings={rings}
-            stacked={stacked}
             agentLabel={agentLabel}
             getProviderName={getProviderDisplayName}
             unmeteredAgent={unmeteredAgent}
@@ -335,7 +331,7 @@ function SidebarAccountSwitcherInner({
             }
           }}
           side="top"
-          align="start"
+          align="end"
           sideOffset={8}
           tone="source-picker"
           data-sidebar-quota-popover=""

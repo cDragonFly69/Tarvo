@@ -531,11 +531,6 @@
       "botHistoryBadge": "История бота",
       "showLess": "Свернуть",
       "showMore": "Показать ещё (+{{count}})"
-    },
-    "update": {
-      "collapse": "Скрыть сведения об обновлении",
-      "details": "Сведения об обновлении",
-      "downloadingPercent": "Загрузка обновления ({{percent}}%)"
     }
   },
   "app": {
@@ -27878,11 +27873,6 @@
   },
   "agentEnvironment": {
     "fixCancelled": "Подтверждение администратора отменено. Проверьте сохранённые настройки и повторите попытку."
-  },
-  "appRail": {
-    "updates": {
-      "restartNow": "Перезапустить для установки"
-    }
   },
   "conversationPanel": {
     "dispatches": "Назначено 24 дочерних сеанса.",

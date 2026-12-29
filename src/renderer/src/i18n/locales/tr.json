@@ -509,11 +509,6 @@
       "botHistoryBadge": "Bot geçmişi",
       "showLess": "Daha az göster",
       "showMore": "Daha fazla göster (+{{count}})"
-    },
-    "update": {
-      "collapse": "Güncelleme ayrıntılarını gizle",
-      "details": "Güncelleme ayrıntılarını göster",
-      "downloadingPercent": "Güncelleme indiriliyor (%{{percent}})"
     }
   },
   "app": {
@@ -31489,10 +31484,7 @@
     "customize": "Özelleştir",
     "pageRegion": "Sayfa",
     "account": "Hesap",
-    "signIn": "Oturum aç",
-    "updates": {
-      "restartNow": "Yüklemek için yeniden başlat"
-    }
+    "signIn": "Oturum aç"
   },
   "chats": {
     "delete": {

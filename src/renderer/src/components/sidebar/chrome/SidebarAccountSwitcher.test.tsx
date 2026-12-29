@@ -156,7 +156,7 @@ describe('SidebarAccountSwitcher check-updates flow', () => {
     expect(document.querySelector('[data-sidebar-settings-menu]')).toBeNull()
   })
 
-  it('opens the fine update icon panel as a non-modal anchored popover without a duplicate title', async () => {
+  it('opens the update row panel as a non-modal anchored popover without a duplicate title', async () => {
     installUpdaterApi()
     const forceCheckAgentCliUpdates = vi.fn().mockResolvedValue(undefined)
     useAppStore.setState({
@@ -324,7 +324,7 @@ describe('SidebarAccountSwitcher quota ring', () => {
       </TooltipProvider>
     )
     const trigger = container.querySelector<HTMLButtonElement>(
-      '[data-sidebar-status-row] [data-sidebar-account-switcher]'
+      '[data-sidebar-settings-row] [data-sidebar-account-switcher]'
     )!
     expect(trigger.title).toContain('Codex · 林舟 (lin@example.com)')
     expect(trigger.title).toMatch(/76% · Resets.+\n.+43% · Resets/)
@@ -739,92 +739,5 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
     expect(vi.getTimerCount()).toBeGreaterThan(before)
     unmount()
     expect(vi.getTimerCount()).toBeLessThanOrEqual(before)
-  })
-
-  it('leaves the top status row empty when neither quota rings nor updates exist', () => {
-    mockState.current = {
-      ...rosterStateWith(codexReading(10, 20)),
-      hasAccounts: false,
-      providers: [],
-      unmeteredAgent: null
-    }
-    const { container } = render(
-      <TooltipProvider>
-        <SidebarToolbar />
-      </TooltipProvider>
-    )
-    const statusRow = container.querySelector<HTMLElement>('[data-sidebar-status-row]')
-    expect(statusRow).not.toBeNull()
-    expect(statusRow?.children.length).toBe(0)
-    expect(statusRow?.className).toContain('empty:hidden')
-  })
-
-  it('caps overflowing quota rings into a +N pill on narrow widths without wrapping', () => {
-    const originalRO = globalThis.ResizeObserver
-    let resizeCb: ResizeObserverCallback | null = null
-    class MockRO {
-      constructor(cb: ResizeObserverCallback) {
-        resizeCb = cb
-      }
-      observe(target: Element) {
-        Object.defineProperty(target, 'getBoundingClientRect', {
-          configurable: true,
-          value: () => ({ width: 90, height: 24, top: 0, left: 0, right: 90, bottom: 24 })
-        })
-        resizeCb?.([], this as unknown as ResizeObserver)
-      }
-      unobserve() {}
-      disconnect() {}
-    }
-    vi.stubGlobal('ResizeObserver', MockRO)
-
-    try {
-      const codex = codexReading(20, 40)
-      const antigravity = { ...codexReading(30, 50), provider: 'antigravity' as const }
-      const claude = { ...codexReading(40, 60), provider: 'claude' as const }
-      const grok = { ...codexReading(15, 25), provider: 'grok' as const }
-      mockState.current = {
-        ...rosterStateWith(codex),
-        providers: [codex, antigravity, claude, grok],
-        accountsByProvider: {
-          codex: [
-            { id: 'codex-primary', label: 'codex@example.com', isActive: true, rateLimits: codex }
-          ],
-          antigravity: [
-            { id: 'agy-primary', label: 'agy@example.com', isActive: true, rateLimits: antigravity }
-          ],
-          claude: [
-            {
-              id: 'claude-primary',
-              label: 'claude@example.com',
-              isActive: true,
-              rateLimits: claude
-            }
-          ],
-          grok: [
-            { id: 'grok-primary', label: 'grok@example.com', isActive: true, rateLimits: grok }
-          ]
-        }
-      }
-
-      const { container } = render(
-        <TooltipProvider>
-          <SidebarToolbar />
-        </TooltipProvider>
-      )
-      const ringsContainer = container.querySelector('.sidebar-quota-rings')!
-      expect(ringsContainer.className).toContain('flex-nowrap')
-      const overflowBtn = container.querySelector<HTMLButtonElement>(
-        '[data-sidebar-quota-overflow]'
-      )
-      expect(overflowBtn).not.toBeNull()
-      expect(overflowBtn?.textContent).toBe('+2')
-      expect(container.querySelectorAll('[data-sidebar-account-switcher]')).toHaveLength(2)
-
-      fireEvent.click(overflowBtn!)
-      expect(document.querySelector('[data-sidebar-account-switch-view]')).not.toBeNull()
-    } finally {
-      vi.stubGlobal('ResizeObserver', originalRO)
-    }
   })
 })

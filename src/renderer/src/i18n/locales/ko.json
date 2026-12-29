@@ -24492,11 +24492,6 @@
       "botHistoryBadge": "봇 기록",
       "showLess": "접기",
       "showMore": "더 보기 (+{{count}})"
-    },
-    "update": {
-      "collapse": "업데이트 세부 정보 숨기기",
-      "details": "업데이트 세부 정보 보기",
-      "downloadingPercent": "업데이트 다운로드 중 ({{percent}}%)"
     }
   },
   "editor": {
@@ -29337,10 +29332,7 @@
     "customize": "사용자 지정",
     "pageRegion": "페이지",
     "account": "계정",
-    "signIn": "로그인",
-    "updates": {
-      "restartNow": "다시 시작하여 설치"
-    }
+    "signIn": "로그인"
   },
   "chats": {
     "delete": {

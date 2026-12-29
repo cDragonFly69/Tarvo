@@ -616,11 +616,6 @@
       "botHistoryBadge": "機器人歷程",
       "showLess": "收合",
       "showMore": "顯示更多 (+{{count}})"
-    },
-    "update": {
-      "collapse": "收合更新詳細資料",
-      "details": "查看更新詳細資料",
-      "downloadingPercent": "正在下載更新 ({{percent}}%)"
     }
   },
   "app": {
@@ -28702,10 +28697,7 @@
     "customize": "自訂",
     "pageRegion": "頁面",
     "account": "帳戶",
-    "signIn": "登入",
-    "updates": {
-      "restartNow": "重新啟動並安裝"
-    }
+    "signIn": "登入"
   },
   "chats": {
     "delete": {

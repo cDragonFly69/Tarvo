@@ -505,11 +505,6 @@
       "botHistoryBadge": "Bot-Verlauf",
       "showLess": "Weniger anzeigen",
       "showMore": "Mehr anzeigen (+{{count}})"
-    },
-    "update": {
-      "collapse": "Updatedetails ausblenden",
-      "details": "Updatedetails anzeigen",
-      "downloadingPercent": "Update wird geladen ({{percent}}%)"
     }
   },
   "app": {
@@ -28841,10 +28836,7 @@
     "customize": "Anpassen",
     "pageRegion": "Seite",
     "account": "Konto",
-    "signIn": "Anmelden",
-    "updates": {
-      "restartNow": "Zum Installieren neu starten"
-    }
+    "signIn": "Anmelden"
   },
   "perfNotices": {
     "hiddenTabs": {

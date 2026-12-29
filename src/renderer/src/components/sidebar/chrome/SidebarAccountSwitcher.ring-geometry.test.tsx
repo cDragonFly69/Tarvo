@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { ProviderIcon } from '@/components/status-bar/usage/provider-usage-panel'
@@ -56,7 +56,7 @@ afterEach(() => {
 })
 
 describe('status bar account quota ring geometry and provider icons', () => {
-  it('renders every quota provider with exact even ring center and centered 14px icon', () => {
+  it('renders the first three quota providers with exact even ring center and centered 14px icon', () => {
     const providers = ALL_QUOTA_PROVIDERS.map(makeReading)
     const accountsByProvider = Object.fromEntries(
       providers.map((reading) => [
@@ -95,7 +95,7 @@ describe('status bar account quota ring geometry and provider icons', () => {
     )
 
     const buttons = container.querySelectorAll<HTMLButtonElement>('[data-sidebar-account-switcher]')
-    expect(buttons).toHaveLength(ALL_QUOTA_PROVIDERS.length)
+    expect(buttons).toHaveLength(3)
 
     for (const button of buttons) {
       expect(button.className).toContain('size-6')
@@ -191,109 +191,5 @@ describe('status bar account quota ring geometry and provider icons', () => {
     expect(iconImg.getAttribute('height')).toBe('16')
     expect(iconImg.getAttribute('class')).toContain('block')
     expect(iconImg.getAttribute('class')).toContain('shrink-0')
-  })
-
-  it('attaches ResizeObserver when accounts load asynchronously after initial empty mount and closes popover via × button', () => {
-    const originalRO = globalThis.ResizeObserver
-    let observeCalls = 0
-    class MockRO {
-      private readonly cb: ResizeObserverCallback
-      constructor(cb: ResizeObserverCallback) {
-        this.cb = cb
-      }
-      observe(target: Element) {
-        observeCalls += 1
-        Object.defineProperty(target, 'getBoundingClientRect', {
-          configurable: true,
-          value: () => ({ width: 90, height: 24, top: 0, left: 0, right: 90, bottom: 24 })
-        })
-        this.cb([], this as unknown as ResizeObserver)
-      }
-      unobserve() {}
-      disconnect() {}
-    }
-    vi.stubGlobal('ResizeObserver', MockRO)
-
-    try {
-      mockState.current = {
-        open: false,
-        now: 1_700_000_000_000,
-        controller: null,
-        hasAccounts: false,
-        providers: [],
-        activeProvider: 'codex',
-        accountsByProvider: {},
-        currentAccount: {
-          id: 'codex-default',
-          label: '',
-          isActive: true,
-          canSwitch: false,
-          rateLimits: makeReading('codex')
-        },
-        isRefreshing: false,
-        isSwitching: false,
-        handleOpenChange: vi.fn(),
-        handleSwitchAccount: vi.fn(),
-        handleRefresh: vi.fn()
-      }
-
-      const { container, rerender } = render(
-        <TooltipProvider>
-          <SidebarAccountSwitcher pinnedSlot={null} />
-        </TooltipProvider>
-      )
-      expect(container.querySelector('.sidebar-quota-rings')).toBeNull()
-      expect(observeCalls).toBe(0)
-
-      const providers = ALL_QUOTA_PROVIDERS.slice(0, 4).map(makeReading)
-      const accountsByProvider = Object.fromEntries(
-        providers.map((reading) => [
-          reading.provider,
-          [
-            {
-              id: `${reading.provider}-primary`,
-              label: `${reading.provider}@example.com`,
-              isActive: true,
-              canSwitch: true,
-              rateLimits: reading
-            }
-          ]
-        ])
-      )
-      mockState.current = {
-        ...mockState.current,
-        hasAccounts: true,
-        providers,
-        activeProvider: providers[0].provider,
-        accountsByProvider,
-        currentAccount: accountsByProvider[providers[0].provider][0]
-      }
-
-      rerender(
-        <TooltipProvider>
-          <SidebarAccountSwitcher pinnedSlot={undefined} />
-        </TooltipProvider>
-      )
-
-      expect(container.querySelector('.sidebar-quota-rings')).not.toBeNull()
-      expect(observeCalls).toBe(1)
-      const overflowBtn = container.querySelector<HTMLButtonElement>(
-        '[data-sidebar-quota-overflow]'
-      )
-      expect(overflowBtn?.textContent).toBe('+2')
-      expect(container.querySelectorAll('[data-sidebar-account-switcher]')).toHaveLength(2)
-
-      fireEvent.click(overflowBtn!)
-      expect(document.querySelector('[data-sidebar-account-switch-view]')).not.toBeNull()
-
-      const closeBtn = document.querySelector<HTMLButtonElement>(
-        '[data-sidebar-account-switch-close]'
-      )
-      expect(closeBtn).not.toBeNull()
-      fireEvent.click(closeBtn!)
-      expect(document.querySelector('[data-sidebar-account-switch-view]')).toBeNull()
-    } finally {
-      vi.stubGlobal('ResizeObserver', originalRO)
-    }
   })
 })

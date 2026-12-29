@@ -24063,11 +24063,6 @@
       "botHistoryBadge": "Historique du bot",
       "showLess": "Voir moins",
       "showMore": "Voir plus (+{{count}})"
-    },
-    "update": {
-      "collapse": "Masquer les détails de la mise à jour",
-      "details": "Voir les détails de la mise à jour",
-      "downloadingPercent": "Téléchargement de la mise à jour ({{percent}}%)"
     }
   },
   "editor": {
@@ -27967,10 +27962,7 @@
     "customize": "Personnaliser",
     "pageRegion": "Page",
     "account": "Compte",
-    "signIn": "Se connecter",
-    "updates": {
-      "restartNow": "Redémarrer pour installer"
-    }
+    "signIn": "Se connecter"
   },
   "chats": {
     "delete": {

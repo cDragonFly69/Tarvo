@@ -18,7 +18,7 @@ import {
 } from './sidebar-account-navigation'
 import { SidebarAccountMenuContent, SidebarSettingsMenuContent } from './SidebarAccountMenuContent'
 import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
-import { SidebarUpdateIconButton } from './SidebarUpdateIconButton'
+import { SidebarUpdateRow } from './SidebarUpdateRow'
 
 export function SidebarTavroAccountMenu(): React.JSX.Element {
   const t = useTranslate()
@@ -56,14 +56,6 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
     }
   }, [])
 
-  const { updateStatus } = updateCenterState
-  const appDownloading = updateStatus.state === 'downloading'
-  const appInstalling = updateStatus.state === 'downloaded' && updateStatus.installing === true
-  const appDownloaded = updateStatus.state === 'downloaded' && !appInstalling
-  const updateReady =
-    appDownloaded || updateCenterState.restartRequiredAgents.length > 0 || appBundleUpdated
-  const updateDownloading = appDownloading || appInstalling || updateCenterState.cliBusy
-  const quotaRingsStacked = updateDownloading || updateReady
   const cloud = useAppStore((state) =>
     state.tavroProfileAuthStatus?.state === 'connected'
       ? state.tavroProfileAuthStatus.cloud
@@ -99,16 +91,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
   return (
     <>
       <div ref={setPinnedQuotaSlot} data-sidebar-pinned-quota-slot="" />
-      <div
-        data-sidebar-status-row=""
-        data-sidebar-footer-update-phase={
-          updateDownloading ? 'downloading' : updateReady ? 'ready' : 'idle'
-        }
-        className="flex h-8 flex-nowrap items-center justify-between gap-1.5 border-t border-worktree-sidebar-border/45 border-b border-b-worktree-sidebar-border/30 px-0.5 py-1 mb-0.5 empty:hidden"
-      >
-        <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} stacked={quotaRingsStacked} />
-        <SidebarUpdateIconButton appBundleUpdated={appBundleUpdated} />
-      </div>
+      <SidebarUpdateRow appBundleUpdated={appBundleUpdated} />
       <div data-sidebar-settings-row="" className="flex h-10 flex-nowrap items-center gap-1">
         <Popover
           open={popoverView === 'account'}
@@ -168,6 +151,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
             />
           </PopoverContent>
         </Popover>
+        <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} />
         <Popover
           open={popoverView === 'settings' || popoverView === 'updates'}
           onOpenChange={(open) => setPopoverView(open ? 'settings' : null)}

@@ -117,10 +117,6 @@ function fixture(code: boolean, surface?: 'settings' | 'account' | 'update' | 'c
       if (getComputedStyle(mic).borderLeftWidth !== '0px') {
         throw new Error('Dictation separator remains')
       }
-      const update = frame.querySelector<HTMLElement>('[data-sidebar-update-icon]')!
-      if (!update.closest('[data-sidebar-status-row]')) {
-        throw new Error('Update is not in status row')
-      }
       if (surface) {
         const selector = {
           settings: '[data-sidebar-settings-button]',

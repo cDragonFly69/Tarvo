@@ -930,11 +930,6 @@
       "botHistoryBadge": "Histórico do bot",
       "showLess": "Mostrar menos",
       "showMore": "Mostrar mais (+{{count}})"
-    },
-    "update": {
-      "collapse": "Ocultar detalhes da atualização",
-      "details": "Ver detalhes da atualização",
-      "downloadingPercent": "Baixando atualização ({{percent}}%)"
     }
   },
   "tray": {
@@ -29316,10 +29311,7 @@
     "customize": "Personalizar",
     "pageRegion": "Página",
     "account": "Conta",
-    "signIn": "Entrar",
-    "updates": {
-      "restartNow": "Reiniciar para instalar"
-    }
+    "signIn": "Entrar"
   },
   "chats": {
     "delete": {

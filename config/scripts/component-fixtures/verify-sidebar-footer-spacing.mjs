@@ -143,7 +143,7 @@ try {
         assert.equal(ring.width, 24)
         assert.equal(ring.height, 24)
         assert.ok(ring.x >= metrics.settings.buttonBox.right + 4)
-        assert.ok(ring.right <= (metrics.settings.update?.x ?? metrics.gear.x))
+        assert.ok(ring.right <= metrics.gear.x)
       }
       assert.equal(
         metrics.settings.horizontalOverflow,

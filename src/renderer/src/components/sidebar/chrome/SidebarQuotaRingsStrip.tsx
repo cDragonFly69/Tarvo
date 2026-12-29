@@ -1,13 +1,12 @@
-import React, { useCallback, useEffect, useState } from 'react'
-import { cn } from '@/lib/class-names'
+import React, { useCallback } from 'react'
 import type { Translate } from '@/i18n/use-translate'
 import type { TerminalAgent } from '../../../../../shared/agent-status/identity/terminal-agent'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
-import { SIDEBAR_QUOTA_RING_SIZE, SidebarQuotaRingButton } from './SidebarQuotaMicroRing'
+import { SidebarQuotaRingButton } from './SidebarQuotaMicroRing'
 import type { SidebarQuotaBar, SidebarQuotaBarWindow } from './sidebar-account-weekly-quota'
 
-const SIDEBAR_QUOTA_RING_STEP_PX = SIDEBAR_QUOTA_RING_SIZE + 4
-const SIDEBAR_QUOTA_RING_STACKED_STEP_PX = SIDEBAR_QUOTA_RING_SIZE - 8
+/** Beside the settings icon, more than this would squeeze the account name. */
+const MAX_VISIBLE_RINGS = 3
 
 export type SidebarQuotaRingItem<P extends string = string> = {
   provider: P | undefined
@@ -30,48 +29,6 @@ export function buildSidebarQuotaOverflowTitle<P extends string>(
     })
     .filter(Boolean)
     .join('\n')
-}
-
-export function useSidebarRingContainerWidth(ref: React.RefObject<HTMLDivElement | null>): number {
-  const [availableWidth, setAvailableWidth] = useState(0)
-  useEffect(() => {
-    const el = ref.current
-    if (!el || typeof ResizeObserver === 'undefined') {
-      return
-    }
-    const updateWidth = (): void => {
-      const style = getComputedStyle(el)
-      const paddingX =
-        (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0)
-      const next = Math.max(0, Math.round(el.getBoundingClientRect().width - paddingX))
-      setAvailableWidth((prev) => (prev === next ? prev : next))
-    }
-    updateWidth()
-    const observer = new ResizeObserver(updateWidth)
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [ref])
-  return availableWidth
-}
-
-export function partitionSidebarQuotaRings<T>(
-  rings: readonly T[],
-  availableWidth: number,
-  stacked = false
-): { visible: readonly T[]; overflow: readonly T[] } {
-  const stepPx = stacked ? SIDEBAR_QUOTA_RING_STACKED_STEP_PX : SIDEBAR_QUOTA_RING_STEP_PX
-  const totalRingWidth =
-    rings.length <= 1
-      ? rings.length * SIDEBAR_QUOTA_RING_SIZE
-      : SIDEBAR_QUOTA_RING_SIZE + (rings.length - 1) * stepPx
-  const maxVisible =
-    availableWidth > 0 && totalRingWidth > availableWidth
-      ? Math.max(1, Math.floor((availableWidth - SIDEBAR_QUOTA_RING_SIZE) / stepPx))
-      : rings.length
-  return {
-    visible: rings.slice(0, maxVisible),
-    overflow: rings.slice(maxVisible)
-  }
 }
 
 export function SidebarQuotaOverflowButton({
@@ -112,7 +69,6 @@ export function SidebarQuotaOverflowButton({
 export function SidebarQuotaRingsStrip<P extends string>({
   anchorRef,
   rings,
-  stacked = false,
   agentLabel,
   getProviderName,
   unmeteredAgent,
@@ -131,7 +87,6 @@ export function SidebarQuotaRingsStrip<P extends string>({
   anchorRef: React.RefObject<HTMLDivElement | null>
   ref?: React.Ref<HTMLDivElement>
   rings: readonly SidebarQuotaRingItem<P>[]
-  stacked?: boolean
   agentLabel: string | null
   getProviderName: (provider: P) => string
   unmeteredAgent: TerminalAgent | null | undefined
@@ -146,12 +101,8 @@ export function SidebarQuotaRingsStrip<P extends string>({
   onRingLeave: () => void
   onRingClick: (provider: P | undefined) => void
 }): React.JSX.Element {
-  const availableWidth = useSidebarRingContainerWidth(anchorRef)
-  const { visible: visibleRings, overflow: overflowRings } = partitionSidebarQuotaRings(
-    rings,
-    availableWidth,
-    stacked
-  )
+  const visibleRings = rings.slice(0, MAX_VISIBLE_RINGS)
+  const overflowRings = rings.slice(MAX_VISIBLE_RINGS)
   const overflowTitle = buildSidebarQuotaOverflowTitle(overflowRings, getProviderName, agentLabel)
   const setStripRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -167,11 +118,7 @@ export function SidebarQuotaRingsStrip<P extends string>({
   return (
     <div
       ref={setStripRef}
-      data-sidebar-quota-stacked={stacked ? 'true' : 'false'}
-      className={cn(
-        'sidebar-quota-rings flex min-w-0 flex-1 flex-nowrap items-center justify-start overflow-x-clip overflow-y-visible py-1 -my-1 pl-1 -ml-1 transition-[gap] duration-200 ease-out',
-        stacked ? '-space-x-2' : 'gap-1'
-      )}
+      className="sidebar-quota-rings flex shrink-0 flex-nowrap items-center gap-0.5"
     >
       {visibleRings.map(({ provider, label, bars, selectedBar, isActive, percent }) => (
         <SidebarQuotaRingButton
@@ -186,7 +133,6 @@ export function SidebarQuotaRingsStrip<P extends string>({
           percent={percent}
           showRing={percent !== null || Boolean(sessionProvider || unmeteredAgent)}
           expanded={isPopoverOpen && focus === provider}
-          stacked={stacked}
           barLabels={barLabels}
           now={now}
           locale={locale}

@@ -167,7 +167,9 @@ describe('sidebar account card with signed-in system default accounts', () => {
         button.getAttribute('data-sidebar-account-switcher')
       ).sort()
     const all = ['antigravity', 'claude', 'codex', 'grok', 'opencode-go']
-    await waitFor(() => expect(rings()).toEqual(all))
+    const capped = ['claude', 'codex', 'grok']
+    await waitFor(() => expect(rings()).toEqual(capped))
+    expect(container.querySelector('[data-sidebar-quota-overflow]')?.textContent).toBe('+2')
 
     async function activate(
       workspace: string,
@@ -209,11 +211,11 @@ describe('sidebar account card with signed-in system default accounts', () => {
       })
     }
     await activate('folder:bot', 'codex')
-    expect(rings()).toEqual(all)
+    expect(rings()).toEqual(capped)
     await activate('folder:team', 'claude', 'room')
-    expect(rings()).toEqual(all)
+    expect(rings()).toEqual(capped)
     await activate('folder:team', 'codex')
-    expect(rings()).toEqual(all)
+    expect(rings()).toEqual(capped)
     for (const agent of ['codex', 'antigravity', 'grok', 'claude'] as const) {
       await activate('project', agent)
       expect(rings()).toEqual([agent])
@@ -242,11 +244,11 @@ describe('sidebar account card with signed-in system default accounts', () => {
         ?.getAttribute('data-account-provider')
     ).toBe('dsh')
     await activate('project', 'codex', 'editor')
-    expect(rings()).toEqual(all)
+    expect(rings()).toEqual(capped)
     await act(async () => {
       useAppStore.setState({ activeWorktreeId: null, activeWorkspaceKey: null })
     })
-    expect(rings()).toEqual(all)
+    expect(rings()).toEqual(capped)
     onRender.mockClear()
     act(() => {
       useAppStore.setState({ activeFileId: 'unrelated' })
