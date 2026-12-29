@@ -25,6 +25,44 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.265-ui-declutter-and-claude-stability',
+    date: '2026-12-29',
+    version: '1.4.265',
+    title: '近期更新',
+    summary:
+      '界面更清爽、左下角更新状态更精致，同时强化 Claude 线路波动时的自动保护、代理防自动切节点提醒与加密域名解析兜底。',
+    groups: [
+      {
+        kind: 'features',
+        title: '界面减负与更新交互',
+        entries: [
+          {
+            lead: '左下角三态额度环与精致更新按钮',
+            text: '平时额度环正常并排显示；新版本下载中或准备重启时，额度环会自动优雅叠放，右侧展示清晰小巧的下载进度或一键重启更新按钮，不再挤占空间。'
+          },
+          {
+            lead: '聊天区与侧栏全面减负',
+            text: '连续多条后台协作日志会自动折叠成一条汇总，点一下就能展开细看；顶部重复的任务计数合并为一枚运行胶囊，左侧栏与右侧网络面板也更清爽聚焦。'
+          }
+        ]
+      },
+      {
+        kind: 'features',
+        title: 'Claude 线路保护与代理体检',
+        entries: [
+          {
+            lead: '频繁跳 IP 自动硬截断与稳定恢复保护',
+            text: '代理出口短时间内频繁切换节点或跨地区跳动时，会自动切断异常连接，等线路连续稳定一段时间后再放行；也可以在确认已固定好节点后一键手动恢复，环境体检里能直观看到近期跳变轨迹和已稳定时长。'
+          },
+          {
+            lead: '代理防自动切节点提醒与加密域名解析兜底',
+            text: '联网体检新增本机代理策略检查，能及时提醒你关闭后台自动切节点并支持一键切回锁定节点；当常规域名解析受阻时，会通过代理通道自动走加密解析兜底，避免断连或走回本机明文查询。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.264-chat-sidebar-network',
     date: '2026-12-29',
     version: '1.4.264',
@@ -241,37 +279,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.255-chat-button-clock-dsh-claude-privacy',
-    date: '2026-12-28',
-    version: '1.4.255',
-    title: '近期更新',
-    summary:
-      '精简聊天区回到底部按钮、新增右侧状态栏实时时钟与时区切换，修复 DeepSeek Harness 第三方服务商 401 报错并加强 Claude 隐私与环境隔离防护。',
-    groups: [
-      {
-        kind: 'features',
-        title: '体验优化与新增',
-        entries: [
-          { text: '聊天区「回到底部」悬浮按钮精简为小巧圆形箭头图标，不遮挡对话视线。' },
-          { text: '右侧状态栏底栏新增实时时钟与时区切换，支持对比本机时间与快捷切换时区。' }
-        ]
-      },
-      {
-        kind: 'fixes',
-        title: '问题修复与防护加强',
-        entries: [
-          {
-            text: '修复 DeepSeek Harness 使用第三方服务商（如 agentrouter）发消息报错 401 的问题。'
-          },
-          {
-            text: '加强 Claude 隐私与环境隔离防护，自动对齐代理出口时区与语言，防止本机系统信息泄露。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.263'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.265'
