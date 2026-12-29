@@ -1,6 +1,7 @@
 // Minimal SOCKS5 CONNECT client for Node-side update traffic; Node's proxyEnv support ignores SOCKS URLs.
 
 import { connect, isIP, type Socket } from 'node:net'
+import type { Duplex } from 'node:stream'
 import { encodeSocks5Target } from './node-socks5-address'
 
 const SOCKS_VERSION = 5
@@ -92,24 +93,20 @@ function socksReplyError(code: number): Error {
   return new Error(`SOCKS5 proxy rejected the connection (${labels[code] ?? `code ${code}`}).`)
 }
 
-/** Opens a CONNECT tunnel through a SOCKS5 proxy and resolves with the connected socket. */
-export function openSocks5Tunnel(
+/** Runs a SOCKS5 CONNECT handshake over an already-connected Duplex stream (used for proxy chaining). */
+export function openSocks5TunnelOverSocket<T extends Duplex>(
+  socket: T,
   proxy: Socks5ProxyConfig,
   targetHost: string,
   targetPort: number,
-  signal?: AbortSignal
-): Promise<Socket> {
+  signal?: AbortSignal,
+  waitForConnect = false
+): Promise<T> {
   if (signal?.aborted) {
+    socket.destroy()
     return Promise.reject(abortReason(signal))
   }
   return new Promise((resolve, reject) => {
-    const dialHost = proxy.host.toLowerCase() === 'localhost' ? '127.0.0.1' : proxy.host
-    const family = isIP(dialHost) === 6 ? undefined : 4
-    const socket = connect({
-      host: dialHost,
-      port: proxy.port,
-      ...(family ? { family } : {})
-    })
     let buffer: Buffer = Buffer.alloc(0)
     let stage: 'greeting' | 'auth' | 'connect' = 'greeting'
     let settled = false
@@ -256,10 +253,34 @@ export function openSocks5Tunnel(
       }
       pump()
     }
-    socket.on('connect', onConnect)
     socket.on('data', onData)
     socket.on('error', onError)
     socket.on('close', onClose)
     signal?.addEventListener('abort', onAbort, { once: true })
+    if (waitForConnect) {
+      socket.on('connect', onConnect)
+    } else {
+      onConnect()
+    }
   })
+}
+
+/** Opens a CONNECT tunnel through a SOCKS5 proxy and resolves with the connected socket. */
+export function openSocks5Tunnel(
+  proxy: Socks5ProxyConfig,
+  targetHost: string,
+  targetPort: number,
+  signal?: AbortSignal
+): Promise<Socket> {
+  if (signal?.aborted) {
+    return Promise.reject(abortReason(signal))
+  }
+  const dialHost = proxy.host.toLowerCase() === 'localhost' ? '127.0.0.1' : proxy.host
+  const family = isIP(dialHost) === 6 ? undefined : 4
+  const socket = connect({
+    host: dialHost,
+    port: proxy.port,
+    ...(family ? { family } : {})
+  })
+  return openSocks5TunnelOverSocket(socket, proxy, targetHost, targetPort, signal, true)
 }

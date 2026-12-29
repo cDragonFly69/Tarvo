@@ -1,5 +1,5 @@
 import { reverse as dnsReverse } from 'node:dns/promises'
-import { nodeProxyFetch } from '../../network/node-proxy-fetch'
+import { nodeProxyFetch, type NodeProxyFetchOptions } from '../../network/node-proxy-fetch'
 import type { LocalProxyCandidate } from '../shield/shield-auto-detect'
 import type { EgressSignals } from './network-egress-grade'
 import {
@@ -103,27 +103,34 @@ async function fetchSingleSourcePayload(
   url: string,
   proxyUrl: string | null,
   family: 4 | 6,
-  timeoutMs = EXIT_PROBE_TIMEOUT_MS
+  tunnel?: NodeProxyFetchOptions['tunnel']
 ): Promise<{ signals: EgressSignals; latencyMs: number } | null> {
+  if (tunnel && !url.startsWith('https:')) {
+    return null
+  }
   const startedAt = Date.now()
   try {
     const init = {
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: AbortSignal.timeout(EXIT_PROBE_TIMEOUT_MS),
       headers: { accept: 'application/json' }
     }
     const response = await nodeProxyFetch(url, init, proxyUrl ? proxyEnvFor(proxyUrl) : {}, {
-      family
+      family,
+      tunnel
     })
     if (!response.ok) {
       return null
     }
+    const dateHeader = proxyUrl && url.startsWith('https:') ? response.headers.get('date') : null
+    const parsedDate = dateHeader ? Date.parse(dateHeader) : Number.NaN
+    const serverTimeMs = Number.isFinite(parsedDate) ? parsedDate : undefined
     const payload = (await response.json()) as Record<string, unknown>
     const parsed = parseExitPayload(payload)
     if (!parsed) {
       return null
     }
     const latencyMs = Math.max(0, Math.round(Date.now() - startedAt))
-    return { signals: parsed, latencyMs }
+    return { signals: serverTimeMs === undefined ? parsed : { ...parsed, serverTimeMs }, latencyMs }
   } catch {
     return null
   }
@@ -132,9 +139,10 @@ async function fetchSingleSourcePayload(
 async function probeOnce(
   url: string,
   proxyUrl: string | null,
-  family: 4 | 6
+  family: 4 | 6,
+  tunnel?: NodeProxyFetchOptions['tunnel']
 ): Promise<EgressSignals | null> {
-  const result = await fetchSingleSourcePayload(url, proxyUrl, family)
+  const result = await fetchSingleSourcePayload(url, proxyUrl, family, tunnel)
   if (!result) {
     return null
   }
@@ -145,10 +153,10 @@ async function probeOnce(
     !parsed.asnCountryCode &&
     !parsed.companyCountryCode
   const [hostname, supplement] = await Promise.all([
-    parsed.hostname || !parsed.ip
+    tunnel || parsed.hostname || !parsed.ip
       ? Promise.resolve(parsed.hostname)
       : resolveReverseHostname(parsed.ip),
-    needsRegistrySupplement
+    needsRegistrySupplement && !tunnel
       ? probeRegistrySupplement(parsed.ip, proxyUrl, family)
       : Promise.resolve(null)
   ])
@@ -162,11 +170,12 @@ async function probeOnce(
 
 async function probeMultiSourceConcurrent(
   proxyUrl: string | null,
-  family: 4 | 6
+  family: 4 | 6,
+  tunnel?: NodeProxyFetchOptions['tunnel']
 ): Promise<EgressSignals | null> {
   const settled = await Promise.allSettled(
     SECONDARY_CONCURRENT_SOURCES.map(async (endpoint): Promise<SourcedEgressSignals | null> => {
-      const result = await fetchSingleSourcePayload(endpoint.url, proxyUrl, family)
+      const result = await fetchSingleSourcePayload(endpoint.url, proxyUrl, family, tunnel)
       if (!result) {
         return null
       }
@@ -190,7 +199,7 @@ async function probeMultiSourceConcurrent(
   if (!merged) {
     return null
   }
-  if (!merged.hostname && merged.ip) {
+  if (!tunnel && !merged.hostname && merged.ip) {
     const resolvedHost = await resolveReverseHostname(merged.ip)
     return {
       ...merged,
@@ -201,6 +210,7 @@ async function probeMultiSourceConcurrent(
 }
 
 export type EgressProbeOptions = {
+  tunnel?: NodeProxyFetchOptions['tunnel']
   /** When true, never fall back to a direct (non-proxied) probe if proxy candidates fail. */
   strictProxy?: boolean
   /** IP family used for outbound probe requests; defaults to IPv4-only (4) to avoid dual-stack jitter. */
@@ -227,6 +237,7 @@ export async function defaultFetchExitSignals(
   candidates: readonly LocalProxyCandidate[],
   options: EgressProbeOptions = {}
 ): Promise<EgressSignals | null> {
+  const { tunnel } = options
   const family = options.family ?? DEFAULT_EGRESS_PROBE_FAMILY
   const proxies = sortProxyUrls(candidates, options.strictProxy)
   const tried = new Set<string>()
@@ -237,16 +248,16 @@ export async function defaultFetchExitSignals(
     if (proxyUrl) {
       tried.add(proxyUrl)
     }
-    const primary = await probeOnce(IPAPI_IS_URL, proxyUrl, family)
+    const primary = await probeOnce(IPAPI_IS_URL, proxyUrl, family, tunnel)
     if (primary) {
       return primary
     }
-    const multiSource = await probeMultiSourceConcurrent(proxyUrl, family)
+    const multiSource = await probeMultiSourceConcurrent(proxyUrl, family, tunnel)
     if (multiSource) {
       return multiSource
     }
     for (const fallback of FALLBACK_EGRESS_SOURCES) {
-      const signals = await probeOnce(fallback.url, proxyUrl, family)
+      const signals = await probeOnce(fallback.url, proxyUrl, family, tunnel)
       if (signals) {
         return signals
       }

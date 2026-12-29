@@ -65,9 +65,20 @@ export class ClaudeEgressGuard {
     return entry ? { ...entry } : null
   }
 
+  getHealthSignals() {
+    const entry = this.lastObserved.get('claude')
+    const time = entry?.probe.serverTimeMs
+    return {
+      datacenter: entry?.probe.exitKind === 'datacenter',
+      serverTimeMs:
+        entry && typeof time === 'number' ? time + (this.now() - entry.observedAt) : null
+    }
+  }
+
   invalidateCache(): void {
     this.cache.clear()
     this.inFlight.clear()
+    this.lastObserved.clear()
   }
 
   resetAll(): void {
@@ -124,9 +135,13 @@ export class ClaudeEgressGuard {
           country: normalizeEgressCountry(raw.country),
           ...(raw.dnsCountry !== undefined
             ? { dnsCountry: normalizeEgressCountry(raw.dnsCountry) }
-            : {})
+            : {}),
+          ...(raw.exitKind !== undefined ? { exitKind: raw.exitKind } : {}),
+          ...(raw.serverTimeMs !== undefined ? { serverTimeMs: raw.serverTimeMs } : {})
         }
-        return normalized.ip || normalized.country || normalized.dnsCountry ? normalized : null
+        return normalized.ip || normalized.country || normalized.dnsCountry || normalized.exitKind
+          ? normalized
+          : null
       })
       .catch(() => null)
     this.inFlight.set(key, pending)
@@ -147,8 +162,8 @@ export class ClaudeEgressGuard {
     bypassCache?: boolean
   }): Promise<ClaudeEgressDecision> {
     const scope = input.scope ?? 'claude'
-    const { claudeIpLockPolicy, claudeDnsConsistencyGuard } = input.policy
-    if (claudeIpLockPolicy === 'off' && !claudeDnsConsistencyGuard) {
+    const { claudeIpLockPolicy, claudeDnsConsistencyGuard, claudeDatacenterIpBlock } = input.policy
+    if (claudeIpLockPolicy === 'off' && !claudeDnsConsistencyGuard && !claudeDatacenterIpBlock) {
       return { allowed: true, probe: null, baseline: this.getBaseline(scope) }
     }
     const { probe, fromCache } = await this.fetchProbe(
@@ -170,7 +185,13 @@ export class ClaudeEgressGuard {
       writeCache(true)
       return { allowed: true, probe: null, baseline: this.getBaseline(scope) }
     }
-    this.lastObserved.set(scope, { proxyUrl: input.proxyUrl, probe: { ...probe }, observedAt: now })
+    if (!fromCache) {
+      this.lastObserved.set(scope, {
+        proxyUrl: input.proxyUrl,
+        probe: { ...probe },
+        observedAt: now
+      })
+    }
     const baseline = this.baselines.get(scope) ?? null
     const verdict = evaluateClaudeEgressPolicy({ probe, baseline, policy: input.policy })
     if (!verdict.allowed) {

@@ -8,6 +8,7 @@ import type { ProxyProbeResult } from '../../../shared/network/network-proxy'
 import type {
   ClaudeLeakHealthReport,
   ClaudeProxyGuardState,
+  ClaudeSameIpSwitchAlert,
   ManagedNetworkState,
   ManagedNetworkStatus,
   NetworkScope,
@@ -29,6 +30,9 @@ export type SettingsApi = {
     switchClaudeProxyToSystem?: (suggestedUrl?: string) => Promise<ClaudeProxyGuardState>
     clearClaudeProxyBlockedLog?: () => Promise<ClaudeProxyGuardState>
     onClaudeProxyGuardChange?: (callback: (state: ClaudeProxyGuardState) => void) => () => void
+    getClaudeSameIpSwitchAlert?: () => Promise<ClaudeSameIpSwitchAlert | null>
+    dismissClaudeSameIpSwitchAlert?: () => Promise<ClaudeSameIpSwitchAlert | null>
+    onClaudeSameIpSwitch?: (callback: (alert: ClaudeSameIpSwitchAlert | null) => void) => () => void
     probeProxy: (input?: { candidateUrl?: string }) => Promise<ProxyProbeResult>
     connections: (scope: NetworkScope) => Promise<NetworkSnapshot>
   }

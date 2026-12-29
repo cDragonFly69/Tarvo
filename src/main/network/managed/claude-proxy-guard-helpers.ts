@@ -18,7 +18,8 @@ export function isEgressBlockReason(reason: ClaudeProxyBlockReason | null | unde
     reason === 'country-jump' ||
     reason === 'ip-change' ||
     reason === 'dns-mismatch' ||
-    reason === 'restricted-region'
+    reason === 'restricted-region' ||
+    reason === 'datacenter-ip'
   )
 }
 
@@ -48,7 +49,8 @@ export async function runEgressAllowanceCheck(input: {
 }): Promise<void> {
   const policy = input.getEgressPolicy?.() ?? {
     claudeIpLockPolicy: 'strict-ip' as const,
-    claudeDnsConsistencyGuard: true
+    claudeDnsConsistencyGuard: true,
+    claudeDatacenterIpBlock: false
   }
   const decision = await input.egressGuard.check({
     proxyUrl: input.proxyEndpoint,

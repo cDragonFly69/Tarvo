@@ -1731,6 +1731,23 @@
       }
     },
     "managedNetwork": {
+      "claudeAccountProxiesTitle": "Set a proxy for each Claude account",
+      "claudeAccountProxiesDetail": "Unassigned accounts use the settings above. If you add a first proxy, traffic passes through it before reaching the exit proxy.",
+      "chooseAccount": "Select a Claude account…",
+      "accountId": "Existing account ID",
+      "addBinding": "Add account",
+      "enableBinding": "Enable separate proxy for {{name}}",
+      "removeBinding": "Remove proxy for {{name}}",
+      "accountExit": "Exit proxy",
+      "proxySample": "http://127.0.0.1:7897 or socks5://...",
+      "firstHop": "First proxy (optional)",
+      "hopSample": "For example, http://127.0.0.1:7890",
+      "noBinding": "All Claude accounts currently use the settings above.",
+      "healthTitle": "Claude connection check",
+      "healthHelp": "Check the virtual network adapter, DNS, IPv6, Claude desktop app, shell proxy settings and system clock.",
+      "healthRecheck": "Check again",
+      "claudeDatacenterIpBlock": "Block data center IPs",
+      "claudeDatacenterIpBlockDetail": "Pause Claude connections on data center or cloud IPs. When off, only show a warning.",
       "panelTitle": "Network",
       "routeUnknownShort": "Unknown",
       "routeCache": "Cache",
@@ -22429,6 +22446,13 @@
     }
   },
   "components": {
+    "notifications": {
+      "closeClaudeSwitchNotice": "Close",
+      "claudeSameIpSwitchTitle": "Two accounts share the same IP",
+      "claudeSameIpSwitchBody": "Frequent switches between Claude accounts on the same IP may trigger security checks. Consider using a separate proxy for each account.",
+      "claudeSameIpSwitchBind": "Set up separate proxies",
+      "claudeSameIpSwitchIgnore": "Ignore this time"
+    },
     "rightSidebar": {
       "network": {
         "noAgentActivity": "No agent has used the network yet. They show up here after a conversation starts.",
@@ -22546,6 +22570,8 @@
         "claudeGuardDismiss": "Dismiss reminder",
         "claudeProxyBlockedNotice": "Proxy disconnected or idle. Claude requests are paused locally to protect your network and privacy; resume once the proxy is back.",
         "claudeProxyMissingNotice": "No available proxy detected. Claude requests are paused locally to protect your network and privacy; enable your proxy to continue.",
+        "claudeProxyDatacenterIpNotice": "Claude connections paused because the current IP belongs to a data center. Switch to a residential connection to continue.",
+        "claudeBlockReasonDatacenter": "Data center IP detected",
         "claudeProxySuggestedSwitchNotice": "Configured proxy {{current}} is closed, while system proxy {{suggested}} is running and reachable.",
         "claudeProxySuggestedOnlyNotice": "Current proxy is unavailable, while system proxy {{suggested}} is running and reachable.",
         "claudeProxyCountryJumpNotice": "Exit region changed from {{prev}} to {{curr}}. Claude requests are paused to avoid risk checks.",

@@ -3,6 +3,7 @@ import type { TopLevelView } from '../../../../shared/ui-chrome/ui-chrome-types'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { CodexSharedSettingsNoticeCard } from '../../components/terminal-pane/provider-notices/codex-settings/CodexSharedSettingsNoticeCard'
 import { ClaudeProxyBlockNoticeCard } from '../../components/notifications/ClaudeProxyBlockNoticeCard'
+import { ClaudeSameIpSwitchNoticeCard } from '../../components/notifications/ClaudeSameIpSwitchNoticeCard'
 import { NotificationCardStack } from '../../components/notifications/NotificationCardStack'
 import { WorkspaceCleanupRunCard } from '../../components/workspace-cleanup/removal/run/WorkspaceCleanupRunCard'
 import { OverlayBoundary } from './app-root-surface-boundaries'
@@ -53,6 +54,9 @@ export function AppNotificationCards({
       </OverlayBoundary>
       <OverlayBoundary boundaryId="overlay.claude-proxy-block-notice" resetKey={activeView}>
         <ClaudeProxyBlockNoticeCard />
+      </OverlayBoundary>
+      <OverlayBoundary boundaryId="overlay.claude-same-ip-switch" resetKey={activeView}>
+        <ClaudeSameIpSwitchNoticeCard />
       </OverlayBoundary>
     </NotificationCardStack>
   )

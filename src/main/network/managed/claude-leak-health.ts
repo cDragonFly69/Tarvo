@@ -7,8 +7,16 @@ import type {
   ClaudeProxyGuardState,
   ManagedNetworkSettings
 } from '../../../shared/network/managed-network'
+import {
+  checkExternalClaudeApp,
+  checkShellProxyConfig,
+  checkSystemClockSkew
+} from './claude-leak-hidden-probes'
+import { sanitizeProxyUrl } from './claude-proxy-blocked-log'
 import { loopbackHost, privateLanHost } from './network-policy'
 import { checkTcpReachable } from './system-proxy-probe'
+
+export { checkExternalClaudeApp, checkShellProxyConfig, checkSystemClockSkew }
 
 const CMD_TIMEOUT_MS = 3_000
 
@@ -44,16 +52,15 @@ async function checkTunStatus(): Promise<ClaudeLeakHealthCheckItem> {
       return {
         id: 'tun',
         status: 'ok',
-        summary: '已检测到 TUN 虚拟网卡路由',
-        detail: '系统级 TCP／UDP 流量已由 utun 接口接管。'
+        summary: '已检测到虚拟网卡',
+        detail: '系统正在通过虚拟网卡转发网络请求。'
       }
     }
     return {
       id: 'tun',
       status: 'warn',
-      summary: '未开启系统级 TUN（仅系统代理）',
-      detail:
-        'Tavro 内置保护已覆盖 Claude 会话，但外部 CLI 或浏览器 UDP 仍可能绕过系统代理。请在 FlClash／Clash 客户端中开启 TUN 模式与严格路由。'
+      summary: '未检测到虚拟网卡转发',
+      detail: '其他应用可能绕过系统代理。请检查代理软件的虚拟网卡设置。'
     }
   } catch {
     return {
@@ -83,7 +90,7 @@ export async function checkSystemDns(options?: {
     return {
       id: 'dns',
       status: 'ok',
-      summary: '受管会话走远端 CONNECT 解析',
+      summary: '由代理查询 Claude 域名',
       detail: 'Tavro 托管 Claude 流量不经本机 DNS；非 macOS 系统 DNS 需手动核对。'
     }
   }
@@ -108,7 +115,7 @@ export async function checkSystemDns(options?: {
         ? {
             id: 'dns',
             status: 'ok',
-            summary: '系统 DNS 已进入代理接管',
+            summary: '系统已通过代理查询域名',
             detail: `当前解析器：${servers.join(', ')}`
           }
         : (() => {
@@ -187,10 +194,18 @@ export async function checkNetworkServiceClaudeHealth(input: {
   settings: ManagedNetworkSettings
   protectionActive: boolean
   proxyGuard?: ClaudeProxyGuardState
+  firstHop?: string
+  datacenter?: boolean
+  serverTimeMs?: number | null
   refreshAuto: () => Promise<{
     url: string | null
     source: 'manual' | 'system' | 'cached' | 'none'
   }>
+  probes?: {
+    checkExternalClaude?: () => Promise<ClaudeLeakHealthCheckItem>
+    checkShellConfig?: (activeProxyUrl: string | null) => Promise<ClaudeLeakHealthCheckItem>
+    checkClockSkew?: () => Promise<ClaudeLeakHealthCheckItem>
+  }
 }): Promise<ClaudeLeakHealthReport> {
   const { mode, url } = input.settings.claudeProxy
   const resolved =
@@ -200,7 +215,10 @@ export async function checkNetworkServiceClaudeHealth(input: {
           url: mode === 'proxy' ? url || null : null,
           source: (mode === 'proxy' && url ? 'manual' : 'none') as 'manual' | 'none'
         }
-  const proxyReachable = resolved.url ? await checkTcpReachable(resolved.url) : false
+  const safeResolvedUrl = sanitizeProxyUrl(resolved.url)
+  const proxyReachable = resolved.url
+    ? await checkTcpReachable(input.firstHop ?? resolved.url)
+    : false
   const guardBlocked = input.proxyGuard?.blocked === true
   const proxyItem: ClaudeLeakHealthCheckItem =
     mode === 'inherit' || mode === 'direct'
@@ -211,52 +229,78 @@ export async function checkNetworkServiceClaudeHealth(input: {
           detail:
             '开启「仅 Claude 自动保护」后，Claude 会话将强制走远端解析代理并在断线时阻断直连。'
         }
-      : guardBlocked
+      : input.proxyGuard?.reason === 'datacenter-ip'
         ? {
             id: 'proxy',
             status: 'error',
-            summary: '代理已断开或无流量，已自动拦住 Claude 请求',
-            detail:
-              '为保护您的网络与隐私，当前已暂停放行 Claude 请求；恢复代理软件正常运行后即可继续。'
+            summary: '当前出口为机房 IP，已按设置暂停 Claude 连接，请切换住宅节点后继续。'
           }
-        : !resolved.url
+        : guardBlocked
           ? {
               id: 'proxy',
               status: 'error',
-              summary: '未检测到可用上游代理（已阻断直连）',
+              summary: '代理已断开或无流量，已自动拦住 Claude 请求',
               detail:
-                '请启动 FlClash／Clash 等代理客户端并开启系统代理，或在设置中手动指定代理地址。'
+                '为保护您的网络与隐私，当前已暂停放行 Claude 请求；恢复代理软件正常运行后即可继续。'
             }
-          : proxyReachable
+          : !resolved.url
             ? {
                 id: 'proxy',
-                status: 'ok',
-                summary: `上游代理连通正常（${resolved.url}）`,
-                detail:
-                  resolved.source === 'manual'
-                    ? '来源：手动配置。所有 Claude 外部域名均经远端解析，局域网服务自动直连。'
-                    : '来源：自动检测系统代理。代理断开或无流量时会自动拦住请求，不会偷偷直连。'
-              }
-            : {
-                id: 'proxy',
                 status: 'error',
-                summary: `上游代理不可达（${resolved.url}）`,
+                summary: '未检测到可用上游代理（已阻断直连）',
                 detail:
-                  '代理已离线或端口未监听，已自动拦住 Claude 请求以保护您的网络与隐私。请检查代理客户端。'
+                  '请启动 FlClash／Clash 等代理客户端并开启系统代理，或在设置中手动指定代理地址。'
               }
+            : proxyReachable
+              ? {
+                  id: 'proxy',
+                  status: 'ok',
+                  summary: `代理连接正常（${safeResolvedUrl ?? resolved.url}）`,
+                  detail:
+                    resolved.source === 'manual'
+                      ? '来源：手动配置。所有 Claude 外部域名均经远端解析，局域网服务自动直连。'
+                      : '来源：自动检测系统代理。代理断开或无流量时会自动拦住请求，不会偷偷直连。'
+                }
+              : {
+                  id: 'proxy',
+                  status: 'error',
+                  summary: `上游代理不可达（${safeResolvedUrl ?? resolved.url}）`,
+                  detail:
+                    '代理已离线或端口未监听，已自动拦住 Claude 请求以保护您的网络与隐私。请检查代理客户端。'
+                }
+
+  const [tunItem, dnsItem, externalClaudeItem, shellConfigItem, clockSkewItem] = await Promise.all([
+    checkTunStatus(),
+    checkSystemDns(),
+    input.probes?.checkExternalClaude
+      ? input.probes.checkExternalClaude()
+      : checkExternalClaudeApp(),
+    input.probes?.checkShellConfig
+      ? input.probes.checkShellConfig(safeResolvedUrl)
+      : checkShellProxyConfig({ activeProxyUrl: safeResolvedUrl }),
+    input.probes?.checkClockSkew
+      ? input.probes.checkClockSkew()
+      : checkSystemClockSkew({ serverTimeMs: input.serverTimeMs })
+  ])
 
   return {
     checkedAt: Date.now(),
     mode,
     strictProxy: input.settings.strictProxy,
     protectionActive: input.protectionActive,
-    resolvedProxy: resolved.url,
+    resolvedProxy: safeResolvedUrl,
     proxySource: resolved.source,
     ...(input.proxyGuard ? { proxyGuard: input.proxyGuard } : {}),
     items: [
-      proxyItem,
-      ...(await Promise.all([checkTunStatus(), checkSystemDns()])),
-      checkGlobalIpv6()
+      input.datacenter && proxyItem.status === 'ok'
+        ? { ...proxyItem, status: 'warn', detail: '当前使用的是机房 IP，建议换用住宅节点。' }
+        : proxyItem,
+      tunItem,
+      dnsItem,
+      checkGlobalIpv6(),
+      externalClaudeItem,
+      shellConfigItem,
+      clockSkewItem
     ]
   }
 }

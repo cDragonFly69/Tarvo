@@ -37,6 +37,8 @@ export type EgressSignals = {
   proxy?: boolean
   /** Round-trip of the exit probe that produced these signals. */
   latencyMs?: number
+  /** Server Date header epoch ms from the proxied exit probe response. */
+  serverTimeMs?: number
 }
 
 const CLOUD_ORG_PATTERN =

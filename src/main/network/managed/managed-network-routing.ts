@@ -8,6 +8,7 @@ import { TavroShieldBlockedError } from '../../security/shield/shield-types'
 import { resolveShieldRoute } from '../../security/shield/shield-launch'
 import type { ShieldAccountRoute } from '../../security/shield/shield-types'
 import { checkNetworkServiceClaudeHealth } from './claude-leak-health'
+import { sanitizeProxyUrl } from './claude-proxy-blocked-log'
 import type { ResolvedHttpRoute, NetworkCaptureController } from './network-capture-controller'
 import type { TrackedNetworkEntry } from './network-monitor'
 import { loopbackHost, normalizeHost, privateLanHost } from './network-policy'
@@ -16,6 +17,7 @@ import { resolveClaudeAutoProxy } from './system-proxy-probe'
 
 export class ManagedNetworkRouting {
   private cachedAutoClaudeProxy: string | null = null
+  private activeClaudeAccountId: string | null = null
 
   constructor(
     private readonly getSettings: () => ManagedNetworkSettings,
@@ -25,20 +27,60 @@ export class ManagedNetworkRouting {
     private readonly onRouteChanged?: () => void
   ) {}
 
+  setActiveClaudeAccountId(accountId: string | null): void {
+    const trimmed = accountId?.trim() || null
+    if (this.activeClaudeAccountId !== trimmed) {
+      this.activeClaudeAccountId = trimmed
+      this.onRouteChanged?.()
+    }
+  }
+
+  getActiveClaudeAccountId(): string | null {
+    return this.activeClaudeAccountId
+  }
+
+  private resolveAccountProxyConfig(
+    settings: ManagedNetworkSettings,
+    accountId: string | null = this.activeClaudeAccountId
+  ): { proxyUrl?: string; upstreamProxyUrl?: string } | null {
+    if (!accountId) {
+      return null
+    }
+    const entry = settings.claudeAccountProxies?.[accountId]
+    if (!entry || entry.enabled === false) {
+      return null
+    }
+    const proxyUrl = entry.proxyUrl?.trim() || undefined
+    const upstreamProxyUrl = entry.upstreamProxyUrl?.trim() || undefined
+    if (!proxyUrl) {
+      return null
+    }
+    return { proxyUrl, upstreamProxyUrl }
+  }
+
   async connectionRoute(
     entry: TrackedNetworkEntry,
     capture: NetworkCaptureController,
     pinnedProxy?: string
-  ): Promise<{ proxy?: string; proxyEndpoint?: string }> {
+  ): Promise<{ proxy?: string; upstreamProxy?: string; proxyEndpoint?: string }> {
     if (pinnedProxy) {
-      return { proxy: pinnedProxy, proxyEndpoint: new URL(pinnedProxy).origin }
+      return {
+        proxy: pinnedProxy,
+        proxyEndpoint: sanitizeProxyUrl(pinnedProxy) ?? new URL(pinnedProxy).origin
+      }
     }
     if (this.isStrictSource(entry.source)) {
       if (entry.source === 'claude') {
         await this.prepareClaudeAutoRoute(entry.host)
+        const accountRoute = this.claudeRouteFor(entry.host)
+        const effective = accountRoute.proxy
+        return {
+          ...accountRoute,
+          ...(effective ? { proxyEndpoint: sanitizeProxyUrl(effective) ?? undefined } : {})
+        }
       }
       const proxy = this.proxyFor(entry.source, entry.host)
-      return proxy ? { proxy, proxyEndpoint: new URL(proxy).origin } : {}
+      return proxy ? { proxy, proxyEndpoint: sanitizeProxyUrl(proxy) ?? new URL(proxy).origin } : {}
     }
     const route = await capture.route(
       entry.host,
@@ -46,13 +88,39 @@ export class ManagedNetworkRouting {
       entry.protocol === 'HTTP' ? 'http' : 'https'
     )
     return route.route === 'proxy'
-      ? { proxy: route.proxyUrl, proxyEndpoint: route.proxyEndpoint }
+      ? {
+          proxy: route.proxyUrl,
+          proxyEndpoint: sanitizeProxyUrl(route.proxyUrl) ?? route.proxyEndpoint
+        }
       : {}
+  }
+
+  activeAccountProxy() {
+    return this.resolveAccountProxyConfig(this.getSettings())
+  }
+
+  effectiveSettings(): ManagedNetworkSettings {
+    const settings = this.getSettings()
+    const proxy = this.activeAccountProxy()
+    return proxy?.proxyUrl
+      ? { ...settings, claudeProxy: { mode: 'proxy', url: proxy.proxyUrl } }
+      : settings
   }
 
   isStrictSource(source: NetworkSource): boolean {
     const settings = this.getSettings()
-    return source === 'claude' ? settings.claudeProxy.mode !== 'inherit' : settings.strictProxy
+    return source === 'claude'
+      ? this.effectiveSettings().claudeProxy.mode !== 'inherit'
+      : settings.strictProxy
+  }
+
+  claudeRouteFor(host: string): { proxy?: string; upstreamProxy?: string } {
+    const proxy = this.proxyFor('claude', host)
+    if (!proxy) {
+      return {}
+    }
+    const upstreamProxy = this.activeAccountProxy()?.upstreamProxyUrl
+    return upstreamProxy ? { proxy, upstreamProxy } : { proxy }
   }
 
   proxyFor(source: NetworkSource, host: string, account?: ShieldAccountRoute): string | undefined {
@@ -72,7 +140,7 @@ export class ManagedNetworkRouting {
     if (!this.isStrictSource(source)) {
       throw new Error('This managed proxy route is disabled.')
     }
-    const claude = source === 'claude' ? settings.claudeProxy : undefined
+    const claude = source === 'claude' ? this.effectiveSettings().claudeProxy : undefined
     if (!settings.strictProxy && claude?.mode === 'direct') {
       return undefined
     }
@@ -101,6 +169,7 @@ export class ManagedNetworkRouting {
     const settings = this.getSettings()
     if (
       settings.claudeProxy.mode === 'auto' &&
+      !this.resolveAccountProxyConfig(settings)?.proxyUrl &&
       !settings.claudeProxy.url &&
       !loopbackHost(host) &&
       !privateLanHost(host)
@@ -131,12 +200,17 @@ export class ManagedNetworkRouting {
     return resolved
   }
 
-  healthCheck(proxyGuard?: ClaudeProxyGuardState): Promise<ClaudeLeakHealthReport> {
-    const settings = this.getSettings()
+  healthCheck(
+    proxyGuard?: ClaudeProxyGuardState,
+    signals?: { serverTimeMs: number | null; datacenter: boolean }
+  ): Promise<ClaudeLeakHealthReport> {
+    const settings = this.effectiveSettings()
     return checkNetworkServiceClaudeHealth({
       settings,
       protectionActive: settings.strictProxy,
       proxyGuard,
+      ...signals,
+      firstHop: this.activeAccountProxy()?.upstreamProxyUrl,
       refreshAuto: () => this.refreshAutoClaudeProxy()
     })
   }

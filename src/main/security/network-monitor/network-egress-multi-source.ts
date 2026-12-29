@@ -271,6 +271,8 @@ export function mergeMultiSourceEgressSignals(
     .map((item) => item.latencyMs ?? item.signals.latencyMs)
     .filter((ms): ms is number => typeof ms === 'number' && Number.isFinite(ms) && ms >= 0)
   const latencyMs = latencies.length > 0 ? Math.round(Math.min(...latencies)) : undefined
+  const serverTimeMs = entries.find(({ signals }) => signals.serverTimeMs !== undefined)?.signals
+    .serverTimeMs
   const registry = resolveMultiSourceRegisteredCountry(entries, countryCode)
 
   return {
@@ -293,6 +295,7 @@ export function mergeMultiSourceEgressSignals(
     abuseList: [...abuseSet],
     hostname,
     ...registry,
+    ...(serverTimeMs !== undefined ? { serverTimeMs } : {}),
     ...(latencyMs !== undefined ? { latencyMs } : {})
   }
 }

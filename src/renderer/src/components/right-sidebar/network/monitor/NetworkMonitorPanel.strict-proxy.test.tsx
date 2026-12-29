@@ -76,7 +76,9 @@ describe('NetworkMonitorPanel strict proxy settings drawer', () => {
         claudeProcessGuard: true,
         claudeTelemetryBlock: true,
         claudeIpLockPolicy: 'strict-ip',
-        claudeDnsConsistencyGuard: true
+        claudeDnsConsistencyGuard: true,
+        claudeDatacenterIpBlock: false,
+        claudeAccountProxies: {}
       }
     })
 
@@ -133,7 +135,9 @@ describe('NetworkMonitorPanel strict proxy settings drawer', () => {
         claudeProcessGuard: true,
         claudeTelemetryBlock: true,
         claudeIpLockPolicy: 'strict-ip',
-        claudeDnsConsistencyGuard: true
+        claudeDnsConsistencyGuard: true,
+        claudeDatacenterIpBlock: false,
+        claudeAccountProxies: {}
       }
     })
 

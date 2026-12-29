@@ -24,6 +24,7 @@ import { abortSocketConnection } from './network-websocket-forwarding'
 export type ResolvedManagedConnectionRoute = {
   route: 'direct' | 'proxy'
   proxy?: string
+  upstreamProxy?: string
   proxyEndpoint?: string
   pinnedProxy?: string
 }

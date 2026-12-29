@@ -128,6 +128,31 @@ function normalizeBlockedHosts(values: string[]): string[] {
   ]
 }
 
+function normalizeAccountProxy(value: string): string {
+  const trimmed = value.trim()
+  if (!trimmed) {
+    return ''
+  }
+  let url: URL
+  try {
+    url = new URL(trimmed)
+  } catch {
+    throw new Error('请输入完整的代理地址（支持 http://、https://、socks5://）。')
+  }
+  if (
+    !['http:', 'https:', 'socks:', 'socks5:', 'socks5h:'].includes(url.protocol) ||
+    !url.hostname ||
+    (url.pathname && url.pathname !== '/') ||
+    url.search ||
+    url.hash ||
+    (url.port && (Number(url.port) < 1 || Number(url.port) > 65535))
+  ) {
+    throw new Error('代理地址格式不正确，请检查协议与端口。')
+  }
+  const normalized = url.toString()
+  return normalized.endsWith('/') && url.pathname === '/' ? normalized.slice(0, -1) : normalized
+}
+
 export function validateNetworkSettings(raw: unknown): ManagedNetworkSettings {
   const value = managedNetworkSettingsSchema.parse(raw)
   if (
@@ -136,6 +161,29 @@ export function validateNetworkSettings(raw: unknown): ManagedNetworkSettings {
     value.claudeProxy.mode !== 'auto'
   ) {
     throw new Error('Strict protection requires an enabled Claude proxy.')
+  }
+  const claudeAccountProxies: ManagedNetworkSettings['claudeAccountProxies'] = {}
+  for (const [accountId, entry] of Object.entries(value.claudeAccountProxies ?? {})) {
+    const key = accountId.trim()
+    if (!key) {
+      continue
+    }
+    const proxyUrl = normalizeAccountProxy(entry.proxyUrl ?? '')
+    const upstreamProxyUrl = normalizeAccountProxy(entry.upstreamProxyUrl ?? '')
+    if (!proxyUrl && !upstreamProxyUrl) {
+      continue
+    }
+    if (!proxyUrl) {
+      throw new Error('请先填写账号的独立出口代理。')
+    }
+    if (proxyUrl === upstreamProxyUrl) {
+      throw new Error('前置代理和独立出口代理不能相同。')
+    }
+    claudeAccountProxies[key] = {
+      enabled: entry.enabled !== false,
+      proxyUrl,
+      upstreamProxyUrl
+    }
   }
   return {
     strictProxy: value.strictProxy,
@@ -154,7 +202,9 @@ export function validateNetworkSettings(raw: unknown): ManagedNetworkSettings {
     claudeProcessGuard: value.claudeProcessGuard,
     claudeTelemetryBlock: value.claudeTelemetryBlock,
     claudeIpLockPolicy: value.claudeIpLockPolicy,
-    claudeDnsConsistencyGuard: value.claudeDnsConsistencyGuard
+    claudeDnsConsistencyGuard: value.claudeDnsConsistencyGuard,
+    claudeDatacenterIpBlock: value.claudeDatacenterIpBlock === true,
+    claudeAccountProxies
   }
 }
 

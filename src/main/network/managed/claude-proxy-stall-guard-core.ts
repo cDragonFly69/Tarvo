@@ -87,6 +87,10 @@ export class ClaudeProxyGuardStateBase {
     }
   }
 
+  getHealthSignals() {
+    return this.cfg.egressGuard?.getHealthSignals()
+  }
+
   isBlocked(): boolean {
     return this.state.blocked || this.systemSuspending
   }

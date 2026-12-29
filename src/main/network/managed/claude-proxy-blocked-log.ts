@@ -5,6 +5,27 @@ import type {
   ClaudeProxyBlockReason,
   ClaudeProxyGuardState
 } from '../../../shared/network/managed-network'
+
+export function blockedContextFromConnection(
+  active: {
+    entry: { host: string; port: string; protocol: string }
+    method?: string
+    resolvedRoute?: { proxy?: string }
+  },
+  proxyUrl?: string | null
+): ClaudeBlockedRequestContext {
+  const port = Number(active.entry.port)
+  const normalized = active.entry.protocol.toLowerCase()
+  const kind: ClaudeBlockedRequestKind =
+    normalized === 'connect' ? 'connect' : normalized === 'websocket' ? 'websocket' : 'http'
+  return {
+    host: active.entry.host,
+    port: Number.isFinite(port) && port > 0 ? port : undefined,
+    kind,
+    method: active.method,
+    proxyUrl: proxyUrl ?? active.resolvedRoute?.proxy ?? null
+  }
+}
 import { countryNameFromCode } from '../../security/network-monitor/network-egress-country'
 import type {
   ClaudeEgressCheckPolicy,
@@ -102,6 +123,8 @@ export function plainBlockReasonMessage(
         ? `当前出口位于受限地区（${curr}），已暂停 Claude 请求`
         : '当前出口位于受限地区，已暂停 Claude 请求'
     }
+    case 'datacenter-ip':
+      return '当前出口为机房 IP，已按设置暂停 Claude 连接，请切换住宅节点后继续'
     case 'system-suspending':
       return '电脑休眠中，已暂停 Claude 请求'
     case 'egress-anomaly':

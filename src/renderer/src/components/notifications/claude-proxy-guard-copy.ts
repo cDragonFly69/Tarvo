@@ -147,6 +147,12 @@ export function getPlainBlockBannerText(
       '当前出口位于受限地区，已暂停 Claude 请求以保护账号安全，请切换节点后重试。'
     )
   }
+  if (reason === 'datacenter-ip') {
+    return t(
+      'components.rightSidebar.network.claudeProxyDatacenterIpNotice',
+      'Claude connections paused because the current IP belongs to a data center. Switch to a residential connection to continue.'
+    )
+  }
   if (reason === 'system-suspending') {
     return t(
       'components.rightSidebar.network.claudeProxySuspendingNotice',
@@ -182,6 +188,11 @@ export function getPlainBlockReasonLabel(
       return t(
         'components.rightSidebar.network.claudeBlockReasonDnsMismatch',
         'DNS 地区与代理出口不一致'
+      )
+    case 'datacenter-ip':
+      return t(
+        'components.rightSidebar.network.claudeBlockReasonDatacenter',
+        'Data center IP detected'
       )
     case 'restricted-region':
       return t(

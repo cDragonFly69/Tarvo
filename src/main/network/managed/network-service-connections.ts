@@ -18,33 +18,10 @@ import {
 } from './network-policy'
 import { connectNetworkTarget } from './network-transport'
 import { TavroShieldBlockedError } from '../../security/shield/shield-types'
-import type { ClaudeBlockedRequestContext, ClaudeProxyStallGuard } from './claude-proxy-stall-guard'
-import type { ClaudeBlockedRequestKind } from '../../../shared/network/managed-network'
-
-function blockedKindFromProtocol(protocol: string): ClaudeBlockedRequestKind {
-  const normalized = protocol.toLowerCase()
-  if (normalized === 'connect') {
-    return 'connect'
-  }
-  if (normalized === 'websocket') {
-    return 'websocket'
-  }
-  return 'http'
-}
-
-function blockedContextFromConnection(
-  active: ManagedConnection,
-  proxyUrl?: string | null
-): ClaudeBlockedRequestContext {
-  const port = Number(active.entry.port)
-  return {
-    host: active.entry.host,
-    port: Number.isFinite(port) && port > 0 ? port : undefined,
-    kind: blockedKindFromProtocol(active.entry.protocol),
-    method: active.method,
-    proxyUrl: proxyUrl ?? active.resolvedRoute?.proxy ?? null
-  }
-}
+import {
+  blockedContextFromConnection,
+  type ClaudeProxyStallGuard
+} from './claude-proxy-stall-guard'
 
 export type NetworkServiceConnectionsDeps = {
   directory: { endpoints: Map<unknown, string> }
@@ -77,7 +54,7 @@ export type NetworkServiceConnectionsDeps = {
   routeFor: (
     entry: TrackedNetworkEntry,
     pinnedProxy?: string
-  ) => Promise<{ proxy?: string; proxyEndpoint?: string }>
+  ) => Promise<{ proxy?: string; upstreamProxy?: string; proxyEndpoint?: string }>
 }
 
 export function beginServiceConnection(
@@ -142,10 +119,12 @@ export async function resolveServiceConnectionRoute(
     }
   }
   let proxy: string | undefined
+  let upstreamProxy: string | undefined
   let proxyEndpoint: string | undefined
   try {
     const routed = await deps.routeFor(entry, pinnedProxy)
     proxy = routed.proxy
+    upstreamProxy = routed.upstreamProxy
     proxyEndpoint = routed.proxyEndpoint
   } catch (error) {
     if (protectedClaude && deps.claudeProxyStallGuard) {
@@ -165,7 +144,11 @@ export async function resolveServiceConnectionRoute(
   if (proxy && ownsManagedEndpoint(deps.directory.endpoints.values(), proxy)) {
     throw new Error('Proxy loop refused.')
   }
-  if (protectedClaude && !proxy) {
+  if (upstreamProxy && ownsManagedEndpoint(deps.directory.endpoints.values(), upstreamProxy)) {
+    throw new Error('Proxy loop refused.')
+  }
+  const effectiveProxy = proxy ?? upstreamProxy
+  if (protectedClaude && !effectiveProxy) {
     entry.route = 'blocked'
     const error = new TavroShieldBlockedError(
       'SHIELD_NO_PROXY_CONFIGURED',
@@ -178,7 +161,7 @@ export async function resolveServiceConnectionRoute(
     )
     throw error
   }
-  const route: 'direct' | 'proxy' = proxy ? 'proxy' : 'direct'
+  const route: 'direct' | 'proxy' = effectiveProxy ? 'proxy' : 'direct'
   entry.route = route
   entry.routeEvidence = 'connection'
   if (proxyEndpoint) {
@@ -189,6 +172,7 @@ export async function resolveServiceConnectionRoute(
   const resolved: ResolvedManagedConnectionRoute = {
     route,
     proxy,
+    upstreamProxy,
     proxyEndpoint,
     pinnedProxy
   }
@@ -231,14 +215,18 @@ export async function connectServiceConnection(
   }
   let upstream: Duplex
   try {
+    const connectOpts = {
+      ...(protectedClaude && deps.claudeProxyStallGuard
+        ? { timeoutMs: deps.claudeProxyStallGuard.connectHandshakeTimeoutMs }
+        : {}),
+      ...(resolved.upstreamProxy ? { upstreamProxy: resolved.upstreamProxy } : {})
+    }
     upstream = await connectNetworkTarget(
       entry.host,
       Number(entry.port),
       resolved.proxy,
       active.abort.signal,
-      protectedClaude && deps.claudeProxyStallGuard
-        ? { timeoutMs: deps.claudeProxyStallGuard.connectHandshakeTimeoutMs }
-        : undefined
+      connectOpts
     )
   } catch (error) {
     if (protectedClaude && deps.claudeProxyStallGuard) {

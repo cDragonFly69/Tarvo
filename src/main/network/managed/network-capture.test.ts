@@ -132,7 +132,9 @@ test('capture channels record labelled direct traffic when strict protection is 
       )
       expect(result).toEqual({ status: 200, body: 'capture-ok' })
     }
-    await new Promise((resolve) => setTimeout(resolve, 20))
+    await expect
+      .poll(() => network.snapshot().entries.filter((entry) => entry.state === 'completed'))
+      .toHaveLength(4)
     const snapshot = network.snapshot()
     const entries = snapshot.entries
     expect(entries).toHaveLength(4)
@@ -213,8 +215,9 @@ test('capture listeners reject missing or cross-channel auth without forwarding 
     expect(network.snapshot().entries).toHaveLength(0)
     const authorizedConnect = await rawConnect(appProxyUrl, `127.0.0.1:${targetPort}`, appAuth)
     expect(authorizedConnect.startsWith('HTTP/1.1 200')).toBe(true)
-    await new Promise((resolve) => setTimeout(resolve, 10))
-    expect(network.snapshot().entries.some((entry) => entry.protocol === 'CONNECT')).toBe(true)
+    await expect
+      .poll(() => network.snapshot().entries.some((entry) => entry.protocol === 'CONNECT'))
+      .toBe(true)
   } finally {
     await network.close()
     await closeServer(target)
@@ -396,7 +399,11 @@ test('main-process global fetch capture routes authenticated non-loopback HTTP t
     return
   }
   const directory = await mkdtemp(join(tmpdir(), 'tavro-network-capture-fetch-'))
-  const server = nodeHttp.createServer((_request, response) => response.end('main-fetch-ok'))
+  const server = nodeHttp.createServer((_request, response) => {
+    // End the CONNECT tunnel as well as the response when Node reuses fetch sockets.
+    response.setHeader('Connection', 'close')
+    response.end('main-fetch-ok')
+  })
   const network = new NetworkService(join(directory, 'network.json'), {
     proxySettings: () => null,
     env: {},
@@ -423,11 +430,13 @@ test('main-process global fetch capture routes authenticated non-loopback HTTP t
     })
     const response = await fetch(`http://127.0.0.1:${port}/main-process`)
     expect(await response.text()).toBe('main-fetch-ok')
-    await new Promise((resolve) => setTimeout(resolve, 20))
-    const entry = network
-      .snapshot()
-      .entries.find((item) => item.host === '127.0.0.1' && item.port === String(port))
-    expect(entry).toMatchObject({ source: 'app', route: 'direct', state: 'completed' })
+    await expect
+      .poll(() =>
+        network
+          .snapshot()
+          .entries.find((item) => item.host === '127.0.0.1' && item.port === String(port))
+      )
+      .toMatchObject({ source: 'app', route: 'direct', state: 'completed' })
   } finally {
     restore?.()
     await network.close()
