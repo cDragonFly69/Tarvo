@@ -3,6 +3,7 @@ import { homedir } from 'node:os'
 import type { UpdateStatus } from '../../../shared/updater/update-status-types'
 import { macCoordinationRoot } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
+import { getDownloadedArtifactVerification } from '../lifecycle/updater-download-verify'
 import { commitServeSupervisorParkOnQuit } from '../lifecycle/serve-supervisor-install-park'
 
 const MAC_INSTALL_READY_TIMEOUT_MS = 15000
@@ -36,7 +37,18 @@ export function registerMacUpdaterEvents({
 }): void {
   if (process.platform === 'darwin') {
     nativeUpdater.on('error', failMacStaging)
-    nativeUpdater.on('update-downloaded', () => {
+    const onInstallerReady = (): void => {
+      if (heldInstallerReady) {
+        heldInstallerReady.replay = onInstallerReady
+        return
+      }
+      if (getDownloadedArtifactVerification(getPendingInstallVersion())?.verified === false) {
+        // Readiness says nothing about the bytes; the failed download keeps its error and retry.
+        recordUpdaterLifecycle('macos_installer_ready_unverified', {
+          version: getPendingInstallVersion()
+        })
+        return
+      }
       // Interactive staging owns the feed until a native result, even after the UI times out.
       const stagingVersion =
         finishMacStaging() ?? (isAwaitingMacStaging() ? getPendingInstallVersion() : null)
@@ -72,7 +84,8 @@ export function registerMacUpdaterEvents({
           releaseUrl: getKnownReleaseUrl()
         })
       })
-    })
+    }
+    nativeUpdater.on('update-downloaded', onInstallerReady)
     // will-quit is past every quit veto; prepend so quit teardown sees the commit it must wait for.
     // Squirrel installs whatever it staged once this process exits.
     app.prependListener('will-quit', () => {
@@ -123,6 +136,23 @@ export function registerMacUpdaterEvents({
 }
 
 let macInstallerReady: { version: string | null } | null = null
+let heldInstallerReady: { replay: (() => void) | null } | null = null
+
+/** Squirrel can finish staging while the download is still being hashed; its signal waits for the
+ *  returned release, so an unproven update is never reported or installed. */
+export function holdMacInstallerReady(): () => void {
+  // A newer download inherits a signal its predecessor was still holding.
+  const hold = { replay: heldInstallerReady?.replay ?? null }
+  heldInstallerReady = hold
+  return () => {
+    if (heldInstallerReady !== hold) {
+      return
+    }
+    heldInstallerReady = null
+    hold.replay?.()
+  }
+}
+
 let macInstallPreflightInProgress = false
 let macStagedInstallDeferredForActivity = false
 
@@ -159,6 +189,9 @@ export function resetMacInstallState(): void {
 export function beginMacUpdateDownload(): void {
   resetMacInstallState()
   macInstallerReady = null
+  if (heldInstallerReady) {
+    heldInstallerReady.replay = null
+  }
 }
 
 export function markMacQuitAndInstallInFlight(): void {

@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { runProcessSync } from '@tavro/process-host'
+import { runProcess } from '@tavro/process-host'
 import { resolveRustRuntimePath, rustRuntimeBinaryName } from '../rust-runtime/rust-runtime-path'
 import {
   isRustLinuxPackageUnavailableReason,
@@ -42,16 +42,16 @@ export function resolveUpdaterVerifyRustExecutable(executable?: string): string 
   }
 }
 
-export function invokeUpdaterVerifySync(
+export async function invokeUpdaterVerify(
   payload: Record<string, unknown>,
   executable?: string,
   timeoutMs: number = UPDATER_VERIFY_BRIDGE_TIMEOUT_MS
-): UpdaterVerifyResponse {
+): Promise<UpdaterVerifyResponse> {
   const binaryPath = resolveUpdaterVerifyRustExecutable(executable)
 
   let result
   try {
-    result = runProcessSync({
+    result = await runProcess({
       program: binaryPath,
       args: ['desktop-updater-verify'],
       input: `${JSON.stringify(payload)}\n`,
@@ -65,6 +65,10 @@ export function invokeUpdaterVerifySync(
 
   if (result.timedOut) {
     throw new UpdaterVerifyRustUnavailableError('process timed out')
+  }
+
+  if (result.outputTruncated) {
+    throw new UpdaterVerifyRustUnavailableError('response exceeded the output limit')
   }
 
   const stdout = result.stdout.trim()
@@ -90,11 +94,11 @@ export function invokeUpdaterVerifySync(
   return parsed
 }
 
-export function rustVerifyDownloadedArtifact(
+export async function rustVerifyDownloadedArtifact(
   input: RustVerifyDownloadedArtifactInput,
   executable?: string
-): RustDownloadedArtifactVerification {
-  const res = invokeUpdaterVerifySync(
+): Promise<RustDownloadedArtifactVerification> {
+  const res = await invokeUpdaterVerify(
     {
       op: 'verify_downloaded_artifact',
       downloadedFile: input.downloadedFile,
@@ -124,7 +128,7 @@ export function rustVerifyDownloadedArtifact(
   }
 }
 
-export function rustValidateLinuxPackageArtifact(
+export async function rustValidateLinuxPackageArtifact(
   input: {
     path: string
     expectedSha512: string
@@ -132,8 +136,8 @@ export function rustValidateLinuxPackageArtifact(
     maxFileSizeBytes?: number
   },
   executable?: string
-): { ok: true } | { ok: false; reason: RustLinuxPackageUnavailableReason } {
-  const res = invokeUpdaterVerifySync(
+): Promise<{ ok: true } | { ok: false; reason: RustLinuxPackageUnavailableReason }> {
+  const res = await invokeUpdaterVerify(
     {
       op: 'validate_package_artifact',
       path: input.path,
@@ -156,12 +160,12 @@ export function rustValidateLinuxPackageArtifact(
   return { ok: false, reason }
 }
 
-export function rustIsInUpdaterPendingCache(
+export async function rustIsInUpdaterPendingCache(
   cacheRoot: string,
   filePath: string,
   executable?: string
-): boolean {
-  const res = invokeUpdaterVerifySync(
+): Promise<boolean> {
+  const res = await invokeUpdaterVerify(
     { op: 'is_in_updater_pending_cache', cacheRoot, filePath },
     executable
   )
@@ -171,11 +175,11 @@ export function rustIsInUpdaterPendingCache(
   return res.inPendingCache
 }
 
-export function rustEvaluateInstallPreflight(
+export async function rustEvaluateInstallPreflight(
   input: RustInstallPreflightInput,
   executable?: string
-): RustInstallPreflightResult {
-  const res = invokeUpdaterVerifySync(
+): Promise<RustInstallPreflightResult> {
+  const res = await invokeUpdaterVerify(
     {
       op: 'evaluate_install_preflight',
       input: {

@@ -115,10 +115,10 @@ function normalizeManifestFiles(files: unknown): RustManifestFileEntry[] | 'too-
   return entries
 }
 
-export function verifyDownloadedUpdateArtifact(
+export async function verifyDownloadedUpdateArtifact(
   info: DownloadedArtifactInfo,
   executable?: string
-): DownloadedArtifactVerificationOutcome {
+): Promise<DownloadedArtifactVerificationOutcome> {
   if (typeof info.downloadedFile !== 'string' || info.downloadedFile.length === 0) {
     return { status: 'skipped' }
   }
@@ -137,7 +137,12 @@ export function verifyDownloadedUpdateArtifact(
     }
   }
   const version = versionKey(info.version) ?? undefined
-  const result = rustVerifyDownloadedArtifact(
+  // Hashing runs off this thread, so an install requested meanwhile must find the artifact unproven.
+  recordDownloadedArtifactVerification(info.version, {
+    verified: false,
+    failureKind: 'verification-pending'
+  })
+  const result = await rustVerifyDownloadedArtifact(
     {
       downloadedFile: info.downloadedFile,
       version,
@@ -173,12 +178,12 @@ export type DownloadedUpdateEventVerification =
   | { ok: true }
   | { ok: false; reason: string; status: UpdateStatus }
 
-export function verifyDownloadedUpdateEvent(
+export async function verifyDownloadedUpdateEvent(
   info: DownloadedArtifactInfo,
   executable?: string
-): DownloadedUpdateEventVerification {
+): Promise<DownloadedUpdateEventVerification> {
   try {
-    const outcome = verifyDownloadedUpdateArtifact(info, executable)
+    const outcome = await verifyDownloadedUpdateArtifact(info, executable)
     if (outcome.status === 'failed') {
       recordUpdaterLifecycle(
         'update_download_verify_failed',

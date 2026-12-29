@@ -1,6 +1,5 @@
 // Prepare daemon copies in the background so a disappearing FUSE mount cannot sever them.
-import { existsSync } from 'node:fs'
-import { lstat, stat } from 'node:fs/promises'
+import { access, lstat, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join } from 'node:path'
 import { resolveAppImageRuntimeIdentity } from '../../updater/linux-package/appimage-runtime-identity'
 import {
@@ -35,8 +34,23 @@ export type AppImageCopyPreExtractionOptions = {
 
 let currentCopy: Promise<boolean> | null = null
 
-const runAppImageExtractInBackground: AppImageExtractRunner = (appImagePath, cwd, timeoutMs) =>
-  runAppImageExtract(appImagePath, cwd, timeoutMs, NICE_PROGRAM_PATHS.find(existsSync))
+async function findNiceProgram(): Promise<string | undefined> {
+  for (const program of NICE_PROGRAM_PATHS) {
+    try {
+      await access(program)
+      return program
+    } catch {
+      continue
+    }
+  }
+  return undefined
+}
+
+const runAppImageExtractInBackground: AppImageExtractRunner = async (
+  appImagePath,
+  cwd,
+  timeoutMs
+) => runAppImageExtract(appImagePath, cwd, timeoutMs, await findNiceProgram())
 
 /** At launch: unpack this AppImage's copy when there is none yet. Null when nothing needs doing. */
 export function startAppImageCopyPreExtraction(

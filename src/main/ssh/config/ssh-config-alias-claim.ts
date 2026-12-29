@@ -1,4 +1,4 @@
-import { existsSync, statSync } from 'node:fs'
+import { stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { expandSshConfigIncludes } from './ssh-config-include-expander'
@@ -16,33 +16,48 @@ export function sshConfigMayClaimAlias(
 // Bound staleness of Includes without re-expanding them for every remote command.
 const CLAIM_CACHE_TTL_MS = 5_000
 
-let cachedClaims: { key: string; readAt: number; claims: SshConfigAliasClaims } | null = null
+type ReadClaims = { key: string; readAt: number; claims: SshConfigAliasClaims }
+
+let latestClaims: ReadClaims | null = null
+let readingClaims: Promise<SshConfigAliasClaims | null> | null = null
 
 /** Null means unreadable/absent, not proof of an empty config. */
-function loadUserSshConfigAliasClaims(): SshConfigAliasClaims | null {
+async function readUserSshConfigAliasClaims(): Promise<SshConfigAliasClaims | null> {
   const configPath = join(homedir(), '.ssh', 'config')
   try {
-    if (!existsSync(configPath)) {
-      return null
-    }
     // Root metadata alone misses Include edits, so also expire by TTL.
-    const stats = statSync(configPath)
-    const key = `${stats.mtimeMs}:${stats.size}`
-    const now = Date.now()
-    if (cachedClaims?.key === key && now - cachedClaims.readAt < CLAIM_CACHE_TTL_MS) {
-      return cachedClaims.claims
+    const stats = await stat(configPath)
+    const key = `${configPath}:${stats.mtimeMs}:${stats.size}`
+    const readAt = Date.now()
+    if (latestClaims?.key === key && readAt - latestClaims.readAt < CLAIM_CACHE_TTL_MS) {
+      return latestClaims.claims
     }
-    const claims = parseSshConfigAliasClaims(expandSshConfigIncludes(configPath))
-    cachedClaims = { key, readAt: now, claims }
+    const claims = parseSshConfigAliasClaims(await expandSshConfigIncludes(configPath))
+    latestClaims = { key, readAt, claims }
     return claims
   } catch (error) {
     if (error instanceof RustRemoteBridgeError) {
       throw error
     }
+    latestClaims = null
     return null
   }
 }
 
-export function mayUserSshConfigClaimAlias(alias: string): boolean {
-  return sshConfigMayClaimAlias(alias, loadUserSshConfigAliasClaims())
+function loadUserSshConfigAliasClaims(): Promise<SshConfigAliasClaims | null> {
+  readingClaims ??= readUserSshConfigAliasClaims().finally(() => {
+    readingClaims = null
+  })
+  return readingClaims
+}
+
+export async function mayUserSshConfigClaimAlias(alias: string): Promise<boolean> {
+  return sshConfigMayClaimAlias(alias, await loadUserSshConfigAliasClaims())
+}
+
+/** For argument builders that cannot wait: answers from the last read, which connecting performs
+ *  first, and rereads behind the call so a config edit reaches the next command. */
+export function mayLastReadSshConfigClaimAlias(alias: string): boolean {
+  void loadUserSshConfigAliasClaims().catch(() => {})
+  return sshConfigMayClaimAlias(alias, latestClaims?.claims ?? null)
 }

@@ -15,7 +15,7 @@ export type PlainSshTerminalDeps = {
   getTarget: (targetId: string) => SshTarget | undefined
   isMoveBlocked: (targetId: string) => boolean
   findSsh: () => string | null
-  mayConfigClaimAlias: (alias: string) => boolean
+  mayConfigClaimAlias: (alias: string) => Promise<boolean>
   loadPtySpawn: () => Promise<typeof pty.spawn>
   homeDir: () => string
   platform: NodeJS.Platform
@@ -137,14 +137,14 @@ export async function openPlainSshTerminal(
     releaseSlot(target.id, slot)
     return { ok: false, reason: 'ssh-missing', message: sshMissingMessage(deps.platform) }
   }
-  const args = buildPlainSshTerminalArgs(
-    target,
-    target.configHost && !deps.mayConfigClaimAlias(target.configHost)
-      ? { aliasClaimedByConfig: false }
-      : undefined
-  )
   let proc: pty.IPty
   try {
+    const args = buildPlainSshTerminalArgs(
+      target,
+      target.configHost && !(await deps.mayConfigClaimAlias(target.configHost))
+        ? { aliasClaimedByConfig: false }
+        : undefined
+    )
     const ptySpawn = await deps.loadPtySpawn()
     // Reload, replacement or quit revoked this claim during await; never spawn.
     if (!stillClaimed()) {

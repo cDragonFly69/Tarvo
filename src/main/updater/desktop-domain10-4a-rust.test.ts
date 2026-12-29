@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { runProcessSync } from '@tavro/process-host'
 import { afterAll, describe, expect, it } from 'vitest'
 import {
-  invokeUpdaterVerifySync,
+  invokeUpdaterVerify,
   resolveUpdaterVerifyRustExecutable,
   rustEvaluateInstallPreflight,
   rustIsInUpdaterPendingCache,
@@ -81,7 +81,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     )
   })
 
-  it('verifies downloaded artifacts through manifest SHA-512 and rejects tampering, drift, and unsafe paths', () => {
+  it('verifies downloaded artifacts through manifest SHA-512 and rejects tampering, drift, and unsafe paths', async () => {
     const root = tempDir()
     const cacheRoot = join(root, 'cache')
     const pendingDir = join(cacheRoot, 'tavro-updater', 'pending')
@@ -92,7 +92,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     writeFileSync(filePath, payload)
     const manifest = `version: 1.4.273\nfiles:\n  - url: Tavro%20Setup%201.4.273.deb\n    sha512: ${digest}\n    size: ${payload.length}\n`
 
-    const verified = rustVerifyDownloadedArtifact({
+    const verified = await rustVerifyDownloadedArtifact({
       downloadedFile: filePath,
       version: '1.4.273',
       manifestText: manifest,
@@ -110,7 +110,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     const tampered = Buffer.from(payload)
     tampered[0] ^= 0xff
     writeFileSync(filePath, tampered)
-    const rejected = rustVerifyDownloadedArtifact({
+    const rejected = await rustVerifyDownloadedArtifact({
       downloadedFile: filePath,
       version: '1.4.273',
       manifestText: manifest,
@@ -126,7 +126,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
 
     writeFileSync(filePath, payload)
     expect(
-      rustVerifyDownloadedArtifact({
+      await rustVerifyDownloadedArtifact({
         downloadedFile: filePath,
         version: '1.4.999',
         manifestText: manifest
@@ -134,7 +134,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     ).toMatchObject({ verified: false, failureKind: 'manifest-version-mismatch' })
 
     expect(
-      rustVerifyDownloadedArtifact({
+      await rustVerifyDownloadedArtifact({
         downloadedFile: filePath,
         version: '1.4.273',
         manifestText: manifest,
@@ -143,7 +143,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     ).toMatchObject({ verified: false, failureKind: 'digest-conflict' })
 
     expect(
-      rustVerifyDownloadedArtifact({
+      await rustVerifyDownloadedArtifact({
         downloadedFile: filePath,
         version: '1.4.273',
         manifestText: manifest,
@@ -152,7 +152,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     ).toMatchObject({ verified: false, failureKind: 'too-large' })
 
     expect(
-      rustVerifyDownloadedArtifact({
+      await rustVerifyDownloadedArtifact({
         downloadedFile: `${pendingDir}/../pending/Tavro Setup 1.4.273.deb`,
         expectedSha512: digest
       })
@@ -167,7 +167,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     const outsideFile = join(outsideDir, 'Tavro Setup 1.4.273.deb')
     writeFileSync(outsideFile, payload)
     expect(
-      rustVerifyDownloadedArtifact({
+      await rustVerifyDownloadedArtifact({
         downloadedFile: outsideFile,
         expectedSha512: digest,
         cacheRoot,
@@ -180,7 +180,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     })
 
     expect(
-      rustVerifyDownloadedArtifact({
+      await rustVerifyDownloadedArtifact({
         downloadedFile: join(pendingDir, 'missing.deb'),
         expectedSha512: digest,
         cacheRoot,
@@ -192,7 +192,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
       const linkPath = join(pendingDir, 'Tavro Setup 1.4.273.link.deb')
       symlinkSync(filePath, linkPath)
       expect(
-        rustVerifyDownloadedArtifact({
+        await rustVerifyDownloadedArtifact({
           downloadedFile: linkPath,
           expectedSha512: digest,
           cacheRoot,
@@ -206,7 +206,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     }
   })
 
-  it('validates Linux package recovery paths and digests through Rust', () => {
+  it('validates Linux package recovery paths and digests through Rust', async () => {
     const root = tempDir()
     const cacheRoot = join(root, 'cache')
     const updaterDir = join(cacheRoot, 'tavro-updater')
@@ -218,17 +218,17 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     writeFileSync(packagePath, payload)
 
     expect(
-      rustValidateLinuxPackageArtifact({
+      await rustValidateLinuxPackageArtifact({
         path: packagePath,
         expectedSha512: digest,
         cacheRoot
       })
     ).toEqual({ ok: true })
-    expect(rustIsInUpdaterPendingCache(cacheRoot, packagePath)).toBe(true)
+    expect(await rustIsInUpdaterPendingCache(cacheRoot, packagePath)).toBe(true)
 
     writeFileSync(packagePath, 'tampered-package')
     expect(
-      rustValidateLinuxPackageArtifact({
+      await rustValidateLinuxPackageArtifact({
         path: packagePath,
         expectedSha512: digest,
         cacheRoot
@@ -241,7 +241,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     const deepPath = join(deepPending, 'tavro.deb')
     writeFileSync(deepPath, payload)
     expect(
-      rustValidateLinuxPackageArtifact({
+      await rustValidateLinuxPackageArtifact({
         path: deepPath,
         expectedSha512: digest,
         cacheRoot
@@ -249,7 +249,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     ).toEqual({ ok: false, reason: 'not-regular' })
 
     expect(
-      rustValidateLinuxPackageArtifact({
+      await rustValidateLinuxPackageArtifact({
         path: join(pendingDir, 'gone.deb'),
         expectedSha512: digest,
         cacheRoot
@@ -259,13 +259,13 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     if (process.platform !== 'win32') {
       const linkDir = join(cacheRoot, 'link-to-updater')
       symlinkSync(updaterDir, linkDir)
-      expect(rustIsInUpdaterPendingCache(cacheRoot, join(linkDir, 'pending', 'tavro.deb'))).toBe(
-        true
-      )
+      expect(
+        await rustIsInUpdaterPendingCache(cacheRoot, join(linkDir, 'pending', 'tavro.deb'))
+      ).toBe(true)
       const symlinkPackage = join(pendingDir, 'link.deb')
       symlinkSync(packagePath, symlinkPackage)
       expect(
-        rustValidateLinuxPackageArtifact({
+        await rustValidateLinuxPackageArtifact({
           path: symlinkPackage,
           expectedSha512: digest,
           cacheRoot
@@ -274,41 +274,49 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     }
   })
 
-  it('evaluates macOS, Windows, and Linux install preflight boundaries', () => {
-    expect(rustEvaluateInstallPreflight(preflightBase({}))).toMatchObject({
+  it('evaluates macOS, Windows, and Linux install preflight boundaries', async () => {
+    expect(await rustEvaluateInstallPreflight(preflightBase({}))).toMatchObject({
       decision: 'proceed',
       reason: 'ok',
       recoveryAction: 'none',
       allowed: true
     })
-    expect(rustEvaluateInstallPreflight(preflightBase({ appTranslocated: true }))).toMatchObject({
+    expect(
+      await rustEvaluateInstallPreflight(preflightBase({ appTranslocated: true }))
+    ).toMatchObject({
       decision: 'block',
       reason: 'app-translocated',
       recoveryAction: 'move-app-to-applications',
       allowed: false
     })
     expect(
-      rustEvaluateInstallPreflight(
+      await rustEvaluateInstallPreflight(
         preflightBase({
           installPath: '/Volumes/A/AppTranslocation/123/Tavro.app/Contents/MacOS/Tavro'
         })
       )
     ).toMatchObject({ reason: 'app-translocated' })
-    expect(rustEvaluateInstallPreflight(preflightBase({ readOnlyVolume: true }))).toMatchObject({
+    expect(
+      await rustEvaluateInstallPreflight(preflightBase({ readOnlyVolume: true }))
+    ).toMatchObject({
       reason: 'read-only-volume',
       recoveryAction: 'choose-writable-volume'
     })
-    expect(rustEvaluateInstallPreflight(preflightBase({ pathWritable: false }))).toMatchObject({
+    expect(
+      await rustEvaluateInstallPreflight(preflightBase({ pathWritable: false }))
+    ).toMatchObject({
       reason: 'install-path-not-writable',
       recoveryAction: 'grant-permissions'
     })
-    expect(rustEvaluateInstallPreflight(preflightBase({ blockingInstanceCount: 2 }))).toMatchObject(
-      {
-        reason: 'running-instances',
-        recoveryAction: 'close-running-instances'
-      }
-    )
-    expect(rustEvaluateInstallPreflight(preflightBase({ installerReady: false }))).toMatchObject({
+    expect(
+      await rustEvaluateInstallPreflight(preflightBase({ blockingInstanceCount: 2 }))
+    ).toMatchObject({
+      reason: 'running-instances',
+      recoveryAction: 'close-running-instances'
+    })
+    expect(
+      await rustEvaluateInstallPreflight(preflightBase({ installerReady: false }))
+    ).toMatchObject({
       decision: 'wait',
       reason: 'installer-not-ready',
       recoveryAction: 'wait-for-staging',
@@ -320,12 +328,12 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
       installPath: 'C:\\Program Files\\Tavro\\Tavro.exe',
       installDirectoryStatus: 'dedicated'
     })
-    expect(rustEvaluateInstallPreflight(windowsBase)).toMatchObject({
+    expect(await rustEvaluateInstallPreflight(windowsBase)).toMatchObject({
       decision: 'proceed',
       allowed: true
     })
     expect(
-      rustEvaluateInstallPreflight({
+      await rustEvaluateInstallPreflight({
         ...windowsBase,
         installDirectoryStatus: 'not-dedicated'
       })
@@ -336,7 +344,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
       warnings: ['install_directory_not_dedicated']
     })
     expect(
-      rustEvaluateInstallPreflight({
+      await rustEvaluateInstallPreflight({
         ...windowsBase,
         installDirectoryStatus: 'contains-whitespace'
       })
@@ -346,7 +354,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
       warnings: ['install_directory_contains_whitespace']
     })
     expect(
-      rustEvaluateInstallPreflight({
+      await rustEvaluateInstallPreflight({
         ...windowsBase,
         requiresElevation: true,
         hasElevation: false
@@ -357,7 +365,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
       recoveryAction: 'relaunch-elevated'
     })
     expect(
-      rustEvaluateInstallPreflight({
+      await rustEvaluateInstallPreflight({
         ...windowsBase,
         artifactVerified: false,
         artifactFailureKind: 'digest-mismatch'
@@ -368,7 +376,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
       recoveryAction: 'redownload'
     })
     expect(
-      rustEvaluateInstallPreflight({
+      await rustEvaluateInstallPreflight({
         ...windowsBase,
         artifactVerified: false,
         artifactFailureKind: 'symlink-escape'
@@ -384,42 +392,50 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
       installPath: '/home/user/.local/bin/tavro',
       packageType: 'appimage'
     })
-    expect(rustEvaluateInstallPreflight(linuxBase)).toMatchObject({
+    expect(await rustEvaluateInstallPreflight(linuxBase)).toMatchObject({
       decision: 'proceed',
       allowed: true
     })
-    expect(rustEvaluateInstallPreflight({ ...linuxBase, packageType: 'deb' })).toMatchObject({
+    expect(await rustEvaluateInstallPreflight({ ...linuxBase, packageType: 'deb' })).toMatchObject({
       decision: 'manual-install',
       reason: 'manual-install-required',
       recoveryAction: 'use-package-manager',
       requiresManualInstall: true,
       allowed: false
     })
-    expect(rustEvaluateInstallPreflight({ ...linuxBase, packageType: 'unusable' })).toMatchObject({
+    expect(
+      await rustEvaluateInstallPreflight({ ...linuxBase, packageType: 'unusable' })
+    ).toMatchObject({
       decision: 'block',
       reason: 'package-marker-unusable',
       recoveryAction: 'repair-install'
     })
-    expect(rustEvaluateInstallPreflight({ ...linuxBase, externallyManaged: true })).toMatchObject({
+    expect(
+      await rustEvaluateInstallPreflight({ ...linuxBase, externallyManaged: true })
+    ).toMatchObject({
       reason: 'externally-managed',
       recoveryAction: 'use-package-manager'
     })
-    expect(rustEvaluateInstallPreflight({ ...linuxBase, readOnlyVolume: true })).toMatchObject({
+    expect(
+      await rustEvaluateInstallPreflight({ ...linuxBase, readOnlyVolume: true })
+    ).toMatchObject({
       reason: 'read-only-volume'
     })
-    expect(rustEvaluateInstallPreflight({ ...linuxBase, pathWritable: false })).toMatchObject({
-      reason: 'install-path-not-writable'
-    })
+    expect(await rustEvaluateInstallPreflight({ ...linuxBase, pathWritable: false })).toMatchObject(
+      {
+        reason: 'install-path-not-writable'
+      }
+    )
   })
 
-  it('verifies download events through the host helper and fails explicitly when tavro-rust is missing', () => {
+  it('verifies download events through the host helper and fails explicitly when tavro-rust is missing', async () => {
     const root = tempDir()
     const payload = Buffer.from('tavro-download-event-payload')
     const digest = sha512Base64(payload)
     const filePath = join(root, 'Tavro-1.4.273.AppImage')
     writeFileSync(filePath, payload)
     expect(
-      verifyDownloadedUpdateArtifact({
+      await verifyDownloadedUpdateArtifact({
         version: '1.4.273',
         downloadedFile: filePath,
         files: [{ url: 'Tavro-1.4.273.AppImage', sha512: digest, size: payload.length }],
@@ -429,36 +445,38 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
 
     writeFileSync(filePath, 'tampered-download-event')
     expect(
-      verifyDownloadedUpdateArtifact({
+      await verifyDownloadedUpdateArtifact({
         version: '1.4.273',
         downloadedFile: filePath,
         files: [{ url: 'Tavro-1.4.273.AppImage', sha512: digest }]
       })
     ).toMatchObject({ status: 'failed', failureKind: 'digest-mismatch' })
     clearDownloadedArtifactVerifications()
-    expect(verifyDownloadedUpdateArtifact({ version: '1.4.273' })).toEqual({ status: 'skipped' })
+    expect(await verifyDownloadedUpdateArtifact({ version: '1.4.273' })).toEqual({
+      status: 'skipped'
+    })
 
-    expect(() =>
+    await expect(
       rustVerifyDownloadedArtifact({ downloadedFile: filePath }, MISSING_BINARY)
-    ).toThrow(UpdaterVerifyRustUnavailableError)
-    expect(() =>
+    ).rejects.toThrow(UpdaterVerifyRustUnavailableError)
+    await expect(
       rustValidateLinuxPackageArtifact(
         { path: filePath, expectedSha512: digest, cacheRoot: root },
         MISSING_BINARY
       )
-    ).toThrow(UpdaterVerifyRustUnavailableError)
-    expect(() => rustIsInUpdaterPendingCache(root, filePath, MISSING_BINARY)).toThrow(
+    ).rejects.toThrow(UpdaterVerifyRustUnavailableError)
+    await expect(rustIsInUpdaterPendingCache(root, filePath, MISSING_BINARY)).rejects.toThrow(
       UpdaterVerifyRustUnavailableError
     )
-    expect(() => rustEvaluateInstallPreflight(preflightBase({}), MISSING_BINARY)).toThrow(
+    await expect(rustEvaluateInstallPreflight(preflightBase({}), MISSING_BINARY)).rejects.toThrow(
       UpdaterVerifyRustUnavailableError
     )
-    expect(() =>
+    await expect(
       verifyDownloadedUpdateArtifact(
         { version: '1.4.273', downloadedFile: filePath },
         MISSING_BINARY
       )
-    ).toThrow(UpdaterVerifyRustUnavailableError)
+    ).rejects.toThrow(UpdaterVerifyRustUnavailableError)
   })
 
   it('propagates missing-binary, nonzero-exit, and invalid-JSON failures explicitly from host entry points', async () => {
@@ -480,7 +498,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
           artifactVerified: true
         })
       ).rejects.toThrow(UpdaterVerifyRustUnavailableError)
-      const event = verifyDownloadedUpdateEvent({
+      const event = await verifyDownloadedUpdateEvent({
         version: '1.4.273',
         downloadedFile: filePath,
         files: [{ url: 'Tavro-1.4.273.AppImage', sha512: digest }]
@@ -506,12 +524,14 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
       const failingScript = join(root, 'fail.sh')
       writeFileSync(failingScript, '#!/bin/sh\necho "boom" >&2\nexit 3\n')
       chmodSync(failingScript, 0o755)
-      expect(() => rustEvaluateInstallPreflight(preflightBase({}), failingScript)).toThrow(/boom/)
+      await expect(rustEvaluateInstallPreflight(preflightBase({}), failingScript)).rejects.toThrow(
+        /boom/
+      )
 
       const badJsonScript = join(root, 'bad-json.sh')
       writeFileSync(badJsonScript, '#!/bin/sh\nprintf "{not-json\\n"\n')
       chmodSync(badJsonScript, 0o755)
-      expect(() => rustEvaluateInstallPreflight(preflightBase({}), badJsonScript)).toThrow(
+      await expect(rustEvaluateInstallPreflight(preflightBase({}), badJsonScript)).rejects.toThrow(
         /invalid JSON response/
       )
     }
@@ -526,7 +546,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     clearDownloadedArtifactVerifications()
 
     expect(
-      verifyDownloadedUpdateEvent({
+      await verifyDownloadedUpdateEvent({
         version: '1.4.273',
         downloadedFile: filePath,
         files: [{ url: 'Tavro-1.4.273.AppImage', sha512: digest, size: payload.length }],
@@ -546,7 +566,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     const tampered = Buffer.from(payload)
     tampered[0] ^= 0xff
     writeFileSync(filePath, tampered)
-    const failed = verifyDownloadedUpdateEvent({
+    const failed = await verifyDownloadedUpdateEvent({
       version: '1.4.273',
       downloadedFile: filePath,
       files: [{ url: 'Tavro-1.4.273.AppImage', sha512: digest, size: payload.length }]
@@ -579,7 +599,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
     })
     expect(describeInstallPreflightBlock(blocked)).toContain('integrity verification')
 
-    const unavailable = verifyDownloadedUpdateEvent(
+    const unavailable = await verifyDownloadedUpdateEvent(
       {
         version: '1.4.274',
         downloadedFile: filePath,
@@ -706,7 +726,7 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
 
   it.runIf(process.platform !== 'win32')(
     'rejects non-zero exit, invalid JSON, and timeouts explicitly',
-    () => {
+    async () => {
       const dir = tempDir()
       const payload = {
         op: 'is_in_updater_pending_cache',
@@ -720,14 +740,14 @@ describe('domain 10.4a updater verification (real tavro-rust binary)', () => {
         return path
       }
       const nonzero = writeExecutable('nonzero.sh', '#!/bin/sh\nexit 7\n')
-      expect(() => invokeUpdaterVerifySync(payload, nonzero)).toThrow(
+      await expect(invokeUpdaterVerify(payload, nonzero)).rejects.toThrow(
         UpdaterVerifyRustUnavailableError
       )
-      expect(() => invokeUpdaterVerifySync(payload, nonzero)).toThrow(/exited with status 7/)
+      await expect(invokeUpdaterVerify(payload, nonzero)).rejects.toThrow(/exited with status 7/)
       const invalid = writeExecutable('invalid.sh', '#!/bin/sh\nprintf "not-json\\n"\n')
-      expect(() => invokeUpdaterVerifySync(payload, invalid)).toThrow(/invalid JSON/)
+      await expect(invokeUpdaterVerify(payload, invalid)).rejects.toThrow(/invalid JSON/)
       const slow = writeExecutable('slow.sh', '#!/bin/sh\nexec sleep 5\n')
-      expect(() => invokeUpdaterVerifySync(payload, slow, 50)).toThrow(/timed out/)
+      await expect(invokeUpdaterVerify(payload, slow, 50)).rejects.toThrow(/timed out/)
     }
   )
 })

@@ -27,7 +27,7 @@ afterEach(() => {
 })
 
 describe('9.2 tavro-remote SSH protocol real-binary E2E', () => {
-  it('expands SSH config Includes in lexical order with cycle detection and depth cap', () => {
+  it('expands SSH config Includes in lexical order with cycle detection and depth cap', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'tavro-92-inc-'))
     tempDirs.push(dir)
     mkdirSync(join(dir, 'conf.d'), { recursive: true })
@@ -42,7 +42,7 @@ describe('9.2 tavro-remote SSH protocol real-binary E2E', () => {
     writeFileSync(join(dir, 'b.conf'), 'Include a.conf\nHost from-b\n', 'utf8')
     writeFileSync(join(dir, 'env.conf'), 'Host from-env\n', 'utf8')
 
-    const result = expandSshConfigIncludesViaRust({
+    const result = await expandSshConfigIncludesViaRust({
       configPath: join(dir, 'config'),
       home: dir,
       username: 'dev',
@@ -161,10 +161,10 @@ describe('9.2 tavro-remote SSH protocol real-binary E2E', () => {
     }
   )
 
-  it('throws explicit RustRemoteBridgeError when tavro-rust binary is missing (no silent fallback)', () => {
+  it('throws explicit RustRemoteBridgeError when tavro-rust binary is missing (no silent fallback)', async () => {
     const missing = '/nonexistent/path/to/tavro-rust-missing'
 
-    expect(() =>
+    await expect(
       expandSshConfigIncludesViaRust(
         {
           configPath: '/tmp/config',
@@ -176,6 +176,6 @@ describe('9.2 tavro-remote SSH protocol real-binary E2E', () => {
         },
         missing
       )
-    ).toThrow(RustRemoteBridgeError)
+    ).rejects.toThrow(RustRemoteBridgeError)
   })
 })

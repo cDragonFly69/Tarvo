@@ -1,4 +1,4 @@
-import { runProcessSync } from '@tavro/process-host'
+import { runProcess } from '@tavro/process-host'
 import type { ProcessResult } from '@tavro/process-host/process-spec'
 import { errorMessage } from '../../../shared/errors/error-message'
 import {
@@ -56,13 +56,13 @@ export type RustKnownHostsQuery = {
 }
 
 /** Reads the user's config files, which the in-process module cannot do. */
-export function expandSshConfigIncludesViaRust(
+export async function expandSshConfigIncludesViaRust(
   request: RustSshIncludeExpandRequest,
   executable = resolveRemoteRustExecutable()
-): RustSshIncludeExpandResult {
+): Promise<RustSshIncludeExpandResult> {
   let result: ProcessResult
   try {
-    result = runProcessSync({
+    result = await runProcess({
       program: executable,
       args: ['remote-ssh-protocol'],
       input: `${JSON.stringify({ op: 'expand_includes', ...request })}\n`,
@@ -76,6 +76,9 @@ export function expandSshConfigIncludesViaRust(
     throw new RustRemoteBridgeError(
       result.stderr.trim() || `tavro-rust expand_includes exited with ${String(result.code)}`
     )
+  }
+  if (result.outputTruncated) {
+    throw new RustRemoteBridgeError('expand_includes exceeded the output limit')
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Rust expand_includes emits RustSshIncludeExpandResult JSON.
   return JSON.parse(result.stdout) as RustSshIncludeExpandResult

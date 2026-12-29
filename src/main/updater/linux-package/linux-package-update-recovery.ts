@@ -10,7 +10,6 @@ import {
   rustIsInUpdaterPendingCache,
   rustValidateLinuxPackageArtifact
 } from '../rust-updater-verify-client'
-import { getLinuxRootPackageType } from './linux-update-package-type'
 import { buildLinuxPackageInstallCommand } from './linux-package-install-command'
 
 export type LinuxPackageArtifact = {
@@ -108,11 +107,10 @@ function resolveExpectedSha512(
 }
 
 /** Trust only the release event’s digest; retain the download for manual recovery. */
-export function captureLinuxPackageArtifact(event: unknown): LinuxPackageArtifact | null {
-  const packageType = getLinuxRootPackageType()
-  if (!packageType) {
-    return null
-  }
+export function captureLinuxPackageArtifact(
+  event: unknown,
+  packageType: LinuxRootPackageType
+): LinuxPackageArtifact | null {
   const downloadedFile = (event as { downloadedFile?: unknown })?.downloadedFile
   const version = (event as { version?: unknown })?.version
   if (typeof downloadedFile !== 'string' || !path.isAbsolute(downloadedFile)) {
@@ -150,7 +148,7 @@ export async function isInUpdaterPendingCache(filePath: string): Promise<boolean
 }
 
 async function validateArtifact(artifact: LinuxPackageArtifact): Promise<ValidationResult> {
-  const result = rustValidateLinuxPackageArtifact({
+  const result = await rustValidateLinuxPackageArtifact({
     path: artifact.path,
     expectedSha512: artifact.sha512,
     cacheRoot: getUpdaterCacheRoot()

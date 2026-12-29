@@ -16,7 +16,7 @@
 
 目标是相关的 4 项门禁在不提高基线的情况下通过，并且窗口、SSH、更新和密码功能保持原样。按功能逐项迁移，每项单独验证。起点见[门禁修复报告](reports/2026-12-29-integration-gate.md)。
 
-第 1、2 步已完成：手机、SSH 和其余纯计算的 Rust 调用改为进程内运行，见[手机连接报告](reports/2026-12-29-inprocess-rust-phone.md)和[其余调用报告](reports/2026-12-29-inprocess-rust-clients.md)。剩余第 3 步（要读文件的 2 处调用）和第 4 步（11 个同步读写磁盘的文件）。
+第 1、2 步已完成：手机、SSH 和其余纯计算的 Rust 调用改为进程内运行，见[手机连接报告](reports/2026-12-29-inprocess-rust-phone.md)和[其余调用报告](reports/2026-12-29-inprocess-rust-clients.md)。第 3 步已完成：展开 SSH `Include` 和校验更新包改为后台执行，见[报告](reports/2026-12-29-async-ssh-include-updater.md)。剩余第 4 步（同步读写磁盘的文件）。
 
 <a id="build-scratch-cleanup"></a>
 

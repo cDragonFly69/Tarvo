@@ -10,17 +10,24 @@ import { loadUserSshConfig, type SshConfigHost } from './ssh-config-parser'
 import { resolveWithSshG, type SshResolvedConfig } from './ssh-g-config-resolution'
 
 // Cache parsing/Include expansion for picker keystrokes; refresh when reopened.
-let cachedConfigHosts: SshConfigHost[] | null = null
+let cachedConfigHosts: Promise<SshConfigHost[]> | null = null
 
 export function invalidateUserSshConfigHostCache(): void {
   cachedConfigHosts = null
 }
 
-function getUserSshConfigHosts(refresh: boolean): SshConfigHost[] {
-  if (refresh || cachedConfigHosts === null) {
-    cachedConfigHosts = loadUserSshConfig()
+function getUserSshConfigHosts(refresh: boolean): Promise<SshConfigHost[]> {
+  if (!refresh && cachedConfigHosts !== null) {
+    return cachedConfigHosts
   }
-  return cachedConfigHosts
+  const hosts = loadUserSshConfig()
+  cachedConfigHosts = hosts
+  hosts.catch(() => {
+    if (cachedConfigHosts === hosts) {
+      cachedConfigHosts = null
+    }
+  })
+  return hosts
 }
 
 export function searchSshConfigHosts(
@@ -76,14 +83,14 @@ export function searchSshConfigHosts(
   }
 }
 
-export function listUserSshConfigHostSummaries(
+export async function listUserSshConfigHostSummaries(
   existingTargets: readonly Pick<SshTarget, 'configHost' | 'label'>[],
   query?: string,
   suppressedAliases?: readonly string[],
   options?: { refresh?: boolean; routeDuplicateAliases?: ReadonlySet<string> }
-): SshConfigHostListResult {
+): Promise<SshConfigHostListResult> {
   return searchSshConfigHosts(
-    getUserSshConfigHosts(options?.refresh === true),
+    await getUserSshConfigHosts(options?.refresh === true),
     existingTargets,
     query,
     suppressedAliases,
@@ -95,9 +102,9 @@ export async function resolveUserSshConfigHost(
   alias: string,
   resolver: (host: string) => Promise<SshResolvedConfig | null> = resolveWithSshG,
   // Re-read config so aliases removed after picker opening cannot become targets.
-  loadConfigHosts: () => SshConfigHost[] = () => getUserSshConfigHosts(true)
+  loadConfigHosts: () => Promise<SshConfigHost[]> = () => getUserSshConfigHosts(true)
 ): Promise<SshConfigHostResolution | null> {
-  const configHosts = loadConfigHosts()
+  const configHosts = await loadConfigHosts()
   // ssh -G resolves unknown aliases too; only mint targets still present in config.
   if (!configHostMatches(configHosts, alias)) {
     return null

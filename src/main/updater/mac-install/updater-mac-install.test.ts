@@ -1,6 +1,12 @@
+import { createHash } from 'node:crypto'
 import { EventEmitter } from 'node:events'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 import { app, autoUpdater, powerMonitor } from 'electron'
+import { evaluateHostInstallPreflight } from '../lifecycle/updater-install-preflight'
+import { clearDownloadedArtifactVerifications } from '../lifecycle/updater-download-verify'
 import { UpdaterSetup } from '../lifecycle/updater-setup'
 import { MAC_DEFERRED_STAGING_TIMEOUT_MS } from '../lifecycle/updater-state'
 import {
@@ -50,6 +56,7 @@ afterEach(() => {
   powerMonitor.removeAllListeners()
   jsUpdater.removeAllListeners()
   beginMacUpdateDownload()
+  clearDownloadedArtifactVerifications()
 })
 
 it.runIf(process.platform === 'darwin')(
@@ -96,6 +103,7 @@ it.runIf(process.platform === 'darwin')(
     await vi.advanceTimersByTimeAsync(0)
     updater.downloadUpdate()
     jsUpdater.emit('update-downloaded', { version })
+    await vi.advanceTimersByTimeAsync(0)
     vi.advanceTimersByTime(MAC_DEFERRED_STAGING_TIMEOUT_MS)
     expect(updater.getUpdateStatus()).toMatchObject({ state: 'error', version, retryable: false })
 
@@ -116,12 +124,61 @@ it.runIf(process.platform === 'darwin')(
     autoUpdater.emit('update-downloaded')
     expect(updater.getUpdateStatus()).toEqual({ state: 'downloading', version, percent: 0 })
 
+    // Squirrel may finish staging before the download is verified.
     jsUpdater.emit('update-downloaded', { version })
     autoUpdater.emit('update-downloaded')
+    expect(updater.getUpdateStatus().state).toBe('downloading')
+    await vi.advanceTimersByTimeAsync(0)
     expect(updater.getUpdateStatus()).toMatchObject({
       state: 'downloaded',
       version,
       installOnQuit: true
     })
+  }
+)
+
+it.runIf(process.platform === 'darwin').each([
+  ['intact', true],
+  ['tampered', false]
+])(
+  'neither reports nor installs an %s download that Squirrel staged before it was verified',
+  async (_name, intact) => {
+    const dir = mkdtempSync(join(tmpdir(), 'tavro-update-verify-'))
+    const downloadedFile = join(dir, `Tavro-${version}.zip`)
+    writeFileSync(downloadedFile, 'downloaded bytes')
+    const sha512 = createHash('sha512')
+      .update(intact ? 'downloaded bytes' : 'published bytes')
+      .digest('base64')
+    const updater = new UpdaterSetup()
+    try {
+      updater.setupAutoUpdater(null, { getLastUpdateCheckAt: () => Date.now() })
+      updater.checkForUpdatesFromMenu()
+      await vi.waitFor(() => expect(updater.getUpdateStatus().state).toBe('available'))
+      updater.downloadUpdate()
+      jsUpdater.emit('update-downloaded', { version, downloadedFile, sha512 })
+      autoUpdater.emit('update-downloaded')
+
+      expect(updater.getUpdateStatus().state).toBe('downloading')
+      expect(isMacInstallerReady()).toBe(false)
+      await expect(
+        evaluateHostInstallPreflight({
+          platform: 'darwin',
+          installPath: process.execPath,
+          version,
+          pathWritable: true,
+          readOnlyVolume: false
+        })
+      ).resolves.toMatchObject({ allowed: false, reason: 'artifact-not-verified' })
+
+      await vi.waitFor(
+        () => expect(updater.getUpdateStatus().state).not.toBe('downloading'),
+        10_000
+      )
+      expect(updater.getUpdateStatus().state).toBe(intact ? 'downloaded' : 'error')
+      autoUpdater.emit('update-downloaded')
+      expect(updater.getUpdateStatus().state).toBe(intact ? 'downloaded' : 'error')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   }
 )

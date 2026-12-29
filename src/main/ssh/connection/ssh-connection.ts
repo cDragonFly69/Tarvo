@@ -55,7 +55,10 @@ import {
   createCancelledConnectAttemptError,
   isCancelledConnectAttemptError
 } from './reconnect/ssh-connect-attempt-cancellation'
-import { mayUserSshConfigClaimAlias } from '../config/ssh-config-alias-claim'
+import {
+  mayLastReadSshConfigClaimAlias,
+  mayUserSshConfigClaimAlias
+} from '../config/ssh-config-alias-claim'
 import {
   requiresSystemSshForSecurityKey,
   shouldUseSystemSshTransport
@@ -603,6 +606,10 @@ export class SshConnection {
     resolved: SshResolvedConfig | null,
     gssapiOnly = false
   ): Promise<void> {
+    if (this.target.configHost) {
+      // Every system command's arguments depend on this answer, so read it before the first one.
+      await mayUserSshConfigClaimAlias(this.target.configHost)
+    }
     if (!this.isCurrentConnectAttempt(connectGeneration)) {
       throw createCancelledConnectAttemptError()
     }
@@ -650,7 +657,7 @@ export class SshConnection {
       options.resolvedConfig = this.systemSshResolvedConfig
     }
     // Resolve alias claims outside the arg builder so filesystem state does not make argument construction machine-dependent.
-    if (this.target.configHost && !mayUserSshConfigClaimAlias(this.target.configHost)) {
+    if (this.target.configHost && !mayLastReadSshConfigClaimAlias(this.target.configHost)) {
       options.aliasClaimedByConfig = false
     }
     if (this.systemSshControlMasterDisabledForSession) {

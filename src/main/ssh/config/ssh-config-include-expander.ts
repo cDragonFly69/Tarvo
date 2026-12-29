@@ -1,10 +1,10 @@
 import { homedir, hostname, userInfo } from 'node:os'
 import { expandSshConfigIncludesViaRust } from './rust-remote-ssh-protocol-bridge'
 
-export function expandSshConfigIncludes(configPath: string): string {
+export async function expandSshConfigIncludes(configPath: string): Promise<string> {
   const home = homedir()
   const localHostname = hostname()
-  const result = expandSshConfigIncludesViaRust({
+  const result = await expandSshConfigIncludesViaRust({
     configPath,
     home,
     username: getCurrentUser(),
