@@ -2458,3 +2458,21 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 去重必须以强身份（Codex `providerAccountId`/`workspaceAccountId`，Claude `organizationUuid`）为准，严禁仅按邮箱字符串折叠同邮箱下的 Personal 与 Team 不同工作区。
   - 任何对 `ccSwitch:list` 的去重过滤必须严格限定于 `authentication === 'official'` 且非 `account:*` 的占位项，严禁过滤 `authentication === 'api'` 中转提供商，且需兼容历史会话已显式绑定的 `ccs-*` 路由。
   - 修改 `native/tavro-rust` 后必须同步执行 `pnpm run build:rust-runtime` 重新生成本地 `tavro-rust` 二进制，确保 Vitest 与 Electron 加载最新原生产物。
+
+---
+
+### BUG-125：出口 IP 主源 `api.ipapi.is` TLS 重置或超时时串行降级单源导致「网络详情」大面积「未知」且跨国广播识别失效
+
+2026-12-29 修复。当 `https://api.ipapi.is/` 在代理链路上发生 TLS `ECONNRESET`、超时或限流时，原 `network-egress-probe.ts` 串行降级到 `ip-api.com` 后直接返回，导致运营商网站（`carrierDomain`）、地址段（`routeCidr`）、滥用名单（`abuseList`）及许多住宅/跨国广播 IP 的 `as`/`reverse` 缺失，且部分节点将实际美国落地 IP 误报为西班牙注册地，造成右侧「网络详情」大面积显示「未知」且跨国广播识别失效。
+
+- **根因**：
+  1. `EXIT_PROBE_URLS` 采用串行单源降级，任一备选源成功即直接返回，无法聚合多源优势字段。
+  2. `network-egress-payload-parser.ts` 仅覆盖 `api.ipapi.is`、`ip-api.com`、`ipinfo.io`、`ipapi.co`，未解析 `ip.guide`（`network.cidr` / `autonomous_system`）、`ipwho.is`（`connection.domain` / `timezone.id`）、`api.ipquery.io`（`risk` 风控标记）与 `api.ip.sb`（数值 `asn` / `asn_organization`）。
+- **修复方案**：
+  - 在 `src/main/security/network-monitor/network-egress-source-parsers.ts` 与 `network-egress-payload-parser.ts` 新增 `ip.guide`、`ipwho.is`、`api.ipquery.io`、`api.ip.sb` 结构解析与异常载荷防御（`success: false` / `error: true` / 对象错误）。
+  - 在 `src/main/security/network-monitor/network-egress-multi-source.ts` 实现 `mergeMultiSourceEgressSignals`：IP 多数/权威一致性保护（丢弃不一致脏源）、实际落地位置优先序（`ipinfo.io` > `ip.guide` > `ipwho.is` > `api.ip.sb` > `ipapi.co` > `ip-api.com` > `ipquery.io`）、跨国广播注册地（`registeredCountryCode`）交叉识别、BGP 地址段（`routeCidr`）与 ASN、运营商域名（`carrierDomain`）与剥离 `AS\d+` 前缀的运营商名称、基于 `risk` + `hosting` 的 `networkType` 与 `abuseList` 合并。
+  - 在 `src/main/security/network-monitor/network-egress-probe.ts` 保留 `api.ipapi.is` 单请求快速路径；主源失败时并发（`Promise.allSettled`）请求 5 个高权威源并交叉合并，全部失败时再依次回退 `api.ip.sb/geoip` 与 `ipapi.co/json/`，全程走当前代理 + `family: 4` + 严格超时，不引入 `electron` 顶层依赖。
+- **回归测试**：`src/main/security/network-monitor/__tests__/network-egress-multi-source.test.ts`、`src/main/security/network-monitor/__tests__/network-monitor-egress-probe.test.ts`、`src/main/security/network-monitor/__tests__/p1-hardening.test.ts`、`src/main/security/network-monitor/__tests__/network-monitor-proxy.e2e.test.ts`、`src/main/network/managed/proxy-anti-leak.test.ts`、`src/renderer/src/app-shell/workbench-render-smoke.test.tsx` 及隔离 Electron 实机明暗主题截图验证。
+- **重构注意事项**：
+  - `src/main/security/network-monitor/` 必须保持纯 Node / `daemon-entry` 兼容，严禁引入任何 `electron` 顶层导入。
+  - 并发多源合并必须先按多数/权威 IP 过滤掉不一致的条目，防止切换代理节点瞬间混拼两个不同出口 IP 的字段。
