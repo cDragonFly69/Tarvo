@@ -279,10 +279,11 @@ export class NetworkService {
       run
     })
   }
-  healthCheck() {
+  healthCheck(controllerSecret?: string) {
     return this.core.routing.healthCheck(
       this.claudeStallGuard.snapshot(),
-      this.claudeStallGuard.getHealthSignals()
+      this.claudeStallGuard.getHealthSignals(),
+      controllerSecret
     )
   }
   getSameIpSwitchAlert(): ClaudeSameIpSwitchAlert | null {

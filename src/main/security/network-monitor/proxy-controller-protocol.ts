@@ -1,7 +1,7 @@
 import { request as httpRequest } from 'node:http'
 import type { ProxyControllerGroupKind } from '../../../shared/security/network-monitor-types'
 
-export const ALLOWED_LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost'])
+export const ALLOWED_LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1'])
 export const BUILTIN_PROXY_NAMES = new Set([
   'DIRECT',
   'REJECT',
@@ -10,6 +10,11 @@ export const BUILTIN_PROXY_NAMES = new Set([
   'COMPATIBLE'
 ])
 export const PRIORITY_GROUP_NAMES = [
+  'Claude',
+  'CLAUDE',
+  'Anthropic',
+  'AI',
+  'OpenAI',
   'PROXY',
   'Proxy',
   '节点选择',
@@ -23,7 +28,7 @@ export const PRIORITY_GROUP_NAMES = [
 
 export type ControllerEndpoint = {
   origin: string
-  host: '127.0.0.1'
+  host: '127.0.0.1' | '::1'
   port: number
   secret?: string
 }
@@ -35,11 +40,7 @@ export type RawProxyEntry = {
   all?: string[]
 }
 
-export function assertLoopbackControllerUrl(rawUrl: string): {
-  origin: string
-  host: '127.0.0.1'
-  port: number
-} {
+export function assertLoopbackControllerUrl(rawUrl: string): ControllerEndpoint {
   const trimmed = rawUrl.trim()
   const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`
   let parsed: URL
@@ -52,16 +53,19 @@ export function assertLoopbackControllerUrl(rawUrl: string): {
     throw new Error('Proxy controller must use HTTP on a loopback address.')
   }
   const hostname = parsed.hostname.replace(/^\[|\]$/g, '').toLowerCase()
-  if (!ALLOWED_LOOPBACK_HOSTS.has(hostname)) {
-    throw new Error('Proxy controller must be a loopback address (127.0.0.1 or localhost).')
+  if (
+    !ALLOWED_LOOPBACK_HOSTS.has(hostname) ||
+    !/^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?\/?$/i.test(withScheme)
+  ) {
+    throw new Error('Proxy controller must be a loopback address (127.0.0.1, ::1 or localhost).')
   }
   const port = Number(parsed.port || 80)
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('Invalid proxy controller port.')
   }
   return {
-    origin: `http://127.0.0.1:${port}`,
-    host: '127.0.0.1',
+    origin: `http://${hostname === '::1' ? '[::1]' : '127.0.0.1'}:${port}`,
+    host: hostname === '::1' ? '::1' : '127.0.0.1',
     port
   }
 }
@@ -252,7 +256,11 @@ export function controllerRequest(
     const payload = body === undefined ? null : JSON.stringify(body)
     const headers: Record<string, string> = { accept: 'application/json' }
     if (endpoint.secret) {
-      headers.authorization = `Bearer ${endpoint.secret}`
+      if (requestPath.startsWith('/v1/')) {
+        headers['x-key'] = endpoint.secret
+      } else {
+        headers.authorization = `Bearer ${endpoint.secret}`
+      }
     }
     if (payload !== null) {
       headers['content-type'] = 'application/json'
@@ -266,7 +274,7 @@ export function controllerRequest(
         method,
         headers,
         agent: false,
-        family: 4
+        family: endpoint.host === '::1' ? 6 : 4
       },
       (res) => {
         const chunks: Buffer[] = []
@@ -298,10 +306,6 @@ export function controllerRequest(
       clearTimeout(timer)
       reject(error)
     })
-    if (payload !== null) {
-      req.end(payload)
-    } else {
-      req.end()
-    }
+    req.end(payload ?? undefined)
   })
 }

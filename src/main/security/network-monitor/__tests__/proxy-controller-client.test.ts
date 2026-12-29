@@ -73,7 +73,15 @@ describe('ProxyControllerClient', () => {
     expect(() => assertLoopbackControllerUrl('http://192.168.1.10:9090')).toThrow(/loopback/i)
     expect(() => assertLoopbackControllerUrl('http://example.com:9090')).toThrow(/loopback/i)
     expect(() => assertLoopbackControllerUrl('http://169.254.169.254:80')).toThrow(/loopback/i)
-    expect(() => assertLoopbackControllerUrl('http://[::1]:9090')).toThrow(/loopback/i)
+    expect(assertLoopbackControllerUrl('http://[::1]:9090').host).toBe('::1')
+    for (const address of [
+      'http://127.1:9090',
+      'http://localhost@evil.com',
+      'http://127.0.0.1:9090/path',
+      'http://[::ffff:127.0.0.1]'
+    ]) {
+      expect(() => assertLoopbackControllerUrl(address)).toThrow()
+    }
     expect(() => assertLoopbackControllerUrl('https://127.0.0.1:9090')).toThrow(/http/i)
 
     expect(assertLoopbackControllerUrl('http://localhost:9090')).toEqual({

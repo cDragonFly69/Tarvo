@@ -17,6 +17,8 @@ import {
   validateNetworkTarget
 } from './network-policy'
 import { connectNetworkTarget } from './network-transport'
+import { isClaudeOriginHost } from './network-lifecycle-guard'
+import { connectWithEncryptedDnsFallback } from './claude-doh-resolver'
 import { TavroShieldBlockedError } from '../../security/shield/shield-types'
 import {
   blockedContextFromConnection,
@@ -48,6 +50,7 @@ export type NetworkServiceConnectionsDeps = {
   claudeTelemetryBlockedHosts?: () => readonly string[]
   isClosed: () => boolean
   waitUntilResumed?: (signal: AbortSignal) => Promise<void>
+  encryptedDnsEnabled?: () => boolean
   isProtectedClaude?: (host: string) => boolean
   claudeProxyStallGuard?: ClaudeProxyStallGuard
   onActiveConnectionsChanged?: () => void
@@ -221,13 +224,26 @@ export async function connectServiceConnection(
         : {}),
       ...(resolved.upstreamProxy ? { upstreamProxy: resolved.upstreamProxy } : {})
     }
-    upstream = await connectNetworkTarget(
-      entry.host,
-      Number(entry.port),
-      resolved.proxy,
-      active.abort.signal,
-      connectOpts
-    )
+    upstream = await connectWithEncryptedDnsFallback({
+      host: entry.host,
+      port: Number(entry.port),
+      proxy: resolved.proxy,
+      upstreamProxy: resolved.upstreamProxy,
+      protectedClaude: Boolean(protectedClaude),
+      encryptedDnsEnabled: deps.encryptedDnsEnabled?.() === true,
+      isClaudeOrigin: isClaudeOriginHost(entry.host),
+      isBlocked: (address) => hostMatches(address, deps.blockedHosts()),
+      isCancelled: cancelled,
+      signal: active.abort.signal,
+      dial: (target) =>
+        connectNetworkTarget(
+          target,
+          Number(entry.port),
+          resolved.proxy,
+          active.abort.signal,
+          connectOpts
+        )
+    })
   } catch (error) {
     if (protectedClaude && deps.claudeProxyStallGuard) {
       if (

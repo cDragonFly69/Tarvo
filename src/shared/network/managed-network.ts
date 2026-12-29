@@ -29,6 +29,15 @@ export const managedNetworkSettingsSchema = lazyZodSchema(() =>
     claudeTelemetryBlock: z.boolean().default(true),
     claudeIpLockPolicy: z.enum(['strict-ip', 'region-only', 'off']).default('strict-ip'),
     claudeDnsConsistencyGuard: z.boolean().default(true),
+    claudeEncryptedDnsFallback: z.boolean().optional(),
+    claudeControllerUrl: z.string().trim().max(128).optional(),
+    claudeNodeLock: z
+      .strictObject({
+        origin: z.string().max(128),
+        group: z.string().min(1).max(256),
+        node: z.string().min(1).max(256)
+      })
+      .optional(),
     claudeDatacenterIpBlock: z.boolean().default(false),
     claudeAccountProxies: z.record(z.string().max(128), claudeAccountProxyConfigSchema).default({})
   })
@@ -44,6 +53,7 @@ export const DEFAULT_MANAGED_NETWORK_SETTINGS: ManagedNetworkSettings = {
   claudeTelemetryBlock: true,
   claudeIpLockPolicy: 'strict-ip',
   claudeDnsConsistencyGuard: true,
+  claudeEncryptedDnsFallback: true,
   claudeDatacenterIpBlock: false,
   claudeAccountProxies: {}
 }
@@ -141,7 +151,15 @@ export type ClaudeProxyGuardState = {
 }
 
 export type ClaudeLeakHealthCheckItem = {
-  id: 'proxy' | 'tun' | 'dns' | 'ipv6' | 'external-claude' | 'shell-config' | 'clock-skew'
+  id:
+    | 'proxy'
+    | 'tun'
+    | 'dns'
+    | 'ipv6'
+    | 'external-claude'
+    | 'shell-config'
+    | 'clock-skew'
+    | 'proxy-node'
   status: 'ok' | 'warn' | 'error'
   summary: string
   detail?: string
@@ -164,5 +182,7 @@ export type ClaudeLeakHealthReport = {
   resolvedProxy: string | null
   proxySource: 'manual' | 'system' | 'cached' | 'none'
   proxyGuard?: ClaudeProxyGuardState
+  currentNode?: ManagedNetworkSettings['claudeNodeLock']
+  canRestoreNode?: boolean
   items: ClaudeLeakHealthCheckItem[]
 }

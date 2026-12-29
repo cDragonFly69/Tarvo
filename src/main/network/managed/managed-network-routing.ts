@@ -202,7 +202,8 @@ export class ManagedNetworkRouting {
 
   healthCheck(
     proxyGuard?: ClaudeProxyGuardState,
-    signals?: { serverTimeMs: number | null; datacenter: boolean }
+    signals?: { serverTimeMs: number | null; datacenter: boolean },
+    controllerSecret?: string
   ): Promise<ClaudeLeakHealthReport> {
     const settings = this.effectiveSettings()
     return checkNetworkServiceClaudeHealth({
@@ -210,6 +211,7 @@ export class ManagedNetworkRouting {
       protectionActive: settings.strictProxy,
       proxyGuard,
       ...signals,
+      controllerSecret,
       firstHop: this.activeAccountProxy()?.upstreamProxyUrl,
       refreshAuto: () => this.refreshAutoClaudeProxy()
     })

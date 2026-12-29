@@ -9,6 +9,14 @@
 
 ## 一、消息投递与项目上下文（Delivery & Project Context）
 
+### BUG-132：代理软件后台自动测速切节点与代理远端解析失败导致 Claude 出口漂移或回落明文查询
+
+2026-12-29 加固。部分代理软件默认开启自动测速、故障转移或负载均衡策略组，会在后台静默切换出口节点导致 Claude 出口漂移；部分仅支持 IP 连接的上游代理在远端域名解析失败时也可能中断连接或诱发本机明文查询风险。
+
+修复落地两项防漂移与防泄露能力：1）新增本地代理控制器检测模块 `src/main/network/managed/claude-controller.ts`（兼容 Clash / Mihomo / FlClash / Sing-box `/proxies` 与 Surge `/v1/policy_groups`），严格限制仅允许本机回环地址（`127.0.0.1` / `localhost` / `::1`）严防 SSRF，在「Claude 联网体检」新增第 8 项「代理自动切节点风险」检查，并支持用户手动锁定节点与点击「切回锁定节点」调用本地 `PUT /proxies/<group>`（绝不未经用户点击自动强改）；2）新增零 `electron` 依赖的 `src/main/network/managed/claude-doh-resolver.ts`，在开启「加密域名解析兜底」且上游代理无法远端解析 Claude 域名时，沿同一条代理链走加密通道解析仅 IPv4（`type=A`）记录，带 256 条容量上限与 60 秒 TTL 上限缓存，绝不走宿主机直连或返回 IPv6/内网地址。回归测试见 `src/main/network/managed/claude-stability-p2.test.ts` 与 `src/main/security/network-monitor/__tests__/proxy-controller-client.test.ts`。
+
+重构注意事项。控制器地址校验必须保持严格本机回环白名单（拒绝非 HTTP、路径注入、公网/局域网 IP 与 `userinfo@host`），控制器密钥仅在设置页内存使用且密码框掩码展示，不得落盘或打入日志；加密域名解析必须始终经由当前代理链转发且保持 `daemon-entry` 零 `electron` 依赖。
+
 ### BUG-130：Claude 切换账号后仍走共用代理，出口检查可能与实际连接不一致
 
 2026-12-29 修复。原先网络服务仅按全局配置选择代理，出口检查还会把代理地址拆成主机和端口，丢失登录信息。切换账号后无法保证新请求和体检使用同一条连接路径。

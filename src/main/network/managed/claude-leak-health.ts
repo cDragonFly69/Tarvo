@@ -1,5 +1,7 @@
 import { runProcess } from '@tavro/process-host'
 import { isIP } from 'node:net'
+import { checkClaudeController } from './claude-controller'
+import { checkEncryptedDns, claudeDohResolver } from './claude-doh-resolver'
 import { networkInterfaces } from 'node:os'
 import type {
   ClaudeLeakHealthCheckItem,
@@ -78,6 +80,7 @@ let systemDnsInFlight: Promise<ClaudeLeakHealthCheckItem> | null = null
 let systemDnsEpoch = 0
 
 export function invalidateSystemDnsCache(): void {
+  claudeDohResolver.clear()
   systemDnsEpoch += 1
   systemDnsCache = null
   systemDnsInFlight = null
@@ -155,16 +158,9 @@ export async function checkSystemDns(options?: {
 }
 
 export function checkGlobalIpv6(): ClaudeLeakHealthCheckItem {
-  const ifaces = networkInterfaces()
   const publicV6: string[] = []
-  for (const [name, entries] of Object.entries(ifaces)) {
-    if (
-      !entries ||
-      name.startsWith('lo') ||
-      name.startsWith('utun') ||
-      name.startsWith('awdl') ||
-      name.startsWith('llw')
-    ) {
+  for (const [name, entries] of Object.entries(networkInterfaces())) {
+    if (!entries || /^(?:lo|utun|awdl|llw)/.test(name)) {
       continue
     }
     for (const entry of entries) {
@@ -195,6 +191,7 @@ export async function checkNetworkServiceClaudeHealth(input: {
   protectionActive: boolean
   proxyGuard?: ClaudeProxyGuardState
   firstHop?: string
+  controllerSecret?: string
   datacenter?: boolean
   serverTimeMs?: number | null
   refreshAuto: () => Promise<{
@@ -269,19 +266,23 @@ export async function checkNetworkServiceClaudeHealth(input: {
                     '代理已离线或端口未监听，已自动拦住 Claude 请求以保护您的网络与隐私。请检查代理客户端。'
                 }
 
-  const [tunItem, dnsItem, externalClaudeItem, shellConfigItem, clockSkewItem] = await Promise.all([
-    checkTunStatus(),
-    checkSystemDns(),
-    input.probes?.checkExternalClaude
-      ? input.probes.checkExternalClaude()
-      : checkExternalClaudeApp(),
-    input.probes?.checkShellConfig
-      ? input.probes.checkShellConfig(safeResolvedUrl)
-      : checkShellProxyConfig({ activeProxyUrl: safeResolvedUrl }),
-    input.probes?.checkClockSkew
-      ? input.probes.checkClockSkew()
-      : checkSystemClockSkew({ serverTimeMs: input.serverTimeMs })
-  ])
+  const [controller, tunItem, dnsItem, externalClaudeItem, shellConfigItem, clockSkewItem] =
+    await Promise.all([
+      checkClaudeController(input.settings, input.controllerSecret),
+      checkTunStatus(),
+      proxyReachable && resolved.url && input.settings.claudeEncryptedDnsFallback !== false
+        ? checkEncryptedDns(resolved.url, input.firstHop)
+        : checkSystemDns(),
+      input.probes?.checkExternalClaude
+        ? input.probes.checkExternalClaude()
+        : checkExternalClaudeApp(),
+      input.probes?.checkShellConfig
+        ? input.probes.checkShellConfig(safeResolvedUrl)
+        : checkShellProxyConfig({ activeProxyUrl: safeResolvedUrl }),
+      input.probes?.checkClockSkew
+        ? input.probes.checkClockSkew()
+        : checkSystemClockSkew({ serverTimeMs: input.serverTimeMs })
+    ])
 
   return {
     checkedAt: Date.now(),
@@ -291,6 +292,8 @@ export async function checkNetworkServiceClaudeHealth(input: {
     resolvedProxy: safeResolvedUrl,
     proxySource: resolved.source,
     ...(input.proxyGuard ? { proxyGuard: input.proxyGuard } : {}),
+    currentNode: controller.currentNode,
+    canRestoreNode: controller.canRestoreNode,
     items: [
       input.datacenter && proxyItem.status === 'ok'
         ? { ...proxyItem, status: 'warn', detail: '当前使用的是机房 IP，建议换用住宅节点。' }
@@ -300,7 +303,8 @@ export async function checkNetworkServiceClaudeHealth(input: {
       checkGlobalIpv6(),
       externalClaudeItem,
       shellConfigItem,
-      clockSkewItem
+      clockSkewItem,
+      controller.item
     ]
   }
 }
