@@ -25,6 +25,33 @@ export type LocalChangelogBatch = {
 /** Built-in release history, newest first; always available offline and on local builds. */
 export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.263-claude-guard-footer-and-proxy-sync',
+    date: '2026-12-29',
+    version: '1.4.263',
+    title: '近期更新',
+    summary: 'Claude 网络防护、左下角底栏排版与本机代理切换同步全面升级，使用更稳、界面更清爽。',
+    groups: [
+      {
+        kind: 'features',
+        title: '功能与体验升级',
+        entries: [
+          {
+            lead: 'Claude 网络防护升级',
+            text: '支持锁定出口 IP 与地区防漂移，电脑休眠唤醒后自动复检，自动拦截后台日志上报，代理断线时支持一键切换系统代理。'
+          },
+          {
+            lead: '左下角底栏清爽升级',
+            text: '改为上下两层布局，上排固定单行额度环与更新进度、下排保留头像与设置入口，窄宽下不再挤成一团，账号切换浮层新增右上角关闭按钮。'
+          },
+          {
+            lead: '切换代理端口自动同步',
+            text: '在网络设置里修改本机代理端口（如 1082）时自动同步到「网络与隔离」防护节点，避免切换代理后开启透明观测误拦截正常会话。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.262-claude-block-details-entry',
     date: '2026-12-29',
     version: '1.4.262',
@@ -243,55 +270,7 @@ export const LOCAL_CHANGELOG_BATCHES: readonly LocalChangelogBatch[] = [
       }
     ]
   },
-  {
-    id: 'release-1.4.253-bot-usage',
-    date: '2026-12-28',
-    version: '1.4.253',
-    title: '近期更新',
-    summary: '智能助手（Bot）聊天和处理后台消息时更省额度，整理记忆也更稳定。',
-    groups: [
-      {
-        kind: 'features',
-        title: '使用体验',
-        entries: [
-          {
-            lead: '智能助手大幅减少额度消耗',
-            text: '重启后接着聊，助手会沿用之前的说明，省去重复发送的大段文字。没开启的工具也不再附上详细用法。'
-          },
-          {
-            lead: '长对话和后台提醒更省心',
-            text: '对话很长时，助手会趁空闲整理出重点。短时间内收到的后台通知会合在一起处理，减少反复唤醒。'
-          }
-        ]
-      },
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [{ text: '修复助手在后台整理记忆时反复超时、无法完成的问题。' }]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.252-tavro-brand-icon-refresh',
-    date: '2026-12-28',
-    version: '1.4.252',
-    title: '近期更新',
-    summary:
-      '全新替换 Tavro 桌面应用图标与全应用品牌标志，关于弹窗、首页欢迎区、设置页与窗口图标同步焕新。',
-    groups: [
-      {
-        kind: 'features',
-        title: '视觉焕新',
-        entries: [
-          {
-            lead: '全新 Tavro 桌面图标与全应用品牌标志',
-            text: '全新替换 Tavro 桌面应用图标与全应用品牌标志，关于弹窗、首页欢迎区、设置页与窗口图标同步焕新，视觉识别更统一清晰。'
-          }
-        ]
-      }
-    ]
-  },
   ...LOCAL_CHANGELOG_ARCHIVE_BATCHES
 ]
 
-export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.262'
+export const DEFAULT_LOCAL_CHANGELOG_VERSION = LOCAL_CHANGELOG_BATCHES[0]?.version ?? '1.4.263'

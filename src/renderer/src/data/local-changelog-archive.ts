@@ -3,6 +3,54 @@ import { LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES } from './local-changelog-archi
 
 export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.253-bot-usage',
+    date: '2026-12-28',
+    version: '1.4.253',
+    title: '近期更新',
+    summary: '智能助手（Bot）聊天和处理后台消息时更省额度，整理记忆也更稳定。',
+    groups: [
+      {
+        kind: 'features',
+        title: '使用体验',
+        entries: [
+          {
+            lead: '智能助手大幅减少额度消耗',
+            text: '重启后接着聊，助手会沿用之前的说明，省去重复发送的大段文字。没开启的工具也不再附上详细用法。'
+          },
+          {
+            lead: '长对话和后台提醒更省心',
+            text: '对话很长时，助手会趁空闲整理出重点。短时间内收到的后台通知会合在一起处理，减少反复唤醒。'
+          }
+        ]
+      },
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [{ text: '修复助手在后台整理记忆时反复超时、无法完成的问题。' }]
+      }
+    ]
+  },
+  {
+    id: 'release-1.4.252-tavro-brand-icon-refresh',
+    date: '2026-12-28',
+    version: '1.4.252',
+    title: '近期更新',
+    summary:
+      '全新替换 Tavro 桌面应用图标与全应用品牌标志，关于弹窗、首页欢迎区、设置页与窗口图标同步焕新。',
+    groups: [
+      {
+        kind: 'features',
+        title: '视觉焕新',
+        entries: [
+          {
+            lead: '全新 Tavro 桌面图标与全应用品牌标志',
+            text: '全新替换 Tavro 桌面应用图标与全应用品牌标志，关于弹窗、首页欢迎区、设置页与窗口图标同步焕新，视觉识别更统一清晰。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.251-gear-button-and-draft-switch',
     date: '2026-12-28',
     version: '1.4.251',
@@ -235,34 +283,6 @@ export const LOCAL_CHANGELOG_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
           {
             lead: '修复切换 DeepSeek 第三方服务商后无法发送消息的问题',
             text: '选中 DeepSeek 的第三方服务商和模型发送消息时，不再突然弹出准备失败的红字提示，发出的消息会直接正常送达并获得回复。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.242-model-and-provider-picker-fixes',
-    date: '2026-12-26',
-    version: '1.4.242',
-    title: '近期更新',
-    summary:
-      '修复切换模型和选择服务商时容易弹回原选项、已有对话里切换不生效以及列表顶部第一项被遮挡裁切的问题，让选模型与切渠道一次点准、立刻生效。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复切换服务商后自动弹回原选项的问题',
-            text: '在模型菜单里把 DeepSeek 切换到不同的第三方服务商或切回「客户端当前配置」时，现在会稳稳停留在你选中的渠道上，不会再切完又自己跳回去。'
-          },
-          {
-            lead: '修复已有对话中切换服务商不生效的问题',
-            text: '在已经聊起来的对话里更换 DeepSeek 服务商或切回默认配置后，下一条消息就会立刻按新选的服务商发送，不再继续沿用旧渠道。'
-          },
-          {
-            lead: '修复模型与服务商列表顶部第一项被裁切的问题',
-            text: '展开「选择提供商」和模型列表时，最顶部的第一项现在完整清晰可见，不再被上方边缘挡住一半；左侧品牌栏也会随当前选中的模型同步高亮。'
           }
         ]
       }

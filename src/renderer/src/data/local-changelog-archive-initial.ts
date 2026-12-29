@@ -3,6 +3,33 @@ import { LOCAL_CHANGELOG_ORIGIN_ARCHIVE_BATCHES } from './local-changelog-archiv
 
 export const LOCAL_CHANGELOG_INITIAL_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.222-shield-popover-close',
+    date: '2026-12-24',
+    version: '1.4.222',
+    title: '近期更新',
+    summary: '本次更新让防护弹窗可以明确关掉，关掉后主界面马上能继续操作。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '防护弹窗右上角增加关闭按钮',
+            text: '点开输入框盾牌后，弹窗右上角有一枚清晰的「×」。点它、点弹窗外面、按 Esc，或再点一次盾牌，都能把弹窗收起。'
+          },
+          {
+            lead: '关掉弹窗后输入框立刻恢复可点',
+            text: '弹窗收起后不再挡住主界面，输入框和发送按钮马上可以继续使用。窗口比较窄时，弹窗也会收在屏幕里面，不再撑出去。'
+          },
+          {
+            lead: '防泄漏和清理弹窗同样可以关闭',
+            text: '防泄漏提示和清理确认弹窗的标题旁也补上了同样的关闭按钮，点一下就能收起。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.219-network-monitor-and-dns-send-fix',
     date: '2026-12-23',
     version: '1.4.219',

@@ -3,6 +3,34 @@ import { LOCAL_CHANGELOG_EARLIEST_ARCHIVE_BATCHES } from './local-changelog-arch
 
 export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBatch[] = [
   {
+    id: 'release-1.4.242-model-and-provider-picker-fixes',
+    date: '2026-12-26',
+    version: '1.4.242',
+    title: '近期更新',
+    summary:
+      '修复切换模型和选择服务商时容易弹回原选项、已有对话里切换不生效以及列表顶部第一项被遮挡裁切的问题，让选模型与切渠道一次点准、立刻生效。',
+    groups: [
+      {
+        kind: 'fixes',
+        title: '问题修复',
+        entries: [
+          {
+            lead: '修复切换服务商后自动弹回原选项的问题',
+            text: '在模型菜单里把 DeepSeek 切换到不同的第三方服务商或切回「客户端当前配置」时，现在会稳稳停留在你选中的渠道上，不会再切完又自己跳回去。'
+          },
+          {
+            lead: '修复已有对话中切换服务商不生效的问题',
+            text: '在已经聊起来的对话里更换 DeepSeek 服务商或切回默认配置后，下一条消息就会立刻按新选的服务商发送，不再继续沿用旧渠道。'
+          },
+          {
+            lead: '修复模型与服务商列表顶部第一项被裁切的问题',
+            text: '展开「选择提供商」和模型列表时，最顶部的第一项现在完整清晰可见，不再被上方边缘挡住一半；左侧品牌栏也会随当前选中的模型同步高亮。'
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'release-1.4.241-deepseek-relay-call-and-label-fixes',
     date: '2026-12-26',
     version: '1.4.241',
@@ -239,36 +267,6 @@ export const LOCAL_CHANGELOG_EARLIER_ARCHIVE_BATCHES: readonly LocalChangelogBat
           {
             lead: '右侧「网络」面板隐藏尚未联网的空行',
             text: '右侧「网络」面板现在只会展示真正产生了连接和流量的应用与智能体，彻底隐藏尚未联网的空行，不再出现「还没有联网」占位提示，列表更清爽易读。'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'release-1.4.232-network-panel-overlap-and-sidebar-hover-fade',
-    date: '2026-12-25',
-    version: '1.4.232',
-    title: '近期更新',
-    summary:
-      '修复右侧「网络」面板展开「高级网络路由」时与顶部状态卡片重叠的问题，并精调左侧边栏长会话标题在悬浮与非悬浮状态下的柔和渐变淡出效果。',
-    groups: [
-      {
-        kind: 'fixes',
-        title: '问题修复',
-        entries: [
-          {
-            lead: '修复右侧「网络」面板展开「高级网络路由」重叠',
-            text: '修复右侧「网络」面板展开「高级网络路由」时内容与顶部出口状态卡片重叠的问题，现在所有列表在同一滚动区域内清晰排布、零压字。'
-          }
-        ]
-      },
-      {
-        kind: 'features',
-        title: '体验优化',
-        entries: [
-          {
-            lead: '精调左侧边栏长会话标题的悬浮与非悬浮渐隐效果',
-            text: '精调左侧边栏长会话标题的柔和渐变淡出效果，区分鼠标悬浮与非悬浮状态——非悬浮时浅显自然淡出，悬浮出现快捷按钮时标题宽度实时收窄并在按钮左侧平滑衔接。'
           }
         ]
       }
