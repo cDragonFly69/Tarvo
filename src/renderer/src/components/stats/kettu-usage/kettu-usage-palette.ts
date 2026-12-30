@@ -1,3 +1,4 @@
+import { getIntlLocale } from '@/i18n/i18n'
 import type { UsageProviderId } from '../usage-overview-types'
 
 export const KETTU_PROVIDER_ORDER: readonly UsageProviderId[] = [
@@ -58,7 +59,7 @@ export function formatCompactNumber(value: number): string {
   if (abs >= 1_000) {
     return `${(value / 1_000).toFixed(abs >= 10_000 ? 1 : 1)}K`
   }
-  return Math.round(value).toLocaleString()
+  return Math.round(value).toLocaleString(getIntlLocale())
 }
 
 export function splitCompactNumber(formatted: string): { num: string; unit: string | null } {
@@ -77,7 +78,7 @@ export function formatShortUsd(value: number | null): string {
     return '<$0.01'
   }
   if (value >= 1000) {
-    return `$${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}`
+    return `$${value.toLocaleString(getIntlLocale(), { maximumFractionDigits: 0 })}`
   }
   return `$${value.toFixed(2)}`
 }

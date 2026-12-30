@@ -78,8 +78,8 @@ export function UsageQuotaTabView({
           className="rounded-lg bg-muted/65 p-0.5"
           value={[mode]}
           onValueChange={(next) => {
-            const v = next[0] as QuotaDisplayMode | undefined
-            if (v) {
+            const v = next[0]
+            if (v === 'left' || v === 'used') {
               setMode(v)
             }
           }}
@@ -92,11 +92,17 @@ export function UsageQuotaTabView({
           </Toggle>
         </ToggleGroup>
 
-        <Select value={sortBy} onValueChange={(v) => setSortBy(v as QuotaSortMode)}>
+        <Select
+          value={sortBy}
+          onValueChange={(v) => {
+            if (v === 'risk' || v === 'reset' || v === 'name') {
+              setSortBy(v)
+            }
+          }}
+        >
           <SelectTrigger
-            size="sm"
-            density="compact"
-            className="h-7 min-w-32 text-xs"
+            size="xs"
+            className="min-w-32"
             aria-label={t('kettuUsage.quota.sortLabel', 'Sort by')}
           >
             <SelectValue />
@@ -115,8 +121,8 @@ export function UsageQuotaTabView({
         <Button
           type="button"
           variant="outline"
-          size="sm"
-          className="ml-auto h-7 gap-1.5 text-xs"
+          size="toolbar"
+          className="ml-auto h-7"
           onClick={() => onManageAccounts()}
         >
           <Settings2 className="size-3.5" aria-hidden="true" />

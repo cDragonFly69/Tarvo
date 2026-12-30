@@ -3,8 +3,12 @@ import { ChevronDown } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Toggle, ToggleGroup } from '../t3-code/UsageToggleGroup'
 import type { UsageProviderId } from '../usage-overview-types'
-import { formatCompactNumber, formatShortUsd } from './kettu-usage-palette'
+import { KETTU_PROVIDER_ORDER, formatCompactNumber, formatShortUsd } from './kettu-usage-palette'
 import type { KettuBreakdownGroup, KettuBreakdownItem, KettuUsageMetric } from './kettu-usage-types'
+
+function isKettuBreakdownGroup(value: string | undefined): value is KettuBreakdownGroup {
+  return value === 'model' || value === 'billing' || value === 'agent' || value === 'type'
+}
 
 const GROUP_PILL =
   'h-6 rounded-md px-2 text-[11.5px] font-medium data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-xs sm:text-[11.5px]'
@@ -136,7 +140,10 @@ export function UsageBreakdownCard({
     } else if (group === 'billing') {
       onDrillBilling(selectedBillingKey === key ? 'all' : key)
     } else if (group === 'agent') {
-      onDrillAgent(selectedAgent === key ? 'all' : (key as UsageProviderId))
+      const matchedAgent = KETTU_PROVIDER_ORDER.find((id) => id === key)
+      if (matchedAgent) {
+        onDrillAgent(selectedAgent === matchedAgent ? 'all' : matchedAgent)
+      }
     }
   }
 
@@ -154,8 +161,8 @@ export function UsageBreakdownCard({
           className="rounded-lg bg-muted/70 p-0.5"
           value={[group]}
           onValueChange={(next) => {
-            const v = next[0] as KettuBreakdownGroup | undefined
-            if (v) {
+            const v = next[0]
+            if (isKettuBreakdownGroup(v)) {
               setGroup(v)
               setExpanded(false)
               setHoverKey(null)

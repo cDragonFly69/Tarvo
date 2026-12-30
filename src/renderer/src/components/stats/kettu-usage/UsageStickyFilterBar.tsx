@@ -14,7 +14,6 @@ import type {
 } from '../../../../../shared/agent-usage/analytics/usage-billing-breakdown'
 import { billingRowLabel } from '../token-usage-breakdown/billing-breakdown-display'
 import { Toggle, ToggleGroup } from '../t3-code/UsageToggleGroup'
-import type { UsageProviderId, UsageScope } from '../usage-overview-types'
 import { KETTU_PROVIDER_LABELS, KETTU_PROVIDER_ORDER } from './kettu-usage-palette'
 import type { KettuUsageFilters, KettuUsageRange } from './kettu-usage-types'
 import { UsageActiveFilterChips } from './UsageActiveFilterChips'
@@ -69,7 +68,7 @@ export function UsageStickyFilterBar({
           className="rounded-lg bg-muted/65 p-0.5"
           value={[filters.range]}
           onValueChange={(next) => {
-            const v = next[0] as KettuUsageRange | undefined
+            const v = rangeOptions.find((opt) => opt.value === next[0])?.value
             if (v) {
               onFiltersChange({ range: v })
             }
@@ -87,7 +86,7 @@ export function UsageStickyFilterBar({
             <Input
               type="date"
               density="compact"
-              className="h-7 w-[7.8rem] text-xs"
+              className="w-[7.8rem]"
               aria-label={t('tokenBreakdown.customStart', 'Start date')}
               value={filters.customStart}
               onChange={(e) => onFiltersChange({ customStart: e.target.value })}
@@ -96,7 +95,7 @@ export function UsageStickyFilterBar({
             <Input
               type="date"
               density="compact"
-              className="h-7 w-[7.8rem] text-xs"
+              className="w-[7.8rem]"
               aria-label={t('tokenBreakdown.customEnd', 'End date')}
               value={filters.customEnd}
               onChange={(e) => onFiltersChange({ customEnd: e.target.value })}
@@ -112,7 +111,7 @@ export function UsageStickyFilterBar({
           data-kettu-billing-source-filter=""
           value={[filters.billingSource]}
           onValueChange={(next) => {
-            const v = next[0] as UsageBillingSourceFilter | undefined
+            const v = sourceOptions.find((opt) => opt.value === next[0])?.value
             if (v) {
               const keepEntity =
                 filters.billingEntityKey !== 'all' &&
@@ -139,10 +138,9 @@ export function UsageStickyFilterBar({
           onValueChange={(value) => onFiltersChange({ billingEntityKey: value })}
         >
           <SelectTrigger
-            size="sm"
-            density="compact"
+            size="xs"
             data-kettu-account-api-select=""
-            className="h-7 min-w-36 max-w-56 text-xs"
+            className="min-w-36 max-w-56"
             aria-label={t('kettuUsage.filters.accountOrApi', 'Account / API channel')}
           >
             <SelectValue />
@@ -166,12 +164,17 @@ export function UsageStickyFilterBar({
 
         <Select
           value={filters.agent}
-          onValueChange={(value) => onFiltersChange({ agent: value as UsageProviderId | 'all' })}
+          onValueChange={(value) => {
+            const nextAgent =
+              value === 'all' ? 'all' : KETTU_PROVIDER_ORDER.find((id) => id === value)
+            if (nextAgent) {
+              onFiltersChange({ agent: nextAgent })
+            }
+          }}
         >
           <SelectTrigger
-            size="sm"
-            density="compact"
-            className="h-7 min-w-28 text-xs"
+            size="xs"
+            className="min-w-28"
             aria-label={t('kettuUsage.filters.agent', 'Agent')}
           >
             <SelectValue />
@@ -188,12 +191,15 @@ export function UsageStickyFilterBar({
 
         <Select
           value={filters.scope}
-          onValueChange={(value) => onFiltersChange({ scope: value as UsageScope })}
+          onValueChange={(value) => {
+            if (value === 'all' || value === 'tavro') {
+              onFiltersChange({ scope: value })
+            }
+          }}
         >
           <SelectTrigger
-            size="sm"
-            density="compact"
-            className="h-7 min-w-24 text-xs"
+            size="xs"
+            className="min-w-24"
             aria-label={t('kettuUsage.filters.scope', 'Source')}
           >
             <SelectValue />

@@ -9,6 +9,10 @@ import type { KettuUsageSubView, KettuUsageTab } from './kettu-usage-types'
 const SUBVIEW_PILL =
   'h-6.5 rounded-md px-2.5 text-xs font-medium data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-xs sm:text-xs'
 
+function isKettuUsageSubView(value: string | undefined): value is KettuUsageSubView {
+  return value === 'overview' || value === 'log' || value === 'skills'
+}
+
 export function UsagePageHeader({
   tab,
   subView,
@@ -34,8 +38,8 @@ export function UsagePageHeader({
           className="rounded-lg bg-muted/65 p-0.5"
           value={[subView]}
           onValueChange={(next) => {
-            const v = next[0] as KettuUsageSubView | undefined
-            if (v) {
+            const v = next[0]
+            if (isKettuUsageSubView(v)) {
               onSubViewChange(v)
             }
           }}
