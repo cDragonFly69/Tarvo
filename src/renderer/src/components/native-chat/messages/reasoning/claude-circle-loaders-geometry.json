@@ -2718,260 +2718,40 @@
                 "tag": "line",
                 "props": {
                   "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "-24.00",
-                  "x2": "88",
-                  "y2": "-24.00"
+                  "x1": "-4",
+                  "y1": "12.8",
+                  "x2": "68",
+                  "y2": "12.8"
                 }
               },
               {
                 "tag": "line",
                 "props": {
                   "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "-19.60",
-                  "x2": "88",
-                  "y2": "-19.60"
+                  "x1": "-4",
+                  "y1": "25.6",
+                  "x2": "68",
+                  "y2": "25.6"
                 }
               },
               {
                 "tag": "line",
                 "props": {
                   "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "-15.20",
-                  "x2": "88",
-                  "y2": "-15.20"
+                  "x1": "-4",
+                  "y1": "38.4",
+                  "x2": "68",
+                  "y2": "38.4"
                 }
               },
               {
                 "tag": "line",
                 "props": {
                   "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "-10.80",
-                  "x2": "88",
-                  "y2": "-10.80"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "-6.40",
-                  "x2": "88",
-                  "y2": "-6.40"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "-2.00",
-                  "x2": "88",
-                  "y2": "-2.00"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "2.40",
-                  "x2": "88",
-                  "y2": "2.40"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "6.80",
-                  "x2": "88",
-                  "y2": "6.80"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "11.20",
-                  "x2": "88",
-                  "y2": "11.20"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "15.60",
-                  "x2": "88",
-                  "y2": "15.60"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "20.00",
-                  "x2": "88",
-                  "y2": "20.00"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "24.40",
-                  "x2": "88",
-                  "y2": "24.40"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "28.80",
-                  "x2": "88",
-                  "y2": "28.80"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "33.20",
-                  "x2": "88",
-                  "y2": "33.20"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "37.60",
-                  "x2": "88",
-                  "y2": "37.60"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "42.00",
-                  "x2": "88",
-                  "y2": "42.00"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "46.40",
-                  "x2": "88",
-                  "y2": "46.40"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "50.80",
-                  "x2": "88",
-                  "y2": "50.80"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "55.20",
-                  "x2": "88",
-                  "y2": "55.20"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "59.60",
-                  "x2": "88",
-                  "y2": "59.60"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "64.00",
-                  "x2": "88",
-                  "y2": "64.00"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "68.40",
-                  "x2": "88",
-                  "y2": "68.40"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "72.80",
-                  "x2": "88",
-                  "y2": "72.80"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "77.20",
-                  "x2": "88",
-                  "y2": "77.20"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "81.60",
-                  "x2": "88",
-                  "y2": "81.60"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "86.00",
-                  "x2": "88",
-                  "y2": "86.00"
+                  "x1": "-4",
+                  "y1": "51.2",
+                  "x2": "68",
+                  "y2": "51.2"
                 }
               }
             ]
@@ -2984,260 +2764,40 @@
                 "tag": "line",
                 "props": {
                   "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "-24.00",
-                  "x2": "88",
-                  "y2": "-24.00"
+                  "x1": "-4",
+                  "y1": "12.8",
+                  "x2": "68",
+                  "y2": "12.8"
                 }
               },
               {
                 "tag": "line",
                 "props": {
                   "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "-19.60",
-                  "x2": "88",
-                  "y2": "-19.60"
+                  "x1": "-4",
+                  "y1": "25.6",
+                  "x2": "68",
+                  "y2": "25.6"
                 }
               },
               {
                 "tag": "line",
                 "props": {
                   "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "-15.20",
-                  "x2": "88",
-                  "y2": "-15.20"
+                  "x1": "-4",
+                  "y1": "38.4",
+                  "x2": "68",
+                  "y2": "38.4"
                 }
               },
               {
                 "tag": "line",
                 "props": {
                   "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "-10.80",
-                  "x2": "88",
-                  "y2": "-10.80"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "-6.40",
-                  "x2": "88",
-                  "y2": "-6.40"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "-2.00",
-                  "x2": "88",
-                  "y2": "-2.00"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "2.40",
-                  "x2": "88",
-                  "y2": "2.40"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "6.80",
-                  "x2": "88",
-                  "y2": "6.80"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "11.20",
-                  "x2": "88",
-                  "y2": "11.20"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "15.60",
-                  "x2": "88",
-                  "y2": "15.60"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "20.00",
-                  "x2": "88",
-                  "y2": "20.00"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "24.40",
-                  "x2": "88",
-                  "y2": "24.40"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "28.80",
-                  "x2": "88",
-                  "y2": "28.80"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "33.20",
-                  "x2": "88",
-                  "y2": "33.20"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "37.60",
-                  "x2": "88",
-                  "y2": "37.60"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "42.00",
-                  "x2": "88",
-                  "y2": "42.00"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "46.40",
-                  "x2": "88",
-                  "y2": "46.40"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "50.80",
-                  "x2": "88",
-                  "y2": "50.80"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "55.20",
-                  "x2": "88",
-                  "y2": "55.20"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "59.60",
-                  "x2": "88",
-                  "y2": "59.60"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "64.00",
-                  "x2": "88",
-                  "y2": "64.00"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "68.40",
-                  "x2": "88",
-                  "y2": "68.40"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "72.80",
-                  "x2": "88",
-                  "y2": "72.80"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "77.20",
-                  "x2": "88",
-                  "y2": "77.20"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "81.60",
-                  "x2": "88",
-                  "y2": "81.60"
-                }
-              },
-              {
-                "tag": "line",
-                "props": {
-                  "className": "cl-moi-line",
-                  "x1": "-24",
-                  "y1": "86.00",
-                  "x2": "88",
-                  "y2": "86.00"
+                  "x1": "-4",
+                  "y1": "51.2",
+                  "x2": "68",
+                  "y2": "51.2"
                 }
               }
             ]

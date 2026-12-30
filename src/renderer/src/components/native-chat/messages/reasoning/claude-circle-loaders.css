@@ -406,14 +406,13 @@
 
 .cl-moi-grate line {
   stroke: currentColor;
-  stroke-width: 0.55;
+  stroke-width: 2.4;
 }
 .cl-moi-grate {
   opacity: 0.78;
 }
 
-/* nothing animates but the rotation - every band you see is interference
-   between the two rulings */
+/* The original 26 hairlines per ruling blur into a grey disc at 20px, so each keeps four. */
 .cl-moi-turning {
   mix-blend-mode: var(--cl-blend, screen);
   transform-box: view-box;
