@@ -6,7 +6,7 @@ import { useSidebarActivityFocusMode } from '../worktree-list/listing/sidebar-ac
 import type { SidebarActivityFocusMode } from '../worktree-list/listing/sidebar-activity-focus-filter'
 
 /** All, unread or active conversations, for the compact sidebar that has no filter row. */
-export function SidebarActivityChoices(): React.JSX.Element {
+export function SidebarActivityChoices({ onClose }: { onClose: () => void }): React.JSX.Element {
   const t = useTranslate()
   const { mode, setMode } = useSidebarActivityFocusMode()
   const choices: readonly { id: SidebarActivityFocusMode; label: string }[] = [
@@ -44,7 +44,10 @@ export function SidebarActivityChoices(): React.JSX.Element {
         variant="ghost-muted"
         size="xs"
         className="justify-start"
-        onClick={() => useAppStore.getState().setSidebarBody('agents')}
+        onClick={() => {
+          useAppStore.getState().setSidebarBody('agents')
+          onClose()
+        }}
       >
         {t('dashboard.sidebar.openActivity', 'View activity')}
       </Button>

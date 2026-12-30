@@ -69,6 +69,17 @@ describe('Projects header and popover', () => {
     expect(screen.getByRole('button', { name: 'View activity' }).closest('.hidden')).not.toBeNull()
   })
 
+  it('switches to activity and closes the project popover', async () => {
+    render(<SidebarProjectFilterButton />)
+    await openProjectPopover()
+    expect(useAppStore.getState().sidebarBody).toBe('workspaces')
+
+    fireEvent.click(screen.getByRole('button', { name: 'View activity' }))
+
+    expect(useAppStore.getState().sidebarBody).toBe('agents')
+    expect(screen.queryByPlaceholderText('Search projects...')).toBeNull()
+  })
+
   it('applies sort and sleeping changes from the projects popover to the store', async () => {
     render(<SidebarProjectFilterButton />)
     await openProjectPopover()

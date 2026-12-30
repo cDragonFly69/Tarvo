@@ -215,7 +215,7 @@ export function SidebarProjectFilterButton({
           <div className="px-2 pb-1 text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
             {t('sidebar.projectPicker.displaySection', 'Sort & display')}
           </div>
-          <SidebarProjectDisplayControls />
+          <SidebarProjectDisplayControls onClose={() => handleOpenChange(false)} />
         </div>
       </PopoverContent>
     </Popover>

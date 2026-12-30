@@ -131,7 +131,7 @@ function SubsessionBarContent({
                 aria-label={back}
                 title={back}
                 onClick={header.onReturn}
-                className="ml-1 inline-flex h-7 max-w-40 items-center gap-0.5 rounded-md pr-1.5 pl-0.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="ml-1 inline-flex h-7 min-w-0 max-w-40 items-center gap-0.5 rounded-md pr-1.5 pl-0.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <ChevronLeft className="size-4 shrink-0" aria-hidden />
                 <span className="truncate">{bot.name}</span>

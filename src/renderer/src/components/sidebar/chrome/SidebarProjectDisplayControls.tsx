@@ -33,7 +33,11 @@ const hostChipClass = (active: boolean): string =>
   )
 
 /** Sort, host and sleeping controls folded into the Projects popover's bottom section. */
-export function SidebarProjectDisplayControls(): React.JSX.Element {
+export function SidebarProjectDisplayControls({
+  onClose
+}: {
+  onClose: () => void
+}): React.JSX.Element {
   const t = useTranslate()
   useUiLanguageRevision()
   const compactTopBar = useCompactTopBar()
@@ -84,7 +88,7 @@ export function SidebarProjectDisplayControls(): React.JSX.Element {
 
   return (
     <div className="flex flex-col gap-1" data-sidebar-project-display-controls="">
-      {compactTopBar ? <SidebarActivityChoices /> : null}
+      {compactTopBar ? <SidebarActivityChoices onClose={onClose} /> : null}
       <div className="flex flex-col gap-1 px-1">
         <span className="px-1 text-2xs font-medium text-muted-foreground">
           {t('sidebar.projectPicker.sortLabel', 'Sort')}
