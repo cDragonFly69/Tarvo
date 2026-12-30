@@ -1,0 +1,41 @@
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { test } from '../desktop/electron-fixtures/tavro-app'
+import { expect } from '@stablyai/playwright-test'
+import { writeClaudeStub } from '../../../config/scripts/performance/fleet-gate/fleet-gate-launch-burst.mjs'
+test('no shield', async ({ tavroPage: page }) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stub-'))
+  const { command, launchLog } = writeClaudeStub(dir, process.cwd())
+  await page.evaluate((stub) => (window as any).api.settings.set({ agentCmdOverrides: { claude: stub }, uiLanguage: 'zh' }), command)
+  const made = await page.evaluate(async () => {
+    const canon = (v: any): string => v === null || typeof v !== 'object' ? JSON.stringify(v ?? null) : Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : '{' + Object.entries(v).filter(([, e]) => e !== undefined).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, e]) => JSON.stringify(k) + ':' + canon(e)).join(',') + '}'
+    const sha = async (v: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)))].map((b) => b.toString(16).padStart(2, '0')).join('')
+    const api = (window as any).api
+    const wt = (await api.runtime.call({ method: 'worktree.list', params: { limit: 50 } })).result.worktrees[0]
+    const sessionId = crypto.randomUUID()
+    const fields = { worktree: 'id:' + wt.id, agent: 'claude', firstMessage: { clientMessageId: crypto.randomUUID(), body: { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'hello' }] } } }
+    const reply = await api.runtime.call({ method: 'agentSession.create', params: { envelope: { sessionId, clientOperationId: Date.now() + '-' + crypto.randomUUID().replaceAll('-', ''), expectedRuntimeFence: null, payloadFingerprint: await sha(canon({ method: 'agentSession.create', sessionId, fields })) }, ...fields } })
+    return { sessionId, reply: JSON.stringify(reply).slice(0, 300) }
+  })
+  console.log('RESULT create', made.reply)
+  const launches = () => fs.existsSync(launchLog) ? fs.readFileSync(launchLog, 'utf8').split('\n').filter((l) => l.includes('"--input-format"')).length : 0
+  await expect.poll(launches, { timeout: 30000 }).toBeGreaterThan(0)
+  console.log('RESULT claude chat launches', launches())
+  const pid = JSON.parse(fs.readFileSync(launchLog, 'utf8').split('\n').find((l) => l.includes('"--input-format"'))!).pid
+  const { execSync } = await import('node:child_process')
+  console.log('RESULT sandboxed ancestor', /sandbox-exec/.test(execSync('ps -axo pid,command').toString().split('\n').filter((l) => l.includes(dir)).join('\n')), 'pid', pid)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.evaluate(() => (window as any).__store.getState().setRightSidebarTab('network'))
+  await page.evaluate(() => (window as any).__store.getState().setRightSidebarOpen(true))
+  await page.waitForTimeout(3000)
+  console.log('RESULT composer', await page.locator('[data-native-chat-composer], textarea, [contenteditable=true]').count(), 'shield chip', await page.locator('[data-testid=tavro-shield-chip]').count())
+  console.log('RESULT leak', await page.locator('[data-network-leak-summary]').first().textContent({ timeout: 8000 }).catch((e) => String(e).slice(0, 80)), '|', await page.locator('[data-network-leak-verdict]').first().textContent({ timeout: 3000 }).catch(() => 'none'))
+  await page.evaluate(() => (window as any).__store.getState().setRightSidebarOpen(false))
+  await page.getByText('hello', { exact: true }).first().dispatchEvent('click')
+  await page.locator('[contenteditable=true], textarea[placeholder]').first().waitFor({ timeout: 10000 })
+  await page.waitForTimeout(1500)
+  console.log('RESULT in chat, shield chip', await page.locator('[data-testid=tavro-shield-chip]').count(), 'error screens', await page.getByText(/ErrorBoundary|Something went wrong/).count())
+  await page.screenshot({ path: 'docs/reports/assets/2026-12-29-remove-shield/real-app.png' })
+  fs.rmSync(dir, { recursive: true, force: true })
+})
