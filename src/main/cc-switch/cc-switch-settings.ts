@@ -2,6 +2,7 @@ import type { CcSwitchApp, CcSwitchModel } from '../../shared/cc-switch/cc-switc
 import { isCcSwitchEffort, isCcSwitchModelId } from '../../shared/cc-switch/cc-switch-types'
 import { loopbackHost, privateLanHost } from '../network/managed/network-policy'
 import { readCcSwitchCodexConfig } from './cc-switch-codex-config'
+import { CC_SWITCH_CLAUDE_MODEL_ENV } from './claude-route-env'
 import { parseCcSwitchCustomHeaders } from './cc-switch-custom-headers'
 import { getAgentSessionOptionLaunchCatalog } from '../../shared/agent-session/options/agent-session-option-catalog'
 
@@ -16,15 +17,6 @@ type ApiConfiguration = {
   customHeaders?: Record<string, string>
 }
 
-export const CC_SWITCH_CLAUDE_MODEL_ENV = [
-  'ANTHROPIC_MODEL',
-  'ANTHROPIC_DEFAULT_OPUS_MODEL',
-  'ANTHROPIC_DEFAULT_SONNET_MODEL',
-  'ANTHROPIC_DEFAULT_HAIKU_MODEL',
-  'ANTHROPIC_DEFAULT_FABLE_MODEL',
-  'ANTHROPIC_REASONING_MODEL',
-  'CLAUDE_CODE_SUBAGENT_MODEL'
-] as const
 const MAX_CATALOG_MODELS = 2048
 const MAX_REASONING_LEVELS = 32
 

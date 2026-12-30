@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { statSync } from 'node:fs'
+import { CLAUDE_ROUTE_ENV } from '../../../cc-switch/claude-route-env'
 import { writeFileAtomically } from '../../../filesystem/atomic-file-publication'
 import { readClaudeProfileObject } from '../claude-profile-paths'
 import { lstatIfPresent } from './claude-profile-prompt-history'
@@ -18,6 +19,20 @@ function digestSettings(value: Record<string, unknown>): Record<string, string> 
   )
 }
 
+// A profile is one signed-in account; a relay URL, token or model pin from CC Switch would hijack it.
+function withoutRouteEnv(settings: Record<string, unknown>): Record<string, unknown> {
+  const env = settings.env
+  if (!env || typeof env !== 'object' || Array.isArray(env)) {
+    return settings
+  }
+  return {
+    ...settings,
+    env: Object.fromEntries(
+      Object.entries(env).filter(([key]) => !CLAUDE_ROUTE_ENV.has(key.toUpperCase()))
+    )
+  }
+}
+
 /**
  * Apply each top-level key the default home changed since the last sync, and keep the rest of
  * the profile copy so settings Claude saves there itself, like `/model`, survive the next launch.
@@ -34,7 +49,7 @@ export function syncClaudeProfileSettings(
   if (input.kind === 'unavailable') {
     throw new ClaudeProfileSurfaceError('unreadable', 'Personal Claude settings are unreadable')
   }
-  const defaults = input.kind === 'present' ? input.value : {}
+  const defaults = withoutRouteEnv(input.kind === 'present' ? input.value : {})
   const current = readClaudeProfileObject(target)
   // Replace a copy that does not parse, but never one that could not be read.
   if (current.kind === 'unavailable' && !(current.error instanceof SyntaxError)) {
@@ -58,6 +73,7 @@ export function syncClaudeProfileSettings(
       }
     }
   }
+  settings = withoutRouteEnv(settings)
   const unchanged =
     current.kind === 'present'
       ? JSON.stringify(settings) === JSON.stringify(current.value)

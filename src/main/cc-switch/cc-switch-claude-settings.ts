@@ -2,7 +2,7 @@ import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { readClaudeLaunchSettings } from '../network/managed/claude-network-environment'
-import { CLAUDE_ROUTE_ENV } from './cc-switch-claude-launch'
+import { CLAUDE_ROUTE_ENV } from './claude-route-env'
 import { protocolObject } from './protocol/model-protocol-types'
 
 /** Pin this launch above CC Switch's user settings without modifying the user's files. */
