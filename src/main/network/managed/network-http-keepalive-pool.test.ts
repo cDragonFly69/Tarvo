@@ -124,7 +124,7 @@ describe('ManagedHttpKeepAlivePool hardening', () => {
               protocol,
               route: null,
               state: 'open',
-              startedAt: Date.now(),
+              startedAt: 0,
               bytesSent: 0,
               bytesReceived: 0
             },

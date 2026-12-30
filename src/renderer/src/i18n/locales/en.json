@@ -27173,8 +27173,7 @@
     "copy": "Copy",
     "delete": "Delete",
     "close": "Close",
-    "clear": "Clear",
-    "save": "Save"
+    "clear": "Clear"
   },
   "terminal": {
     "recentImages": {
