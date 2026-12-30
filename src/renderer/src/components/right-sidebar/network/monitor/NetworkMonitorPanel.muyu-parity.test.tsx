@@ -148,7 +148,7 @@ describe('NetworkMonitorPanel Muyu 2.2.0 pixel parity', () => {
 
       expect(container.querySelector('[data-network-ip-type-badge]')?.textContent).toBe('机房')
       expect(container.querySelector('[data-network-egress-location]')?.textContent).toBe(
-        '美国 · Los Angeles, California'
+        '美国 · Los Angeles, California · 机房'
       )
       expect(container.querySelector('[data-network-egress-registered]')?.textContent).toBe(
         'Registered: 西班牙 · Broadcast'
@@ -158,9 +158,7 @@ describe('NetworkMonitorPanel Muyu 2.2.0 pixel parity', () => {
           .querySelector('[data-network-egress-registered]')
           ?.getAttribute('data-network-broadcast')
       ).toBe('true')
-      expect(container.querySelector('[data-network-egress-org]')?.textContent).toContain(
-        'AIRE NETWORKS'
-      )
+      expect(container.querySelector('[data-network-dot-globe]')).not.toBeNull()
 
       await act(async () => {
         fireEvent.click(container.querySelector('[data-network-copy-ip]')!)
@@ -172,14 +170,12 @@ describe('NetworkMonitorPanel Muyu 2.2.0 pixel parity', () => {
       expect(container.querySelector('[data-network-egress-ip]')?.textContent).toBe(
         '•••.•••.•••.•••'
       )
-      expect(container.querySelector('[data-network-egress-line]')?.textContent).toBe(
-        '•••.•••.•••.•••'
-      )
+      expect(
+        container.querySelector('[data-network-dot-globe]')?.getAttribute('data-globe-state')
+      ).toBe('neutral')
 
       expect(container.querySelector('[data-network-details-panel]')).toBeNull()
       fireEvent.click(container.querySelector('[data-network-details-toggle]')!)
-      // Expanded header hides duplicate right-side carrier label.
-      expect(container.querySelector('[data-network-egress-org]')).toBeNull()
 
       const details = container.querySelector('[data-network-details-panel]')
       expect(details).not.toBeNull()
@@ -205,7 +201,7 @@ describe('NetworkMonitorPanel Muyu 2.2.0 pixel parity', () => {
       expect(container.querySelector('[data-network-detail-asn]')?.textContent).toContain(
         'Fiber Optical Network LLC'
       )
-      // Third synchronized privacy mask on route CIDR.
+      // Synchronized privacy mask on route CIDR.
       expect(container.querySelector('[data-network-detail-cidr]')?.textContent).toBe(
         '•••.•••.•••.•••'
       )
@@ -215,26 +211,28 @@ describe('NetworkMonitorPanel Muyu 2.2.0 pixel parity', () => {
       )
       expect(container.querySelector('[data-network-detail-abuse]')?.textContent).toBe('None')
 
-      // Unmask restores real IP and CIDR in all three places.
+      // Unmask restores real IP, globe pin, and CIDR.
       fireEvent.click(container.querySelector('[data-network-mask-ip]')!)
-      expect(container.querySelector('[data-network-egress-line]')?.textContent).toBe(
-        '80.174.61.71'
-      )
       expect(container.querySelector('[data-network-egress-ip]')?.textContent).toBe('80.174.61.71')
       expect(container.querySelector('[data-network-detail-cidr]')?.textContent).toBe(
         '80.174.60.0/22'
       )
 
       const listHeader = container.querySelector('[data-network-list-header]')
-      expect(listHeader?.textContent).toContain('Service')
-      expect(listHeader?.textContent).toContain('Live')
+      expect(listHeader?.textContent).toContain('App')
+      expect(listHeader?.textContent).toContain('Live traffic')
       expect(listHeader?.textContent).toContain('Latency')
-      expect(
-        container.querySelectorAll('svg[data-network-sparkline] polyline').length
-      ).toBeGreaterThan(0)
+      expect(container.querySelectorAll('[data-network-sparkline]').length).toBeGreaterThan(0)
       expect(container.querySelector('[data-network-agent="grok"]')).toBeNull()
       expect(screen.queryByText('Not online yet')).toBeNull()
       expect(screen.queryByText('还没有联网')).toBeNull()
+
+      // Domain rows are folded under their owning app (Antigravity) and revealed on click.
+      const expandAntigravity = container.querySelector(
+        '[data-network-agent-expand="antigravity"]'
+      ) as HTMLButtonElement
+      expect(expandAntigravity).not.toBeNull()
+      fireEvent.click(expandAntigravity)
 
       const connectionRows = container.querySelectorAll('[data-network-connection]')
       expect(connectionRows.length).toBe(1)
@@ -281,7 +279,7 @@ describe('NetworkMonitorPanel Muyu 2.2.0 pixel parity', () => {
     await screen.findAllByText('73.162.10.5')
 
     expect(container.querySelector('[data-network-egress-location]')?.textContent).toBe(
-      '美国 · San Jose, California'
+      '美国 · San Jose, California · 原生住宅'
     )
     expect(container.querySelector('[data-network-egress-registered]')?.textContent).toBe(
       'Registered: 美国 · Native'

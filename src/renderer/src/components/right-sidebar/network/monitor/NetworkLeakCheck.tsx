@@ -1,26 +1,30 @@
-import { useEffect, useState } from 'react'
-import { ChevronDown, RefreshCw } from 'lucide-react'
+import { ChevronRight, RefreshCw, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
 import type {
   NetworkLeakResult,
   NetworkMonitorApi
 } from '../../../../../../shared/security/network-monitor-types'
-import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 
-type LeakResult = 'checking' | 'failed' | NetworkLeakResult
+type LeakResult = 'pending' | 'checking' | 'failed' | NetworkLeakResult
 
 function readLeakCheck(): NetworkMonitorApi['checkNetworkLeaks'] {
   return window.api?.networkMonitor?.checkNetworkLeaks
 }
 
-export function NetworkLeakCheck(): React.JSX.Element {
+export function NetworkLeakCheck({
+  proxyUnavailable = false
+}: {
+  proxyUnavailable?: boolean
+}): React.JSX.Element {
   const t = useTranslate()
   const [refresh, setRefresh] = useState(0)
   const [expanded, setExpanded] = useState(false)
-  const [result, setResult] = useState<LeakResult>('checking')
+  const [result, setResult] = useState<LeakResult>(proxyUnavailable ? 'pending' : 'checking')
+  const seqRef = useRef(0)
   const probe = isPairedWebClientWindow() ? undefined : readLeakCheck()
   const systemDns = getRendererAppPlatform() === 'darwin'
 
@@ -28,10 +32,16 @@ export function NetworkLeakCheck(): React.JSX.Element {
     if (!probe) {
       return
     }
-    let disposed = false
+    if (proxyUnavailable && refresh === 0) {
+      setResult('pending')
+      return
+    }
+    let cancelled = false
+    const seq = ++seqRef.current
+    setResult('checking')
     void probe({ forceRefresh: refresh > 0 }).then(
       ({ dnsLeak, ipv6Leak }) => {
-        if (disposed) {
+        if (cancelled || seq !== seqRef.current) {
           return
         }
         setResult(
@@ -41,33 +51,37 @@ export function NetworkLeakCheck(): React.JSX.Element {
         )
       },
       () => {
-        if (!disposed) {
+        if (!cancelled && seq === seqRef.current) {
           setResult('failed')
         }
       }
     )
     return () => {
-      disposed = true
+      cancelled = true
     }
-  }, [probe, refresh])
+  }, [probe, proxyUnavailable, refresh])
 
   const ready = typeof result === 'object'
   const risk = ready && ((systemDns && result.dnsLeak) || result.ipv6Leak)
   const clear = ready && systemDns && !risk
   const unavailable = t('components.rightSidebar.network.leakUnavailable', 'Unavailable')
   const checking = t('components.rightSidebar.network.leakChecking', 'Checking…')
+  const pending = t('components.rightSidebar.network.pendingCheck', 'Waiting for a check')
   const warning = t('components.rightSidebar.network.leakWarning', 'Possible leak')
   const verdict = !probe
     ? unavailable
-    : result === 'checking'
-      ? checking
-      : result === 'failed'
-        ? t('components.rightSidebar.network.leakFailed', 'Check failed')
-        : risk
-          ? warning
-          : clear
-            ? t('components.rightSidebar.network.leakClear', 'No leaks detected')
-            : t('components.rightSidebar.network.leakPartial', 'Partial check')
+    : result === 'pending'
+      ? pending
+      : result === 'checking'
+        ? checking
+        : result === 'failed'
+          ? t('components.rightSidebar.network.leakFailed', 'Check failed')
+          : risk
+            ? warning
+            : clear
+              ? t('components.rightSidebar.network.leakClear', 'No leaks detected')
+              : t('components.rightSidebar.network.leakPartial', 'Partial check')
+
   const label = (leak: boolean | undefined): string =>
     leak === undefined
       ? '—'
@@ -78,93 +92,123 @@ export function NetworkLeakCheck(): React.JSX.Element {
   const ipv6Status = label(ready ? result.ipv6Leak : undefined)
   const refreshLabel = t('components.rightSidebar.network.leakRefresh', 'Refresh leak check')
   const titleText = t('components.rightSidebar.network.leakTitle', 'Leak check')
-  const dnsText = t('components.rightSidebar.network.leakDnsCompact', 'DNS {{status}}', {
-    status: dnsStatus
-  })
-  const ipv6Text = t('components.rightSidebar.network.leakIpv6Compact', 'IPv6 {{status}}', {
-    status: ipv6Status
-  })
 
   return (
-    <section className="border-t border-border px-3.5 py-1.5 text-xs" data-network-leak-check="">
-      <div className="flex min-h-7 items-center gap-1.5">
+    <section
+      className="border-b border-[var(--network-divider)] px-5 @max-[335px]:px-3.5"
+      data-network-leak-check=""
+      data-leak-state={
+        typeof result === 'string' ? result : risk ? 'risk' : clear ? 'clear' : 'partial'
+      }
+    >
+      <div className="flex min-h-[48px] items-center justify-between gap-2">
         <button
           type="button"
           data-network-leak-toggle=""
           aria-expanded={expanded}
           onClick={() => setExpanded((prev) => !prev)}
-          className="flex min-w-0 flex-1 items-center gap-1 rounded-md py-0.5 text-left transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-[40px] min-w-0 flex-1 items-center justify-between gap-2 rounded-[7px] py-1 text-left transition-colors duration-120 hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span className="shrink-0 font-medium text-foreground">{titleText}</span>
-          <span aria-hidden className="shrink-0 text-muted-foreground/60">
-            ·
-          </span>
-          <span
-            data-network-leak-summary=""
-            className="min-w-0 truncate text-[11px] text-muted-foreground"
-          >
-            {dnsText} · {ipv6Text}
-          </span>
-          <ChevronDown
-            className={cn(
-              'size-3 shrink-0 text-muted-foreground/75 transition-transform duration-150',
-              expanded && 'rotate-180'
+          <span className="flex min-w-0 items-center gap-2">
+            {risk ? (
+              <ShieldAlert size={16} className="shrink-0 text-destructive" aria-hidden />
+            ) : (
+              <ShieldCheck
+                size={16}
+                className="shrink-0 text-[var(--network-text-primary)]"
+                aria-hidden
+              />
             )}
-            aria-hidden
-          />
+            <span className="truncate text-[13.5px] font-medium text-[var(--network-text-primary)]">
+              {titleText}
+            </span>
+          </span>
+
+          <span className="flex shrink-0 items-center gap-1.5">
+            <span
+              aria-live="polite"
+              data-network-leak-verdict=""
+              className={cn(
+                'inline-flex items-center gap-1.5 text-[12.5px] font-medium',
+                clear
+                  ? 'text-[var(--network-status-ok-text)]'
+                  : risk
+                    ? 'text-destructive'
+                    : result === 'failed'
+                      ? 'text-[var(--network-warn-text)]'
+                      : 'text-[var(--network-text-secondary)]'
+              )}
+            >
+              {clear && (
+                <span
+                  aria-hidden
+                  className="size-1.5 shrink-0 rounded-full bg-[var(--network-status-ok-dot)]"
+                />
+              )}
+              {risk && (
+                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-destructive" />
+              )}
+              <span>{verdict}</span>
+            </span>
+            <ChevronRight
+              size={14}
+              className={cn(
+                'shrink-0 text-[var(--network-text-secondary)] transition-transform duration-160 motion-reduce:transition-none',
+                expanded && 'rotate-90'
+              )}
+              aria-hidden
+            />
+          </span>
         </button>
-        <span
-          aria-live="polite"
-          data-network-leak-verdict=""
-          className={cn(
-            'shrink-0 rounded-full px-2 py-0.5 text-2xs font-medium',
-            clear
-              ? 'bg-status-success-background text-status-success'
-              : risk || result === 'failed'
-                ? 'bg-status-warning-background text-status-warning-text'
-                : 'bg-muted text-muted-foreground'
-          )}
-        >
-          {verdict}
-        </span>
+
         {probe && (
-          <Button
+          <button
             type="button"
-            variant="ghost-muted"
-            size="icon-xs"
-            className="-mr-1.5 shrink-0"
             data-network-leak-refresh=""
             aria-label={refreshLabel}
             title={refreshLabel}
             disabled={result === 'checking'}
-            onClick={() => {
-              setResult('checking')
+            onClick={(event) => {
+              event.stopPropagation()
               setRefresh((value) => value + 1)
             }}
+            className="grid size-7 shrink-0 place-items-center rounded-[7px] text-[var(--network-text-secondary)] transition-colors duration-120 hover:bg-[var(--network-hover)] hover:text-[var(--network-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
           >
             <RefreshCw
-              className={cn('size-3.5', result === 'checking' && 'motion-safe:animate-spin')}
+              size={13.5}
+              aria-hidden
+              className={cn(result === 'checking' && 'motion-safe:animate-spin')}
             />
-          </Button>
+          </button>
         )}
       </div>
-      {expanded && (
-        <div
-          data-network-leak-details=""
-          className="mt-1.5 grid grid-cols-2 gap-2 rounded-lg bg-muted/40 px-2.5 py-2 text-[11px] text-muted-foreground"
-        >
-          <span className="truncate">
-            {t('components.rightSidebar.network.leakDns', 'DNS · {{status}}', {
-              status: dnsStatus
-            })}
-          </span>
-          <span className="truncate">
-            {t('components.rightSidebar.network.leakIpv6', 'IPv6 · {{status}}', {
-              status: ipv6Status
-            })}
-          </span>
+
+      <div
+        className={cn(
+          'grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none',
+          expanded ? 'grid-rows-[1fr] opacity-100 pb-3' : 'grid-rows-[0fr] opacity-0'
+        )}
+      >
+        <div className="overflow-hidden">
+          {expanded && (
+            <div
+              data-network-leak-details=""
+              className="grid grid-cols-2 gap-2 rounded-[8px] bg-[var(--network-hover)] px-3 py-2 text-[11.5px] text-[var(--network-text-secondary)]"
+            >
+              <span className="truncate" data-network-leak-dns="">
+                {t('components.rightSidebar.network.leakDns', 'DNS · {{status}}', {
+                  status: dnsStatus
+                })}
+              </span>
+              <span className="truncate" data-network-leak-ipv6="">
+                {t('components.rightSidebar.network.leakIpv6', 'IPv6 · {{status}}', {
+                  status: ipv6Status
+                })}
+              </span>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </section>
   )
 }

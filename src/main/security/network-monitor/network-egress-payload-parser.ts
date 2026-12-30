@@ -1,4 +1,5 @@
 import type { NetworkEgressNetworkType } from '../../../shared/security/network-monitor-types'
+import { asCoordinatePair, parseLocCoordinates } from './network-egress-coords'
 import type { EgressSignals } from './network-egress-grade'
 import {
   asCountryCode,
@@ -26,6 +27,7 @@ function parseIpApiIsPayload(payload: Record<string, unknown>): EgressSignals | 
   const countryName = asNonEmptyString(location?.country)
   const city = asNonEmptyString(location?.city)
   const region = asNonEmptyString(location?.state) ?? asNonEmptyString(location?.region)
+  const coords = asCoordinatePair(location?.latitude, location?.longitude)
   const timezone = asNonEmptyString(location?.timezone)
   const carrierName = asNonEmptyString(company?.name)
   const carrierDomain = normalizeCarrierDomain(company?.domain)
@@ -60,6 +62,7 @@ function parseIpApiIsPayload(payload: Record<string, unknown>): EgressSignals | 
     ...(countryName ? { countryName } : {}),
     ...(city ? { city } : {}),
     ...(region ? { region } : {}),
+    ...(coords ? coords : {}),
     ...(org ? { org } : {}),
     ...(carrierName ? { carrierName } : {}),
     ...(carrierDomain ? { carrierDomain } : {}),
@@ -122,6 +125,10 @@ export function parseExitPayload(payload: Record<string, unknown>): EgressSignal
     asnMatch?.[2]?.trim() || stripAsnPrefix(asNonEmptyString(payload.asn_organization)) || org
   const city = asNonEmptyString(payload.city)
   const region = asNonEmptyString(payload.regionName) ?? asNonEmptyString(payload.region)
+  const coords =
+    asCoordinatePair(payload.latitude, payload.longitude) ??
+    asCoordinatePair(payload.lat, payload.lon) ??
+    parseLocCoordinates(payload.loc)
   const isp = asNonEmptyString(payload.isp)
   const carrierName = asNonEmptyString(payload.company) ?? isp ?? org
   const hostname = asNonEmptyString(payload.reverse) ?? asNonEmptyString(payload.hostname) ?? null
@@ -152,6 +159,7 @@ export function parseExitPayload(payload: Record<string, unknown>): EgressSignal
     ...(countryName ? { countryName } : {}),
     ...(city ? { city } : {}),
     ...(region ? { region } : {}),
+    ...(coords ? coords : {}),
     ...(org ? { org } : {}),
     ...(carrierName ? { carrierName } : {}),
     ...(networkType ? { networkType } : {}),

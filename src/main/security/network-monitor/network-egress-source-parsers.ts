@@ -1,4 +1,5 @@
 import type { NetworkEgressNetworkType } from '../../../shared/security/network-monitor-types'
+import { asCoordinatePair } from './network-egress-coords'
 import type { EgressSignals } from './network-egress-grade'
 
 export type EgressSourceId =
@@ -22,7 +23,7 @@ export const SECONDARY_CONCURRENT_SOURCES: readonly EgressSourceEndpoint[] = [
   { id: 'ipquery', url: 'https://api.ipquery.io/?format=json' },
   {
     id: 'ipapi_com',
-    url: 'http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,query,isp,org,as,hosting,proxy,timezone,reverse'
+    url: 'http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,lat,lon,query,isp,org,as,hosting,proxy,timezone,reverse'
   }
 ] as const
 
@@ -192,6 +193,7 @@ export function parseIpGuidePayload(payload: Record<string, unknown>): EgressSig
     ...(countryName ? { countryName } : {}),
     ...(city ? { city } : {}),
     ...(region ? { region } : {}),
+    ...asCoordinatePair(location?.latitude, location?.longitude),
     ...(org ? { org } : {}),
     ...(asn ? { asn } : {}),
     ...(asnOrg ? { asnOrg } : {}),
@@ -225,6 +227,7 @@ export function parseIpWhoIsPayload(payload: Record<string, unknown>): EgressSig
     ...(countryName ? { countryName } : {}),
     ...(city ? { city } : {}),
     ...(region ? { region } : {}),
+    ...asCoordinatePair(payload.latitude, payload.longitude),
     ...(org ? { org } : {}),
     ...(carrierName ? { carrierName } : {}),
     ...(carrierDomain ? { carrierDomain } : {}),
@@ -279,6 +282,7 @@ export function parseIpQueryPayload(payload: Record<string, unknown>): EgressSig
   const countryName = asNonEmptyString(location?.country)
   const city = asNonEmptyString(location?.city)
   const region = asNonEmptyString(location?.state) ?? asNonEmptyString(location?.region)
+  const coords = asCoordinatePair(location?.latitude, location?.longitude)
   const timezone = asNonEmptyString(location?.timezone)
   const ispObj = asRecord(payload.isp)
   const asn = formatAsnValue(ispObj?.asn)
@@ -301,6 +305,7 @@ export function parseIpQueryPayload(payload: Record<string, unknown>): EgressSig
     ...(countryName ? { countryName } : {}),
     ...(city ? { city } : {}),
     ...(region ? { region } : {}),
+    ...(coords ? coords : {}),
     ...(org ? { org } : {}),
     ...(carrierName ? { carrierName } : {}),
     ...(networkType ? { networkType } : {}),

@@ -30,16 +30,16 @@ describe('NetworkLeakCheck single-line summary & network panel declutter', () =>
       )
     })
 
-    const summary = container.querySelector('[data-network-leak-summary]')
-    expect(summary?.textContent).toContain('DNS Normal')
-    expect(summary?.textContent).toContain('IPv6 Normal')
     expect(container.querySelector('[data-network-leak-details]')).toBeNull()
 
     const toggle = container.querySelector<HTMLButtonElement>('[data-network-leak-toggle]')
     expect(toggle?.getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(toggle!)
     expect(toggle?.getAttribute('aria-expanded')).toBe('true')
-    expect(container.querySelector('[data-network-leak-details]')).not.toBeNull()
+    const details = container.querySelector('[data-network-leak-details]')
+    expect(details).not.toBeNull()
+    expect(details?.textContent).toContain('DNS · Normal')
+    expect(details?.textContent).toContain('IPv6 · Normal')
 
     fireEvent.click(toggle!)
     expect(toggle?.getAttribute('aria-expanded')).toBe('false')

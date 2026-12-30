@@ -1213,6 +1213,22 @@
   --subsession-header-border: #e4e4e7;
   --subsession-control-border: #e4e4e7;
   --subsession-pill-background: #f4f4f5;
+  /* Network monitor sidebar (Linear x macOS single-surface tokens) */
+  --network-surface: #ffffff;
+  --network-hover: #f4f5f7;
+  --network-divider: #e9eaed;
+  --network-text-primary: #17191e;
+  --network-text-secondary: #646871;
+  --network-text-muted: #afb3bb;
+  --network-status-ok-dot: #18a36e;
+  --network-status-ok-text: #137952;
+  --network-warn-dot: #de8c33;
+  --network-warn-bg: #fff5e5;
+  --network-warn-text: #93510e;
+  --network-spark-active: #137952;
+  --network-spark-idle: #afb3bb;
+  --network-globe-dot: #9da3ae;
+  --network-globe-muted-pin: #8c929c;
   --subsession-pill-border: #e4e4e7;
   --subsession-pill-foreground: #52525b;
   --subsession-pill-action-foreground: #18181b;
@@ -1308,6 +1324,22 @@
   --subsession-pill-action-foreground: #f4f4f5;
   --subsession-pill-action-hover-background: #2e3340;
   --subsession-status-running: #4ade80;
+  /* Network monitor sidebar (dark mode tokens) */
+  --network-surface: var(--background);
+  --network-hover: rgb(255 255 255 / 0.05);
+  --network-divider: rgb(255 255 255 / 0.08);
+  --network-text-primary: #f1f2f5;
+  --network-text-secondary: #9aa0ad;
+  --network-text-muted: #5e6472;
+  --network-status-ok-dot: #22c58b;
+  --network-status-ok-text: #4ade9a;
+  --network-warn-dot: #f59e0b;
+  --network-warn-bg: rgb(245 158 11 / 0.14);
+  --network-warn-text: #fcd34d;
+  --network-spark-active: #34d399;
+  --network-spark-idle: #525866;
+  --network-globe-dot: #6b7280;
+  --network-globe-muted-pin: #9ca3af;
   --subsession-status-closing: #fbbf24;
   --subsession-status-kept: #a1a1aa;
   --git-decoration-added: #81b88b;
@@ -2684,21 +2716,50 @@ html.native-shell .app-layout {
 
 .network-service-grid {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 82px 48px;
+  grid-template-columns: 28px minmax(0, 1fr) 80px 64px;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
 }
 
-@container (width < 19rem) {
+.network-service-grid-no-spark {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 8px;
+}
+
+@container (width < 20.5rem) {
   .network-service-grid {
-    grid-template-columns: 28px minmax(0, 1fr) 56px 44px;
-    gap: 8px;
+    grid-template-columns: 24px minmax(0, 1fr) 64px 52px;
+    gap: 6px;
   }
 }
 
-@container (width < 15rem) {
+@container (width < 16rem) {
   .network-service-grid {
-    grid-template-columns: 28px minmax(0, 1fr) 36px 48px;
+    grid-template-columns: 24px minmax(0, 1fr) 44px 48px;
+    gap: 5px;
+  }
+}
+
+@keyframes network-status-ring-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.network-status-pulse-once {
+  animation: network-status-ring-pulse 650ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .network-status-pulse-once {
+    animation: none;
   }
 }
 

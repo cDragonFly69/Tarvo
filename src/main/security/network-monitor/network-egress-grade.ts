@@ -19,6 +19,8 @@ export type EgressSignals = {
   countryName?: string
   city?: string
   region?: string
+  latitude?: number
+  longitude?: number
   org?: string
   carrierName?: string
   carrierDomain?: string
@@ -179,6 +181,16 @@ export function buildNetworkEgress(signals: EgressSignals): NetworkEgress | null
     grade: gradeExit(kind, normalized),
     ...(city ? { city } : {}),
     ...(region ? { region } : {}),
+    ...(typeof signals.latitude === 'number' &&
+    typeof signals.longitude === 'number' &&
+    Number.isFinite(signals.latitude) &&
+    Number.isFinite(signals.longitude) &&
+    signals.latitude >= -90 &&
+    signals.latitude <= 90 &&
+    signals.longitude >= -180 &&
+    signals.longitude <= 180
+      ? { latitude: signals.latitude, longitude: signals.longitude }
+      : {}),
     ...(registeredCountryCode ? { registeredCountryCode } : {}),
     ...(registeredCountryName ? { registeredCountryName } : {}),
     ...(typeof isBroadcastIp === 'boolean' ? { isBroadcastIp } : {}),

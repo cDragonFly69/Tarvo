@@ -1,21 +1,30 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ClaudeGuardApi } from '../../../../../../shared/security/claude-guard-types'
 import type {
+  NetworkEgress,
   NetworkMonitorApi,
   NetworkMonitorSnapshot
 } from '../../../../../../shared/security/network-monitor-types'
-import { useTranslate } from '@/i18n/use-translate'
 import { groupConnectionsByRootDomain, presentNetworkAgents } from './network-monitor-presentation'
 import type { ManagedNetworkBridge } from './NetworkStrictProxyBridge'
 import { useNetworkStrictProxy } from './use-network-strict-proxy'
-import { NetworkActivityTimeline } from './NetworkActivitySparkline'
-import { NetworkLeakCheck } from './NetworkLeakCheck'
-import { NetworkAgentHealthList } from './NetworkAgentHealthList'
+import { NetworkActivitySection } from './NetworkActivitySection'
 import { NetworkClaudeGuardBanner } from './NetworkClaudeGuardBanner'
 import { NetworkClaudeResidueCard } from './NetworkClaudeResidueCard'
 import { NetworkEgressCard } from './NetworkEgressCard'
+import { NetworkLeakCheck } from './NetworkLeakCheck'
+import { NetworkLiveSparklineProvider } from './NetworkLiveSparkline'
 import { NetworkProxyNodePinBar } from './NetworkProxyNodePinBar'
-import { NetworkRecentConnectionList } from './NetworkRecentConnectionList'
+import {
+  buildActivityListModel,
+  deriveNetworkSidebarState,
+  loadNetworkSidebarPreferences,
+  saveNetworkSidebarPreferences,
+  type NetworkActivityFilter,
+  type NetworkActivitySort,
+  type NetworkSidebarPreferences
+} from './network-monitor-state'
+import { NetworkTrafficSeriesStore } from './network-traffic-series'
 import { useClaudeGuardWatchdog } from './use-claude-guard-watchdog'
 import { useProxyNodePin } from './use-proxy-node-pin'
 
@@ -45,18 +54,74 @@ export function NetworkMonitorPanel({
   visible: boolean
   footer?: ReactNode
 }): React.JSX.Element {
-  const t = useTranslate()
   const [snapshot, setSnapshot] = useState<NetworkMonitorSnapshot>(EMPTY_SNAPSHOT)
+  const [lastKnownEgress, setLastKnownEgress] = useState<NetworkEgress | null>(null)
+  const [initialLoading, setInitialLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
+  const [loadError, setLoadError] = useState(false)
+  const [blockedHistoryOpen, setBlockedHistoryOpen] = useState(false)
+  const [prefs, setPrefs] = useState<NetworkSidebarPreferences>(() =>
+    loadNetworkSidebarPreferences()
+  )
+
   const strictProxy = useNetworkStrictProxy(visible, managedNetworkApi)
   const monitorRef = useRef(resolveMonitorBridge())
   const claudeGuard = useClaudeGuardWatchdog(visible, claudeGuardApi)
+  const requestSeqRef = useRef(0)
+  const trafficStoreRef = useRef<NetworkTrafficSeriesStore | null>(null)
+  if (!trafficStoreRef.current) {
+    trafficStoreRef.current = new NetworkTrafficSeriesStore()
+  }
+  const trafficStore = trafficStoreRef.current
 
-  const applySnapshot = useCallback((next: NetworkMonitorSnapshot | undefined) => {
-    if (next) {
-      setSnapshot(next)
-    }
+  useEffect(() => () => trafficStore.clear(), [trafficStore])
+
+  const updatePrefs = useCallback((patch: Partial<NetworkSidebarPreferences>) => {
+    setPrefs((prev) => {
+      const next = { ...prev, ...patch }
+      saveNetworkSidebarPreferences(next)
+      return next
+    })
   }, [])
+
+  const applySnapshot = useCallback(
+    (next: NetworkMonitorSnapshot | undefined) => {
+      if (!next) {
+        return
+      }
+      setLoadError(false)
+      setInitialLoading(false)
+      setSnapshot(next)
+      if (next.egress?.ip && next.egress.status !== 'offline') {
+        setLastKnownEgress(next.egress)
+      }
+
+      // Feed real 30s time-series store from snapshot counters & initial buckets.
+      const sampleAt = next.activitySampledAt || next.updatedAt || Date.now()
+      const activeIds = new Set<string>()
+      for (const agent of next.agents) {
+        const id = `agent:${agent.agent}`
+        activeIds.add(id)
+        if (agent.activityBuckets?.length) {
+          trafficStore.seedFromActivityBuckets(id, agent.activityBuckets, sampleAt)
+        }
+        trafficStore.recordCumulativeBytes(id, agent.bytesTotal, sampleAt)
+      }
+      const grouped = groupConnectionsByRootDomain(next.recentConnections)
+      for (const conn of grouped) {
+        const id = `domain:${conn.agent}:${conn.domain}:${conn.routeType}`
+        activeIds.add(id)
+        if (conn.activityBuckets?.length) {
+          trafficStore.seedFromActivityBuckets(id, conn.activityBuckets, sampleAt)
+        }
+        if (typeof conn.bytesTotal === 'number') {
+          trafficStore.recordCumulativeBytes(id, conn.bytesTotal, sampleAt)
+        }
+      }
+      trafficStore.retainOnly(activeIds)
+    },
+    [trafficStore]
+  )
 
   const resolveCurrentMonitor = useCallback(() => api ?? monitorRef.current, [api])
   const proxyNodePin = useProxyNodePin(resolveCurrentMonitor, applySnapshot)
@@ -68,6 +133,7 @@ export function NetworkMonitorPanel({
     }
     const monitor = api ?? monitorRef.current
     if (!monitor) {
+      setInitialLoading(false)
       return
     }
     let disposed = false
@@ -87,24 +153,44 @@ export function NetworkMonitorPanel({
     if (document.visibilityState !== 'hidden' && document.hasFocus()) {
       subscribe()
     }
+
+    const seq = ++requestSeqRef.current
     setRefreshing(true)
     refreshProxyController(monitor, () => disposed)
     void monitor
       .getNetworkMonitorSnapshot()
-      .then((next) => !disposed && applySnapshot(next))
-      .catch(() => {})
+      .then((next) => {
+        if (!disposed && seq === requestSeqRef.current) {
+          applySnapshot(next)
+        }
+      })
+      .catch(() => {
+        if (!disposed && seq === requestSeqRef.current) {
+          setLoadError(true)
+          setInitialLoading(false)
+        }
+      })
       .then(() => {
-        if (disposed) {
+        if (disposed || seq !== requestSeqRef.current) {
           return
         }
-        return monitor.refreshNetworkEgress().then((next) => !disposed && applySnapshot(next))
+        return monitor.refreshNetworkEgress().then((next) => {
+          if (!disposed && seq === requestSeqRef.current) {
+            applySnapshot(next)
+          }
+        })
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!disposed && seq === requestSeqRef.current) {
+          setInitialLoading(false)
+        }
+      })
       .finally(() => {
-        if (!disposed) {
+        if (!disposed && seq === requestSeqRef.current) {
           setRefreshing(false)
         }
       })
+
     const onVisibility = (): void => {
       if (document.visibilityState === 'hidden') {
         unsubscribeAll()
@@ -112,9 +198,14 @@ export function NetworkMonitorPanel({
       }
       subscribe()
       refreshProxyController(monitor, () => disposed)
+      const refreshSeq = ++requestSeqRef.current
       void monitor
         .refreshNetworkEgress()
-        .then((next) => !disposed && applySnapshot(next))
+        .then((next) => {
+          if (!disposed && refreshSeq === requestSeqRef.current) {
+            applySnapshot(next)
+          }
+        })
         .catch(() => {})
     }
     const onBlur = (): void => {
@@ -143,16 +234,50 @@ export function NetworkMonitorPanel({
     if (!monitor) {
       return
     }
+    const seq = ++requestSeqRef.current
     setRefreshing(true)
     refreshProxyController(monitor)
     void monitor
       .refreshNetworkEgress()
-      .then((next) => applySnapshot(next))
-      .catch(() => {})
-      .finally(() => setRefreshing(false))
+      .then((next) => {
+        if (seq === requestSeqRef.current) {
+          applySnapshot(next)
+        }
+      })
+      .catch(() => {
+        if (seq === requestSeqRef.current) {
+          setLoadError(true)
+        }
+      })
+      .finally(() => {
+        if (seq === requestSeqRef.current) {
+          setRefreshing(false)
+        }
+      })
   }, [api, applySnapshot, refreshProxyController])
 
-  // Derived here, not inside a store selector: filtering/grouping allocates a new array.
+  const derived = useMemo(
+    () =>
+      deriveNetworkSidebarState({
+        snapshot,
+        lastKnownEgress,
+        initialLoading,
+        strictProxyEnabled: strictProxy.enabled,
+        strictProxyUrl: strictProxy.proxyUrl,
+        proxyGuard: claudeGuard.proxyGuard,
+        alerts: claudeGuard.visibleAlerts
+      }),
+    [
+      snapshot,
+      lastKnownEgress,
+      initialLoading,
+      strictProxy.enabled,
+      strictProxy.proxyUrl,
+      claudeGuard.proxyGuard,
+      claudeGuard.visibleAlerts
+    ]
+  )
+
   const panelAgents = useMemo(
     () => presentNetworkAgents(snapshot.agents, snapshot.recentConnections),
     [snapshot.agents, snapshot.recentConnections]
@@ -162,70 +287,119 @@ export function NetworkMonitorPanel({
     [snapshot.recentConnections]
   )
 
+  const activityModel = useMemo(
+    () =>
+      buildActivityListModel({
+        agents: panelAgents,
+        connections: groupedConnections,
+        restrictedApps: derived.restrictedApps,
+        sortBy: prefs.sortBy,
+        filterBy: prefs.filterBy,
+        metricsValid: derived.metricsValid
+      }),
+    [
+      panelAgents,
+      groupedConnections,
+      derived.restrictedApps,
+      prefs.sortBy,
+      prefs.filterBy,
+      derived.metricsValid
+    ]
+  )
+
+  const handleSortChange = useCallback(
+    (sortBy: NetworkActivitySort) => updatePrefs({ sortBy }),
+    [updatePrefs]
+  )
+  const handleFilterChange = useCallback(
+    (filterBy: NetworkActivityFilter) => updatePrefs({ filterBy }),
+    [updatePrefs]
+  )
+
+  const alertBanner = (
+    <NetworkClaudeGuardBanner
+      alerts={claudeGuard.visibleAlerts}
+      proxyGuard={claudeGuard.proxyGuard}
+      recheckingProxyGuard={claudeGuard.recheckingProxyGuard}
+      clearingBlockedLog={claudeGuard.clearingBlockedLog}
+      trustingEgress={claudeGuard.trustingEgress}
+      switchingSystemProxy={claudeGuard.switchingSystemProxy}
+      externalDetailsOpen={blockedHistoryOpen}
+      onExternalDetailsOpenChange={setBlockedHistoryOpen}
+      onRecheckProxyGuard={claudeGuard.recheckProxyGuard}
+      onClearBlockedLog={claudeGuard.clearBlockedLog}
+      onTrustEgress={claudeGuard.trustEgress}
+      onSwitchToSystemProxy={claudeGuard.switchToSystemProxy}
+      onDismiss={claudeGuard.dismiss}
+    />
+  )
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-network-monitor-panel="">
-      <NetworkClaudeGuardBanner
-        alerts={claudeGuard.visibleAlerts}
-        proxyGuard={claudeGuard.proxyGuard}
-        recheckingProxyGuard={claudeGuard.recheckingProxyGuard}
-        clearingBlockedLog={claudeGuard.clearingBlockedLog}
-        trustingEgress={claudeGuard.trustingEgress}
-        switchingSystemProxy={claudeGuard.switchingSystemProxy}
-        onRecheckProxyGuard={claudeGuard.recheckProxyGuard}
-        onClearBlockedLog={claudeGuard.clearBlockedLog}
-        onTrustEgress={claudeGuard.trustEgress}
-        onSwitchToSystemProxy={claudeGuard.switchToSystemProxy}
-        onDismiss={claudeGuard.dismiss}
-      />
-      <NetworkEgressCard
-        snapshot={snapshot}
-        refreshing={refreshing}
-        strictProxyEnabled={strictProxy.enabled}
-        strictProxyUrl={strictProxy.proxyUrl}
-        strictProxyBusy={strictProxy.busy}
-        strictProxyError={strictProxy.error}
-        claudeGuardEnabled={strictProxy.claudeGuardEnabled}
-        claudeGuardBusy={strictProxy.claudeGuardBusy}
-        claudeGuardError={strictProxy.claudeGuardError}
-        proxyNodePinBar={
-          <NetworkProxyNodePinBar
-            state={proxyNodePin.state}
-            busy={proxyNodePin.busy}
-            error={proxyNodePin.error}
-            onPinCurrent={() => proxyNodePin.runAction({})}
-            onSelectNode={(node) => proxyNodePin.runAction({ node })}
-            onRestoreOriginal={() => proxyNodePin.runAction({ restore: true })}
-          />
-        }
-        residueCleaner={claudeGuard.api ? <NetworkClaudeResidueCard api={claudeGuard.api} /> : null}
-        onRefresh={handleRefresh}
-        onToggleStrictProxy={strictProxy.toggle}
-        onSaveStrictProxyUrl={strictProxy.saveUrl}
-        onToggleClaudeGuard={strictProxy.toggleClaudeGuard}
-      />
+    <div
+      className="@container flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--network-surface)]"
+      data-network-monitor-panel=""
+    >
       <div
-        className="@container min-h-0 flex-1 overflow-y-auto scrollbar-sleek"
+        className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek"
         data-network-monitor-scroll=""
       >
-        {visible && <NetworkLeakCheck key={snapshot.egress?.ip} />}
-        <div
-          className="network-service-grid border-t border-border px-3.5 pt-3 pb-1 text-2xs font-medium text-muted-foreground"
-          data-network-list-header=""
-        >
-          <span className="col-span-2">
-            {t('components.rightSidebar.network.colService', 'Service')}
-          </span>
-          <span className="text-center">
-            {t('components.rightSidebar.network.colLive', 'Live')}
-          </span>
-          <span className="text-right">
-            {t('components.rightSidebar.network.colResponse', 'Latency')}
-          </span>
-        </div>
-        <NetworkActivityTimeline visible={visible} sampledAt={snapshot.activitySampledAt}>
-          <NetworkAgentHealthList agents={panelAgents} />
-          <NetworkRecentConnectionList connections={groupedConnections} />
-        </NetworkActivityTimeline>
+        <NetworkEgressCard
+          snapshot={snapshot}
+          derived={derived}
+          refreshing={refreshing}
+          showFullIp={prefs.showFullIp}
+          onToggleShowFullIp={(showFullIp) => updatePrefs({ showFullIp })}
+          showLiveCurves={prefs.showLiveCurves}
+          onToggleShowLiveCurves={(showLiveCurves) => updatePrefs({ showLiveCurves })}
+          onOpenBlockedHistory={() => setBlockedHistoryOpen(true)}
+          alertBanner={alertBanner}
+          strictProxyEnabled={strictProxy.enabled}
+          strictProxyUrl={strictProxy.proxyUrl}
+          strictProxyBusy={strictProxy.busy}
+          strictProxyError={strictProxy.error}
+          claudeGuardEnabled={strictProxy.claudeGuardEnabled}
+          claudeGuardBusy={strictProxy.claudeGuardBusy}
+          claudeGuardError={strictProxy.claudeGuardError}
+          proxyNodePinBar={
+            <NetworkProxyNodePinBar
+              state={proxyNodePin.state}
+              busy={proxyNodePin.busy}
+              error={proxyNodePin.error}
+              onPinCurrent={() => proxyNodePin.runAction({})}
+              onSelectNode={(node) => proxyNodePin.runAction({ node })}
+              onRestoreOriginal={() => proxyNodePin.runAction({ restore: true })}
+            />
+          }
+          residueCleaner={
+            claudeGuard.api ? <NetworkClaudeResidueCard api={claudeGuard.api} /> : null
+          }
+          onRefresh={handleRefresh}
+          onToggleStrictProxy={strictProxy.toggle}
+          onSaveStrictProxyUrl={strictProxy.saveUrl}
+          onToggleClaudeGuard={strictProxy.toggleClaudeGuard}
+        />
+
+        {visible && (
+          <NetworkLeakCheck
+            key={derived.effectiveEgress?.ip ?? 'no-egress'}
+            proxyUnavailable={derived.connectivity === 'unavailable'}
+          />
+        )}
+
+        <NetworkLiveSparklineProvider store={trafficStore} visible={visible}>
+          <NetworkActivitySection
+            model={activityModel}
+            showLiveCurves={prefs.showLiveCurves}
+            disconnected={derived.connectivity === 'unavailable'}
+            sortBy={prefs.sortBy}
+            filterBy={prefs.filterBy}
+            onSortChange={handleSortChange}
+            onFilterChange={handleFilterChange}
+            loadError={loadError}
+            onRetry={handleRefresh}
+          />
+        </NetworkLiveSparklineProvider>
+
         {footer}
       </div>
     </div>

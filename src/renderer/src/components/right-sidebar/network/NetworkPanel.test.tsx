@@ -138,7 +138,7 @@ describe('NetworkPanelContent layout isolation', () => {
       '[data-network-advanced-routing]'
     )
     const agentList = container.querySelector<HTMLElement>('[data-network-agent-list]')
-    const recentList = container.querySelector<HTMLElement>('[data-network-recent-list]')
+    const activitySection = container.querySelector<HTMLElement>('[data-network-activity-section]')
 
     expect(section).not.toBeNull()
     expect(monitorRoot).not.toBeNull()
@@ -146,7 +146,7 @@ describe('NetworkPanelContent layout isolation', () => {
     expect(scrollContainer).not.toBeNull()
     expect(advancedRouting).not.toBeNull()
     expect(agentList).not.toBeNull()
-    expect(recentList).not.toBeNull()
+    expect(activitySection).not.toBeNull()
 
     // Panel and monitor roots must clip overflow so inner content can never bleed across sections.
     expect(section?.className).toContain('min-h-0')
@@ -157,11 +157,11 @@ describe('NetworkPanelContent layout isolation', () => {
     expect(scrollContainer?.className).toContain('min-h-0')
     expect(scrollContainer?.className).toContain('overflow-y-auto')
 
-    // Advanced routing must live inside the monitor scroll container (not as a competing flex sibling).
+    // All sections share the single continuous scroll flow (no competing nested scroll boxes).
     expect(monitorRoot?.contains(egressCard!)).toBe(true)
-    expect(scrollContainer?.contains(egressCard!)).toBe(false)
+    expect(scrollContainer?.contains(egressCard!)).toBe(true)
     expect(scrollContainer?.contains(agentList!)).toBe(true)
-    expect(scrollContainer?.contains(recentList!)).toBe(true)
+    expect(scrollContainer?.contains(activitySection!)).toBe(true)
     expect(scrollContainer?.contains(advancedRouting!)).toBe(true)
     // No redundant secondary header: section directly hosts NetworkMonitorPanel.
     expect(section?.children.length).toBe(1)
@@ -183,8 +183,10 @@ describe('NetworkPanelContent layout isolation', () => {
     expect(screen.getByText('service-24.example.test')).toBeTruthy()
 
     const scrollChildren = Array.from(scrollContainer!.children)
-    expect(scrollChildren.indexOf(agentList!)).toBeLessThan(scrollChildren.indexOf(recentList!))
-    expect(scrollChildren.indexOf(recentList!)).toBeLessThan(
+    expect(scrollChildren.indexOf(egressCard!)).toBeLessThan(
+      scrollChildren.indexOf(activitySection!)
+    )
+    expect(scrollChildren.indexOf(activitySection!)).toBeLessThan(
       scrollChildren.indexOf(advancedRouting!)
     )
 
