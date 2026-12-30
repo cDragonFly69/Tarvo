@@ -110,7 +110,7 @@ export class ManagedNetworkRouting {
   isStrictSource(source: NetworkSource): boolean {
     const settings = this.getSettings()
     return source === 'claude'
-      ? this.effectiveSettings().claudeProxy.mode !== 'inherit'
+      ? settings.strictProxy || this.effectiveSettings().claudeProxy.mode !== 'inherit'
       : settings.strictProxy
   }
 

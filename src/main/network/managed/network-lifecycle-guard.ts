@@ -4,7 +4,7 @@ import type { ManagedConnection } from './network-forwarding'
 import type { ManagedHttpKeepAlivePool } from './network-http-keepalive-pool'
 import { loopbackHost, normalizeHost } from './network-policy'
 
-const CLAUDE_ORIGIN_SUFFIXES = ['anthropic.com', 'claude.ai'] as const
+const CLAUDE_ORIGIN_SUFFIXES = ['anthropic.com', 'claude.ai', 'claude.com'] as const
 const RESUME_REVERIFY_TIMEOUT_MS = 4_000
 
 export function isClaudeOriginHost(host: string): boolean {
@@ -15,6 +15,11 @@ export function isClaudeOriginHost(host: string): boolean {
   return CLAUDE_ORIGIN_SUFFIXES.some(
     (suffix) => normalized === suffix || normalized.endsWith(`.${suffix}`)
   )
+}
+
+/** Any request to Claude, whoever sends it: a `claude` typed in a terminal, or a browser page. */
+export function isClaudeTraffic(entry: { source: NetworkSource; host: string }): boolean {
+  return !loopbackHost(entry.host) && (entry.source === 'claude' || isClaudeOriginHost(entry.host))
 }
 
 export type NetworkLifecyclePowerMonitor = {

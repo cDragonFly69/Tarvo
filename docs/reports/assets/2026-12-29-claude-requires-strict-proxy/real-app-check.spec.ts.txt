@@ -1,0 +1,53 @@
+import { createServer } from 'node:http'
+import { once } from 'node:events'
+import { test } from '../desktop/electron-fixtures/tavro-app'
+import { expect } from '@stablyai/playwright-test'
+import { ensureTerminalVisible } from '../desktop/renderer-probes/store'
+import { focusActiveTerminalInput, waitForActivePanePtyId } from '../terminal/input/terminal'
+import { waitForActiveTerminalManager } from '../terminal/layout/terminal-pane-operations'
+import { getTerminalContent } from '../terminal/layout/terminal-pane-identity'
+test('strict', async ({ tavroPage: page }) => {
+  const seen: string[] = []
+  const up = createServer()
+  up.on('connect', (r, s) => { seen.push(r.url ?? ''); s.on('error', () => {}); s.write('HTTP/1.1 200 OK\r\n\r\n'); setTimeout(() => s.destroy(), 300) })
+  await once(up.listen(0, '127.0.0.1'), 'listening')
+  const url = 'http://127.0.0.1:' + (up.address() as any).port
+  const save = (patch: object) => page.evaluate(async (p) => { const n = (window as any).api.settings.managedNetwork; const c = await n.get(); return n.save({ revision: c.revision, settings: { ...c.settings, ...p } }) }, patch)
+  const guard = () => page.evaluate(() => (window as any).api.settings.managedNetwork.getClaudeProxyGuardState())
+  const st = await save({ strictProxy: true, proxyUrl: url, claudeProxy: { mode: 'proxy', url } })
+  console.log('RESULT required after strict on:', st.claudeRequiresStrictProxy)
+  await ensureTerminalVisible(page, 30000); await waitForActiveTerminalManager(page, 30000)
+  await waitForActivePanePtyId(page, 30000)
+  await page.evaluate(() => (window as any).api.ui?.set?.({ uiLanguage: 'zh' }).catch(() => {}))
+  let n = 0
+  const run = async (label: string, proxyArg: string) => {
+    const m = 'M' + Date.now() + n++
+    await focusActiveTerminalInput(page)
+    // --resolve keeps any unproxied attempt on this machine.
+    await page.keyboard.type("curl -s -m 5 -o /dev/null " + proxyArg + " --resolve api.anthropic.com:443:127.0.0.1 -w '" + m + "=%{http_connect}/%{exitcode}\\n' https://api.anthropic.com/")
+    await page.keyboard.press('Enter')
+    let hit: string | undefined
+    await expect.poll(async () => { hit = new RegExp(m + '=(\\d+/\\d+)').exec((await getTerminalContent(page)).replace(/\s+/g, ''))?.[1]; return hit }, { timeout: 15000 }).toBeTruthy()
+    console.log('RESULT', label, 'connect/exit', hit, 'claude tunnels at proxy', seen.filter((h) => h.includes('api.anthropic.com')).length)
+  }
+  const before = () => { seen.length = 0 }
+  before(); await run('strict on, plain terminal', '')
+  await save({ strictProxy: false })
+  console.log('RESULT guard off:', (await guard()).reason)
+  await page.waitForTimeout(400); before()
+  await run('strict off, plain terminal', '')
+  await run('strict off, typed-claude route', '-x "$TAVRO_MANAGED_CLAUDE_PROXY"')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const card = page.locator('[data-claude-proxy-block-card]')
+  console.log('RESULT card visible', await card.isVisible())
+  if (!(await card.isVisible())) { await save({ strictProxy: true }); await page.waitForTimeout(1500); await save({ strictProxy: false }) }
+  await card.waitFor({ timeout: 8000 })
+  await page.screenshot({ path: 'docs/reports/assets/2026-12-29-claude-requires-strict-proxy/real-app-strict-off.png' })
+  await page.locator('[data-claude-enable-strict-proxy]').first().click()
+  await page.waitForTimeout(2500); console.log("RESULT strict on, proxy silent:", (await guard()).blocked, (await guard()).reason); before(); await run("proxy silent, typed-claude route", String.raw`-x "$TAVRO_MANAGED_CLAUDE_PROXY"`); up.on("request", (_q, r) => r.end())
+  await expect.poll(async () => (await guard()).blocked, { timeout: 15000 }).toBe(false)
+  before(); await run('proxy answering, typed-claude route', String.raw`-x "$TAVRO_MANAGED_CLAUDE_PROXY"`)
+  const s2 = await page.evaluate(() => (window as any).api.settings.managedNetwork.get())
+  console.log('RESULT strict after button', s2.settings.strictProxy)
+  up.closeAllConnections(); up.close()
+})

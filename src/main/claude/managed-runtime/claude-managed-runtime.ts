@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { getMainHttpClient } from '../../network/http-client'
+import { assertClaudeStrictProxy } from '../../network/managed/network-desktop'
 import type { ManagedRuntime, ManagedRuntimePin } from '../../node-runtime/managed-runtime-release'
 import { followLatestRelease } from '../../node-runtime/managed-runtime-latest-release'
 import { requireRuntimeAnswersVersion } from '../../node-runtime/managed-runtime-version-check'
@@ -79,6 +80,7 @@ async function fetchLatestPin(signal?: AbortSignal): Promise<ManagedRuntimePin |
     return null
   }
   const { fetch } = getMainHttpClient()
+  assertClaudeStrictProxy()
   const versionResponse = await fetch(`${RELEASES}/${await claudeUpdateChannel()}`, { signal })
   if (!versionResponse.ok) {
     throw new Error(`Claude release lookup failed (${versionResponse.status})`)

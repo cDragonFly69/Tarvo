@@ -15,6 +15,7 @@ import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { ClaudeProxyBlockedDetailsDialog } from './ClaudeProxyBlockedDetailsDialog'
+import { ClaudeStrictProxyEnableButton } from './ClaudeStrictProxyEnableButton'
 import {
   canTrustEgressState,
   getPlainBlockBannerText,
@@ -274,6 +275,7 @@ export function ClaudeProxyBlockNoticeCard({
               </p>
             )}
             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              {guardState.reason === 'strict-proxy-off' && <ClaudeStrictProxyEnableButton />}
               {showSwitchSystemProxy && (
                 <Button
                   type="button"

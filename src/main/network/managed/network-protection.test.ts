@@ -149,7 +149,12 @@ test('strict protection persists only explicit IP routes and takes effect after 
     expect(saved.protectionActive).toBe(false)
     await expect(network.saveSettings({ revision: 0, settings })).rejects.toThrow('Reload')
     const reopened = new NetworkService(path)
-    expect(reopened.settingsSnapshot()).toEqual({ settings, revision: 1, protectionActive: true })
+    expect(reopened.settingsSnapshot()).toEqual({
+      settings,
+      revision: 1,
+      protectionActive: true,
+      claudeRequiresStrictProxy: true
+    })
     await reopened.close()
   } finally {
     await network.close()

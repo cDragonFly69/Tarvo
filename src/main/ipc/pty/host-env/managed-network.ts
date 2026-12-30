@@ -5,7 +5,10 @@ import {
 import { resolveStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { captureProxyEndpointForAgent } from '../../../network/managed/capture-proxy-environment'
 import { managedClaudeEnvironment } from '../../../network/managed/claude-network-environment'
-import { protectedProxyEndpoint } from '../../../network/managed/network-desktop'
+import {
+  getManagedNetworkIfConfigured,
+  protectedProxyEndpoint
+} from '../../../network/managed/network-desktop'
 import {
   isNetworkProxyEnvKey,
   managedProxyEnvironment
@@ -42,6 +45,13 @@ export async function applyPtyManagedNetworkEnv(
       : captureEndpoint
         ? managedProxyEnvironment(baseEnv, captureEndpoint, CAPTURE_PROXY_NO_PROXY)
         : baseEnv
+  const requiredClaudeEndpoint =
+    launchesClaude || opts.isWsl
+      ? undefined
+      : getManagedNetworkIfConfigured()?.claudeStrictProxy.requiredEndpoint
+  if (requiredClaudeEndpoint) {
+    baseEnv[MANAGED_CLAUDE_PROXY_ENV] = requiredClaudeEndpoint
+  }
   if (networkEnv === baseEnv) {
     return
   }

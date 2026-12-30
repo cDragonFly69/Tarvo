@@ -67,6 +67,8 @@ export const managedNetworkStateSchema = lazyZodSchema(() =>
 export type ManagedNetworkState = z.infer<typeof managedNetworkStateSchema>
 export type ManagedNetworkStatus = ManagedNetworkState & {
   protectionActive: boolean
+  /** Claude is blocked whenever strict proxy is off. */
+  claudeRequiresStrictProxy?: boolean
 }
 
 export type NetworkEntry = {
@@ -113,6 +115,7 @@ export type ClaudeProxyBlockReason =
   | 'restricted-region'
   | 'datacenter-ip'
   | 'system-suspending'
+  | 'strict-proxy-off'
 
 export type ClaudeEgressAlertDetail = {
   previousIp?: string | null

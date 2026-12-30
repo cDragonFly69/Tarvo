@@ -183,6 +183,12 @@ export function getPlainBlockBannerText(
       'Computer is going to sleep. Claude requests are paused and will resume after wake once the proxy responds.'
     )
   }
+  if (reason === 'strict-proxy-off') {
+    return t(
+      'components.rightSidebar.network.claudeStrictProxyOffNotice',
+      'Strict proxy is off, so no Claude request is sent. Turn it on and Claude resumes once the proxy responds.'
+    )
+  }
   if (reason === 'proxy-missing') {
     return t(
       'components.rightSidebar.network.claudeProxyMissingNotice',
@@ -200,6 +206,8 @@ export function getPlainBlockReasonLabel(
   reason: ClaudeProxyBlockReason | null | undefined
 ): string {
   switch (reason) {
+    case 'strict-proxy-off':
+      return t('components.rightSidebar.network.claudeBlockReasonStrictOff', 'Strict proxy is off')
     case 'proxy-missing':
       return t(
         'components.rightSidebar.network.claudeBlockReasonMissing',

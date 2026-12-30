@@ -41,13 +41,15 @@ export function registerManagedNetworkSettingsHandlers(): void {
       }
     }
   })
-  const unsubscribeSameIp = getManagedNetworkIfConfigured()?.subscribeSameIpSwitch((alert) => {
-    for (const win of BrowserWindow.getAllWindows()) {
-      if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
-        win.webContents.send('settings:managed-network:claude-same-ip-switch', alert)
+  const unsubscribeSameIp = getManagedNetworkIfConfigured()?.accountIpHistory.subscribeAlert(
+    (alert) => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+          win.webContents.send('settings:managed-network:claude-same-ip-switch', alert)
+        }
       }
     }
-  })
+  )
   app.once('will-quit', () => {
     unsubscribeGuard?.()
     unsubscribeSameIp?.()
@@ -71,6 +73,17 @@ export function registerManagedNetworkSettingsHandlers(): void {
     }
     return status
   })
+  ipcMain.handle(
+    'settings:managed-network:require-claude-strict-proxy',
+    async (event, required: unknown) => {
+      assertTrustedWindow(event)
+      if (typeof required !== 'boolean') {
+        throw new TypeError('Invalid Claude strict proxy choice.')
+      }
+      await getManagedNetwork().claudeStrictProxy.setRequired(required)
+      return getManagedNetwork().settingsSnapshot()
+    }
+  )
   ipcMain.handle(
     'settings:managed-network:health-check',
     (event, revision?: unknown, secret?: unknown) => {
@@ -125,11 +138,11 @@ export function registerManagedNetworkSettingsHandlers(): void {
   })
   ipcMain.handle('settings:managed-network:claude-same-ip-switch-get', (event) => {
     assertTrustedWindow(event)
-    return getManagedNetwork().getSameIpSwitchAlert()
+    return getManagedNetwork().accountIpHistory.getAlert()
   })
   ipcMain.handle('settings:managed-network:claude-same-ip-switch-dismiss', (event) => {
     assertTrustedWindow(event)
-    return getManagedNetwork().dismissSameIpSwitchAlert()
+    return getManagedNetwork().accountIpHistory.dismissAlert()
   })
   ipcMain.handle('settings:managed-network:probe-proxy', (event, input?: unknown) => {
     assertTrustedWindow(event)

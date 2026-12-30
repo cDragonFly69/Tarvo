@@ -17,7 +17,7 @@ import {
   validateNetworkTarget
 } from './network-policy'
 import { connectNetworkTarget } from './network-transport'
-import { isClaudeOriginHost } from './network-lifecycle-guard'
+import { isClaudeOriginHost, isClaudeTraffic } from './network-lifecycle-guard'
 import { connectWithEncryptedDnsFallback } from './claude-doh-resolver'
 import { TavroShieldBlockedError } from '../../security/shield/shield-types'
 import {
@@ -113,7 +113,8 @@ export async function resolveServiceConnectionRoute(
   const { entry } = active
   const protectedClaude =
     entry.source === 'claude' && !loopbackHost(entry.host) && deps.isProtectedClaude?.(entry.host)
-  if (protectedClaude && deps.claudeProxyStallGuard) {
+  const strictOff = isClaudeTraffic(entry) && deps.claudeProxyStallGuard?.enforceStrictProxy()
+  if ((protectedClaude || strictOff) && deps.claudeProxyStallGuard) {
     try {
       deps.claudeProxyStallGuard.assertAllowed(blockedContextFromConnection(active))
     } catch (error) {

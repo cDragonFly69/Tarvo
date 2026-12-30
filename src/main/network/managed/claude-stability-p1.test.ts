@@ -351,15 +351,15 @@ describe('Claude stability phase 2: per-account proxy, chained proxy & same-IP s
       probeEgress: async () => ({ ip: '198.51.100.5' })
     })
     const emitted: unknown[] = []
-    service.subscribeSameIpSwitch((a) => emitted.push(a))
+    service.accountIpHistory.subscribeAlert((a) => emitted.push(a))
     const switchAlert = await service.setActiveClaudeAccountId('acct-2', {
       probeEgress: async () => ({ ip: '198.51.100.5' })
     })
     expect(switchAlert?.accountId).toBe('acct-2')
     expect(switchAlert?.otherAccountId).toBe('acct-1')
     expect(emitted.length).toBe(1)
-    service.dismissSameIpSwitchAlert()
-    expect(service.getSameIpSwitchAlert()).toBeNull()
+    service.accountIpHistory.dismissAlert()
+    expect(service.accountIpHistory.getAlert()).toBeNull()
     await service.close()
   })
 })

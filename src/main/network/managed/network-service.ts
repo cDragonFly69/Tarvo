@@ -17,6 +17,7 @@ import type {
   NetworkCaptureOptions,
   ResolvedHttpRoute
 } from './network-capture-controller'
+import { ClaudeStrictProxyRule } from './claude-strict-proxy-rule'
 import { NetworkMonitor } from './network-monitor'
 import { NetworkSettingsStore } from './network-settings-store'
 import { finishServiceConnection } from './network-service-connections'
@@ -59,7 +60,7 @@ export type NetworkServiceOptions = NetworkCaptureOptions & {
 export class NetworkService {
   readonly monitor = new NetworkMonitor()
   private readonly settings: NetworkSettingsStore
-  private readonly startupProtectionActive: boolean
+  readonly protectionActive: boolean
   private activeSettings: ManagedNetworkSettings
   readonly capture: NetworkCaptureController
   private readonly listeners = new Map<ManagedListenerKey, Server>()
@@ -73,15 +74,19 @@ export class NetworkService {
   private readonly httpKeepAlivePool = new ManagedHttpKeepAlivePool()
   private readonly core: ReturnType<typeof createNetworkServiceCore>
   private readonly claudeStallGuard: ReturnType<typeof createNetworkServiceCore>['claudeStallGuard']
-  private readonly accountIpHistory: ClaudeAccountIpHistory
+  readonly accountIpHistory: ClaudeAccountIpHistory
+  readonly claudeStrictProxy: ClaudeStrictProxyRule
 
   constructor(settingsPath: string, options: NetworkServiceOptions = {}) {
     this.settings = new NetworkSettingsStore(settingsPath)
     this.settings.loadBeforeReady()
     this.activeSettings = this.settings.snapshot().settings
-    this.startupProtectionActive = this.activeSettings.strictProxy
+    this.protectionActive = this.activeSettings.strictProxy
     this.accountIpHistory = ClaudeAccountIpHistory.forSettingsPath(settingsPath)
     this.connectionTraffic.setObserver(options.onConnectionTraffic)
+    this.claudeStrictProxy = new ClaudeStrictProxyRule(this.settings, this, () =>
+      this.claudeStallGuard.onProxyConfigChanged()
+    )
     this.core = createNetworkServiceCore({
       options,
       directory: this.directory,
@@ -91,6 +96,7 @@ export class NetworkService {
       connectionTraffic: this.connectionTraffic,
       httpKeepAlivePool: this.httpKeepAlivePool,
       getSettings: () => this.activeSettings,
+      isStrictProxyMissing: () => this.claudeStrictProxy.missing,
       isReady: () => this.ready,
       isClosed: () => this.closed,
       trackSocket: (socket) => {
@@ -100,6 +106,7 @@ export class NetworkService {
     })
     this.capture = this.core.capture
     this.claudeStallGuard = this.core.claudeStallGuard
+    this.claudeStallGuard.enforceStrictProxy()
   }
 
   async start(): Promise<void> {
@@ -118,6 +125,7 @@ export class NetworkService {
       onOpenFailed: () => this.closeListeners()
     }).finally(() => (this.startup = undefined))
     await this.startup
+    await this.settings.saveClaudeRequirement()
   }
 
   endpoint(source: ManagedNetworkSource): string {
@@ -158,9 +166,6 @@ export class NetworkService {
     this.connectionTraffic.setObserver(observer)
   }
 
-  get protectionActive(): boolean {
-    return this.startupProtectionActive
-  }
   get strictRoutingActive(): boolean {
     return this.activeSettings.strictProxy
   }
@@ -205,7 +210,11 @@ export class NetworkService {
     return this.monitor.snapshot()
   }
   settingsSnapshot(): ManagedNetworkStatus {
-    return { ...this.settings.snapshot(), protectionActive: this.protectionActive }
+    return {
+      ...this.settings.snapshot(),
+      protectionActive: this.protectionActive,
+      claudeRequiresStrictProxy: this.claudeStrictProxy.required
+    }
   }
   claudeProxyGuardState(): ClaudeProxyGuardState {
     return this.claudeStallGuard.snapshot()
@@ -285,15 +294,6 @@ export class NetworkService {
       this.claudeStallGuard.getHealthSignals(),
       controllerSecret
     )
-  }
-  getSameIpSwitchAlert(): ClaudeSameIpSwitchAlert | null {
-    return this.accountIpHistory.getAlert()
-  }
-  dismissSameIpSwitchAlert(): ClaudeSameIpSwitchAlert | null {
-    return this.accountIpHistory.dismissAlert()
-  }
-  subscribeSameIpSwitch(listener: (alert: ClaudeSameIpSwitchAlert | null) => void): () => void {
-    return this.accountIpHistory.subscribeAlert(listener)
   }
   setActiveClaudeAccountId(
     accountId: string | null,

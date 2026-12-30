@@ -1,5 +1,11 @@
 # 目标与需求追踪
 
+<a id="claude-requires-strict-proxy"></a>
+
+### 2026-12-29 Claude 必须使用严格代理（R97 补充，代码已完成）
+
+没有开启严格代理时，Tavro 不发出任何 Claude 请求；重新开启并确认代理可用后才恢复。见[交付报告](reports/2026-12-29-claude-requires-strict-proxy.md)。
+
 <a id="strict-proxy-leaks"></a>
 
 ### 2026-12-29 严格代理不得泄露真实 IP（R97 补充，代码已完成）

@@ -23,6 +23,7 @@ export type SettingsApi = {
   managedNetwork?: {
     get: () => Promise<ManagedNetworkStatus>
     save: (state: ManagedNetworkState) => Promise<ManagedNetworkStatus>
+    requireClaudeStrictProxy?: (required: boolean) => Promise<ManagedNetworkStatus>
     healthCheck: (revision?: number, secret?: string) => Promise<ClaudeLeakHealthReport>
     restoreClaudeNode?: (revision: number, secret?: string) => Promise<boolean>
     getClaudeProxyGuardState?: () => Promise<ClaudeProxyGuardState>

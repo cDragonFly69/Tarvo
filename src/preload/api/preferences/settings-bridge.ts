@@ -20,6 +20,8 @@ export const settingsApi = {
     get: () => ipcRenderer.invoke('settings:managed-network:get'),
     save: (state: ManagedNetworkState) =>
       ipcRenderer.invoke('settings:managed-network:save', state),
+    requireClaudeStrictProxy: (required: boolean) =>
+      ipcRenderer.invoke('settings:managed-network:require-claude-strict-proxy', required),
     healthCheck: (revision?: number, secret?: string) =>
       ipcRenderer.invoke('settings:managed-network:health-check', revision, secret),
     restoreClaudeNode: (revision: number, secret?: string) =>

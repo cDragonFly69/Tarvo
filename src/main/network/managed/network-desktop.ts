@@ -270,15 +270,22 @@ export function protectedProxyEndpoint(
   return endpoint
 }
 
+export function assertClaudeStrictProxy(): void {
+  desktopNetwork?.claudeStrictProxy.assertMet()
+}
+
 export function isClaudeProcessGuardEnabled(): boolean {
   return desktopNetwork ? desktopNetwork.claudeProcessGuard : true
 }
 
 export function managedClaudeProxy(): { endpoint: string; strict: boolean } | undefined {
-  if (!desktopNetwork || desktopNetwork.claudeProxyMode === 'inherit') {
-    if (!desktopNetwork?.strictRoutingActive) {
-      return undefined
-    }
+  if (!desktopNetwork) {
+    return undefined
+  }
+  // While its strict proxy is missing, Claude still gets the managed endpoint, which refuses it.
+  const { claudeProxyMode, strictRoutingActive, claudeStrictProxy } = desktopNetwork
+  if (claudeProxyMode === 'inherit' && !strictRoutingActive && !claudeStrictProxy.missing) {
+    return undefined
   }
   const endpoint = desktopNetwork.channelProxyUrl('claude')
   if (!endpoint) {

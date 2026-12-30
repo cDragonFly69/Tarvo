@@ -14,7 +14,6 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useTranslate } from '@/i18n/use-translate'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
@@ -23,6 +22,7 @@ import { ManagedClaudeAccountProxiesCard } from './ManagedClaudeAccountProxiesCa
 import { ManagedClaudeLeakHealthCard } from './ManagedClaudeLeakHealthCard'
 import { ManagedClaudeProtectionFields } from './ManagedClaudeProtectionFields'
 import { ManagedNetworkConnections } from './ManagedNetworkConnections'
+import { ManagedStrictProxyFields } from './ManagedStrictProxyFields'
 import { getManagedNetworkSearchEntry } from './advanced-network-search'
 
 export function ManagedNetworkSettingsSection(): React.JSX.Element {
@@ -216,40 +216,14 @@ function ManagedNetworkForm({ api }: { api: SettingsApi }): React.JSX.Element {
       }}
     >
       <fieldset className="space-y-3" disabled={saving}>
-        <div className="flex items-center justify-between gap-4">
-          <div className="space-y-1">
-            <Label htmlFor="managed-network-strict">
-              {t('settings.managedNetwork.strict', 'Strict proxy protection')}
-            </Label>
-            <p className="text-settings-detail text-muted-foreground">
-              {t(
-                'settings.managedNetwork.strictDetail',
-                'Routes protected desktop traffic through the configured IP. Chromium DNS prefetch, QUIC and direct WebRTC UDP are disabled. Local endpoints remain reachable.'
-              )}
-            </p>
-          </div>
-          <Switch
-            id="managed-network-strict"
-            checked={draft.strictProxy}
-            onCheckedChange={(strictProxy) => change({ strictProxy })}
-          />
-        </div>
-        {draft.strictProxy && (
-          <div className="space-y-1.5">
-            <Label htmlFor="managed-network-proxy">
-              {t('settings.managedNetwork.strictUrl', 'Strict proxy URL')}
-            </Label>
-            <Input
-              id="managed-network-proxy"
-              placeholder={t('settings.managedNetwork.proxyExample', 'http://127.0.0.1:7897')}
-              value={draft.proxyUrl}
-              variant="code"
-              autoComplete="off"
-              spellCheck={false}
-              onChange={(event) => change({ proxyUrl: event.target.value })}
-            />
-          </div>
-        )}
+        <ManagedStrictProxyFields
+          api={api}
+          draft={draft}
+          status={status}
+          onChange={change}
+          onStatus={setStatus}
+          onError={setError}
+        />
         <div className="space-y-1.5">
           <Label htmlFor="managed-claude-proxy-mode">
             {t('settings.managedNetwork.claudeMode', 'Claude proxy for this desktop')}

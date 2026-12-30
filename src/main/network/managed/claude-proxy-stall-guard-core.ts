@@ -22,6 +22,7 @@ import {
   type ClaudeProxyStallGuardOptions
 } from './claude-proxy-blocked-log'
 import {
+  classifyProxyDialError,
   DEFAULT_CLAUDE_PROXY_PROBE_TIMEOUT_MS,
   probeProxyProtocolResponsive,
   type ProxyLivenessResult
@@ -40,7 +41,7 @@ export type ResolvedGuardConfig = {
 }
 
 /** Shared state and listener base for ClaudeProxyStallGuard. */
-export class ClaudeProxyGuardStateBase {
+export abstract class ClaudeProxyGuardStateBase {
   readonly connectHandshakeTimeoutMs: number
   readonly firstByteStallTimeoutMs: number
   protected readonly cfg: ResolvedGuardConfig
@@ -77,6 +78,40 @@ export class ClaudeProxyGuardStateBase {
           ? new ClaudeEgressGuard({ probeEgress: options.probeEgress, now })
           : undefined)
     }
+  }
+
+  abstract trip(
+    reason: ClaudeProxyBlockReason,
+    proxyEndpoint: string | null,
+    context?: ClaudeBlockedRequestContext
+  ): void
+
+  /** Settles the strict-proxy block from live settings, so no other recovery path can lift it. */
+  enforceStrictProxy(): boolean {
+    if (!this.options.isStrictProxyMissing?.()) {
+      return false
+    }
+    if (this.state.reason !== 'strict-proxy-off') {
+      this.trip('strict-proxy-off', null)
+    }
+    return true
+  }
+
+  reportConnectionError(
+    error: unknown,
+    proxyEndpoint: string | null,
+    context?: ClaudeBlockedRequestContext
+  ): boolean {
+    const reason = classifyProxyDialError(error)
+    if (!reason) {
+      return false
+    }
+    this.trip(reason, proxyEndpoint, context)
+    return true
+  }
+
+  reportFirstByteStall(proxyEndpoint: string | null, context?: ClaudeBlockedRequestContext): void {
+    this.trip('proxy-stalled', proxyEndpoint, context)
   }
 
   snapshot(): ClaudeProxyGuardState {
@@ -164,6 +199,9 @@ export class ClaudeProxyGuardStateBase {
   }
 
   protected clearBlockState(recoveredEndpoint?: string, onRestartActive?: () => void): void {
+    if (this.enforceStrictProxy()) {
+      return
+    }
     this.timers.stop('recovery')
     if (!this.state.blocked) {
       return

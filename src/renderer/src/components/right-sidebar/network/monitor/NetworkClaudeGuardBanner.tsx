@@ -5,6 +5,7 @@ import type { ClaudeGuardAlert } from '../../../../../../shared/security/claude-
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { ClaudeProxyBlockedDetailsDialog } from '../../../notifications/ClaudeProxyBlockedDetailsDialog'
+import { ClaudeStrictProxyEnableButton } from '../../../notifications/ClaudeStrictProxyEnableButton'
 import {
   canTrustEgressState,
   getPlainBlockBannerText,
@@ -111,6 +112,7 @@ export function NetworkClaudeGuardBanner({
             </div>
             {hasProxyStalledAlert && (
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                {proxyGuard?.reason === 'strict-proxy-off' && <ClaudeStrictProxyEnableButton />}
                 {showSwitchSystemProxy && (
                   <button
                     type="button"

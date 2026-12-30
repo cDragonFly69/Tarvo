@@ -37,6 +37,8 @@ import type { ProxyLivenessResult } from './claude-proxy-liveness-probe'
 export type ClaudeProxyStallGuardOptions = {
   resolveProxyEndpoint: () => Promise<string | null>
   isProtectionEnabled: () => boolean
+  /** Claude requires strict proxy and it is off. */
+  isStrictProxyMissing?: () => boolean
   onTrip: (state: ClaudeProxyGuardState) => void
   probeProxy?: (proxyUrl: string, timeoutMs: number) => Promise<ProxyLivenessResult>
   egressGuard?: ClaudeEgressGuard
@@ -101,6 +103,8 @@ export function plainBlockReasonMessage(
   detail?: ClaudeEgressAlertDetail | null
 ): string {
   switch (reason) {
+    case 'strict-proxy-off':
+      return '严格代理未开启，已暂停 Claude 请求，开启后再继续'
     case 'proxy-missing':
       return '未检测到可用代理'
     case 'proxy-stalled':

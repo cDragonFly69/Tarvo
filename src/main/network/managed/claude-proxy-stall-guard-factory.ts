@@ -52,6 +52,7 @@ export function createNetworkServiceClaudeStallGuard(input: {
   getSettings: () => ManagedNetworkSettings
   getRouting: () => ManagedNetworkRouting
   getEndpoints?: () => Iterable<string>
+  isStrictProxyMissing: () => boolean
   onTrip: (state: ClaudeProxyGuardState) => void
 }): ClaudeProxyStallGuard {
   const firstHop = (url: string) => {
@@ -91,7 +92,9 @@ export function createNetworkServiceClaudeStallGuard(input: {
     },
     probeProxy,
     detectSuggestedSystemProxy,
-    isProtectionEnabled: () => isClaudeProxyProtectionEnabled(input.getSettings()),
+    isStrictProxyMissing: input.isStrictProxyMissing,
+    isProtectionEnabled: () =>
+      input.isStrictProxyMissing() || isClaudeProxyProtectionEnabled(input.getSettings()),
     resolveProxyEndpoint: async () => {
       const settings = input.getSettings()
       if (!isClaudeProxyProtectionEnabled(settings)) {
@@ -203,6 +206,7 @@ export function createNetworkServiceCore(input: {
   connectionTraffic: ManagedConnectionTrafficRecorder
   httpKeepAlivePool: ManagedHttpKeepAlivePool
   getSettings: () => ManagedNetworkSettings
+  isStrictProxyMissing: () => boolean
   isReady: () => boolean
   isClosed: () => boolean
   trackSocket: (socket: Duplex) => void
@@ -219,6 +223,7 @@ export function createNetworkServiceCore(input: {
     getSettings: () => routing.effectiveSettings(),
     getRouting: () => routing,
     getEndpoints: () => input.directory.endpoints.values(),
+    isStrictProxyMissing: input.isStrictProxyMissing,
     onTrip: (trippedState) => {
       input.httpKeepAlivePool.clear()
       lifecycleGate.disconnectClaude('CLAUDE_PROXY_STALLED', {

@@ -19,7 +19,6 @@ import {
   runSingleProxyLivenessProbe,
   runSystemResumeProbe
 } from './claude-proxy-guard-helpers'
-import { classifyProxyDialError } from './claude-proxy-liveness-probe'
 import { CLAUDE_EGRESS_ANOMALY_TTL_MS } from './claude-egress-guard'
 import { ClaudeProxyGuardStateBase } from './claude-proxy-stall-guard-core'
 
@@ -29,6 +28,7 @@ export * from './claude-proxy-liveness-probe'
 /** Fail-closed circuit breaker & stall watchdog for protected Claude proxy traffic. */
 export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
   assertAllowed(context?: ClaudeBlockedRequestContext): void {
+    this.enforceStrictProxy()
     if (!this.state.blocked && !this.systemSuspending) {
       return
     }
@@ -70,7 +70,7 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
   }
 
   trip(
-    reason: ClaudeProxyBlockReason,
+    cause: ClaudeProxyBlockReason,
     proxyEndpoint: string | null,
     context?: ClaudeBlockedRequestContext,
     extra?: { egressDetail?: ClaudeEgressAlertDetail | null }
@@ -78,6 +78,8 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
     if (this.disposed || !this.options.isProtectionEnabled()) {
       return
     }
+    // Nothing else explains the pause while strict proxy is off.
+    const reason = this.options.isStrictProxyMissing?.() ? 'strict-proxy-off' : cause
     const now = this.cfg.now()
     const wasBlocked = this.state.blocked
     if (reason === 'proxy-stalled') {
@@ -99,7 +101,10 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
       })
     }
     this.timers.stop('active')
-    if (reason === 'system-suspending') {
+    if (reason === 'strict-proxy-off') {
+      this.state = { ...this.state, suggestedSystemProxyUrl: null }
+    }
+    if (reason === 'system-suspending' || reason === 'strict-proxy-off') {
       this.timers.stop('recovery')
     } else {
       this.startRecoveryTimer(egressReason)
@@ -157,23 +162,6 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
     return this.snapshot()
   }
 
-  reportConnectionError(
-    error: unknown,
-    proxyEndpoint: string | null,
-    context?: ClaudeBlockedRequestContext
-  ): boolean {
-    const reason = classifyProxyDialError(error)
-    if (!reason) {
-      return false
-    }
-    this.trip(reason, proxyEndpoint, context)
-    return true
-  }
-
-  reportFirstByteStall(proxyEndpoint: string | null, context?: ClaudeBlockedRequestContext): void {
-    this.trip('proxy-stalled', proxyEndpoint, context)
-  }
-
   private startRecoveryTimer(egressReason: boolean): void {
     const ms = egressReason
       ? (this.options.recoveryProbeIntervalMs ?? CLAUDE_EGRESS_ANOMALY_TTL_MS)
@@ -214,9 +202,16 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
   onProxyConfigChanged(): void {
     this.cooldownUntil = 0
     this.cfg.egressGuard?.invalidateCache()
+    if (this.enforceStrictProxy()) {
+      return
+    }
     if (!this.options.isProtectionEnabled()) {
       this.clearBlockState(undefined, () => this.startActiveTimer())
       return
+    }
+    if (this.state.reason === 'strict-proxy-off') {
+      // Strict proxy is back on, but Claude waits until the proxy itself answers.
+      this.trip('proxy-unreachable', null)
     }
     if (this.state.blocked && !this.systemSuspending) {
       void this.checkRecoveryNow(true)
@@ -227,7 +222,7 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
     ignoreCooldown = true,
     confirmStable = false
   ): Promise<ClaudeProxyGuardState> {
-    if (this.disposed || this.systemSuspending) {
+    if (this.disposed || this.systemSuspending || this.enforceStrictProxy()) {
       return this.snapshot()
     }
     if (!this.options.isProtectionEnabled()) {
