@@ -30,3 +30,14 @@
 | 深色主题：套餐额度视图                            | [03-dark-quota.png](assets/2026-12-30-kettu-usage-page/03-dark-quota.png)                     |
 | 浅色主题：顶部双卡、吸顶筛选栏与趋势分布          | [04-light-usage-top.png](assets/2026-12-30-kettu-usage-page/04-light-usage-top.png)           |
 | 浅色主题：热力图与账号/API 渠道分解明细           | [05-light-usage-scrolled.png](assets/2026-12-30-kettu-usage-page/05-light-usage-scrolled.png) |
+
+## 签名打包与原子热部署验收
+
+为保留当前线上已安装的聊天区重构改动，打包前先将 `cDragonFly69/rust-all-fixes-and-perf-integration`（`2589e7511`）无冲突合入本分支（合并提交 `afa31fbdb`），并通过 `pnpm check:changed --base=def99578e` 与合并后 `tc:web` / 定向单测，随后在独立构建目录完成 `arm64` 签名打包、包内实机冒烟与 `/Applications/Tavro.app` 原子热部署。
+
+- **安装版本与签名**：新版本为 `1.4.265-local.1798635508184.afa31fbdb72e`（`arm64`），`codesign --verify --deep --strict /Applications/Tavro.app` 通过，`Identifier=com.stablyai.tavro`，`TeamIdentifier=GLW4LC32UW`，证书 `Apple Development: 8615085084938 (AMS33SRKPH)`，内置 CLI `/Applications/Tavro.app/Contents/Resources/bin/tavro --version` 返回一致版本号。
+- **制品哈希一致**：`/Applications/Tavro.app/Contents/Resources/app.asar` SHA-256 为 `bc2ca735fa2b20306974865bbb00019644e9afa0866170f6a612557f4dee5a2d`，`Contents/MacOS/Tavro` SHA-256 为 `800ed33697e703dbebb6b9053f5ad9e08903d25d92728d8e9f5a95fbb6b6aad1`，均与打包产物逐字节一致。
+- **包内隐藏冒烟**：以 `TAVRO_BACKGROUND_LAUNCH=1` 和隔离用户目录实机启动签名后的 `Tavro.app`，确认侧栏 `Usage` 入口位于 `New Tbot` 正下方、跨重启保持激活态、Kettu 用量页与账号/API 渠道筛选栏正常渲染，且 `pageerror` 与 `ErrorBoundary` 均为 0。
+- **原子热部署与清理**：使用 `ditto` 预拷贝并先验签再原子切换，未中断当前运行中的 Tavro 主进程（`PID 17098`），旧版本 `1.4.265-local.1798633451201.2589e75110af` 保留在 `/Applications/.Tavro.app.old` 供回滚；本次打包与冒烟使用的 `build-scratch` 临时目录及工作树内临时缓存已全部清理回收。
+
+重启正在运行的 Tavro（`Cmd+Q` 后重新打开）即可立即生效。
