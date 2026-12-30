@@ -73,7 +73,7 @@ export function BotHomeBanner({ bot }: { bot: Bot }): React.JSX.Element {
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => setNewBotOpen(true)}>
               <Plus className="size-3.5" />
-              {t('bots.section.newBot', 'New bot')}
+              {t('bots.section.newBot', 'New Tbot')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

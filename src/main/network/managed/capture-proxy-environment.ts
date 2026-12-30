@@ -3,10 +3,11 @@ import {
   MANAGED_PROXY_LOOPBACK
 } from '../../../shared/network/network-proxy'
 import type { ProviderProcessLaunch } from '../../provider-process/provider-process-launch'
-import { captureChannelForAgent, type CaptureChannelKey } from './capture-channels'
+import { captureChannel, captureChannelForAgent, type CaptureChannelKey } from './capture-channels'
 import {
   captureProxyEndpoint,
   getManagedNetworkIfConfigured,
+  managedClaudeProxy,
   protectedProxyEndpoint
 } from './network-desktop'
 import {
@@ -44,53 +45,31 @@ function usesTavroManagedEndpoint(env: Record<string, string> | undefined): bool
   return Boolean(url && network.ownsEndpoint(url))
 }
 
-function safeProtectedExecutorEndpoint(): string | undefined {
-  if (typeof protectedProxyEndpoint !== 'function') {
-    return undefined
-  }
-  return protectedProxyEndpoint('executor')
-}
-
-/** Overlay protected or capture proxy variables after inherited env while keeping unrelated deletions. */
+/** Overlay the selected channel after the SDK and process supervisor have prepared the child. */
 export function applyCaptureProxyToLaunch<T extends ProviderProcessLaunch>(
   launch: T,
   channel: CaptureChannelKey,
   inheritedEnv: NodeJS.ProcessEnv
 ): T {
-  const strictEndpoint = safeProtectedExecutorEndpoint()
-  if (strictEndpoint) {
-    if (usesTavroManagedEndpoint(launch.env)) {
-      return launch
-    }
-    const proxyEnv = proxyEndpointEnvironment(strictEndpoint, MANAGED_PROXY_LOOPBACK)
-    const addedKeys = new Set(Object.keys(proxyEnv))
-    const env: Record<string, string> = {}
-    for (const [key, value] of Object.entries(launch.env ?? {})) {
-      if (!isNetworkProxyEnvKey(key)) {
-        env[key] = value
-      }
-    }
-    Object.assign(env, proxyEnv)
-    const envToDelete = [
-      ...new Set([
-        ...(launch.envToDelete ?? []).filter(
-          (key) => !(isNetworkProxyEnvKey(key) && addedKeys.has(key))
-        ),
-        ...Object.keys(inheritedEnv).filter(
-          (key) => isNetworkProxyEnvKey(key) && !addedKeys.has(key)
-        )
-      ])
-    ]
-    return { ...launch, env, envToDelete }
-  }
-  if (hasProxyUrlEnvKey(launch.env)) {
+  const claude = captureChannel(channel).source === 'claude'
+  const protectedEndpoint = claude
+    ? managedClaudeProxy()?.endpoint
+    : protectedProxyEndpoint('executor')
+  if (
+    protectedEndpoint
+      ? !claude && usesTavroManagedEndpoint(launch.env)
+      : hasProxyUrlEnvKey(launch.env)
+  ) {
     return launch
   }
-  const endpoint = captureProxyEndpoint(channel)
+  const endpoint = protectedEndpoint ?? captureProxyEndpoint(channel)
   if (!endpoint) {
     return launch
   }
-  const proxyEnv = proxyEndpointEnvironment(endpoint, CAPTURE_PROXY_NO_PROXY)
+  const proxyEnv = proxyEndpointEnvironment(
+    endpoint,
+    protectedEndpoint ? MANAGED_PROXY_LOOPBACK : CAPTURE_PROXY_NO_PROXY
+  )
   const addedKeys = new Set(Object.keys(proxyEnv))
   const env: Record<string, string> = {}
   for (const [key, value] of Object.entries(launch.env ?? {})) {

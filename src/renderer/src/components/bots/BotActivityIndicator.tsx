@@ -43,7 +43,7 @@ export function BotActivityIndicator({
   if (workerCount === 0 && statusMark === null) {
     return null
   }
-  const workingLabel = t('bots.sidebar.botWorking', 'Bot is working')
+  const workingLabel = t('bots.sidebar.botWorking', 'Tbot is working')
   const workerLabel = t('bots.sidebar.activeWorkers', 'Active worker chats: {{count}}', {
     count: workerCount
   })

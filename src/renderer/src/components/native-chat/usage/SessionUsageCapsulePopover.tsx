@@ -2,16 +2,16 @@ import { useMemo, useState } from 'react'
 import { Activity, BarChart3, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatContextTokenCount } from '../../../../../shared/native-chat/native-chat-context-usage-summary'
 import type { SessionUsageSummary } from '../../../../../shared/agent-usage/session-pricing/session-usage-summary'
 import { ModelPricingEditor } from '../../stats/model-pricing/ModelPricingEditor'
 import { openT3UsageModal } from '../../stats/t3-code/T3UsageModal'
-import type { NativeChatTurnTelemetry } from './native-chat-turn-telemetry'
 
 type SessionUsageCapsulePopoverProps = {
   summary: SessionUsageSummary | null
-  fallbackTelemetry?: NativeChatTurnTelemetry | null
+  memberName?: string
+  emptyReason?: string
   children: React.ReactNode
 }
 
@@ -31,7 +31,8 @@ function formatUsdCompact(costUsd: number): string {
 
 export function SessionUsageCapsulePopover({
   summary,
-  fallbackTelemetry,
+  memberName,
+  emptyReason,
   children
 }: SessionUsageCapsulePopoverProps): React.JSX.Element {
   const t = useTranslate()
@@ -50,11 +51,24 @@ export function SessionUsageCapsulePopover({
     [summary]
   )
 
-  const hasSummaryTurns = Boolean(summary && summary.turnCount > 0)
-  const latestSpeed = summary?.latestTokensPerSecond ?? fallbackTelemetry?.tokensPerSecond ?? null
-  const avgSpeed = summary?.averageTokensPerSecond ?? null
-  const cacheHitPercent = summary?.cacheHitPercent ?? fallbackTelemetry?.cacheHitPercent ?? null
-  const cacheReadTokens = summary?.cacheReadInputTokens ?? fallbackTelemetry?.cacheReadTokens ?? 0
+  const locale = useIntlLocale()
+  const hasTurns = summary && summary.turnCount > 0
+  const latestSpeed = summary?.latestTokensPerSecond
+  const averageSpeed = summary?.averageTokensPerSecond
+  const breakdown =
+    summary &&
+    ([
+      [t('components.native-chat.sessionUsage.uncached', 'Uncached input'), summary.inputTokens],
+      [
+        t('components.native-chat.contextUsage.inspector.cacheWrite', 'Cache write'),
+        summary.cacheCreationInputTokens
+      ],
+      [
+        t('components.native-chat.contextUsage.inspector.cacheRead', 'Cache read'),
+        summary.cacheReadInputTokens
+      ],
+      [t('components.native-chat.contextUsage.inspector.output', 'Output'), summary.outputTokens]
+    ] as const)
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
@@ -62,11 +76,13 @@ export function SessionUsageCapsulePopover({
       <PopoverContent
         tone="readout"
         side="top"
-        align="center"
+        align="end"
+        collisionPadding={12}
+        onOpenAutoFocus={(event) => event.preventDefault()}
         data-session-usage-popover=""
-        className="w-80 max-w-[calc(100vw-2rem)] sm:w-96"
+        className="w-88 max-w-[calc(100vw-2rem)]"
       >
-        <div className="p-3 text-xs text-foreground">
+        <div className="max-h-(--radix-popover-content-available-height) overflow-y-auto p-3 text-xs text-foreground scrollbar-sleek">
           {view === 'pricing' ? (
             <ModelPricingEditor
               compact
@@ -75,125 +91,132 @@ export function SessionUsageCapsulePopover({
             />
           ) : (
             <div className="flex flex-col gap-2.5">
-              <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
-                <div className="flex min-w-0 items-center gap-1.5 font-medium">
-                  <Activity className="size-3.5 shrink-0 text-muted-foreground" />
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
+                  <Activity className="size-4 shrink-0 text-muted-foreground" />
                   <span className="truncate">
                     {t('components.native-chat.sessionUsage.title', 'Session usage')}
+                    {memberName && ` · @${memberName}`}
                   </span>
-                  {hasSummaryTurns && summary ? (
-                    <span className="rounded bg-muted px-1.5 py-0.5 text-2xs font-normal text-muted-foreground tabular-nums">
+                </h2>
+                <span className="shrink-0 text-sm font-medium tabular-nums">
+                  {hasTurns
+                    ? t('components.native-chat.sessionUsage.totalTok', '{{tokens}} tok', {
+                        tokens: summary.totalTokens.toLocaleString(locale)
+                      })
+                    : '—'}
+                </span>
+              </div>
+              {hasTurns ? (
+                <>
+                  <div className="flex items-center justify-between gap-2 text-muted-foreground">
+                    <span>
+                      {t(
+                        'components.native-chat.sessionUsage.scope',
+                        'Loaded turns with full usage reports'
+                      )}
+                    </span>
+                    <span className="shrink-0 tabular-nums">
                       {t('components.native-chat.sessionUsage.turnCount', '{{count}} turns', {
                         count: summary.turnCount
                       })}
                     </span>
-                  ) : null}
-                </div>
-                <span className="shrink-0 font-mono text-xs font-medium tabular-nums">
-                  {hasSummaryTurns && summary
-                    ? t('components.native-chat.sessionUsage.totalTok', '{{tokens}} tok', {
-                        tokens: formatContextTokenCount(summary.totalTokens)
-                      })
-                    : fallbackTelemetry
-                      ? t('components.native-chat.sessionUsage.totalTok', '{{tokens}} tok', {
-                          tokens: formatContextTokenCount(
-                            fallbackTelemetry.cacheReadTokens + fallbackTelemetry.outputTokens
-                          )
-                        })
-                      : '—'}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-md border border-border/70 bg-muted/30 px-2.5 py-1.5">
-                  <div className="text-2xs text-muted-foreground">
-                    {t('components.native-chat.sessionUsage.cacheHit', 'Cache hit')}
                   </div>
-                  <div className="mt-0.5 font-mono text-xs font-medium tabular-nums">
-                    {cacheHitPercent !== null ? `${cacheHitPercent}%` : '—'}
-                    {cacheReadTokens > 0 ? (
-                      <span className="ml-1 text-2xs font-normal text-muted-foreground">
-                        ({formatContextTokenCount(cacheReadTokens)})
-                      </span>
-                    ) : null}
-                  </div>
-                </div>
-
-                <div className="rounded-md border border-border/70 bg-muted/30 px-2.5 py-1.5">
-                  <div className="text-2xs text-muted-foreground">
-                    {t('components.native-chat.sessionUsage.estimatedCost', 'Estimated cost')}
-                  </div>
-                  <div className="mt-0.5 font-mono text-xs font-medium tabular-nums">
-                    {summary && summary.totalCostUsd !== null ? (
-                      <>
-                        {formatUsdCompact(summary.totalCostUsd)}
-                        {summary.hasUnpricedModels ? (
-                          <span className="ml-1 text-2xs font-normal text-muted-foreground">
-                            {t('components.native-chat.sessionUsage.partial', '(partial)')}
-                          </span>
-                        ) : null}
-                      </>
-                    ) : summary?.allUnpriced ? (
-                      <button
-                        type="button"
-                        onClick={() => setView('pricing')}
-                        className="font-sans text-2xs font-normal text-primary underline-offset-2 hover:underline"
+                  <dl className="grid grid-cols-2 gap-x-5 gap-y-2 rounded-lg bg-muted/60 p-2.5 tabular-nums">
+                    {breakdown?.map(([label, tokens]) => (
+                      <div
+                        className="flex flex-wrap items-baseline justify-between gap-x-1"
+                        key={label}
                       >
-                        {t(
-                          'components.native-chat.sessionUsage.unpricedSet',
-                          'Unpriced · Set rate'
-                        )}
-                      </button>
-                    ) : (
-                      '—'
-                    )}
-                  </div>
-                </div>
-
-                {latestSpeed !== null ? (
-                  <div className="col-span-2 flex items-center justify-between rounded-md border border-border/70 bg-muted/30 px-2.5 py-1.5">
-                    <span className="text-2xs text-muted-foreground">
-                      {t('components.native-chat.sessionUsage.outputSpeed', 'Output speed')}
-                    </span>
-                    <span className="font-mono text-xs font-medium tabular-nums">
-                      {formatRate(latestSpeed)} tok/s
-                      {avgSpeed !== null && Math.abs(avgSpeed - latestSpeed) >= 0.5 ? (
-                        <span className="ml-1.5 text-2xs font-normal text-muted-foreground">
-                          {t('components.native-chat.sessionUsage.avgSpeed', '(avg {{speed}})', {
-                            speed: formatRate(avgSpeed)
+                        <dt className="text-muted-foreground">{label}</dt>
+                        <dd className="font-medium">{tokens.toLocaleString(locale)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <dl className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1.5 tabular-nums [&_dd]:text-right [&_dt]:text-muted-foreground">
+                    <dt>{t('components.native-chat.sessionUsage.cacheHit', 'Cache hit')}</dt>
+                    <dd>
+                      {summary.cacheHitPercent === null ? '—' : `${summary.cacheHitPercent}%`}
+                    </dd>
+                    {latestSpeed != null && (
+                      <>
+                        <dt>
+                          {t(
+                            'components.native-chat.sessionUsage.latestSpeed',
+                            'Latest turn output'
+                          )}
+                        </dt>
+                        <dd>
+                          {t('components.native-chat.sessionUsage.rate', '{{speed}} tok/s', {
+                            speed: formatRate(latestSpeed)
                           })}
-                        </span>
-                      ) : null}
-                    </span>
-                  </div>
-                ) : null}
-              </div>
-
-              {hasSummaryTurns && summary ? (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs text-muted-foreground tabular-nums">
-                  <span>
-                    {t('components.native-chat.sessionUsage.inTok', 'In {{tokens}}', {
-                      tokens: formatContextTokenCount(
-                        summary.inputTokens + summary.cacheCreationInputTokens
-                      )
-                    })}
-                  </span>
-                  <span>
-                    {t('components.native-chat.sessionUsage.cacheTok', 'Cache {{tokens}}', {
-                      tokens: formatContextTokenCount(summary.cacheReadInputTokens)
-                    })}
-                  </span>
-                  <span>
-                    {t('components.native-chat.sessionUsage.outTok', 'Out {{tokens}}', {
-                      tokens: formatContextTokenCount(summary.outputTokens)
-                    })}
-                  </span>
-                </div>
-              ) : null}
+                        </dd>
+                      </>
+                    )}
+                    {averageSpeed != null && averageSpeed !== latestSpeed && (
+                      <>
+                        <dt>
+                          {t('components.native-chat.sessionUsage.averageSpeed', 'Average output')}
+                        </dt>
+                        <dd>
+                          {t('components.native-chat.sessionUsage.rate', '{{speed}} tok/s', {
+                            speed: formatRate(averageSpeed)
+                          })}
+                        </dd>
+                      </>
+                    )}
+                    <dt>
+                      {t('components.native-chat.sessionUsage.estimatedCost', 'Estimated cost')}
+                    </dt>
+                    <dd>
+                      {summary.totalCostUsd !== null ? (
+                        <>
+                          <span className="font-medium">
+                            {formatUsdCompact(summary.totalCostUsd)}
+                          </span>
+                          {summary.hasUnpricedModels && (
+                            <span className="ml-1 text-muted-foreground">
+                              {t('components.native-chat.sessionUsage.partial', '(partial)')}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setView('pricing')}
+                          className="text-primary hover:underline"
+                        >
+                          {t(
+                            'components.native-chat.sessionUsage.unpricedSet',
+                            'Unpriced · Set rate'
+                          )}
+                        </button>
+                      )}
+                    </dd>
+                  </dl>
+                </>
+              ) : (
+                <p className="text-muted-foreground">
+                  {emptyReason ??
+                    t(
+                      'components.native-chat.sessionUsage.empty',
+                      'No full turn usage reports are available yet.'
+                    )}
+                </p>
+              )}
+              {summary?.latestRequestTokens != null && (
+                <p className="text-muted-foreground">
+                  {t(
+                    'components.native-chat.sessionUsage.lastRequestOnly',
+                    'Last request {{tokens}} tok, excluded from the total.',
+                    { tokens: summary.latestRequestTokens.toLocaleString(locale) }
+                  )}
+                </p>
+              )}
 
               {summary && summary.models.length > 0 ? (
                 <div className="space-y-1 border-t border-border/70 pt-2">
-                  <div className="text-2xs font-medium text-muted-foreground">
+                  <div className="text-xs font-medium text-muted-foreground">
                     {t('components.native-chat.sessionUsage.byModel', 'By model')}
                   </div>
                   <ul className="max-h-36 space-y-1 overflow-y-auto scrollbar-sleek pr-0.5">
@@ -201,22 +224,22 @@ export function SessionUsageCapsulePopover({
                       <li
                         key={row.normalizedModel}
                         data-session-usage-model-row={row.normalizedModel}
-                        className="flex items-center justify-between gap-2 rounded-md bg-muted/25 px-2 py-1"
+                        className="flex items-center justify-between gap-2 py-1"
                       >
                         <div className="flex min-w-0 items-center gap-1.5">
-                          <span className="truncate font-mono text-2xs font-medium">
+                          <span className="truncate text-xs font-medium" title={row.model}>
                             {row.model}
                           </span>
-                          <span className="shrink-0 text-2xs text-muted-foreground tabular-nums">
+                          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                             {row.turnsCount}×
                           </span>
                           {row.pricingSource === 'custom' ? (
-                            <span className="shrink-0 rounded bg-primary/10 px-1 py-0.25 text-2xs text-primary">
+                            <span className="shrink-0 rounded bg-primary/10 px-1 py-0.25 text-xs text-primary">
                               {t('components.native-chat.sessionUsage.customBadge', 'Custom')}
                             </span>
                           ) : null}
                         </div>
-                        <div className="flex shrink-0 items-center gap-2 font-mono text-2xs tabular-nums">
+                        <div className="flex shrink-0 items-center gap-2 text-xs tabular-nums">
                           <span className="text-muted-foreground">
                             {formatContextTokenCount(row.totalTokens)}
                           </span>
@@ -232,12 +255,11 @@ export function SessionUsageCapsulePopover({
                 </div>
               ) : null}
 
-              <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-1 border-t border-border pt-2">
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="ghost-muted"
                   size="xs"
-                  className="h-6 gap-1 px-1.5 text-2xs text-muted-foreground hover:text-foreground"
                   onClick={() => setView('pricing')}
                 >
                   <SlidersHorizontal className="size-3" />
@@ -247,9 +269,8 @@ export function SessionUsageCapsulePopover({
                 </Button>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="ghost-muted"
                   size="xs"
-                  className="h-6 gap-1 px-1.5 text-2xs text-muted-foreground hover:text-foreground"
                   onClick={() => {
                     setOpen(false)
                     openT3UsageModal('breakdown')

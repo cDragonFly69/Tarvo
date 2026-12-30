@@ -6,7 +6,6 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { resetCustomModelPricing } from '../../../../../shared/agent-usage/session-pricing/custom-model-pricing-storage'
 import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { OPEN_T3_USAGE_MODAL_EVENT } from '../../stats/t3-code/T3UsageModal'
-import type { NativeChatTurnTelemetry } from './native-chat-turn-telemetry'
 
 const workspace = vi.hoisted(() => ({
   value: {
@@ -68,14 +67,6 @@ function makeTurn(params: {
   }
 }
 
-const defaultTelemetry: NativeChatTurnTelemetry = {
-  cacheReadTokens: 900_000,
-  cacheHitPercent: 90,
-  outputTokens: 10_000,
-  durationMs: 10_000,
-  tokensPerSecond: 1000
-}
-
 beforeEach(() => {
   resetCustomModelPricing()
   Object.assign(window, { api: { ui: { writeClipboardText: vi.fn() } } })
@@ -115,7 +106,6 @@ describe('SessionUsageCapsulePopover', () => {
           structuredTransport={{
             worktreeId: 'worktree-1',
             runtimeEnvironmentId: null,
-            turnTelemetry: defaultTelemetry,
             journalItems
           }}
         />
@@ -183,13 +173,6 @@ describe('SessionUsageCapsulePopover', () => {
           structuredTransport={{
             worktreeId: 'worktree-1',
             runtimeEnvironmentId: null,
-            turnTelemetry: {
-              cacheReadTokens: 0,
-              cacheHitPercent: 0,
-              outputTokens: 5_000,
-              durationMs: null,
-              tokensPerSecond: null
-            },
             journalItems
           }}
         />

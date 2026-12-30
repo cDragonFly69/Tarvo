@@ -1,4 +1,10 @@
 import { useState } from 'react'
+import { ChevronRight, X } from 'lucide-react'
+import {
+  contextUsageRingReadout,
+  keyContextUsageRows,
+  type NativeChatContextUsageSummary
+} from '../../../../../shared/native-chat/native-chat-context-usage-summary'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
@@ -20,11 +26,17 @@ const SEGMENT_COLOR: Record<string, string> = {
 const EXPANDABLE = new Set(['memory_files', 'mcp_tools', 'skills'])
 
 export function ContextBreakdownCard({
+  usage,
   report,
+  model,
+  failed,
   onClose,
   onOpenRequests
 }: {
+  usage: NativeChatContextUsageSummary
   report: SessionInspectorReport
+  model?: string
+  failed?: boolean
   onClose: () => void
   onOpenRequests: () => void
 }): React.JSX.Element {
@@ -32,41 +44,67 @@ export function ContextBreakdownCard({
   const locale = useIntlLocale()
   const [activeKey, setActiveKey] = useState<string | null>(null)
   const [openKey, setOpenKey] = useState<string | null>(null)
-  const segments = report.contextBreakdown.segments
-  const used = segments.reduce((sum, segment) => sum + segment.tokens, 0)
-  const windowTokens = report.contextBreakdown.contextWindowTokens
-  const barDenominator = windowTokens > 0 ? Math.max(windowTokens, used) : used
-  const modelLabel =
-    report.contextBreakdown.modelLabel && report.contextBreakdown.modelLabel !== '当前模型'
-      ? report.contextBreakdown.modelLabel
-      : t('components.native-chat.contextUsage.inspector.currentModel', 'Current model')
+  const { filled, critical } = contextUsageRingReadout(usage)
+  const { contextBreakdown } = report
+  const hasRequests = report.turns.some((turn) => turn.requests.length > 0)
+  const modelLabel = model || (hasRequests ? contextBreakdown.modelLabel : undefined)
+  const segments =
+    hasRequests &&
+    usage.rows.length === 0 &&
+    contextBreakdown.contextWindowTokens === usage.windowTokens &&
+    contextBreakdown.segments.reduce((sum, segment) => sum + segment.tokens, 0) === usage.usedTokens
+      ? contextBreakdown.segments.filter((segment) => segment.tokens > 0)
+      : []
+  const barDenominator = Math.max(usage.windowTokens, usage.usedTokens)
   return (
-    <div data-context-breakdown="" className="w-[340px] text-xs text-foreground">
+    <div
+      data-context-breakdown=""
+      className="w-88 max-h-(--radix-popover-content-available-height) max-w-[calc(100vw-2rem)] overflow-y-auto pb-2 text-xs text-foreground scrollbar-sleek"
+    >
       <div className="flex items-center justify-between gap-3 px-3 pt-2.5">
-        <h2 className="text-sm font-medium">
+        <h2 className="shrink-0 text-sm font-medium">
           {t('components.native-chat.contextUsage.inspector.title', 'Context')}
         </h2>
-        <div className="flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-2xs text-foreground">
-            <span aria-hidden="true" className="text-sky-500">
-              ✦
+        <div className="flex min-w-0 items-center gap-1.5">
+          {modelLabel && (
+            <span className="truncate text-muted-foreground" title={modelLabel}>
+              {modelLabel}
             </span>
-            {modelLabel}
-          </span>
+          )}
           <button
             type="button"
-            className="flex size-6 items-center justify-center rounded-md text-base leading-none text-muted-foreground hover:bg-accent"
+            className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent"
             aria-label={t('components.native-chat.contextUsage.inspector.close', 'Close')}
             onClick={onClose}
           >
-            ×
+            <X className="size-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
+      <div className="mx-3 mt-2 flex flex-wrap items-baseline justify-between gap-1 tabular-nums">
+        <span className="text-muted-foreground">
+          <span className="font-medium text-foreground">
+            {usage.usedTokens.toLocaleString(locale)}
+          </span>
+          {' / '}
+          {usage.windowTokens.toLocaleString(locale)}{' '}
+          {t('components.native-chat.contextUsage.inspector.tokens', 'tokens')}
+        </span>
+        <span className={cn('font-medium', critical && 'text-destructive')}>
+          {usage.estimated ? '≈' : ''}
+          {usage.percentage}%
+        </span>
+      </div>
       <div
         data-context-progress-track=""
-        className="mx-3 mt-3 flex h-2 overflow-hidden rounded-full bg-muted"
+        className="mx-3 my-2 flex h-1.5 overflow-hidden rounded-full bg-muted"
       >
+        {segments.length === 0 && (
+          <div
+            className={critical ? 'bg-destructive' : 'bg-chart-2'}
+            style={{ width: `${filled}%` }}
+          />
+        )}
         {segments.map((segment) => {
           const widthPercent =
             barDenominator > 0 && segment.tokens > 0 ? (segment.tokens / barDenominator) * 100 : 0
@@ -91,7 +129,40 @@ export function ContextBreakdownCard({
           )
         })}
       </div>
-      <ul className="mt-2 px-1.5 pb-1">
+      <p className="mx-3 mb-1 leading-5 text-muted-foreground">
+        {usage.estimated
+          ? t('components.native-chat.contextUsage.estimate', 'Estimated from the last request.')
+          : t(
+              'components.native-chat.contextUsage.current',
+              'Space used in the current context window.'
+            )}
+      </p>
+      {usage.rows.length > 0 && (
+        <dl className="mx-3 mt-2 grid grid-cols-[1fr_auto] gap-2 border-t border-border pt-2 tabular-nums">
+          {keyContextUsageRows(usage.rows).map(({ key, row }) => (
+            <div key={key} className="contents">
+              <dt className="min-w-0 break-words">
+                {row.name}
+                {row.deferred && (
+                  <span className="ml-1 text-muted-foreground">
+                    {t('components.native-chat.contextUsage.deferred', '(deferred, excluded)')}
+                  </span>
+                )}
+              </dt>
+              <dd className="text-right">{row.tokens.toLocaleString(locale)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {segments.length > 0 && (
+        <p className="mx-3 mt-2 text-muted-foreground">
+          {t(
+            'components.native-chat.contextUsage.segmentEstimate',
+            'Estimated breakdown from the request log'
+          )}
+        </p>
+      )}
+      <ul className="px-1.5">
         {segments.map((segment) => {
           const items = segment.items ?? []
           const expandable = EXPANDABLE.has(segment.key) && items.length > 0
@@ -153,70 +224,24 @@ export function ContextBreakdownCard({
           )
         })}
       </ul>
-      <div className="mx-3 border-t border-border pt-2">
-        <Rollup
-          label={t('components.native-chat.contextUsage.inspector.session', 'This session')}
-          total={report.sessionTotals.totalTokens}
-          input={report.sessionTotals.inputTokens}
-          output={report.sessionTotals.outputTokens}
-          cache={report.sessionTotals.cacheHitPercent}
-        />
-        <Rollup
-          label={t('components.native-chat.contextUsage.inspector.lastRequest', 'Last request')}
-          total={report.lastRequest.totalTokens}
-          input={report.lastRequest.inputTokens}
-          output={report.lastRequest.outputTokens}
-          cache={report.lastRequest.cacheHitPercent}
-        />
-      </div>
-      <button
-        type="button"
-        data-open-request-inspector=""
-        className="mt-1 flex w-full items-center justify-between border-t border-border px-3 py-2 text-left hover:bg-accent"
-        onClick={onOpenRequests}
-      >
-        <span className="inline-flex items-center gap-2">
-          <span aria-hidden="true">∿</span>
-          {t('components.native-chat.contextUsage.inspector.perRequest', 'Per request')}
-        </span>
-        <span aria-hidden="true">›</span>
-      </button>
-    </div>
-  )
-}
-
-function Rollup({
-  label,
-  total,
-  input,
-  output,
-  cache
-}: {
-  label: string
-  total: number
-  input: number
-  output: number
-  cache: number
-}): React.JSX.Element {
-  const t = useTranslate()
-  const locale = useIntlLocale()
-  return (
-    <div className="grid grid-cols-[auto_1fr] gap-x-3 py-1">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="text-right tabular-nums">
-        {formatInspectorTokens(total, locale)}{' '}
-        {t('components.native-chat.contextUsage.inspector.tokens', 'tokens')}
-      </span>
-      <span />
-      <span className="text-right text-2xs text-muted-foreground tabular-nums">
-        {t('components.native-chat.contextUsage.inspector.input', 'Input')}{' '}
-        {formatInspectorTokens(input, locale)}
-        {' · '}
-        {t('components.native-chat.contextUsage.inspector.output', 'Output')}{' '}
-        {formatInspectorTokens(output, locale)}
-        {' · '}
-        {t('components.native-chat.contextUsage.inspector.cacheHit', 'Cache hit')} {cache}%
-      </span>
+      {failed && (
+        <p role="status" className="mx-3 mt-1 text-destructive">
+          {t('components.native-chat.contextUsage.failed', 'Could not load request details.')}
+        </p>
+      )}
+      {hasRequests && (
+        <button
+          type="button"
+          data-open-request-inspector=""
+          className="mt-1 flex w-full items-center justify-between border-t border-border px-3 py-2 text-left hover:bg-accent"
+          onClick={onOpenRequests}
+        >
+          <span className="inline-flex items-center gap-2">
+            {t('components.native-chat.contextUsage.inspector.perRequest', 'Per request')}
+          </span>
+          <ChevronRight className="size-3.5" aria-hidden="true" />
+        </button>
+      )}
     </div>
   )
 }

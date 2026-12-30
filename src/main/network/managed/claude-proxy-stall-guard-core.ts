@@ -3,11 +3,14 @@ import type {
   ClaudeProxyBlockReason,
   ClaudeProxyGuardState
 } from '../../../shared/network/managed-network'
+import { TavroShieldBlockedError } from '../../security/shield/shield-types'
 import {
   isProxyConnectivityBlockReason,
   probeSuggestedSystemProxyUpdate
 } from './claude-proxy-guard-helpers'
 import {
+  CLAUDE_BLOCKED_USER_MESSAGE,
+  plainBlockReasonMessage,
   applyBlockedRequestToGuardState,
   applyClearBlockedLogToGuardState,
   applyClearBlockToGuardState,
@@ -21,8 +24,10 @@ import {
   type ClaudeBlockedRequestContext,
   type ClaudeProxyStallGuardOptions
 } from './claude-proxy-blocked-log'
+import { isClaudeOriginHost } from './claude-origin-host'
 import {
   classifyProxyDialError,
+  isProxyDialFault,
   DEFAULT_CLAUDE_PROXY_PROBE_TIMEOUT_MS,
   probeProxyProtocolResponsive,
   type ProxyLivenessResult
@@ -55,6 +60,7 @@ export abstract class ClaudeProxyGuardStateBase {
   protected suggestedProxyProbeInFlight = false
   protected systemSuspending = false
   protected suspendEpoch = 0
+  protected proxyRevision = 0
   protected cooldownUntil = 0
   protected disposed = false
   protected readonly listeners = new Set<(state: ClaudeProxyGuardState) => void>()
@@ -86,6 +92,25 @@ export abstract class ClaudeProxyGuardStateBase {
     context?: ClaudeBlockedRequestContext
   ): void
 
+  assertAllowed(context?: ClaudeBlockedRequestContext): void {
+    this.enforceStrictProxy()
+    if (!this.state.blocked && !this.systemSuspending) {
+      return
+    }
+    const reason = this.systemSuspending
+      ? 'system-suspending'
+      : (this.state.reason ?? 'proxy-unreachable')
+    this.state = { ...this.state, blockedRequestCount: this.state.blockedRequestCount + 1 }
+    if (context) {
+      this.appendBlockedEntry(reason, context)
+    }
+    this.emit()
+    const msg = isProxyConnectivityBlockReason(reason)
+      ? CLAUDE_BLOCKED_USER_MESSAGE
+      : plainBlockReasonMessage(reason, this.state.egressDetail)
+    throw new TavroShieldBlockedError('SHIELD_PROXY_UNREACHABLE', msg)
+  }
+
   /** Settles the strict-proxy block from live settings, so no other recovery path can lift it. */
   enforceStrictProxy(): boolean {
     if (!this.options.isStrictProxyMissing?.()) {
@@ -103,15 +128,36 @@ export abstract class ClaudeProxyGuardStateBase {
     context?: ClaudeBlockedRequestContext
   ): boolean {
     const reason = classifyProxyDialError(error)
-    if (!reason) {
+    if (!reason || (!isProxyDialFault(error) && this.isIsolatedFailure(reason, context))) {
       return false
     }
     this.trip(reason, proxyEndpoint, context)
     return true
   }
 
-  reportFirstByteStall(proxyEndpoint: string | null, context?: ClaudeBlockedRequestContext): void {
+  /** False when only this connection stalled, which ends without pausing the others. */
+  reportFirstByteStall(
+    proxyEndpoint: string | null,
+    context?: ClaudeBlockedRequestContext
+  ): boolean {
+    if (this.isIsolatedFailure('proxy-stalled', context)) {
+      return false
+    }
     this.trip('proxy-stalled', proxyEndpoint, context)
+    return true
+  }
+
+  /** A dead site an agent's command opened, or one slow connection while others receive data, says
+   *  nothing about the proxy. */
+  private isIsolatedFailure(
+    reason: ClaudeProxyBlockReason,
+    context?: ClaudeBlockedRequestContext
+  ): boolean {
+    return (
+      (context !== undefined && !isClaudeOriginHost(context.host)) ||
+      (reason === 'proxy-stalled' &&
+        this.options.hasRecentTraffic?.(this.firstByteStallTimeoutMs) === true)
+    )
   }
 
   snapshot(): ClaudeProxyGuardState {
@@ -232,13 +278,14 @@ export abstract class ClaudeProxyGuardStateBase {
     ) {
       return
     }
+    const revision = this.proxyRevision
     this.suggestedProxyProbeInFlight = true
     try {
       await probeSuggestedSystemProxyUpdate({
         failedEndpoint,
         detectSuggestedSystemProxy: this.options.detectSuggestedSystemProxy,
         state: () => this.state,
-        isDisposed: () => this.disposed,
+        isDisposed: () => this.disposed || this.proxyRevision !== revision,
         applySuggested: (sanitized) => {
           this.state = { ...this.state, suggestedSystemProxyUrl: sanitized }
           this.emit()

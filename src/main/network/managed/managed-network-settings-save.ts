@@ -4,6 +4,7 @@ import {
   type ManagedNetworkSettings,
   type ManagedNetworkStatus
 } from '../../../shared/network/managed-network'
+import { isClaudeTraffic } from './claude-origin-host'
 import { invalidateSystemDnsCache } from './claude-leak-health'
 import { isTelemetryBlockedForSource } from './claude-telemetry-blocklist'
 import type { ManagedConnection } from './network-forwarding'
@@ -54,19 +55,20 @@ export async function saveManagedNetworkSettings(input: {
     settings.claudeAccountProxies,
     input.previous.claudeAccountProxies
   )
+  const strictChanged = input.previous.strictProxy !== settings.strictProxy
+  const proxyChanged = input.previous.proxyUrl !== settings.proxyUrl
+  const claudeChanged =
+    accountRoutesChanged ||
+    input.previous.claudeProxy.mode !== settings.claudeProxy.mode ||
+    input.previous.claudeProxy.url !== settings.claudeProxy.url ||
+    (proxyChanged && settings.strictProxy && !settings.claudeProxy.url)
   for (const connection of input.activeConnections()) {
     const { source, host } = connection.entry
     const blocked =
       hostMatches(host, settings.blockedHosts) ||
       (settings.claudeTelemetryBlock && isTelemetryBlockedForSource(source, host))
-    const strictChanged = input.previous.strictProxy !== settings.strictProxy
     const routeChanged =
-      strictChanged ||
-      (source === 'claude'
-        ? accountRoutesChanged ||
-          input.previous.claudeProxy.mode !== settings.claudeProxy.mode ||
-          input.previous.claudeProxy.url !== settings.claudeProxy.url
-        : input.previous.proxyUrl !== settings.proxyUrl)
+      strictChanged || (isClaudeTraffic(connection.entry) ? claudeChanged : proxyChanged)
     if (!blocked && (!routeChanged || loopbackHost(host))) {
       continue
     }

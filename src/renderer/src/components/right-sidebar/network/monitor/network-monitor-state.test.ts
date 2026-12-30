@@ -70,7 +70,22 @@ const BASE_SNAPSHOT: NetworkMonitorSnapshot = {
 describe('network-monitor-state', () => {
   it('separates historical blocked count from active restriction (recovered with history)', () => {
     const recovered = deriveNetworkSidebarState({
-      snapshot: { ...BASE_SNAPSHOT, totals: { blocked: 64, direct: 0 } },
+      snapshot: {
+        ...BASE_SNAPSHOT,
+        totals: { blocked: 64, direct: 0 },
+        recentConnections: [
+          {
+            domain: 'api.anthropic.com',
+            agent: 'claude',
+            routeType: 'blocked',
+            countryCode: '',
+            count: 1,
+            lastSeenAt: 1800,
+            bytesTotal: 0,
+            latencyMs: null
+          }
+        ]
+      },
       lastKnownEgress: LIVE_EGRESS,
       initialLoading: false,
       strictProxyEnabled: true,
@@ -85,11 +100,12 @@ describe('network-monitor-state', () => {
         blockedCount: 64,
         recentBlockedRequests: []
       },
-      alerts: []
+      alerts: [{ kind: 'proxy-stalled', detectedAt: 1700, count: 1 }]
     })
 
     expect(recovered.connectivity).toBe('connected')
     expect(recovered.isClaudeBlocked).toBe(false)
+    expect(recovered.restrictedApps.has('claude')).toBe(false)
     expect(recovered.hasBlockedHistory).toBe(true)
     expect(recovered.blockedCount).toBe(64)
     expect(recovered.metricsValid).toBe(true)

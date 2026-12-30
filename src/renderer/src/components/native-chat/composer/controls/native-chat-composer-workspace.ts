@@ -42,16 +42,14 @@ const OWNER_CONTEXT_INPUT_KEYS = FILE_LINK_CONTEXT_INPUT_KEYS.filter(
 
 export type NativeChatComposerWorkspaceTarget = Pick<
   NativeChatStructuredComposerTransport,
-  'worktreeId' | 'runtimeEnvironmentId' | 'pendingCreationId' | 'turnTelemetry' | 'journalItems'
+  'worktreeId' | 'runtimeEnvironmentId' | 'pendingCreationId' | 'usageSession' | 'journalItems'
 > &
   Partial<
     Pick<
       NativeChatStructuredComposerTransport,
       | 'agent'
       | 'sessionId'
-      | 'providerSessionId'
-      | 'transcriptPath'
-      | 'modelLabel'
+      | 'runtime'
       | 'isVisible'
       | 'prewarmEnabled'
       | 'sessionPending'

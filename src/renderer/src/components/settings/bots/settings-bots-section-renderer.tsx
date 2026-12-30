@@ -54,7 +54,7 @@ export function renderBotsSettingsSections(context: SettingsRenderContext): Reac
       <SettingsSection
         key={section.id}
         id={section.id}
-        title={translate('settings.bots.pageTitle', 'Bots > {{name}}', { name: section.title })}
+        title={translate('settings.bots.pageTitle', 'Tbots > {{name}}', { name: section.title })}
         description={section.description}
         // The view's own crumb heads the page.
         hideHeader

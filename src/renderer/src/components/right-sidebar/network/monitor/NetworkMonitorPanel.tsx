@@ -64,9 +64,14 @@ export function NetworkMonitorPanel({
     loadNetworkSidebarPreferences()
   )
 
-  const strictProxy = useNetworkStrictProxy(visible, managedNetworkApi)
   const monitorRef = useRef(resolveMonitorBridge())
   const claudeGuard = useClaudeGuardWatchdog(visible, claudeGuardApi)
+  const strictProxy = useNetworkStrictProxy(
+    visible,
+    managedNetworkApi,
+    claudeGuard.proxyGuard?.reason
+  )
+  const { refreshSettings } = strictProxy
   const requestSeqRef = useRef(0)
   const [trafficStore] = useState(() => new NetworkTrafficSeriesStore())
 
@@ -226,7 +231,10 @@ export function NetworkMonitorPanel({
     }
   }, [visible, api, applySnapshot, refreshProxyController])
 
+  const { refreshProxyGuard } = claudeGuard
   const handleRefresh = useCallback(() => {
+    refreshProxyGuard()
+    refreshSettings()
     const monitor = api ?? monitorRef.current
     if (!monitor) {
       return
@@ -251,7 +259,7 @@ export function NetworkMonitorPanel({
           setRefreshing(false)
         }
       })
-  }, [api, applySnapshot, refreshProxyController])
+  }, [api, applySnapshot, refreshProxyController, refreshProxyGuard, refreshSettings])
 
   const derived = useMemo(
     () =>
@@ -315,6 +323,7 @@ export function NetworkMonitorPanel({
 
   const alertBanner = (
     <NetworkClaudeGuardBanner
+      onRetryStatus={claudeGuard.guardError ? refreshProxyGuard : undefined}
       alerts={claudeGuard.visibleAlerts}
       proxyGuard={claudeGuard.proxyGuard}
       recheckingProxyGuard={claudeGuard.recheckingProxyGuard}

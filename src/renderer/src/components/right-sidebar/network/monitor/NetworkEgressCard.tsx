@@ -121,7 +121,7 @@ export function NetworkEgressCard({
         ? t('components.rightSidebar.network.statusConnected', 'Proxy connected')
         : connectivity === 'partial-restricted'
           ? derived.isClaudeBlocked
-            ? t('components.rightSidebar.network.statusClaudePaused', 'Claude paused')
+            ? t('components.rightSidebar.network.statusClaudePaused', 'Claude requests paused')
             : t('components.rightSidebar.network.statusPartialRestricted', 'Some apps restricted')
           : connectivity === 'unavailable'
             ? t('components.rightSidebar.network.statusUnavailable', 'Proxy unavailable')
@@ -198,17 +198,17 @@ export function NetworkEgressCard({
             />
           </span>
 
-          <span className="min-w-0 truncate text-[16px] font-semibold leading-5 text-[var(--network-text-primary)]">
+          <span className="min-w-0 break-words text-left text-base font-semibold leading-5 text-[var(--network-text-primary)]">
             {statusTitle}
           </span>
 
           {strictProxyEnabled && (
             <span
               data-network-strict-proxy-badge=""
-              className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[var(--network-hover)] px-1.5 py-0.5 text-[10.5px] font-medium leading-3 text-[var(--network-status-ok-text)]"
+              className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--network-hover)] px-1.5 py-1 text-2xs font-medium leading-3 text-[var(--network-text-secondary)]"
             >
               <Lock size={9.5} aria-hidden />
-              <span>{t('components.rightSidebar.network.strictProxyBadge', 'Proxy locked')}</span>
+              <span>{t('components.rightSidebar.network.strictProxyBadge', 'Strict proxy')}</span>
             </span>
           )}
         </button>

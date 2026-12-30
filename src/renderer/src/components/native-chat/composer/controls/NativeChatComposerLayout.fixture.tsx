@@ -1,3 +1,5 @@
+import { EMPTY_SESSION_INSPECTOR } from '../../../../../../shared/session-inspector/session-inspector-types'
+import { composerUsageFixture } from './composer-usage-fixture'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '../../../../../../shared/tavro-profiles/constants'
 import { setRendererUiLanguage } from '@/i18n/i18n'
@@ -83,14 +85,6 @@ const surface: SessionOptionsSurface = {
   invokeAction: async () => ({ snapshot })
 }
 
-const telemetry = {
-  cacheReadTokens: 24_800,
-  cacheHitPercent: 92,
-  outputTokens: 684,
-  durationMs: 10_000,
-  tokensPerSecond: 68.4
-}
-
 const contextUsage: NativeChatContextUsageSummary = {
   usedTokens: 98_000,
   windowTokens: 258_400,
@@ -163,7 +157,15 @@ function installTranslationPreview(): void {
   })
 }
 
-function ComposerLayoutPreview({ narrow = false }: { narrow?: boolean }): React.JSX.Element {
+type FooterPreview = 'usage' | 'context' | 'group'
+
+function ComposerLayoutPreview({
+  narrow = false,
+  preview
+}: {
+  narrow?: boolean
+  preview?: FooterPreview
+}): React.JSX.Element {
   return (
     <div
       data-composer-field
@@ -176,7 +178,7 @@ function ComposerLayoutPreview({ narrow = false }: { narrow?: boolean }): React.
             className="group/composer native-chat-composer-card rounded-[1.25rem] border border-chat-composer-border bg-chat-composer-surface p-2 pb-3 shadow-[0_12px_36px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl"
           >
             <div className="min-h-10 px-2 py-1 text-sm leading-6 text-chat-foreground-strong">
-              帮我按图 2 精简输入框控件，并把底部微指标行收紧一点。
+              请整理本周的发布记录，列出需要确认的改动。
             </div>
             <div className="flex flex-wrap items-center gap-2 pt-2">
               <NativeChatComposerActions
@@ -205,11 +207,26 @@ function ComposerLayoutPreview({ narrow = false }: { narrow?: boolean }): React.
           </div>
           <NativeChatComposerWorkspace
             terminalTabId="composer-layout-tab"
-            contextUsage={contextUsage}
+            contextUsage={
+              preview === 'group'
+                ? null
+                : preview === 'context'
+                  ? { ...contextUsage, estimated: true }
+                  : contextUsage
+            }
             structuredTransport={{
               worktreeId: worktree.id,
               runtimeEnvironmentId: null,
-              turnTelemetry: telemetry
+              usageSession:
+                preview === 'group'
+                  ? null
+                  : {
+                      sessionId: 'composer-layout-session',
+                      agent: 'gemini',
+                      modelLabel: 'gemini-4-neon',
+                      memberName: preview ? 'Atlas' : undefined
+                    },
+              journalItems: preview === 'group' ? undefined : composerUsageFixture
             }}
           />
         </div>
@@ -221,8 +238,10 @@ function ComposerLayoutPreview({ narrow = false }: { narrow?: boolean }): React.
 function layoutFixture({
   narrow = false,
   openTranslation = false,
-  width = 860
+  width = 860,
+  preview
 }: {
+  preview?: FooterPreview
   narrow?: boolean
   openTranslation?: boolean
   width?: number
@@ -258,6 +277,9 @@ function layoutFixture({
     },
     setup: () => {
       installTranslationPreview()
+      Reflect.set(window.api, 'sessionInspector', {
+        getSessionInspector: async () => EMPTY_SESSION_INSPECTOR
+      })
       useAppStore.setState((state) => ({
         settings: {
           ...getDefaultSettings('/home/fixture'),
@@ -267,11 +289,24 @@ function layoutFixture({
         }
       }))
     },
-    render: () => <ComposerLayoutPreview narrow={narrow} />,
+    render: () => (
+      <div className={preview && preview !== 'group' ? 'bg-chat-pane pt-80' : undefined}>
+        <ComposerLayoutPreview narrow={narrow} preview={preview} />
+      </div>
+    ),
     interact: async (frame) => {
       await setRendererUiLanguage('zh')
       await paint()
-      await assertComposerLayout(frame, { narrow, openTranslation })
+      if (!preview) {
+        await assertComposerLayout(frame, { narrow, openTranslation })
+      } else if (preview !== 'group') {
+        const selector =
+          preview === 'usage'
+            ? '[data-composer-turn-telemetry]'
+            : '[data-native-chat-context-usage]'
+        frame.querySelector<HTMLButtonElement>(selector)!.click()
+        await paint()
+      }
     }
   })
 }
@@ -279,3 +314,7 @@ function layoutFixture({
 export const zhClosed = layoutFixture({})
 export const zhOpen = layoutFixture({ openTranslation: true })
 export const zhNarrow = layoutFixture({ narrow: true, width: 360 })
+
+export const zhBotUsage = layoutFixture({ preview: 'usage', width: 560 })
+export const zhBotContext = layoutFixture({ preview: 'context', width: 520 })
+export const zhGroup = layoutFixture({ preview: 'group', width: 560 })

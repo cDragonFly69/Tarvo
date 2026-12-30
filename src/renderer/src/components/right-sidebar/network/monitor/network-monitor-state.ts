@@ -145,7 +145,7 @@ export function deriveNetworkSidebarState(input: {
 
   // Cumulative blocked count > 0 alone NEVER implies currently blocked.
   const hasActiveProxyStalledAlert = alerts.some((alert) => alert.kind === 'proxy-stalled')
-  const isClaudeBlocked = Boolean(proxyGuard?.blocked || hasActiveProxyStalledAlert)
+  const isClaudeBlocked = proxyGuard?.blocked ?? hasActiveProxyStalledAlert
   const hasBlockedHistory = blockedCount > 0
 
   const restrictedApps = new Map<NetworkMonitorAgentId, NetworkAppRestrictionState>()
@@ -153,14 +153,14 @@ export function deriveNetworkSidebarState(input: {
     restrictedApps.set('claude', 'blocked')
   }
 
-  const isBackgroundTelemetryFilter = (conn: NetworkRecentConnection): boolean =>
-    conn.routeType === 'blocked' &&
+  const recoveredAt = proxyGuard?.recoveredAt
+  const isHistoricalBlock = (conn: NetworkRecentConnection): boolean =>
     conn.agent === 'claude' &&
-    !isClaudeBlocked &&
-    isClaudeTelemetryDomain(conn.domain)
-
+    conn.routeType === 'blocked' &&
+    ((!isClaudeBlocked && isClaudeTelemetryDomain(conn.domain)) ||
+      (recoveredAt != null && conn.lastSeenAt <= recoveredAt))
   const isServiceBlock = (conn: NetworkRecentConnection): boolean =>
-    conn.routeType === 'blocked' && !isBackgroundTelemetryFilter(conn)
+    conn.routeType === 'blocked' && !isHistoricalBlock(conn)
 
   for (const conn of snapshot.recentConnections) {
     if (isServiceBlock(conn)) {
@@ -176,7 +176,7 @@ export function deriveNetworkSidebarState(input: {
   // Rows keep showing past blocks; the headline speaks only for an app whose newest non-telemetry request was blocked.
   const newestByApp = new Map<NetworkMonitorAgentId, NetworkRecentConnection>()
   for (const conn of snapshot.recentConnections) {
-    if (isBackgroundTelemetryFilter(conn)) {
+    if (isHistoricalBlock(conn)) {
       continue
     }
     const newest = newestByApp.get(conn.agent)

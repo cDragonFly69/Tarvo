@@ -17,7 +17,7 @@ import {
   validateNetworkTarget
 } from './network-policy'
 import { connectNetworkTarget } from './network-transport'
-import { isClaudeOriginHost, isClaudeTraffic } from './network-lifecycle-guard'
+import { isClaudeOriginHost, isClaudeTraffic } from './claude-origin-host'
 import { isTelemetryBlockedForSource } from './claude-telemetry-blocklist'
 import { connectWithEncryptedDnsFallback } from './claude-doh-resolver'
 import { TavroShieldBlockedError } from '../../security/shield/shield-types'
@@ -52,7 +52,7 @@ export type NetworkServiceConnectionsDeps = {
   isClosed: () => boolean
   waitUntilResumed?: (signal: AbortSignal) => Promise<void>
   encryptedDnsEnabled?: () => boolean
-  isProtectedClaude?: (host: string) => boolean
+  isProtectedClaude?: (entry: Pick<TrackedNetworkEntry, 'source' | 'host'>) => boolean
   claudeProxyStallGuard?: ClaudeProxyStallGuard
   onActiveConnectionsChanged?: () => void
   routeFor: (
@@ -110,8 +110,7 @@ export async function resolveServiceConnectionRoute(
   active: ManagedConnection
 ): Promise<ResolvedManagedConnectionRoute> {
   const { entry } = active
-  const protectedClaude =
-    entry.source === 'claude' && !loopbackHost(entry.host) && deps.isProtectedClaude?.(entry.host)
+  const protectedClaude = deps.isProtectedClaude?.(entry)
   const strictOff = isClaudeTraffic(entry) && deps.claudeProxyStallGuard?.enforceStrictProxy()
   if ((protectedClaude || strictOff) && deps.claudeProxyStallGuard) {
     try {
@@ -198,8 +197,7 @@ export async function connectServiceConnection(
       throw new Error('Connection cancelled.')
     }
   }
-  const protectedClaude =
-    entry.source === 'claude' && !loopbackHost(entry.host) && deps.isProtectedClaude?.(entry.host)
+  const protectedClaude = deps.isProtectedClaude?.(entry)
   if (protectedClaude && deps.claudeProxyStallGuard) {
     try {
       await deps.claudeProxyStallGuard.assertEgressAllowed(

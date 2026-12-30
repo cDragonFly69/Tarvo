@@ -1,3 +1,4 @@
+import { composerUsageFixture } from '../native-chat/composer/controls/composer-usage-fixture'
 import type { ReactNode } from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '../../../../shared/tavro-profiles/constants'
@@ -105,13 +106,7 @@ function HarmonyBoard({ compact = false }: { compact?: boolean }): React.JSX.Ele
             structuredTransport={{
               worktreeId: worktree.id,
               runtimeEnvironmentId: null,
-              turnTelemetry: {
-                cacheReadTokens: 24_800,
-                cacheHitPercent: 92,
-                outputTokens: 684,
-                durationMs: 10_000,
-                tokensPerSecond: 68.4
-              }
+              journalItems: composerUsageFixture
             }}
           />
         </ComposerShell>

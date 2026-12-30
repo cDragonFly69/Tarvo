@@ -90,7 +90,7 @@ export function NativeChatContextUsageRing({
   const ringStroke = compact ? METRIC_RING_STROKE : RING_STROKE
   const ringRadius = compact ? METRIC_RING_RADIUS : RING_RADIUS
   const ringCircumference = compact ? METRIC_RING_CIRCUMFERENCE : RING_CIRCUMFERENCE
-  const percent = String(usage.percentage)
+  const percent = `${usage.estimated ? '≈' : ''}${usage.percentage}`
   const label = t(
     'components.native-chat.contextUsage.label',
     'Context {{used}} of {{window}} tokens, {{percent}}% used',
@@ -98,7 +98,7 @@ export function NativeChatContextUsageRing({
   )
   const ownerId = useId()
   const { open, setOpen, setOpenAfterHover } = useContextCardOpen()
-  const inspector = useSessionInspector(open, report, query, ownerId)
+  const { inspector, failed } = useSessionInspector(open, report, query, ownerId)
   return (
     <div
       className="flex shrink-0"
@@ -126,7 +126,7 @@ export function NativeChatContextUsageRing({
             data-native-chat-context-usage-compact={compact ? '' : undefined}
             className={cn(
               compact
-                ? 'inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-2xs leading-none text-chat-foreground-faint outline-none hover:bg-accent hover:text-chat-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11'
+                ? 'inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs tabular-nums leading-none text-chat-foreground-faint outline-none hover:bg-accent hover:text-chat-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11'
                 : 'icon-control flex size-5.5 items-center justify-center rounded-md text-chat-foreground-faint outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',
               critical && 'text-destructive'
             )}
@@ -167,28 +167,35 @@ export function NativeChatContextUsageRing({
               />
             </svg>
             {compact ? (
-              <span className="whitespace-nowrap">
-                {t('components.native-chat.contextUsage.metricLabel', 'Context {{percent}}%', {
-                  percent
-                })}
-              </span>
+              <>
+                <span className="hidden whitespace-nowrap @sm:inline">
+                  {t('components.native-chat.contextUsage.metricLabel', 'Context {{percent}}%', {
+                    percent
+                  })}
+                </span>
+                <span className="whitespace-nowrap @sm:hidden">{percent}%</span>
+              </>
             ) : null}
           </button>
         </PopoverTrigger>
         <PopoverContent
           aria-label={label}
           side="top"
-          align="center"
+          align={compact ? 'end' : 'center'}
+          collisionPadding={12}
           sideOffset={8}
           tone="readout"
-          className="w-auto p-0"
+          className="w-auto"
           onOpenAutoFocus={(event) => event.preventDefault()}
           // Closing on pointer leave or Escape would otherwise focus the ring and strand typing.
           onCloseAutoFocus={(event) => event.preventDefault()}
           onEscapeKeyDown={() => setOpen(false)}
         >
           <ContextBreakdownCard
+            usage={usage}
             report={inspector}
+            failed={failed}
+            model={query?.modelLabel}
             onClose={() => setOpen(false)}
             onOpenRequests={() => {
               setOpen(false)

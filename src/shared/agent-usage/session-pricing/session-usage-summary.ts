@@ -1,6 +1,9 @@
-import type { AgentSessionTokenUsage } from '../../agent-session/conversation-context/agent-session-context-usage'
+import { totalUsageTokens } from '../../agent-session/conversation-context/agent-session-turn-usage'
 import { isRootAgentJournalItem } from '../../agent-session/journal/agent-session-journal-producer'
-import type { AgentJournalRenderItem } from '../../agent-session/journal/agent-session-journal-types'
+import type {
+  AgentJournalRenderItem,
+  AgentJournalTurnLifecycle
+} from '../../agent-session/journal/agent-session-journal-types'
 import { readAgentJournalTurn } from '../../agent-session/lifecycle/records/agent-session-turn-record'
 import {
   normalizeModelPricingKey,
@@ -25,6 +28,7 @@ export type SessionModelUsageRow = {
 
 export type SessionUsageSummary = {
   turnCount: number
+  latestRequestTokens: number | null
   inputTokens: number
   cacheCreationInputTokens: number
   cacheReadInputTokens: number
@@ -104,15 +108,8 @@ export function summarizeSessionUsage(
 ): SessionUsageSummary {
   const latestTurnById = new Map<
     string,
-    {
-      sequence: number
-      tokens: AgentSessionTokenUsage
-      model: string
-      provider: string | null
-      durationMs: number | null
-    }
+    { sequence: number; revision: number; turn: AgentJournalTurnLifecycle }
   >()
-
   for (const item of items) {
     if (!isRootAgentJournalItem(item)) {
       continue
@@ -121,34 +118,14 @@ export function summarizeSessionUsage(
     if (!turn) {
       continue
     }
-    const tokens =
-      (item.body.kind === 'turn' ? item.body.tokenUsage?.tokens : undefined) ??
-      (turn.contextUsage?.used?.kind === 'estimate' ? turn.contextUsage.used.usage : undefined)
-    if (!tokens) {
-      continue
-    }
-
     const existing = latestTurnById.get(turn.turnId)
-    if (existing && item.sequence < existing.sequence) {
-      continue
+    if (
+      !existing ||
+      item.sequence > existing.sequence ||
+      (item.sequence === existing.sequence && item.revision > existing.revision)
+    ) {
+      latestTurnById.set(turn.turnId, { sequence: item.sequence, revision: item.revision, turn })
     }
-
-    const rawModel =
-      (item.body.kind === 'turn' ? item.body.tokenUsage?.model : undefined) ??
-      (turn.contextUsage?.used?.kind === 'report' ? turn.contextUsage.used.model : undefined)
-    const model =
-      typeof rawModel === 'string' && rawModel.trim().length > 0 ? rawModel.trim() : 'unknown'
-    const rawProvider = item.body.kind === 'turn' ? item.body.tokenUsage?.provider : undefined
-    const provider =
-      typeof rawProvider === 'string' && rawProvider.trim().length > 0 ? rawProvider.trim() : null
-
-    latestTurnById.set(turn.turnId, {
-      sequence: item.sequence,
-      tokens,
-      model,
-      provider,
-      durationMs: resolveTurnDurationMs(turn.durationMs, turn.startedAt, turn.completedAt)
-    })
   }
 
   let turnCount = 0
@@ -157,39 +134,52 @@ export function summarizeSessionUsage(
   let totalCacheReadTokens = 0
   let totalOutputTokens = 0
   let latestSequence = -1
+  let latestRequestTokens: number | null = null
   let latestTokensPerSecond: number | null = null
   let timedOutputTokens = 0
   let timedDurationMs = 0
 
   const modelBuckets = new Map<string, MutableModelBucket>()
 
-  for (const entry of latestTurnById.values()) {
+  for (const item of latestTurnById.values()) {
+    const { turn } = item
+    if (turn.state === 'running') {
+      continue
+    }
+    const usage = turn.tokenUsage
+    if (item.sequence >= latestSequence) {
+      latestSequence = item.sequence
+      latestTokensPerSecond = null
+      latestRequestTokens = usage?.scope === 'last-request' ? totalUsageTokens(usage.tokens) : null
+    }
+    // A context snapshot or one resumed request cannot stand in for a whole turn.
+    if (usage?.scope !== 'turn') {
+      continue
+    }
+    const model = usage.model?.trim() || 'unknown'
+    const provider = usage.provider?.trim() || null
+    const durationMs = resolveTurnDurationMs(turn.durationMs, turn.startedAt, turn.completedAt)
     turnCount += 1
-    const inputTokens = clampTokenCount(entry.tokens.inputTokens)
-    const cacheCreationInputTokens = clampTokenCount(entry.tokens.cacheCreationInputTokens)
-    const cacheReadInputTokens = clampTokenCount(entry.tokens.cacheReadInputTokens)
-    const outputTokens = clampTokenCount(entry.tokens.outputTokens)
+    const inputTokens = clampTokenCount(usage.tokens.inputTokens)
+    const cacheCreationInputTokens = clampTokenCount(usage.tokens.cacheCreationInputTokens)
+    const cacheReadInputTokens = clampTokenCount(usage.tokens.cacheReadInputTokens)
+    const outputTokens = clampTokenCount(usage.tokens.outputTokens)
 
     totalInputTokens += inputTokens
     totalCacheCreationTokens += cacheCreationInputTokens
     totalCacheReadTokens += cacheReadInputTokens
     totalOutputTokens += outputTokens
 
-    if (
-      outputTokens > 0 &&
-      entry.durationMs !== null &&
-      entry.durationMs >= MIN_TIMED_DURATION_MS
-    ) {
-      const speed = outputTokens / (entry.durationMs / 1000)
+    if (outputTokens > 0 && durationMs !== null && durationMs >= MIN_TIMED_DURATION_MS) {
+      const speed = outputTokens / (durationMs / 1000)
       timedOutputTokens += outputTokens
-      timedDurationMs += entry.durationMs
-      if (entry.sequence >= latestSequence) {
-        latestSequence = entry.sequence
+      timedDurationMs += durationMs
+      if (item.sequence === latestSequence) {
         latestTokensPerSecond = speed
       }
     }
 
-    const normalizedModel = normalizeModelPricingKey(entry.model) || entry.model.toLowerCase()
+    const normalizedModel = normalizeModelPricingKey(model) || model.toLowerCase()
     const existingBucket = modelBuckets.get(normalizedModel)
     if (existingBucket) {
       existingBucket.turnsCount += 1
@@ -197,14 +187,14 @@ export function summarizeSessionUsage(
       existingBucket.cacheCreationInputTokens += cacheCreationInputTokens
       existingBucket.cacheReadInputTokens += cacheReadInputTokens
       existingBucket.outputTokens += outputTokens
-      if (!existingBucket.provider && entry.provider) {
-        existingBucket.provider = entry.provider
+      if (!existingBucket.provider && provider) {
+        existingBucket.provider = provider
       }
     } else {
       modelBuckets.set(normalizedModel, {
-        model: entry.model,
+        model,
         normalizedModel,
-        provider: entry.provider,
+        provider,
         turnsCount: 1,
         inputTokens,
         cacheCreationInputTokens,
@@ -269,6 +259,7 @@ export function summarizeSessionUsage(
 
   return {
     turnCount,
+    latestRequestTokens,
     inputTokens: totalInputTokens,
     cacheCreationInputTokens: totalCacheCreationTokens,
     cacheReadInputTokens: totalCacheReadTokens,

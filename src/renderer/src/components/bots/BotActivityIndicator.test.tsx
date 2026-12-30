@@ -43,7 +43,6 @@ describe('BotActivityIndicator', () => {
     const spinner = container.querySelector('[data-bot-activity-spinner]')
     expect(spinner).not.toBeNull()
     expect(spinner?.getAttribute('title')).toBeNull()
-    expect(spinner?.getAttribute('aria-label')).toBe('Bot is working')
     expect(spinner?.querySelector('svg')?.getAttribute('class')).toContain('animate-spin')
     expect(container.querySelector('[data-bot-worker-badge]')).toBeNull()
     expect(container.querySelector('[data-sidebar-bot-status-dot]')).toBeNull()

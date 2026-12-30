@@ -1222,11 +1222,6 @@
       "restartNow": "Restart",
       "later": "Later",
       "barInstalled": "New version installed",
-      "barAvailable": "New version available",
-      "barDownloading": "Downloading update {{percent}}%",
-      "barReady": "Update ready",
-      "barFailed": "Update failed",
-      "barUpdate": "Update",
       "barDismiss": "Hide this reminder"
     },
     "approvals": {
@@ -22541,7 +22536,7 @@
         "strictProxyLockOnHint": "Locked to {{endpoint}}. If the proxy drops, connections are blocked instead of exposing your real IP.",
         "strictProxyLockOffHint": "When on, all agents and app requests use only the fixed proxy and block connections if it drops.",
         "strictProxySaving": "Saving proxy lock setting…",
-        "strictProxyBadge": "Proxy locked",
+        "strictProxyBadge": "Strict proxy",
         "strictProxyAddressLabel": "Fixed proxy address",
         "strictProxyAddressPlaceholder": "e.g. http://127.0.0.1:7890",
         "strictProxySaveAddress": "Apply",
@@ -22738,7 +22733,8 @@
         "domainCopied": "Domain copied",
         "copyDomain": "Copy domain",
         "copied": "Copied",
-        "statusClaudePaused": "Claude paused",
+        "statusClaudePaused": "Claude requests paused",
+        "guardUnavailable": "Could not update Claude protection status. Retry the check.",
         "blockedTimes_one": "Blocked: {{count}}",
         "blockedTimes_other": "Blocked: {{count}}"
       }
@@ -23979,13 +23975,18 @@
         "folderUnavailable": "This computer can't open the folder {{value0}}"
       },
       "contextUsage": {
+        "noReading": "Context —",
+        "unavailable": "No context window reading has been reported yet.",
+        "estimate": "Estimated from the last request.",
+        "current": "Space used in the current context window.",
+        "deferred": "(deferred, excluded)",
+        "segmentEstimate": "Estimated breakdown from the request log",
+        "failed": "Could not load request details.",
         "label": "Context {{used}} of {{window}} tokens, {{percent}}% used",
         "metricLabel": "Context {{percent}}%",
         "inspector": {
           "title": "Context",
           "close": "Close",
-          "session": "This session",
-          "lastRequest": "Last request",
           "tokens": "tokens",
           "input": "Input",
           "output": "Output",
@@ -24004,8 +24005,7 @@
           "cacheRead": "Cache read",
           "cacheWrite": "Cache write",
           "reply": "Reply",
-          "currentAgent": "Current agent",
-          "currentModel": "Current model"
+          "currentAgent": "Current agent"
         }
       },
       "contextMenu": {
@@ -24455,14 +24455,17 @@
         "detachedCommit": "Commit {{head}} (not a branch)",
         "mainCheckout": "Main checkout",
         "worktree": "Worktree",
-        "cacheShort": "Cache {{tokens}}",
-        "cacheHitShort": "Cache {{percent}}%",
-        "hostTitle": "Host: {{host}}",
-        "cacheTooltip": "Cache read: {{tokens}}",
-        "cacheTooltipWithPercent": "Cache read: {{tokens}} ({{percent}}%)",
-        "speedTooltip": "Output: {{output}} tok in {{seconds}}s ({{speed}} tok/s)"
+        "hostTitle": "Host: {{host}}"
       },
       "sessionUsage": {
+        "metricLabel": "Usage {{tokens}}",
+        "chooseBot": "Select one bot to view its usage and context.",
+        "scope": "Loaded turns with full usage reports",
+        "empty": "No full turn usage reports are available yet.",
+        "lastRequestOnly": "Last request {{tokens}} tok, excluded from the total.",
+        "uncached": "Uncached input",
+        "latestSpeed": "Latest turn output",
+        "averageSpeed": "Average output",
         "openDetails": "Session usage details",
         "title": "Session usage",
         "turnCount": "{{count}} turns",
@@ -24471,16 +24474,12 @@
         "estimatedCost": "Estimated cost",
         "partial": "(partial)",
         "unpricedSet": "Unpriced · Set rate",
-        "outputSpeed": "Output speed",
-        "avgSpeed": "(avg {{speed}})",
-        "inTok": "In {{tokens}}",
-        "cacheTok": "Cache {{tokens}}",
-        "outTok": "Out {{tokens}}",
         "byModel": "By model",
         "customBadge": "Custom",
         "unpriced": "Unpriced",
         "customPricing": "Custom pricing",
-        "globalBreakdown": "Global breakdown"
+        "globalBreakdown": "Global breakdown",
+        "rate": "{{speed}} tok/s"
       },
       "creationChatNotOpened": "Your worktree is ready, but the chat could not open. Retry to open it with your message.",
       "fork": {
@@ -33612,8 +33611,6 @@
       "downloadingTitle": "正在下载 v{{version}} ({{percent}}%)",
       "readyHint": "点击立即安装并重启 Tavro",
       "availableHint": "点击下载并自动安装重启",
-      "installFailed": "自动安装更新失败，请点击重试",
-      "downloadFailed": "开始下载更新失败",
       "upToDate": "当前已是最新版本"
     }
   },

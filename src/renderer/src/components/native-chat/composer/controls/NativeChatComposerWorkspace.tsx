@@ -1,8 +1,10 @@
 import { useMemo, type RefObject } from 'react'
+import { Activity, Circle, Folder } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { basename } from '@/lib/path'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -16,12 +18,8 @@ import { NativeChatSlackMirrorItem } from '../../slack-mirror/NativeChatSlackMir
 import { NativeChatAntigravityAuthChip } from '../../antigravity-auth/NativeChatAntigravityAuthChip'
 import { formatContextTokenCount } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
 import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
-import {
-  summarizeSessionUsage,
-  type SessionUsageSummary
-} from '../../../../../../shared/agent-usage/session-pricing/session-usage-summary'
+import { summarizeSessionUsage } from '../../../../../../shared/agent-usage/session-pricing/session-usage-summary'
 import { useCustomModelPricing } from '../../../stats/model-pricing/use-custom-model-pricing'
-import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telemetry'
 import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
 import { useComposerInspectorQuery } from '../../usage/use-composer-inspector-query'
 import { SessionUsageCapsulePopover } from '../../usage/SessionUsageCapsulePopover'
@@ -30,7 +28,7 @@ import { GitPipelineTrigger } from '../git-pipeline/GitPipelineTrigger'
 import { useNativeChatComposerPrewarm } from '../focus/use-native-chat-composer-prewarm'
 
 // Keep the line box untrimmed so descenders and CJK glyphs never clip at the bottom of the footer.
-const FOOTER_TEXT = 'min-w-0 overflow-x-clip text-ellipsis text-2xs whitespace-nowrap'
+const FOOTER_TEXT = 'min-w-0 overflow-x-clip text-ellipsis text-xs whitespace-nowrap'
 
 type NativeChatComposerWorkspaceProps = {
   terminalTabId: string
@@ -64,14 +62,13 @@ export function NativeChatComposerWorkspace(
   )
 }
 
-function NativeChatComposerWorkspaceMetrics({
+function useComposerWorkspace({
   terminalTabId,
   paneKey,
   structuredTransport,
   pendingCreationId,
   contextUsage
-}: NativeChatComposerWorkspaceProps): React.JSX.Element {
-  const t = useTranslate()
+}: NativeChatComposerWorkspaceProps) {
   const { worktreeId, runtimeEnvironmentId } = structuredTransport ?? {}
   const creationId = pendingCreationId ?? structuredTransport?.pendingCreationId
   const hasTransport = structuredTransport !== undefined
@@ -86,27 +83,38 @@ function NativeChatComposerWorkspaceMetrics({
       ),
     [terminalTabId, worktreeId, runtimeEnvironmentId, hasTransport, creationId]
   )
-  const { hostId, machine, kind, path, branch, head } = useAppStore(useShallow(selector))
-  const telemetry = structuredTransport?.turnTelemetry
+  const workspace = useAppStore(useShallow(selector))
+  const remote =
+    structuredTransport?.runtime === 'remote' ||
+    Boolean(runtimeEnvironmentId) ||
+    Boolean(workspace.hostId && workspace.hostId !== 'local')
   const inspectorQuery = useComposerInspectorQuery(
     paneKey,
     terminalTabId,
-    path,
+    workspace.path,
     contextUsage?.windowTokens,
-    {
-      agent: structuredTransport?.agent,
-      sessionId: structuredTransport?.sessionId,
-      providerSessionId: structuredTransport?.providerSessionId,
-      transcriptPath: structuredTransport?.transcriptPath,
-      modelLabel: structuredTransport?.modelLabel,
-      liveUsedTokens: contextUsage?.usedTokens,
-      liveCacheReadTokens: telemetry?.cacheReadTokens,
-      liveCacheHitPercent: telemetry?.cacheHitPercent,
-      liveOutputTokens: telemetry?.outputTokens,
-      liveDurationMs: telemetry?.durationMs
-    }
+    remote ? null : structuredTransport ? (structuredTransport.usageSession ?? null) : undefined
   )
+  return { workspace, inspectorQuery, remote }
+}
 
+function NativeChatComposerWorkspaceMetrics({
+  terminalTabId,
+  paneKey,
+  structuredTransport,
+  pendingCreationId,
+  contextUsage
+}: NativeChatComposerWorkspaceProps): React.JSX.Element {
+  const t = useTranslate()
+  const { workspace, inspectorQuery, remote } = useComposerWorkspace({
+    terminalTabId,
+    paneKey,
+    structuredTransport,
+    pendingCreationId,
+    contextUsage
+  })
+  const { hostId, machine, kind, path, branch, head } = workspace
+  const usageSession = structuredTransport?.usageSession
   const publishedMachine = usePublishedMachineName(machine ?? '')
   const hostName =
     publishedMachine ??
@@ -163,33 +171,46 @@ function NativeChatComposerWorkspaceMetrics({
     () => (journalItems ? summarizeSessionUsage(journalItems, customPricing) : null),
     [journalItems, customPricing]
   )
-  const isGitWorkspace = Boolean(path) && (kind === 'main' || kind === 'worktree')
-  const showCache = Boolean(
-    telemetry && (telemetry.cacheReadTokens > 0 || telemetry.cacheHitPercent !== null)
+  const isGitWorkspace = !remote && Boolean(path) && (kind === 'main' || kind === 'worktree')
+  const noRecipient = usageSession === null
+  const chooseBot = t(
+    'components.native-chat.sessionUsage.chooseBot',
+    'Select one bot to view its usage and context.'
   )
-  const showSessionCapsule = showCache || Boolean(sessionUsage && sessionUsage.turnCount > 0)
+  const missingContext = noRecipient
+    ? chooseBot
+    : t(
+        'components.native-chat.contextUsage.unavailable',
+        'No context window reading has been reported yet.'
+      )
+  const total = sessionUsage?.turnCount ? formatContextTokenCount(sessionUsage.totalTokens) : '—'
+  const usageLabel = t('components.native-chat.sessionUsage.metricLabel', 'Usage {{tokens}}', {
+    tokens: total
+  })
+  const usageTitle = t('components.native-chat.sessionUsage.openDetails', 'Session usage details')
+  const missingLabel = t('components.native-chat.contextUsage.noReading', 'Context —')
 
   return (
     <div
       data-composer-workspace=""
       data-composer-workspace-footer=""
       title={hostName}
-      className="@container workspace-bottom-row flex shrink-0 min-w-0 items-center justify-center px-3 py-0 text-2xs leading-4 text-chat-foreground-faint"
+      className="@container workspace-bottom-row flex shrink-0 min-w-0 items-center justify-between gap-1 px-2 py-0 text-xs leading-4 text-chat-foreground-faint tabular-nums"
     >
-      <div className="flex min-w-0 max-w-full items-center justify-center gap-1.5">
+      <div className="flex min-w-0 items-center gap-0.5">
         <WorkerDockFooterSlot />
         {isGitWorkspace && path ? (
-          <GitPipelineTrigger worktreePath={path} branchName={branchName} />
+          <GitPipelineTrigger key={path} worktreePath={path} branchName={branchName} />
         ) : null}
         {workspaceLabel && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 type="button"
-                variant="ghost"
+                variant="ghost-muted"
                 data-project-folder-indicator=""
                 size="xs"
-                className={`h-6 min-w-0 max-w-64 justify-start px-1 font-mono text-chat-foreground-faint hover:text-chat-foreground ${workspaceLabel.length > 16 ? 'shrink' : 'shrink-0'}`}
+                className="min-w-0 max-w-64 shrink justify-start"
                 aria-label={t(
                   'components.native-chat.composerWorkspace.copyProjectFolder',
                   'Copy project folder path'
@@ -197,6 +218,7 @@ function NativeChatComposerWorkspaceMetrics({
                 aria-description={kindDescription}
                 onClick={() => void copyValue(workspaceCopyValue)}
               >
+                {kind === 'folder' && <Folder className="size-3.5 shrink-0" aria-hidden="true" />}
                 <span className={FOOTER_TEXT}>{workspaceLabel}</span>
               </Button>
             </TooltipTrigger>
@@ -213,24 +235,54 @@ function NativeChatComposerWorkspaceMetrics({
             </TooltipContent>
           </Tooltip>
         )}
-        {workspaceLabel && (showSessionCapsule || contextUsage) ? (
-          <span aria-hidden="true" className="shrink-0 text-chat-foreground-faint/60">
-            ·
-          </span>
-        ) : null}
-        {showSessionCapsule ? (
-          <TurnTelemetryFooter telemetry={telemetry ?? null} sessionUsage={sessionUsage} />
-        ) : null}
-        {showSessionCapsule && contextUsage ? (
-          <span aria-hidden="true" className="shrink-0 text-chat-foreground-faint/60">
-            ·
-          </span>
-        ) : null}
-        {contextUsage ? (
-          <NativeChatContextUsageRing usage={contextUsage} compact query={inspectorQuery} />
-        ) : null}
         <NativeChatSlackMirrorItem />
         <NativeChatAntigravityAuthChip textClassName={FOOTER_TEXT} />
+      </div>
+      <div
+        className="flex shrink-0 items-center gap-0.5"
+        key={usageSession?.sessionId ?? terminalTabId}
+      >
+        {usageSession?.memberName && (
+          <span className="hidden max-w-24 truncate @lg:inline">@{usageSession.memberName}</span>
+        )}
+        <SessionUsageCapsulePopover
+          summary={sessionUsage}
+          memberName={usageSession?.memberName}
+          emptyReason={noRecipient ? chooseBot : undefined}
+        >
+          <button
+            type="button"
+            data-composer-turn-telemetry=""
+            title={noRecipient ? chooseBot : usageTitle}
+            aria-label={`${usageTitle} · ${usageLabel}`}
+            onMouseDown={(event) => event.preventDefault()}
+            className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 whitespace-nowrap hover:bg-accent hover:text-chat-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
+          >
+            <Activity className="size-3.5" aria-hidden="true" />
+            <span className="hidden @sm:inline">{usageLabel}</span>
+            <span className="@sm:hidden">{total}</span>
+          </button>
+        </SessionUsageCapsulePopover>
+        {contextUsage ? (
+          <NativeChatContextUsageRing usage={contextUsage} compact query={inspectorQuery} />
+        ) : (
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                aria-label={missingContext}
+                className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 whitespace-nowrap hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Circle className="size-3.5 opacity-60" aria-hidden="true" />
+                <span className="hidden @sm:inline">{missingLabel}</span>
+                <span className="@sm:hidden">—</span>
+              </button>
+            </PopoverTrigger>
+            <PopoverContent tone="readout" side="top" align="end" className="w-auto max-w-64">
+              <p className="p-3 text-xs">{missingContext}</p>
+            </PopoverContent>
+          </Popover>
+        )}
       </div>
     </div>
   )
@@ -249,40 +301,13 @@ export function NativeChatComposerContextUsageFooter({
   structuredTransport?: NativeChatComposerWorkspaceTarget
   pendingCreationId?: string
 }): React.JSX.Element | null {
-  const { worktreeId, runtimeEnvironmentId } = structuredTransport ?? {}
-  const creationId = pendingCreationId ?? structuredTransport?.pendingCreationId
-  const hasTransport = structuredTransport !== undefined
-  const selector = useMemo(
-    () =>
-      createNativeChatComposerWorkspaceSelector(
-        terminalTabId,
-        hasTransport
-          ? { worktreeId, runtimeEnvironmentId: runtimeEnvironmentId ?? null }
-          : undefined,
-        creationId
-      ),
-    [terminalTabId, worktreeId, runtimeEnvironmentId, hasTransport, creationId]
-  )
-  const { path } = useAppStore(useShallow(selector))
-  const telemetry = structuredTransport?.turnTelemetry
-  const inspectorQuery = useComposerInspectorQuery(
-    paneKey,
+  const { inspectorQuery } = useComposerWorkspace({
     terminalTabId,
-    path,
-    contextUsage?.windowTokens,
-    {
-      agent: structuredTransport?.agent,
-      sessionId: structuredTransport?.sessionId,
-      providerSessionId: structuredTransport?.providerSessionId,
-      transcriptPath: structuredTransport?.transcriptPath,
-      modelLabel: structuredTransport?.modelLabel,
-      liveUsedTokens: contextUsage?.usedTokens,
-      liveCacheReadTokens: telemetry?.cacheReadTokens,
-      liveCacheHitPercent: telemetry?.cacheHitPercent,
-      liveOutputTokens: telemetry?.outputTokens,
-      liveDurationMs: telemetry?.durationMs
-    }
-  )
+    paneKey,
+    structuredTransport,
+    pendingCreationId,
+    contextUsage
+  })
   if (!contextUsage) {
     return null
   }
@@ -293,103 +318,5 @@ export function NativeChatComposerContextUsageFooter({
     >
       <NativeChatContextUsageRing usage={contextUsage} query={inspectorQuery} />
     </div>
-  )
-}
-
-function TurnTelemetryFooter({
-  telemetry,
-  sessionUsage
-}: {
-  telemetry: NativeChatTurnTelemetry | null
-  sessionUsage: SessionUsageSummary | null
-}): React.JSX.Element | null {
-  const t = useTranslate()
-  const showCache = Boolean(
-    telemetry && (telemetry.cacheReadTokens > 0 || telemetry.cacheHitPercent !== null)
-  )
-  const hasSessionTurns = Boolean(sessionUsage && sessionUsage.turnCount > 0)
-  if (!showCache && !hasSessionTurns) {
-    return null
-  }
-  const cacheText = telemetry ? formatContextTokenCount(telemetry.cacheReadTokens) : '0'
-  const speedText =
-    telemetry && telemetry.tokensPerSecond !== null
-      ? telemetry.tokensPerSecond >= 100
-        ? Math.round(telemetry.tokensPerSecond).toString()
-        : telemetry.tokensPerSecond.toFixed(1)
-      : null
-  const tooltipParts: string[] = []
-  if (showCache && telemetry) {
-    tooltipParts.push(
-      telemetry.cacheHitPercent !== null
-        ? t(
-            'components.native-chat.composerWorkspace.cacheTooltipWithPercent',
-            'Cache read: {{tokens}} ({{percent}}%)',
-            { tokens: cacheText, percent: telemetry.cacheHitPercent }
-          )
-        : t('components.native-chat.composerWorkspace.cacheTooltip', 'Cache read: {{tokens}}', {
-            tokens: cacheText
-          })
-    )
-    if (speedText && telemetry.tokensPerSecond !== null) {
-      tooltipParts.push(
-        telemetry.durationMs !== null
-          ? t(
-              'components.native-chat.composerWorkspace.speedTooltip',
-              'Output: {{output}} tok in {{seconds}}s ({{speed}} tok/s)',
-              {
-                output: formatContextTokenCount(telemetry.outputTokens),
-                seconds: (telemetry.durationMs / 1000).toFixed(1),
-                speed: speedText
-              }
-            )
-          : `${speedText} tok/s`
-      )
-    }
-  } else if (sessionUsage) {
-    tooltipParts.push(
-      t('components.native-chat.sessionUsage.totalTok', '{{tokens}} tok', {
-        tokens: formatContextTokenCount(sessionUsage.totalTokens)
-      })
-    )
-  }
-  const compactLabel =
-    showCache && telemetry
-      ? telemetry.cacheHitPercent !== null
-        ? t('components.native-chat.composerWorkspace.cacheHitShort', 'Cache {{percent}}%', {
-            percent: telemetry.cacheHitPercent
-          })
-        : t('components.native-chat.composerWorkspace.cacheShort', 'Cache {{tokens}}', {
-            tokens: cacheText
-          })
-      : t('components.native-chat.sessionUsage.totalTok', '{{tokens}} tok', {
-          tokens: formatContextTokenCount(sessionUsage?.totalTokens ?? 0)
-        })
-  const tooltip = tooltipParts.join(' · ')
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span className="inline-flex shrink-0">
-          <SessionUsageCapsulePopover summary={sessionUsage} fallbackTelemetry={telemetry}>
-            <button
-              type="button"
-              data-composer-turn-telemetry=""
-              title={tooltip}
-              aria-label={t(
-                'components.native-chat.sessionUsage.openDetails',
-                'Session usage details'
-              )}
-              onMouseDown={(event) => event.preventDefault()}
-              className="inline-flex h-6 shrink-0 items-center rounded-md px-1 font-mono tabular-nums text-chat-foreground-faint transition-colors hover:bg-accent/60 hover:text-chat-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span className={FOOTER_TEXT}>{compactLabel}</span>
-            </button>
-          </SessionUsageCapsulePopover>
-        </span>
-      </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={4}>
-        {tooltip}
-      </TooltipContent>
-    </Tooltip>
   )
 }

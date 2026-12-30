@@ -327,7 +327,7 @@ const DeleteWorktreeDialog = React.memo(function DeleteWorktreeDialog() {
     !isMainWorktree && !isBatchDelete && !hasLineageReview && Boolean(worktree && sessionToClose)
   const sessionDecoupledDescription = t(
     'worktree.delete.sessionDecoupledDescription',
-    'This session runs in an isolated worktree. You can close only the session and keep the worktree and branch, or remove the worktree now (merged branches can also be cleaned up).'
+    'This session runs in an isolated worktree. You can close only the session and keep the worktree and branch, or remove the worktree now (unmerged branches are always kept).'
   )
 
   return (

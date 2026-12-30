@@ -11,6 +11,7 @@ import type { BotGroup, BotGroupMessage } from '../../../../shared/bots/bot-grou
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import type { NativeChatStructuredComposerTransport } from '../native-chat/composer/submit/native-chat-structured-composer-transport'
+import { composerSessionUsage } from '../native-chat/usage/composer-session-usage'
 import type { BotGroupSession } from './BotGroupSessionReader'
 import { useBotHostLabel } from './use-bot-host-label'
 
@@ -64,6 +65,7 @@ export function useBotGroupComposerTransport({
   threadId,
   group,
   chosen,
+  recipient,
   isVisible,
   onSent,
   onError
@@ -72,6 +74,7 @@ export function useBotGroupComposerTransport({
   threadId: string | undefined
   group: BotGroup | undefined
   chosen: BotGroupSession | undefined
+  recipient?: { agent: string; name: string; sessionId: string }
   isVisible: boolean
   onSent: (message: BotGroupMessage) => void
   onError: (error: string | null) => void
@@ -98,6 +101,9 @@ export function useBotGroupComposerTransport({
 
   return {
     runtime: runtimeEnvironmentId ? 'remote' : 'local',
+    ...(chosen && recipient
+      ? composerSessionUsage(chosen, recipient.agent, recipient.sessionId, recipient.name)
+      : { usageSession: recipient ? { ...recipient, memberName: recipient.name } : null }),
     sessionId: uploadSessionId ?? `bot-group:${roomId}`,
     runtimeEnvironmentId,
     isVisible,

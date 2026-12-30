@@ -29,6 +29,7 @@ function makeTurnItem(params: {
   startedAt?: number
   completedAt?: number
   subagent?: boolean
+  scope?: 'turn' | 'last-request'
 }): AgentJournalRenderItem {
   return {
     itemId: `item-${params.turnId}`,
@@ -44,7 +45,7 @@ function makeTurnItem(params: {
       ...(params.startedAt !== undefined ? { startedAt: params.startedAt } : {}),
       ...(params.completedAt !== undefined ? { completedAt: params.completedAt } : {}),
       tokenUsage: {
-        scope: 'turn',
+        scope: params.scope ?? 'turn',
         ...(params.model ? { model: params.model } : {}),
         ...(params.provider ? { provider: params.provider } : {}),
         tokens: {
@@ -256,6 +257,39 @@ describe('summarizeSessionUsage', () => {
     expect(summary.totalCostUsd).toBeCloseTo(1.49, 6)
     expect(summary.allUnpriced).toBe(false)
     expect(summary.hasUnpricedModels).toBe(false)
+  })
+
+  it('counts a revised turn once and keeps a resumed request out of totals and speed', () => {
+    const first = makeTurnItem({
+      turnId: 't1',
+      sequence: 1,
+      inputTokens: 100,
+      outputTokens: 50,
+      durationMs: 500
+    })
+    const revision = makeTurnItem({
+      turnId: 't1',
+      sequence: 1,
+      inputTokens: 100,
+      outputTokens: 100,
+      durationMs: 500
+    })
+    const request = makeTurnItem({
+      turnId: 't2',
+      sequence: 2,
+      scope: 'last-request',
+      inputTokens: 200,
+      outputTokens: 50,
+      durationMs: 500
+    })
+    const summary = summarizeSessionUsage([{ ...revision, revision: 2 }, first, request])
+    expect(summary).toMatchObject({
+      turnCount: 1,
+      totalTokens: 200,
+      latestRequestTokens: 250,
+      latestTokensPerSecond: null,
+      averageTokensPerSecond: 200
+    })
   })
 
   it('hides speed cleanly when duration is missing and marks unknown models as unpriced', () => {
