@@ -9,6 +9,7 @@ import {
 } from '../../worktree/row-display/card-properties'
 import { isPluginPanelTabKey } from '../../plugins/frames/plugin-tab-key'
 import { STATIC_RIGHT_SIDEBAR_TABS } from '../../ui-chrome/ui-chrome-types'
+import { TOP_LEVEL_VIEWS } from '../../ui-chrome/top-level-view'
 import type { StaticRightSidebarTab } from '../../ui-chrome/ui-chrome-types'
 import { isFeatureInteractionId } from '../../feature-education/interactions/feature-interactions'
 import type { FeatureInteractionId } from '../../feature-education/interactions/feature-interaction-catalog'
@@ -95,24 +96,10 @@ export const FeatureInteractionIdParam = lazyZodSchema(() =>
 )
 
 // Bot templates was a view before it became a dialog; an older peer can still send it.
-const TOP_LEVEL_VIEW_VALUES = [
-  'terminal',
-  'settings',
-  'tasks',
-  'activity',
-  'automations',
-  'space',
-  'skills',
-  'botTemplates',
-  'artifacts',
-  'bots',
-  'mobile',
-  'knowledge',
-  'image-studio'
-] as const
-
 export const TopLevelViewSchema = lazyZodSchema(() =>
-  z.enum(TOP_LEVEL_VIEW_VALUES).transform((view) => (view === 'botTemplates' ? 'terminal' : view))
+  z
+    .enum([...TOP_LEVEL_VIEWS, 'botTemplates'])
+    .transform((view) => (view === 'botTemplates' ? 'terminal' : view))
 )
 
 export const UiUpdateFields = lazyZodSchema(() =>

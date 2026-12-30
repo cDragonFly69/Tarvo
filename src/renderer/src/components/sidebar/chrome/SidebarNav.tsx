@@ -10,6 +10,7 @@ import { SidebarModeBrand } from '@/app-shell/chrome/SidebarModeBrand'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { launchActiveProjectChat } from '@/lib/workspace/creation/project-direct-session-launch'
 import { SidebarBotsNavEntry } from '../../bots/SidebarBotsNavEntry'
+import { SidebarUsageNavEntry } from '../../stats/kettu-usage/SidebarUsageNavEntry'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
@@ -108,6 +109,7 @@ const SidebarNav = React.memo(function SidebarNav({ onOpenBot }: { onOpenBot?: (
         </button>
       </div>
       {botsEnabled ? <SidebarBotsNavEntry onOpenBot={onOpenBot} /> : null}
+      <SidebarUsageNavEntry onOpenUsage={onOpenBot} />
       <SetupGuideSidebarEntry />
     </div>
   )

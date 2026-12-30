@@ -25938,6 +25938,7 @@
     },
     "nav": {
       "newChat": "新对话",
+      "usage": "用量",
       "tasks": "任务"
     },
     "toolbar": {
@@ -33482,5 +33483,150 @@
     "groupBuiltin": "内置",
     "groupExternal": "外部",
     "revealDirectory": "定位目录"
+  },
+  "kettuUsage": {
+    "page": {
+      "title": "用量",
+      "refresh": "刷新用量"
+    },
+    "tabs": {
+      "label": "用量统计和套餐额度",
+      "usage": "用量统计",
+      "todayTokens": "今天的 token",
+      "requestsUnit": "次请求",
+      "aboutCost": "约",
+      "noRecentUsage": "近 30 天没有用量",
+      "last30Label": "近 30 天"
+    },
+    "quota": {
+      "title": "套餐额度",
+      "none": "没有套餐账号",
+      "noneFoot": "用订阅登录的智能体会显示在这里",
+      "reachedUnit": "个窗口已用完",
+      "ok": "都够用",
+      "tightestLeft": "最紧的窗口",
+      "nextResetSuffix": "后有重置",
+      "more": "更多",
+      "connectedAccounts": "已连接 {{count}} 个订阅计划",
+      "viewMode": "限额显示方式",
+      "modeLeft": "剩余",
+      "modeUsed": "已用",
+      "sortLabel": "排序",
+      "sortRisk": "风险最高",
+      "sortReset": "最快恢复",
+      "sortName": "账号名称",
+      "tickHint": "竖线：窗口的时间过去了多少",
+      "manageAccounts": "管理账号",
+      "emptyTitle": "还没有用订阅登录的智能体",
+      "emptyDescription": "用 Claude、Codex 或 Antigravity 的订阅登录后，这里会显示每个账号 5 小时和 7 天的窗口还剩多少、什么时候重置。用 API key 的渠道按量计费，在用量统计里查看。",
+      "openSettings": "打开设置 › 账号",
+      "viewAccountUsage": "看这个账号的用量"
+    },
+    "ranges": {
+      "today": "今天",
+      "7d": "7 天",
+      "30d": "30 天",
+      "90d": "90 天",
+      "all": "全部",
+      "custom": "自定义"
+    },
+    "filters": {
+      "range": "时间范围",
+      "accountOrApi": "账号 / API 渠道",
+      "allSubscriptionAccounts": "全部订阅账号",
+      "allApiChannels": "全部 API 渠道",
+      "allAccountsAndApis": "全部账号与 API",
+      "sourceSubscription": "订阅账号",
+      "agent": "智能体",
+      "allAgents": "全部智能体",
+      "scope": "来源",
+      "scopeAll": "全部日志",
+      "scopeTavro": "仅 Tavro",
+      "chipAccount": "账号",
+      "chipApi": "API",
+      "chipModel": "模型"
+    },
+    "subView": {
+      "label": "视图模式",
+      "overview": "总览",
+      "log": "明细日志",
+      "skills": "技能统计"
+    },
+    "figures": {
+      "label": "数据概览",
+      "tokens": "Token",
+      "requests": "请求数",
+      "cost": "估算费用",
+      "cache": "来自缓存",
+      "none": "无用量",
+      "perHour": "/ 小时",
+      "perDay": "/ 天",
+      "avgWithActive": "平均 {{avg}} {{unit}} · 活跃 {{active}}/{{total}}",
+      "reqAvgDetail": "平均 {{avg}} {{unit}} · 每次 {{perReq}}",
+      "costPerReq": "每次请求 {{cost}}",
+      "noPrice": "用到的模型没有价格",
+      "tokenMix": "Token 构成",
+      "cacheDetail": "读取 {{read}} · 写入 {{write}}"
+    },
+    "parts": {
+      "input": "输入",
+      "output": "输出",
+      "cacheRead": "缓存读取",
+      "cacheWrite": "缓存写入",
+      "cacheReadShort": "读取",
+      "cacheWriteShort": "写入"
+    },
+    "trend": {
+      "tokensHourly": "每小时用量",
+      "tokensDaily": "每日用量",
+      "reqHourly": "每小时请求数",
+      "reqDaily": "每日请求数",
+      "costHourly": "每小时费用",
+      "costDaily": "每日费用",
+      "avgHour": "小时均值",
+      "avgDay": "日均",
+      "busiest": "最忙",
+      "activeCount": "{{total}} 个时段中有 {{active}} 个有用量",
+      "weekends": "周末"
+    },
+    "breakdown": {
+      "title": "分布明细",
+      "groupBy": "分组方式",
+      "model": "模型",
+      "billing": "账号/API",
+      "agent": "智能体",
+      "type": "类型",
+      "itemCount": "共 {{count}} 项",
+      "estCost": "约 {{cost}}",
+      "collapse": "收起到前 5 项",
+      "expandAll": "展开全部 {{count}} 项"
+    },
+    "activity": {
+      "title": "活动",
+      "span": "近 12 个月",
+      "spanGray": "近 12 个月 · 选定范围外显示为灰色",
+      "less": "少",
+      "more": "多",
+      "activeDays": "活跃天数",
+      "dailyAvg": "日均",
+      "currentStreak": "当前连续天数",
+      "longestStreak": "最长连续天数",
+      "busiestWeekday": "最活跃星期几",
+      "daysUnit": "{{count}} 天",
+      "none": "无"
+    },
+    "timeOfDay": {
+      "title": "活跃时段",
+      "busiest": "最忙",
+      "windowShare": "{{from}}–{{to}} 占 {{share}}%",
+      "quietest": "最安静"
+    },
+    "billingSection": {
+      "title": "账号与 API 渠道用量",
+      "subtitle": "点击上方卡片或任意账号/API 行，即可筛选联动整页图表"
+    },
+    "footer": {
+      "note": "估算费用按模型定价表计算；订阅账号与 API 渠道用量分开归属统计。"
+    }
   }
 }

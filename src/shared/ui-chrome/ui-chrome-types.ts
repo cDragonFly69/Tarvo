@@ -135,6 +135,7 @@ export type TopLevelView =
   | 'skills'
   | 'artifacts'
   | 'bots'
+  | 'usage'
   | 'mobile'
   | 'knowledge'
   | 'image-studio'

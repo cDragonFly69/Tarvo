@@ -192,7 +192,10 @@ const WorktreeList = React.memo(function WorktreeList({
   }, [allProjectsCollapsed, projectCollapseKeys, setCollapsedGroups])
   // Full-page Tasks/Activity/Bots views have no selected worktree card.
   const activeCardWorktreeId =
-    activeView === 'tasks' || activeView === 'activity' || activeView === 'bots'
+    activeView === 'tasks' ||
+    activeView === 'activity' ||
+    activeView === 'bots' ||
+    activeView === 'usage'
       ? null
       : currentSidebarWorktreeId
   const selection = useSidebarWorktreeSelection({

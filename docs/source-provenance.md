@@ -1,5 +1,9 @@
 # 源码来源登记
 
+## 2026-12-30 左侧栏用量页与账号/API 渠道筛选
+
+只读参考 [Kettu](https://github.com/KettuAI/Kettu)（AGPL-3.0）用量页的视觉信息架构与交互规范：左栏 Tbots 下方独立「用量」导航入口、顶部双卡「用量统计 / 套餐额度」切换、吸顶筛选栏、四联 KPI 卡片（含 30 日微柱与 Token 构成条）、堆叠趋势图、环形明细下钻、53 周活动热力图、24 小时活跃时段图及套餐额度进度条。所有组件与样式代码为 Tavro 自行实现，直接复用仓内既有 `useUsageOverviewData`、`useTokenUsageBreakdownData`、`buildUsageBillingBreakdown`、`rateLimitsToUsageLimitGroups`、`UsageLogPane` 与 `SkillUsageStatsPane`，未拷入上游源码或资源。
+
 ## 2026-12-30 审批条与新对话
 
 只读参考 [Kettu](https://github.com/KettuAI/Kettu)（AGPL-3.0）的交互行为：左栏底部审批条、空白新对话。代码为 Tavro 自行实现，未拷入上游源码或资源。

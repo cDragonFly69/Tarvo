@@ -140,6 +140,19 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
         activeView: state.previousViewBeforeBots,
         worktreeNavHistoryIndex: rewindHistoryIndexPastView(state, 'bots')
       })),
+    openUsagePage: () => {
+      get().recordViewVisit('usage')
+      set((state) => ({
+        activeView: 'usage',
+        previousViewBeforeUsage:
+          state.activeView === 'usage' ? state.previousViewBeforeUsage : state.activeView
+      }))
+    },
+    closeUsagePage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeUsage,
+        worktreeNavHistoryIndex: rewindHistoryIndexPastView(state, 'usage')
+      })),
     openMobilePage: () =>
       set((state) => ({
         activeView: 'mobile',

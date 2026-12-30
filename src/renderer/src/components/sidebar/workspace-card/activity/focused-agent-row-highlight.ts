@@ -71,6 +71,7 @@ export function getFocusedAgentPaneKeyForWorktree(
     state.activeView === 'tasks' ||
     state.activeView === 'activity' ||
     state.activeView === 'bots' ||
+    state.activeView === 'usage' ||
     state.activeWorktreeId !== worktreeId
   ) {
     return null
