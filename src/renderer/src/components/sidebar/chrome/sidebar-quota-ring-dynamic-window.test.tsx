@@ -363,14 +363,8 @@ describe('SidebarAccountSwitcher dynamic 5h / 7d switching', () => {
     const claudeBtn = container.querySelector<HTMLButtonElement>(
       '[data-sidebar-account-switcher="claude"]'
     )!
-    const codexBtn = container.querySelector<HTMLButtonElement>(
-      '[data-sidebar-account-switcher="codex"]'
-    )!
-    const agyBtn = container.querySelector<HTMLButtonElement>(
-      '[data-sidebar-account-switcher="antigravity"]'
-    )!
 
-    // Claude is active -> shows 5h (88% remaining, offset 12, green)
+    // Claude is active -> shows 5h (88% remaining, offset 12, green) as the single visible footer ring
     expect(claudeBtn.getAttribute('data-quota-window')).toBe('short')
     expect(claudeBtn.getAttribute('data-quota-provider-active')).toBe('true')
     expect(claudeBtn.getAttribute('aria-label')).toBe('Claude · 88%')
@@ -383,18 +377,11 @@ describe('SidebarAccountSwitcher dynamic 5h / 7d switching', () => {
     expect(claudeBtn.title).toContain('88%')
     expect(claudeBtn.title).toContain('38%')
 
-    // Codex & Antigravity are idle -> stay on 7d (30% & 45% remaining, amber)
-    expect(codexBtn.getAttribute('data-quota-window')).toBe('weekly')
-    expect(codexBtn.getAttribute('data-quota-provider-active')).toBeNull()
-    expect(codexBtn.getAttribute('aria-label')).toBe('Codex · 30%')
-    expect(codexBtn.style.color).toBe('#F59E0B')
-    expect(codexBtn.title).toContain('每周限额')
-    expect(codexBtn.title).toContain('空闲')
+    // Non-primary providers are collapsed into the hover summary card (MAX_VISIBLE_RINGS = 1)
+    expect(container.querySelector('[data-sidebar-account-switcher="codex"]')).toBeNull()
+    expect(container.querySelector('[data-sidebar-account-switcher="antigravity"]')).toBeNull()
 
-    expect(agyBtn.getAttribute('data-quota-window')).toBe('weekly')
-    expect(agyBtn.getAttribute('aria-label')).toBe('Antigravity · 45%')
-
-    // Hover L1 summary card shows active badge on Claude and idle weekly badge on Codex
+    // Hover L1 summary card shows active badge on Claude and idle weekly badge on Codex & Antigravity
     fireEvent.mouseEnter(claudeBtn)
     act(() => {
       vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS)
@@ -408,6 +395,11 @@ describe('SidebarAccountSwitcher dynamic 5h / 7d switching', () => {
     expect(
       summaryCard.querySelector(
         '[data-sidebar-quota-provider="codex"] [data-sidebar-quota-ring-window]'
+      )?.textContent
+    ).toContain('空闲')
+    expect(
+      summaryCard.querySelector(
+        '[data-sidebar-quota-provider="antigravity"] [data-sidebar-quota-ring-window]'
       )?.textContent
     ).toContain('空闲')
 

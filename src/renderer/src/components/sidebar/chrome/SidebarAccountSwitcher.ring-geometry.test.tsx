@@ -95,7 +95,7 @@ describe('status bar account quota ring geometry and provider icons', () => {
     )
 
     const buttons = container.querySelectorAll<HTMLButtonElement>('[data-sidebar-account-switcher]')
-    expect(buttons).toHaveLength(2)
+    expect(buttons).toHaveLength(1)
 
     for (const button of buttons) {
       expect(button.className).toContain('size-6')

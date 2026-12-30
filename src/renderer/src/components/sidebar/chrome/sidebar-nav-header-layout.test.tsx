@@ -83,12 +83,11 @@ describe('SidebarNav brand row & SidebarHeader icon placement', () => {
     expect(brand?.classList.contains('titlebar-app-name-brand')).toBe(true)
     expect(container.querySelector('[data-code-mode-slider]')).toBeNull()
 
-    expect(row?.querySelector('[data-sidebar-new-session]')).not.toBeNull()
-    const searchTrigger = container.querySelector<HTMLButtonElement>(
-      '[data-sidebar-search-trigger]'
-    )
+    const actions = container.querySelector('[data-sidebar-primary-actions]')
+    expect(actions?.querySelector('[data-sidebar-new-session]')).not.toBeNull()
+    const searchTrigger = actions?.querySelector<HTMLButtonElement>('[data-sidebar-search-trigger]')
     expect(searchTrigger?.getAttribute('aria-label')).toBe('Search worktrees and browser tabs')
-    expect(searchTrigger?.textContent).toBe('')
+    expect(searchTrigger?.textContent).toContain('Search')
     expect(container.querySelector('input')).toBeNull()
 
     fireEvent.click(searchTrigger!)
