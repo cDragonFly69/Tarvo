@@ -1158,6 +1158,7 @@
     },
     "nav": {
       "newChat": "New chat",
+      "usage": "Usage",
       "tasks": "Tasks"
     },
     "toolbar": {
@@ -34004,5 +34005,150 @@
     "groupBuiltin": "Built-in",
     "groupExternal": "External",
     "revealDirectory": "Reveal folder"
+  },
+  "kettuUsage": {
+    "page": {
+      "title": "Usage",
+      "refresh": "Refresh usage"
+    },
+    "tabs": {
+      "label": "Usage stats and plan limits",
+      "usage": "Usage stats",
+      "todayTokens": "today's tokens",
+      "requestsUnit": "requests",
+      "aboutCost": "est.",
+      "noRecentUsage": "No usage in the last 30 days",
+      "last30Label": "Last 30d"
+    },
+    "quota": {
+      "title": "Plan limits",
+      "none": "No subscription plans",
+      "noneFoot": "Subscription accounts appear here",
+      "reachedUnit": "windows reached limit",
+      "ok": "Headroom left",
+      "tightestLeft": "Tightest window",
+      "nextResetSuffix": "until reset",
+      "more": "More",
+      "connectedAccounts": "{{count}} connected plans",
+      "viewMode": "Display mode",
+      "modeLeft": "Remaining",
+      "modeUsed": "Used",
+      "sortLabel": "Sort by",
+      "sortRisk": "Highest risk",
+      "sortReset": "Next reset",
+      "sortName": "Account name",
+      "tickHint": "Vertical tick shows elapsed window time",
+      "manageAccounts": "Manage accounts",
+      "emptyTitle": "No subscription accounts connected",
+      "emptyDescription": "Sign in with Claude, Codex, or Antigravity subscriptions to monitor 5-hour and 7-day quota windows. API key providers are pay-as-you-go and appear in Usage stats.",
+      "openSettings": "Open Settings › Accounts",
+      "viewAccountUsage": "View usage"
+    },
+    "ranges": {
+      "today": "Today",
+      "7d": "7d",
+      "30d": "30d",
+      "90d": "90d",
+      "all": "All",
+      "custom": "Custom"
+    },
+    "filters": {
+      "range": "Time range",
+      "accountOrApi": "Account / API channel",
+      "allSubscriptionAccounts": "All subscription accounts",
+      "allApiChannels": "All API channels",
+      "allAccountsAndApis": "All accounts & APIs",
+      "sourceSubscription": "Subscriptions",
+      "agent": "Agent",
+      "allAgents": "All agents",
+      "scope": "Source",
+      "scopeAll": "All logs",
+      "scopeTavro": "Tavro only",
+      "chipAccount": "Account",
+      "chipApi": "API",
+      "chipModel": "Model"
+    },
+    "subView": {
+      "label": "View mode",
+      "overview": "Overview",
+      "log": "Log",
+      "skills": "Skills"
+    },
+    "figures": {
+      "label": "Usage totals",
+      "tokens": "Tokens",
+      "requests": "Requests",
+      "cost": "Est. cost",
+      "cache": "From cache",
+      "none": "No usage",
+      "perHour": "/ hr",
+      "perDay": "/ day",
+      "avgWithActive": "{{avg}} {{unit}} · {{active}}/{{total}} active",
+      "reqAvgDetail": "{{avg}} {{unit}} · {{perReq}} / req",
+      "costPerReq": "{{cost}} / req",
+      "noPrice": "No pricing reported",
+      "tokenMix": "Token mix",
+      "cacheDetail": "Read {{read}} · Write {{write}}"
+    },
+    "parts": {
+      "input": "Input",
+      "output": "Output",
+      "cacheRead": "Cache read",
+      "cacheWrite": "Cache write",
+      "cacheReadShort": "Read",
+      "cacheWriteShort": "Write"
+    },
+    "trend": {
+      "tokensHourly": "Hourly usage",
+      "tokensDaily": "Daily usage",
+      "reqHourly": "Hourly requests",
+      "reqDaily": "Daily requests",
+      "costHourly": "Hourly cost",
+      "costDaily": "Daily cost",
+      "avgHour": "Avg / hr",
+      "avgDay": "Daily avg",
+      "busiest": "Peak",
+      "activeCount": "{{active}} of {{total}} active",
+      "weekends": "Weekends"
+    },
+    "breakdown": {
+      "title": "Breakdown",
+      "groupBy": "Group by",
+      "model": "Model",
+      "billing": "Account/API",
+      "agent": "Agent",
+      "type": "Type",
+      "itemCount": "{{count}} items",
+      "estCost": "Est. {{cost}}",
+      "collapse": "Show top 5",
+      "expandAll": "Show all {{count}}"
+    },
+    "activity": {
+      "title": "Activity",
+      "span": "Last 12 months",
+      "spanGray": "Last 12 months · outside range shown in gray",
+      "less": "Less",
+      "more": "More",
+      "activeDays": "Active days",
+      "dailyAvg": "Daily avg",
+      "currentStreak": "Current streak",
+      "longestStreak": "Longest streak",
+      "busiestWeekday": "Busiest day",
+      "daysUnit": "{{count}}d",
+      "none": "None"
+    },
+    "timeOfDay": {
+      "title": "Time of day",
+      "busiest": "Peak",
+      "windowShare": "{{from}}–{{to}} holds {{share}}%",
+      "quietest": "Quietest"
+    },
+    "billingSection": {
+      "title": "Subscription accounts & API channels",
+      "subtitle": "Click a card or row to filter all charts by subscription account or API channel"
+    },
+    "footer": {
+      "note": "Estimated costs use configured model pricing; subscription plans show account-attributed tokens separately from API channels."
+    }
   }
 }

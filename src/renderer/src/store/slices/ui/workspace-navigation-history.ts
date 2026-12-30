@@ -24,8 +24,8 @@ import {
 const MAX_HISTORY = 50
 
 // Why: entries may be page sentinels, not just worktree IDs; names keep the "worktree" prefix for call-site stability.
-const SIMPLE_VIEW_ENTRIES = ['tasks', 'automations', 'artifacts', 'skills', 'bots'] as const
-export type WorktreeNavHistorySimpleViewEntry = (typeof SIMPLE_VIEW_ENTRIES)[number]
+const SIMPLE_VIEWS = ['tasks', 'automations', 'artifacts', 'skills', 'bots', 'usage'] as const
+export type WorktreeNavHistorySimpleViewEntry = (typeof SIMPLE_VIEWS)[number]
 export type WorktreeNavHistoryTaskDetailEntry =
   | {
       kind: 'task-detail'
@@ -97,8 +97,7 @@ function isSimpleViewEntry(
   entry: WorktreeNavHistoryEntry
 ): entry is WorktreeNavHistorySimpleViewEntry {
   return (
-    typeof entry === 'string' &&
-    SIMPLE_VIEW_ENTRIES.includes(entry as WorktreeNavHistorySimpleViewEntry)
+    typeof entry === 'string' && SIMPLE_VIEWS.includes(entry as WorktreeNavHistorySimpleViewEntry)
   )
 }
 

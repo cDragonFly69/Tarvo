@@ -12,6 +12,7 @@ type PageCloseActions = Pick<
   | 'closeArtifactsPage'
   | 'closeSkillsPage'
   | 'closeBotsPage'
+  | 'closeUsagePage'
   | 'closeSettingsPage'
   | 'closeActivityPage'
   | 'closeSpacePage'
@@ -31,6 +32,7 @@ const CLOSE_PAGE: Record<Exclude<UISlice['activeView'], 'terminal'>, keyof PageC
   artifacts: 'closeArtifactsPage',
   skills: 'closeSkillsPage',
   bots: 'closeBotsPage',
+  usage: 'closeUsagePage',
   settings: 'closeSettingsPage',
   activity: 'closeActivityPage',
   space: 'closeSpacePage',

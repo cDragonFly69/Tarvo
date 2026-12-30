@@ -1,0 +1,229 @@
+[data-tavro-usage-page] {
+  --kettu-side: max(36px, calc((100% - 1160px) / 2));
+  --kettu-well: color-mix(in srgb, var(--muted) 56%, var(--background));
+  --kettu-tile-active: color-mix(in srgb, var(--muted) 80%, var(--background));
+  --kettu-border-subtle: color-mix(in srgb, var(--foreground) 9%, transparent);
+  --kettu-border-default: color-mix(in srgb, var(--foreground) 16%, transparent);
+  --kettu-track: color-mix(in srgb, var(--foreground) 9%, transparent);
+  --kettu-weekend: color-mix(in srgb, var(--foreground) 3%, transparent);
+  --kettu-series-1: #2a78d6;
+  --kettu-series-2: #7a5cc0;
+  --kettu-series-3: #2f8f83;
+  --kettu-series-4: #c98500;
+  --kettu-series-5: #eb6834;
+  --kettu-series-6: #66707e;
+  --kettu-heat-hue: #eb6834;
+  --kettu-heat-0: color-mix(in srgb, var(--foreground) 6%, transparent);
+  --kettu-heat-1: color-mix(in srgb, var(--kettu-heat-hue) 22%, var(--background));
+  --kettu-heat-2: color-mix(in srgb, var(--kettu-heat-hue) 44%, var(--background));
+  --kettu-heat-3: color-mix(in srgb, var(--kettu-heat-hue) 70%, var(--background));
+  --kettu-heat-4: var(--kettu-heat-hue);
+  --kettu-heat-out-1: color-mix(in srgb, var(--foreground) 13%, transparent);
+  --kettu-heat-out-2: color-mix(in srgb, var(--foreground) 22%, transparent);
+  --kettu-heat-out-3: color-mix(in srgb, var(--foreground) 34%, transparent);
+  --kettu-heat-out-4: color-mix(in srgb, var(--foreground) 46%, transparent);
+  --kettu-hour-bar: color-mix(in srgb, var(--kettu-heat-hue) 42%, var(--background));
+  --kettu-band: color-mix(in srgb, var(--kettu-heat-hue) 12%, transparent);
+  --kettu-warn: #d98200;
+  --kettu-bad: #dc3f3a;
+  --kettu-good: #199e70;
+  container: tavro-usage / inline-size;
+}
+
+.dark [data-tavro-usage-page] {
+  --kettu-well: color-mix(in srgb, var(--card) 94%, var(--background));
+  --kettu-tile-active: color-mix(in srgb, var(--muted) 72%, var(--background));
+  --kettu-border-subtle: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --kettu-border-default: color-mix(in srgb, var(--foreground) 19%, transparent);
+  --kettu-series-1: #3987e5;
+  --kettu-series-2: #9678df;
+  --kettu-series-3: #37a89a;
+  --kettu-series-4: #e5a000;
+  --kettu-series-5: #f07b49;
+  --kettu-heat-hue: #f07b49;
+  --kettu-heat-0: color-mix(in srgb, var(--foreground) 7%, transparent);
+  --kettu-heat-1: color-mix(in srgb, var(--kettu-heat-hue) 24%, var(--card));
+  --kettu-heat-2: color-mix(in srgb, var(--kettu-heat-hue) 46%, var(--card));
+  --kettu-heat-3: color-mix(in srgb, var(--kettu-heat-hue) 72%, var(--card));
+  --kettu-heat-4: var(--kettu-heat-hue);
+  --kettu-hour-bar: color-mix(in srgb, var(--kettu-heat-hue) 48%, var(--card));
+  --kettu-band: color-mix(in srgb, var(--kettu-heat-hue) 14%, transparent);
+}
+
+.tavro-u-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-gutter: stable;
+}
+
+.tavro-u-pad {
+  padding-inline: var(--kettu-side);
+}
+
+.tavro-u-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tavro-u-tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  min-width: 0;
+  height: 120px;
+  padding: 14px 18px 15px;
+  border-radius: 14px;
+  text-align: left;
+  box-shadow: inset 0 0 0 1px var(--kettu-border-subtle);
+  background: transparent;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.tavro-u-tile:hover {
+  box-shadow: inset 0 0 0 1px var(--kettu-border-default);
+}
+
+.tavro-u-tile[aria-selected='true'] {
+  background: var(--kettu-tile-active);
+  box-shadow: none;
+}
+
+.tavro-u-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding-block: 10px;
+  background: var(--background);
+}
+
+.tavro-u-bar[data-stuck='true']::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--kettu-border-subtle);
+}
+
+.tavro-u-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tavro-u-bento > .tavro-u-span-12 {
+  grid-column: span 12;
+}
+
+.tavro-u-bento > .tavro-u-span-8 {
+  grid-column: span 8;
+}
+
+.tavro-u-bento > .tavro-u-span-4 {
+  grid-column: span 4;
+}
+
+.tavro-u-card {
+  border-radius: 14px;
+  background: var(--kettu-well);
+  min-width: 0;
+}
+
+.tavro-u-figs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tavro-u-fig {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 13px 14px;
+  border-radius: 14px;
+  text-align: left;
+  box-shadow: inset 0 0 0 1px var(--kettu-border-subtle);
+  background: transparent;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+button.tavro-u-fig:hover {
+  box-shadow: inset 0 0 0 1px var(--kettu-border-default);
+}
+
+button.tavro-u-fig[aria-pressed='true'] {
+  background: var(--kettu-tile-active);
+  box-shadow: none;
+}
+
+.tavro-u-heat-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  min-width: 0;
+}
+
+.tavro-u-heat-cell {
+  aspect-ratio: 1;
+  border-radius: 2.5px;
+  background: var(--kettu-heat-0);
+}
+
+.tavro-u-heat-cell[data-level='1'] {
+  background: var(--kettu-heat-1);
+}
+.tavro-u-heat-cell[data-level='2'] {
+  background: var(--kettu-heat-2);
+}
+.tavro-u-heat-cell[data-level='3'] {
+  background: var(--kettu-heat-3);
+}
+.tavro-u-heat-cell[data-level='4'] {
+  background: var(--kettu-heat-4);
+}
+.tavro-u-heat-cell[data-out='true'][data-level='1'] {
+  background: var(--kettu-heat-out-1);
+}
+.tavro-u-heat-cell[data-out='true'][data-level='2'] {
+  background: var(--kettu-heat-out-2);
+}
+.tavro-u-heat-cell[data-out='true'][data-level='3'] {
+  background: var(--kettu-heat-out-3);
+}
+.tavro-u-heat-cell[data-out='true'][data-level='4'] {
+  background: var(--kettu-heat-out-4);
+}
+.tavro-u-heat-cell[data-future='true'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--kettu-border-subtle);
+}
+.tavro-u-heat-cell[data-today='true'] {
+  outline: 1.25px solid var(--foreground);
+  outline-offset: 1px;
+}
+
+@container tavro-usage (width < 940px) {
+  .tavro-u-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tavro-u-figs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tavro-u-bento > .tavro-u-span-8,
+  .tavro-u-bento > .tavro-u-span-4 {
+    grid-column: span 12;
+  }
+}
+
+@container tavro-usage (width < 680px) {
+  [data-tavro-usage-page] {
+    --kettu-side: 20px;
+  }
+}

@@ -11,10 +11,16 @@ const TOP_LEVEL_VIEW_LOOKUP: Record<TopLevelView, true> = {
   skills: true,
   artifacts: true,
   bots: true,
+  usage: true,
   mobile: true,
   knowledge: true,
   'image-studio': true
 }
+
+export const TOP_LEVEL_VIEWS = Object.keys(TOP_LEVEL_VIEW_LOOKUP) as [
+  TopLevelView,
+  ...TopLevelView[]
+]
 
 export function isTopLevelView(value: unknown): value is TopLevelView {
   // Reject inherited prototype keys from corrupt sidecars or they can blank the main surface.
