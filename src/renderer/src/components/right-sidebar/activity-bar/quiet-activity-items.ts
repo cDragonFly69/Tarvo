@@ -25,5 +25,5 @@ export function showCompactTab(
   if (id === 'checks') {
     return hasReview
   }
-  return id === requested || (id !== 'network' && id !== 'vault')
+  return id === requested || id !== 'vault'
 }
