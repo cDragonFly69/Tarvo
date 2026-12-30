@@ -91,7 +91,7 @@ function footer(args: {
         await wait(250)
       }
       if (args.menu) {
-        frame.querySelector<HTMLButtonElement>('[data-sidebar-settings-button]')?.click()
+        frame.querySelector<HTMLButtonElement>('[data-sidebar-tavro-account-button]')?.click()
         await wait(300)
       }
     },

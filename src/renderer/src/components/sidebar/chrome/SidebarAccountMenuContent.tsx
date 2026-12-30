@@ -7,15 +7,12 @@ import {
   Plus,
   RefreshCw,
   RotateCw,
-  Settings,
   ShieldCheck,
   Sparkles
 } from 'lucide-react'
-import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { SwitchIndicator } from '@/components/ui/switch'
-import { DropdownMenuShortcut } from '@/components/ui/dropdown-menu'
 import type { TavroAccountIdentity } from '@/lib/tavro-account-display'
 import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
 import { nativeChatShowsPixelCompanion } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
@@ -62,14 +59,47 @@ function MenuRow({
 
 export function SidebarAccountMenuContent({
   account,
+  updateState,
   onOpenTavroAccount,
+  onAddAccount,
+  onOpenEnvironment,
+  onOpenAbout,
+  onOpenUpdates,
+  onRestartToUpdate,
   onSignOut
 }: {
   account: TavroAccountIdentity | null
+  updateState: Pick<
+    ReturnType<typeof useAgentCliUpdateCenterState>,
+    'appVersion' | 'updateStatus' | 'totalUpdateCount'
+  >
   onOpenTavroAccount: () => void
+  onAddAccount: () => void
+  onOpenEnvironment: () => void
+  onOpenAbout: () => void
+  onOpenUpdates: () => void
+  /** Present only while a newer installed build waits for a restart. */
+  onRestartToUpdate?: () => void
   onSignOut: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const showPet = useAppStore((state) => nativeChatShowsPixelCompanion(state.settings))
+  const updateSettings = useAppStore((state) => state.updateSettings)
+  const updateStatus = updateState.updateStatus
+  const appUpdateVersion =
+    updateStatus.state === 'available' || updateStatus.state === 'downloaded'
+      ? updateStatus.version
+      : null
+  const updateHint = appUpdateVersion
+    ? `v${appUpdateVersion}`
+    : updateState.totalUpdateCount > 0
+      ? String(updateState.totalUpdateCount)
+      : null
+
+  const togglePet = (): void => {
+    void updateSettings({ nativeChatPixelCompanion: !showPet })
+  }
+
   return (
     <div
       data-sidebar-account-menu=""
@@ -115,7 +145,7 @@ export function SidebarAccountMenuContent({
       ) : (
         <div
           data-sidebar-tavro-account-signed-out=""
-          className="flex items-center justify-between gap-2 px-2.5 text-sm"
+          className="flex items-center justify-between gap-2 px-2.5 pb-1 text-sm"
         >
           <span className="text-muted-foreground">
             {t('sidebar.accountMenu.notSignedInTitle', 'Not signed in to Tavro')}
@@ -131,81 +161,13 @@ export function SidebarAccountMenuContent({
           </button>
         </div>
       )}
-      {account ? (
-        <div className="border-t border-border pt-1">
-          <MenuRow
-            item="sign-out"
-            icon={<LogOut className="size-4" aria-hidden />}
-            label={t('auto.components.settings.tavroAccount.signOut', 'Sign out')}
-            onClick={onSignOut}
-          />
-        </div>
-      ) : null}
-    </div>
-  )
-}
-
-export function SidebarSettingsMenuContent({
-  updateState,
-  onOpenSettings,
-  onOpenEnvironment,
-  onOpenAbout,
-  onOpenUpdates,
-  onRestartToUpdate,
-  onAddAccount
-}: {
-  updateState: Pick<
-    ReturnType<typeof useAgentCliUpdateCenterState>,
-    'appVersion' | 'updateStatus' | 'totalUpdateCount'
-  >
-  onOpenSettings: () => void
-  onOpenEnvironment: () => void
-  onOpenAbout: () => void
-  onOpenUpdates: () => void
-  /** Present only while a newer installed build waits for a restart. */
-  onRestartToUpdate?: () => void
-  onAddAccount: () => void
-}): React.JSX.Element {
-  const t = useTranslate()
-  const settingsShortcut = useOptionalShortcutLabel('app.settings')
-  const showPet = useAppStore((state) => nativeChatShowsPixelCompanion(state.settings))
-  const updateSettings = useAppStore((state) => state.updateSettings)
-  const updateStatus = updateState.updateStatus
-  const appUpdateVersion =
-    updateStatus.state === 'available' || updateStatus.state === 'downloaded'
-      ? updateStatus.version
-      : null
-  const updateHint = appUpdateVersion
-    ? `v${appUpdateVersion}`
-    : updateState.totalUpdateCount > 0
-      ? String(updateState.totalUpdateCount)
-      : null
-
-  const togglePet = (): void => {
-    void updateSettings({ nativeChatPixelCompanion: !showPet })
-  }
-
-  return (
-    <div
-      data-sidebar-settings-menu=""
-      className="scrollbar-sleek min-h-0 overflow-y-auto overscroll-contain"
-    >
-      <div className="pb-1">
+      <div className="border-t border-border py-1">
         <MenuRow
           item="add-account"
           icon={<Plus className="size-4" aria-hidden />}
           label={t('sidebar.accountSwitcher.addShort', 'Add account')}
           onClick={onAddAccount}
         />
-        <MenuRow
-          item="settings"
-          icon={<Settings className="size-4" aria-hidden />}
-          label={t('sidebar.accountMenu.preferences', 'Preferences')}
-          hint={settingsShortcut && <DropdownMenuShortcut>{settingsShortcut}</DropdownMenuShortcut>}
-          onClick={onOpenSettings}
-        />
-      </div>
-      <div className="border-t border-border pt-1">
         <MenuRow
           item="pet"
           icon={<Sparkles className="size-4" aria-hidden />}
@@ -257,6 +219,16 @@ export function SidebarSettingsMenuContent({
           onClick={onOpenAbout}
         />
       </div>
+      {account ? (
+        <div className="border-t border-border pt-1">
+          <MenuRow
+            item="sign-out"
+            icon={<LogOut className="size-4" aria-hidden />}
+            label={t('auto.components.settings.tavroAccount.signOut', 'Sign out')}
+            onClick={onSignOut}
+          />
+        </div>
+      ) : null}
       <span className="sr-only" aria-live="polite" data-account-update-status="">
         {updateStatus.state}
       </span>

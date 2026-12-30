@@ -6,6 +6,8 @@ import { resolveTavroAccountIdentity } from '@/lib/tavro-account-display'
 import { TavroProfileAvatar } from '@/components/tavro-profiles/TavroProfileAvatar'
 import { TavroProfileSignOutConfirmDialog } from '@/components/tavro-profiles/TavroProfileSignOutConfirmDialog'
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { EnvironmentCheckDialog } from '@/components/muyu-environment-check/MuyuEnvironmentCheckPanel'
 import { UpdateCenterPanel } from '@/components/status-bar/updates/UpdateCenterPanel'
 import { useAgentCliUpdateCenterState } from '@/components/status-bar/updates/use-agent-cli-update-center-state'
@@ -16,7 +18,7 @@ import {
   openSettingsFromAccountMenu,
   openTavroAccountSettings
 } from './sidebar-account-navigation'
-import { SidebarAccountMenuContent, SidebarSettingsMenuContent } from './SidebarAccountMenuContent'
+import { SidebarAccountMenuContent } from './SidebarAccountMenuContent'
 import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
 import { SidebarRestartConfirm } from './SidebarRestartConfirm'
 import { SidebarUpdateBar } from './SidebarUpdateBar'
@@ -25,7 +27,8 @@ import { useAppBundleRestartPrompt } from './use-app-bundle-restart-prompt'
 
 export function SidebarTavroAccountMenu(): React.JSX.Element {
   const t = useTranslate()
-  const [popoverView, setPopoverView] = useState<'account' | 'settings' | 'updates' | null>(null)
+  const settingsShortcut = useOptionalShortcutLabel('app.settings')
+  const [popoverView, setPopoverView] = useState<'account' | 'updates' | null>(null)
   const updateCenterState = useAgentCliUpdateCenterState(popoverView === 'updates', {
     forceCheckOnOpen: true
   })
@@ -96,7 +99,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
       >
         <div className="flex min-w-0 flex-1 items-center" data-sidebar-footer-left="">
           <Popover
-            open={popoverView === 'account'}
+            open={popoverView !== null}
             onOpenChange={(open) => setPopoverView(open ? 'account' : null)}
           >
             <PopoverTrigger asChild>
@@ -134,52 +137,6 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
               align="start"
               sideOffset={8}
               collisionPadding={8}
-              tone="menu"
-              className="flex max-h-(--radix-popover-content-available-height) w-64 max-w-[calc(100vw-1rem)] flex-col"
-            >
-              <SidebarAccountMenuContent
-                account={account}
-                onOpenTavroAccount={() => {
-                  closeMenu()
-                  openTavroAccountSettings()
-                }}
-                onSignOut={() => {
-                  closeMenu()
-                  setSignOutOpen(true)
-                }}
-              />
-            </PopoverContent>
-          </Popover>
-        </div>
-        <div className="flex shrink-0 items-center gap-0.5" data-sidebar-footer-right="">
-          <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} />
-          <Popover
-            open={popoverView === 'settings' || popoverView === 'updates'}
-            onOpenChange={(open) => setPopoverView(open ? 'settings' : null)}
-          >
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                data-sidebar-settings-button=""
-                title={t('sidebar.accountMenu.preferences', 'Preferences')}
-                aria-label={t('sidebar.accountMenu.preferences', 'Preferences')}
-                className="relative grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-worktree-sidebar-foreground/[0.06] hover:text-foreground data-[state=open]:bg-worktree-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Settings aria-hidden className="size-4" strokeWidth={1.75} />
-                {update ? (
-                  <span
-                    aria-hidden
-                    data-sidebar-update-dot=""
-                    className="absolute top-1 right-1 size-2 rounded-full bg-status-warning ring-2 ring-worktree-sidebar"
-                  />
-                ) : null}
-              </button>
-            </PopoverTrigger>
-            <PopoverContent
-              side="top"
-              align="end"
-              sideOffset={8}
-              collisionPadding={8}
               tone={popoverView === 'updates' ? 'source-picker' : 'menu'}
               role={popoverView === 'updates' ? 'region' : undefined}
               aria-label={
@@ -203,11 +160,16 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
                   onClose={closeMenu}
                 />
               ) : (
-                <SidebarSettingsMenuContent
+                <SidebarAccountMenuContent
+                  account={account}
                   updateState={updateCenterState}
-                  onOpenSettings={() => {
+                  onOpenTavroAccount={() => {
                     closeMenu()
-                    openSettingsFromAccountMenu()
+                    openTavroAccountSettings()
+                  }}
+                  onAddAccount={() => {
+                    closeMenu()
+                    openProviderAccountsSettings()
                   }}
                   onOpenEnvironment={() => show('environment')}
                   onOpenAbout={() => show('about')}
@@ -220,14 +182,45 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
                         }
                       : undefined
                   }
-                  onAddAccount={() => {
+                  onSignOut={() => {
                     closeMenu()
-                    openProviderAccountsSettings()
+                    setSignOutOpen(true)
                   }}
                 />
               )}
             </PopoverContent>
           </Popover>
+        </div>
+        <div className="flex shrink-0 items-center gap-0.5" data-sidebar-footer-right="">
+          <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                data-sidebar-settings-button=""
+                aria-label={t('sidebar.accountMenu.preferences', 'Preferences')}
+                onClick={() => {
+                  closeMenu()
+                  openSettingsFromAccountMenu()
+                }}
+                className="relative grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-worktree-sidebar-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Settings aria-hidden className="size-4" strokeWidth={1.75} />
+                {update ? (
+                  <span
+                    aria-hidden
+                    data-sidebar-update-dot=""
+                    className="absolute top-1 right-1 size-2 rounded-full bg-status-warning ring-2 ring-worktree-sidebar"
+                  />
+                ) : null}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={6}>
+              {settingsShortcut
+                ? `${t('sidebar.accountMenu.preferences', 'Preferences')} (${settingsShortcut})`
+                : t('sidebar.accountMenu.preferences', 'Preferences')}
+            </TooltipContent>
+          </Tooltip>
         </div>
       </div>
       {surface === 'environment' ? (

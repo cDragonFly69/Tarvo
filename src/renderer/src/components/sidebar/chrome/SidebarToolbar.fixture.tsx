@@ -186,7 +186,7 @@ async function waitForMs(ms: number): Promise<void> {
 
 async function openUpdateCenterFromSettingsMenu(frame: HTMLElement): Promise<void> {
   await waitForMs(250)
-  openGear(frame)
+  openAvatar(frame)
   await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)))
   document.querySelector<HTMLButtonElement>('[data-account-menu-item="updates"]')?.click()
   await waitForMs(450)

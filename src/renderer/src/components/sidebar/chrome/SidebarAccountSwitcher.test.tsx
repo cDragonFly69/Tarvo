@@ -132,7 +132,7 @@ async function openUpdateCenterFromMenu() {
       <SidebarToolbar />
     </TooltipProvider>
   )
-  fireEvent.click(container.querySelector('[data-sidebar-settings-button]')!)
+  fireEvent.click(container.querySelector('[data-sidebar-tavro-account-button]')!)
   await act(async () => {
     fireEvent.click(document.querySelector('[data-account-menu-item="updates"]')!)
   })
@@ -185,7 +185,7 @@ describe('SidebarAccountSwitcher check-updates flow', () => {
         <SidebarToolbar />
       </TooltipProvider>
     )
-    fireEvent.click(container.querySelector('[data-sidebar-settings-button]')!)
+    fireEvent.click(container.querySelector('[data-sidebar-tavro-account-button]')!)
     await waitFor(() =>
       expect(document.querySelector('[data-account-menu-hint="about"]')?.textContent).toBe(
         'v1.4.217'

@@ -37,16 +37,17 @@ function renderMenu() {
   return { ...utils, trigger, gear }
 }
 
-function expectSettingsActions() {
-  expect(document.querySelector('[data-sidebar-account-menu]')).toBeNull()
-  const actions = ['add-account', 'settings', 'pet', 'environment', 'updates', 'about']
+function expectAccountToolActions(signedIn: boolean) {
+  expect(document.querySelector('[data-sidebar-account-menu]')).not.toBeNull()
+  const actions = signedIn
+    ? ['add-account', 'pet', 'environment', 'updates', 'about', 'sign-out']
+    : ['add-account', 'pet', 'environment', 'updates', 'about']
   expect(
     Array.from(document.querySelectorAll('[data-account-menu-item]'), (item) =>
       item.getAttribute('data-account-menu-item')
     )
   ).toEqual(actions)
   expect(screen.getByText('Add account')).toBeTruthy()
-  expect(screen.getByText('Preferences')).toBeTruthy()
   expect(screen.getByRole('switch', { name: 'Hide Tavro Pet', checked: true })).toBeTruthy()
   expect(screen.getByText('Environment check')).toBeTruthy()
   expect(screen.getByText('Check for updates')).toBeTruthy()
@@ -61,7 +62,7 @@ afterEach(async () => {
 })
 
 describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
-  it('keeps signed-in account actions separate from the gear menu', async () => {
+  it('opens Settings directly from the gear and keeps utility actions under account management', async () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Macintosh')
     const openSettingsPage = vi.fn()
     const openSettingsTarget = vi.fn()
@@ -80,6 +81,14 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     expect(trigger.querySelector('[data-sidebar-tavro-account-label]')).toBeNull()
     expect(trigger.querySelector('.rounded-full')?.textContent).toBe('A')
 
+    fireEvent.click(gear)
+    expect(openSettingsPage).toHaveBeenCalledTimes(1)
+    expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'general', repoId: null })
+    expect(document.querySelector('[data-sidebar-account-menu]')).toBeNull()
+
+    openSettingsPage.mockClear()
+    openSettingsTarget.mockClear()
+
     fireEvent.click(trigger)
     const menu = document.querySelector('[data-sidebar-account-menu]')!
     expect(menu).not.toBeNull()
@@ -90,9 +99,7 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
       'alex@example.com'
     )
     expect(screen.getByText('Manage account')).toBeTruthy()
-    expect(menu.querySelectorAll('button')).toHaveLength(2)
-    expect(document.querySelector('[data-sidebar-settings-menu]')).toBeNull()
-    expect(menu.textContent).not.toContain('Preferences')
+    expectAccountToolActions(true)
     expect(menu.querySelector('[data-account-menu-item="sign-out"]')?.textContent).toContain(
       'Sign out'
     )
@@ -101,9 +108,6 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     expect(openSettingsPage).toHaveBeenCalledTimes(1)
     expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'tavro-account', repoId: null })
 
-    fireEvent.click(gear)
-    expectSettingsActions()
-    expect(document.querySelector('[data-account-menu-hint="settings"]')?.textContent).toBe('⌘,')
     fireEvent.click(trigger)
     fireEvent.click(document.querySelector('[data-account-menu-item="sign-out"]')!)
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull())
@@ -113,7 +117,7 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     await waitFor(() => expect(signOutCurrentTavroProfile).toHaveBeenCalledTimes(1))
   })
 
-  it('shows the signed-out dashed avatar and Sign in to Tavro, with a Not signed in prompt and go-to-sign-in CTA', () => {
+  it('shows the signed-out dashed avatar and Sign in to Tavro, with tool actions below sign-in CTA', () => {
     const openSettingsPage = vi.fn()
     const openSettingsTarget = vi.fn()
     useAppStore.setState({
@@ -139,26 +143,25 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     expect(document.querySelector('[data-account-menu-item="sign-out"]')).toBeNull()
     expect(document.querySelector('[data-sidebar-tavro-account-card]')).toBeNull()
     expect(document.querySelector('[data-account-menu-manage]')).toBeNull()
-    expect(document.querySelector('[data-sidebar-settings-menu]')).toBeNull()
-    expect(document.querySelectorAll('[data-sidebar-account-menu] button')).toHaveLength(1)
+    expectAccountToolActions(false)
 
     fireEvent.click(document.querySelector('[data-account-menu-sign-in]')!)
     expect(openSettingsPage).toHaveBeenCalledTimes(1)
     expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'tavro-account', repoId: null })
   })
 
-  it('keeps all settings available without a profile and toggles the pet in place', () => {
+  it('keeps all utility actions available without a profile and toggles the pet in place', () => {
     const updateSettings = vi.fn().mockResolvedValue(undefined)
     useAppStore.setState({ updateSettings })
-    const { gear } = renderMenu()
-    fireEvent.click(gear)
-    expectSettingsActions()
+    const { trigger } = renderMenu()
+    fireEvent.click(trigger)
+    expectAccountToolActions(false)
     fireEvent.click(screen.getByRole('switch'))
     expect(updateSettings).toHaveBeenCalledWith({ nativeChatPixelCompanion: false })
-    expect(gear.getAttribute('aria-expanded')).toBe('true')
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
   })
 
-  it('opens AI provider accounts settings from the settings menu Add account row', () => {
+  it('opens AI provider accounts settings from the account menu Add account row', () => {
     const openSettingsPage = vi.fn()
     const openSettingsTarget = vi.fn()
     useAppStore.setState({
@@ -166,17 +169,17 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
       openSettingsPage,
       openSettingsTarget
     } as never)
-    const { gear } = renderMenu()
-    fireEvent.click(gear)
+    const { trigger } = renderMenu()
+    fireEvent.click(trigger)
     fireEvent.click(document.querySelector('[data-account-menu-item="add-account"]')!)
     expect(openSettingsPage).toHaveBeenCalledTimes(1)
     expect(openSettingsTarget).toHaveBeenCalledWith({ pane: 'accounts', repoId: null })
-    expect(document.querySelector('[data-sidebar-settings-menu]')).toBeNull()
+    expect(document.querySelector('[data-sidebar-account-menu]')).toBeNull()
   })
 
-  it('renders a top-right close button in the settings-gear updates popover and closes it on click', () => {
-    const { gear } = renderMenu()
-    fireEvent.click(gear)
+  it('renders a top-right close button in the account-menu updates popover and closes it on click', () => {
+    const { trigger } = renderMenu()
+    fireEvent.click(trigger)
     fireEvent.click(document.querySelector('[data-account-menu-item="updates"]')!)
 
     const popover = document.querySelector('[data-update-center-popover]')
@@ -189,13 +192,14 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     expect(document.querySelector('[data-update-center-popover]')).toBeNull()
   })
 
-  it('uses 偏好设置 and 去登录 in the Chinese locale without duplicating the trigger label', async () => {
+  it('uses 偏好设置 on the direct gear button and 去登录 in the Chinese account menu', async () => {
     await act(async () => {
       await setRendererUiLanguage('zh')
     })
     const { trigger, gear, container } = renderMenu()
 
     expect(trigger.getAttribute('aria-label')).toBe('登录 Tavro')
+    expect(gear.getAttribute('aria-label')).toBe('偏好设置')
     expect(trigger.querySelector('[data-sidebar-tavro-account-label]')).toBeNull()
     expect(container.querySelector('[data-sidebar-proxy-status]')).toBeNull()
     fireEvent.click(trigger)
@@ -203,15 +207,10 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     const account = document.querySelector('[data-sidebar-account-menu]')!
     expect(account.textContent).toContain('未登录 Tavro')
     expect(account.querySelector('[data-account-menu-sign-in]')?.textContent).toContain('去登录')
-    expect(account.textContent).not.toContain('偏好设置')
-    fireEvent.click(gear)
-    const menu = document.querySelector('[data-sidebar-settings-menu]')!
-    expect(menu.querySelector('[data-account-menu-item="settings"]')?.textContent).toContain(
-      '偏好设置'
-    )
-    expect(menu.querySelector('[data-account-menu-item="settings"]')?.textContent).not.toMatch(
-      /^设置/
-    )
+    expect(account.textContent).toContain('添加账号')
+    expect(account.textContent).toContain('环境检测')
+    expect(account.textContent).toContain('检查更新')
+    expect(account.textContent).toContain('关于 Tavro')
   })
 })
 
