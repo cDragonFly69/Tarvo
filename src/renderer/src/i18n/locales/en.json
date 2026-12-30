@@ -1140,7 +1140,9 @@
     },
     "sessionStatus": {
       "unread": "Unread",
-      "draft": "Draft"
+      "draft": "Draft",
+      "needsApproval": "Approve",
+      "needsAnswer": "Answer"
     },
     "quickActions": {
       "unpin": "Unpin",
@@ -24257,7 +24259,8 @@
         "haiku": "Fastest for quick answers"
       },
       "transcript": {
-        "imageFallback": "Image"
+        "imageFallback": "Image",
+        "imageGone": "{{name}} · no longer available"
       },
       "commandMarker": {
         "ran": "Ran {{command}}"
@@ -25007,7 +25010,8 @@
       },
       "usageLimit": {
         "resetsAt": "Resets {{time}}"
-      }
+      },
+      "historyThought": "Thought"
     },
     "tab": {
       "bar": {

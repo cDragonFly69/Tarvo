@@ -1,4 +1,4 @@
-import { Atom, Sparkles } from 'lucide-react'
+import { Atom, Lightbulb, Sparkles } from 'lucide-react'
 import { createContext, useContext } from 'react'
 import { useWindowVisible } from '@/lib/window-activity/window-engagement'
 import './thinking-orbit.css'
@@ -46,38 +46,16 @@ export function NativeChatThinkingGlyph({
   return <ThinkingIcon agentStyle={style} phase={phase} variant={variant} live={live === true} />
 }
 
-// History can contain hundreds of rows. Keep it free of animation clocks and orb observers.
+// A finished thought must not look like a paused loader; history also stays free of animation clocks.
 function StillThinkingIcon({ style }: { style: 'claude' | 'gpt' }): React.JSX.Element {
   return (
-    <svg
-      aria-hidden
-      data-thinking-still={style}
-      viewBox="0 0 20 20"
-      className="size-4.5 shrink-0 text-chat-foreground-faint"
-    >
-      {style === 'claude' ? (
-        <g fill="currentColor">
-          <circle cx="4" cy="7" r="1.55" />
-          <circle cx="10" cy="14" r="1.55" />
-          <circle cx="16" cy="6" r="1.55" />
-        </g>
-      ) : (
-        <g fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.65">
-          <circle cx="10" cy="10" r="8" pathLength="18" strokeDasharray="0 1" opacity=".55" />
-          <circle
-            cx="10"
-            cy="10"
-            r="5.4"
-            pathLength="12"
-            strokeDasharray="0 1"
-            strokeDashoffset=".5"
-            opacity=".75"
-          />
-          <circle cx="10" cy="10" r="2.7" pathLength="6" strokeDasharray="0 1" />
-          <circle cx="10" cy="10" r="1" fill="currentColor" stroke="none" />
-        </g>
-      )}
-    </svg>
+    <span className="flex size-4 shrink-0 items-center justify-center">
+      <Lightbulb
+        aria-hidden
+        data-thinking-still={style}
+        className="size-3.5 text-chat-foreground-faint"
+      />
+    </span>
   )
 }
 

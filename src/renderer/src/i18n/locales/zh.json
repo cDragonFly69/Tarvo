@@ -22934,7 +22934,8 @@
         "haiku": "快速回答的最快选择"
       },
       "transcript": {
-        "imageFallback": "图片"
+        "imageFallback": "图片",
+        "imageGone": "{{name}} · 图片已不在"
       },
       "commandMarker": {
         "ran": "已运行 {{command}}"
@@ -23686,7 +23687,8 @@
       "htmlPreview": "HTML 预览",
       "htmlView": "HTML 视图",
       "htmlViewCode": "代码",
-      "htmlViewPreview": "预览"
+      "htmlViewPreview": "预览",
+      "historyThought": "已思考"
     },
     "tab": {
       "bar": {
@@ -25943,7 +25945,9 @@
     },
     "sessionStatus": {
       "unread": "未读",
-      "draft": "草稿"
+      "draft": "草稿",
+      "needsApproval": "待批准",
+      "needsAnswer": "待回答"
     },
     "nav": {
       "newChat": "新对话",

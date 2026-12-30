@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react'
-import { Image as ImageIcon } from 'lucide-react'
+import { Image as ImageIcon, ImageOff } from 'lucide-react'
 import { cn } from '../../../../lib/class-names'
 import { useTranslate } from '../../../../i18n/use-translate'
 import { basename } from '../../../../lib/path'
@@ -7,7 +7,7 @@ import type { NativeChatBlock } from '../../../../../../shared/native-chat/nativ
 import { PanZoomImageDialog } from '../../../editor/document-images/PanZoomImageDialog'
 import {
   getLocalImageCacheKey,
-  useLocalImageSrc
+  useLocalImageSrcResult
 } from '../../../editor/document-images/useLocalImageSrc'
 import type { RuntimeFileOperationArgs } from '../../../../runtime/files/runtime-file-client-types'
 import { copyableNativeChatImageSrc, keepPreviewOpenForChatMenu } from './native-chat-image-copy'
@@ -53,27 +53,46 @@ function useTranscriptImageSrc(
   block: ImageRef | undefined,
   runtimeContext: RuntimeFileOperationArgs | null | undefined,
   active: boolean
-): { source: string | undefined; displaySrc: string | undefined; external: boolean } {
+): {
+  source: string | undefined
+  displaySrc: string | undefined
+  external: boolean
+  /** Its owner answered that there is no such image any more. */
+  missing: boolean
+} {
   const source = block?.url?.trim() || block?.path
   const filePath = block?.path ?? source ?? ''
   const external = renderableImageSource(source)
-  const localSrc = useLocalImageSrc(
+  const reads = active && !external && runtimeContext != null && Boolean(source)
+  const local = useLocalImageSrcResult(
     active && !external && runtimeContext !== undefined ? source : undefined,
     filePath,
     runtimeContext?.connectionId,
     runtimeContext,
     TRANSCRIPT_IMAGE_ACCESS
   )
-  return { source, displaySrc: external && active ? source : localSrc, external }
+  return {
+    source,
+    displaySrc: external && active ? source : local.src,
+    external,
+    missing: reads && local.status === 'failed'
+  }
 }
 
-function ImageLabelChip({ label }: { label: string }): React.JSX.Element {
+function ImageLabelChip({
+  label,
+  gone = false
+}: {
+  label: string
+  gone?: boolean
+}): React.JSX.Element {
+  const Icon = gone ? ImageOff : ImageIcon
   return (
     <div
       className="flex max-w-full items-center gap-1.5 rounded-md border border-border bg-chat-canvas px-2 py-1 text-xs text-chat-foreground-faint"
       title={label}
     >
-      <ImageIcon className="size-3.5 shrink-0" />
+      <Icon className="size-3.5 shrink-0" />
       <span className="truncate">{label}</span>
     </div>
   )
@@ -98,7 +117,16 @@ export function NativeChatImageTile({
   const [near, setNear] = useState(false)
   const [thumbnailErrorSrc, setThumbnailErrorSrc] = useState<string | null>(null)
   const ref = useRef<HTMLDivElement>(null)
-  const { source, displaySrc, external } = useTranscriptImageSrc(block, runtimeContext, near)
+  const { source, displaySrc, external, missing } = useTranscriptImageSrc(
+    block,
+    runtimeContext,
+    near
+  )
+  // Kept once known, so leaving the viewport doesn't bring the empty box back.
+  const [gone, setGone] = useState(false)
+  if (missing !== gone && near && (missing || displaySrc)) {
+    setGone(missing)
+  }
   const label = nativeChatImageLabel(block)
   const viewImageLabel = t('components.native-chat.composer.viewAttachment', 'View image')
 
@@ -113,10 +141,19 @@ export function NativeChatImageTile({
   const previewable = Boolean(source) && (external || runtimeContext !== null)
   const showPreview = previewable && near && Boolean(displaySrc) && displaySrc !== thumbnailErrorSrc
 
-  if (!previewable) {
+  if (!previewable || gone) {
     return (
       <div ref={ref} className="min-w-0">
-        <ImageLabelChip label={label} />
+        <ImageLabelChip
+          label={
+            gone
+              ? t('components.native-chat.transcript.imageGone', '{{name}} · no longer available', {
+                  name: label
+                })
+              : label
+          }
+          gone={gone}
+        />
       </div>
     )
   }

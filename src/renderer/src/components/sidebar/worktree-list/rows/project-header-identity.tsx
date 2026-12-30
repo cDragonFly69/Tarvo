@@ -19,6 +19,7 @@ import { ProjectHeaderHostLabel } from './ProjectHeaderHostLabel'
 import { RepoMark } from '@/components/repo/RepoMark'
 import { RepoForkIndicator } from '@/components/repo/repo-fork-indicator'
 import { FolderPathStatusIndicator } from './FolderPathStatusIndicator'
+import { CollapsedProjectStatus } from './CollapsedProjectStatus'
 import { RepoScanUnavailableIndicator } from './RepoScanUnavailableIndicator'
 
 type HeaderVisual = ReturnType<typeof getSidebarHeaderVisual>
@@ -156,6 +157,9 @@ export function ProjectHeaderIdentity({
       <RepoForkIndicator upstream={row.repo?.upstream} />
       <FolderPathStatusIndicator status={folderPathStatus} />
       {isRepoHeader && repo ? <RepoScanUnavailableIndicator repo={repo} /> : null}
+      {isRepoHeader && repo && expanded === false ? (
+        <CollapsedProjectStatus repoId={repo.id} />
+      ) : null}
     </div>
   )
 }

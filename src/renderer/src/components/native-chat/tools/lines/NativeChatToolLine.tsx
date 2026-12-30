@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, LoaderCircle } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import {
@@ -280,7 +280,15 @@ export function NativeChatToolLine({
         data-native-chat-tool-category={categoryBucket}
         aria-expanded={hasDetail ? expanded : undefined}
       >
-        {isCall ? (
+        {isCall && block.state === 'running' ? (
+          <span className="flex size-4 shrink-0 items-center justify-center">
+            <LoaderCircle
+              aria-hidden
+              data-native-chat-tool-running=""
+              className="size-3.5 text-status-success motion-safe:animate-spin"
+            />
+          </span>
+        ) : isCall ? (
           <NativeChatToolRunIcon
             iconName={nativeChatToolCategoryIconName(category)}
             className={cn('size-4 shrink-0', iconColor)}

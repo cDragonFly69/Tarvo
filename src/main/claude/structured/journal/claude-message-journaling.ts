@@ -1,3 +1,4 @@
+import { storeToolOutputImages } from '../../../native-chat/agent-session-attachments/tool-output-images'
 import { writeClaudeTerminalFailure } from './claude-terminal-failure'
 import { agentSessionFailureWords } from '../../../../shared/agent-session/failures/agent-session-failure-words'
 import {
@@ -198,7 +199,11 @@ export function journalClaudeMessage(
       input: null
     }
     const resultIdentity = claudeToolIdentity(envelope.sessionId, result.toolUseId)
-    const resultBody = claudeToolBody({ tool, result })
+    const resultBody = claudeToolBody({
+      tool,
+      result,
+      imagePaths: storeToolOutputImages(result.images)
+    })
     ctx.sink.appendItem(resultIdentity, resultBody, {
       ...stamp(resultIdentity, resultBody),
       lifecycle: true

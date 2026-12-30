@@ -1,10 +1,9 @@
 import { compactSessionActions } from '../../workspace-card/activity/compact-session-actions'
 import { useProjectSessionOwner } from './ProjectSessionOwner'
+import { useProjectWorktreeRootSessions } from './use-project-root-sessions'
 import type { RenderRow } from '../listing/render-row'
-import React, { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import React, { useMemo, useState } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import { useStore } from 'zustand'
-import { useAppStateView } from '@/store/retained-views/app-state-view'
 import { useAppStore } from '@/store/index'
 import { useBots, useBotsEnabled } from '@/lib/bot-catalog'
 import { useWorktreeBot } from '@/components/bots/use-worktree-bot'
@@ -15,7 +14,6 @@ import { opensClaudeParentConversation } from '@/lib/agent-session/navigation/cl
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { useBotListedWorktreeIdentities } from '@/components/bots/use-bot-listed-worktree-identities'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../../../shared/worktree/types'
 import { useWorktreeAgentActivation } from '../../workspace-card/activity/use-worktree-agent-activation'
 import { useFocusedAgentPaneKey } from '../../workspace-card/activity/focused-agent-row-highlight'
 import {
@@ -48,64 +46,6 @@ export function useFlattenedViewportRows(
     () => flattenProjectItemRows({ rows, enabled: groupBy === 'repo' && inlineAgentsEnabled }),
     [rows, groupBy, inlineAgentsEnabled]
   )
-}
-
-function useProjectWorktreeRootSessions(
-  worktrees: readonly Worktree[]
-): ReadonlyMap<string, readonly DashboardAgentRow[]> {
-  const store = useAppStateView()
-  const projection = useStore(store, (state) => state.agentStatusByPaneKey.projection)
-  const worktreeIds = useMemo(() => worktrees.map((w) => w.id), [worktrees])
-
-  const subscribe = useCallback(
-    (listener: () => void) => {
-      if (worktreeIds.length === 0) {
-        return () => {}
-      }
-      const unsubscribers = worktreeIds.map((id) => projection.subscribe(`list\0${id}`, listener))
-      return () => {
-        for (const unsubscribe of unsubscribers) {
-          unsubscribe()
-        }
-      }
-    },
-    [projection, worktreeIds]
-  )
-
-  // Cache snapshot by root-key signature so useSyncExternalStore gets a referentially stable value.
-  const cacheRef = useRef<{
-    signature: string
-    map: ReadonlyMap<string, readonly DashboardAgentRow[]>
-  }>({ signature: '', map: new Map() })
-
-  const getSnapshot = useCallback((): ReadonlyMap<string, readonly DashboardAgentRow[]> => {
-    const parts: string[] = []
-    const next = new Map<string, readonly DashboardAgentRow[]>()
-    for (const id of worktreeIds) {
-      const keys = projection.display.roots(id)
-      const rows: DashboardAgentRow[] = []
-      for (const key of keys) {
-        const row = projection.row(key)
-        if (row) {
-          rows.push(row)
-          parts.push(
-            `${id}:${key}:${row.state}:${row.startedAt}:${row.entry.stateStartedAt}:${row.entry.prompt ?? ''}`
-          )
-        }
-      }
-      if (rows.length > 0) {
-        next.set(id, rows)
-      }
-    }
-    const signature = parts.join('|')
-    if (signature === cacheRef.current.signature) {
-      return cacheRef.current.map
-    }
-    cacheRef.current = { signature, map: next }
-    return next
-  }, [projection, worktreeIds])
-
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 }
 
 const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({

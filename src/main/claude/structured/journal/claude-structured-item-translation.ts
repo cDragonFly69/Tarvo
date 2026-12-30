@@ -4,6 +4,7 @@ import type {
 } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { NativeChatBlock } from '../../../../shared/native-chat/native-chat-types'
+import type { ToolOutputImage } from '../../../native-chat/agent-session-attachments/tool-output-images'
 import { journalPayload } from '../../../native-chat/agent-session-journal/item-lifecycle/journal-payload-bounds'
 import { isClaudeInjectedUserMessage } from './claude-internal-message-content'
 import {
@@ -25,7 +26,12 @@ export type ClaudeMessageEnvelope = {
 }
 
 export type ClaudeToolUse = { id: string; name: string; input: unknown }
-export type ClaudeToolResult = { toolUseId: string; output: string; failed: boolean }
+export type ClaudeToolResult = {
+  toolUseId: string
+  output: string
+  failed: boolean
+  images: ToolOutputImage[]
+}
 
 export function claudeRecord(value: unknown): Record<string, unknown> | null {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -131,6 +137,16 @@ export function claudeToolUses(envelope: ClaudeMessageEnvelope): ClaudeToolUse[]
   })
 }
 
+function resultImages(value: unknown): ToolOutputImage[] {
+  return (Array.isArray(value) ? value : []).flatMap((entry) => {
+    const part = claudeRecord(entry)
+    const source = part?.type === 'image' ? claudeRecord(part.source) : null
+    const mimeType = claudeText(source?.media_type)
+    const data = claudeText(source?.data)
+    return source?.type === 'base64' && mimeType && data ? [{ mimeType, data }] : []
+  })
+}
+
 function resultText(value: unknown): string {
   if (typeof value === 'string') {
     return value
@@ -166,7 +182,8 @@ export function claudeToolResults(envelope: ClaudeMessageEnvelope): ClaudeToolRe
               part.type === 'tool_result'
                 ? resultText(part.content)
                 : claudeToolResultText(part.content),
-            failed: claudeToolResultFailed(part)
+            failed: claudeToolResultFailed(part),
+            images: resultImages(part.content)
           }
         ]
       : []
@@ -185,6 +202,8 @@ export function claudeThinkingText(envelope: ClaudeMessageEnvelope): string | nu
 export function claudeToolBody(input: {
   tool: ClaudeToolUse
   result?: ClaudeToolResult
+  /** Where the result's images are kept, since the file a read named may not outlive the turn. */
+  imagePaths?: string[]
 }): AgentJournalItemBody {
   return {
     kind: 'tool-call',
@@ -192,7 +211,8 @@ export function claudeToolBody(input: {
     input: input.tool.input,
     callId: input.tool.id,
     state: input.result ? (input.result.failed ? 'failed' : 'completed') : 'running',
-    ...(input.result ? { output: journalPayload(input.result.output) } : {})
+    ...(input.result ? { output: journalPayload(input.result.output) } : {}),
+    ...(input.imagePaths?.length ? { outputImagePaths: input.imagePaths } : {})
   }
 }
 

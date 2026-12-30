@@ -15,7 +15,6 @@ import { boundedPatch } from '../../native-chat/agent-session-timeline/provider-
 import { BoundedMap } from '../../../shared/collections/bounded-map'
 import type { AcpBackgroundTaskUpdate, AcpDialect } from '../acp-dialects/acp-dialect'
 import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
-import { nativeChatToolImageReadPath } from '../../../shared/native-chat/tools/native-chat-tool-viewed-images'
 import { acpToolImagePaths } from './acp-tool-images'
 
 const rawStreamsSchema = z.object({ stdout: z.string().optional(), stderr: z.string().optional() })
@@ -220,11 +219,11 @@ export class AcpToolTimeline {
           })
     }
     // Content replaces the call's snapshot; an update without it keeps the images it had.
-    // A read's file already previews by its path.
+    // A read keeps its pixels too: the file it named may be gone by the time anyone looks.
     const imagePaths =
       update.content == null
         ? previous?.body.outputImagePaths
-        : this.storeImages && nativeChatToolImageReadPath(body) === null
+        : this.storeImages
           ? acpToolImagePaths(update.content)
           : undefined
     if (imagePaths?.length) {

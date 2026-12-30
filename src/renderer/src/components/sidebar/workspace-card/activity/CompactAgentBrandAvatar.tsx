@@ -24,19 +24,13 @@ export function CompactAgentBranchSubtitle({
 /** Model avatar represents the agent/model only; execution and unread states live on the right. */
 export function CompactAgentBrandAvatar({
   agentType,
-  state,
-  statusDot = false
+  state
 }: {
   agentType: string
   state?: AgentDotState
-  /** Session lists carry live state on the icon, so the row's right side stays a quiet time. */
-  statusDot?: boolean
   unread?: boolean
   reviewReady?: boolean
 }): React.JSX.Element {
-  const kind = statusDot ? resolveCompactAgentStatusPresentation(state ?? 'idle', {}).kind : null
-  const needsUser = kind === 'permission' || kind === 'input'
-  const running = kind === 'working' || kind === 'monitoring'
   return (
     <span
       data-compact-agent-avatar=""
@@ -45,16 +39,6 @@ export function CompactAgentBrandAvatar({
       className="relative grid size-[18px] shrink-0 place-items-center bg-transparent"
     >
       <AgentTypeIcon agentType={agentType} size={14} />
-      {needsUser || running ? (
-        <span
-          aria-hidden="true"
-          data-compact-status-icon={kind}
-          className={cn(
-            'absolute -right-0.5 -bottom-0.5 size-2 rounded-full ring-2 ring-worktree-sidebar',
-            needsUser ? 'bg-agent-question' : 'bg-status-success motion-safe:animate-pulse'
-          )}
-        />
-      ) : null}
     </span>
   )
 }
@@ -113,7 +97,6 @@ export function CompactAgentStatusPill({
   draftPreview,
   shortTime,
   highlighted = false,
-  minimal = false,
   statusDetail
 }: {
   state: AgentDotState
@@ -123,7 +106,6 @@ export function CompactAgentStatusPill({
   draftPreview?: string | null
   shortTime?: string | null
   highlighted?: boolean
-  minimal?: boolean
   /** Optional extra line (elapsed/completion detail or error reason) shown on icon hover. */
   statusDetail?: string | null
 }): React.JSX.Element | null {
@@ -151,7 +133,7 @@ export function CompactAgentStatusPill({
     shortTime ? shortTime : null
   ].filter(Boolean)
 
-  const icon = minimal ? null : renderExecutionStatusGlyph({ kind, settling })
+  const icon = renderExecutionStatusGlyph({ kind, settling })
   const trimmedDraftPreview = draftPreview?.trim() || null
   const showDraft = Boolean(hasDraft || trimmedDraftPreview)
 
@@ -231,17 +213,12 @@ export function CompactAgentStatusPill({
         <span
           data-compact-short-time=""
           className={cn(
-            'min-w-6 shrink-0 text-right tabular-nums',
-            minimal ? 'text-[11px]' : 'text-xs',
+            'min-w-6 shrink-0 text-right text-xs tabular-nums',
             showSingleUnreadDot
               ? 'font-medium text-blue-600 dark:text-blue-400'
-              : minimal
-                ? highlighted
-                  ? 'text-muted-foreground/80'
-                  : 'text-muted-foreground/65'
-                : highlighted
-                  ? 'text-foreground/75'
-                  : 'text-muted-foreground'
+              : highlighted
+                ? 'text-foreground/75'
+                : 'text-muted-foreground'
           )}
         >
           {shortTime}

@@ -1,4 +1,7 @@
-import { isRuntimePathAbsolute } from '../../file-access/cross-platform-path'
+import {
+  getRuntimePathBasename,
+  isRuntimePathAbsolute
+} from '../../file-access/cross-platform-path'
 import { isRasterImagePath } from '../../file-preview/file-preview-kind'
 import {
   isToolCallBlock,
@@ -43,18 +46,32 @@ export function nativeChatToolRunViewedImages(
   ) {
     return NO_IMAGES
   }
-  const paths = new Set<string>()
+  const images = new Map<string, NativeChatImageRefBlock>()
   for (const { call, result } of pairToolBlocks(blocks)) {
     if (!call) {
       continue
     }
     const path = nativeChatToolImageReadPath(call)
-    if (path === null) {
-      call.outputImagePaths?.forEach((stored) => paths.add(stored))
-    } else if (nativeChatToolLineLabel(call, result).verb === 'read') {
+    if (path !== null && nativeChatToolLineLabel(call, result).verb !== 'read') {
       // Only a read that finished without error showed the agent its image.
-      paths.add(path)
+      continue
+    }
+    const alt = path === null ? undefined : getRuntimePathBasename(path)
+    // The kept copy is what the agent saw; the file itself may have changed or gone since.
+    const shown = call.outputImagePaths?.length
+      ? call.outputImagePaths
+      : path === null
+        ? []
+        : [path]
+    for (const source of shown) {
+      if (!images.has(source)) {
+        images.set(source, {
+          type: 'image-ref',
+          path: source,
+          ...(alt && source !== path ? { alt } : {})
+        })
+      }
     }
   }
-  return Array.from(paths, (path) => ({ type: 'image-ref', path }))
+  return Array.from(images.values())
 }

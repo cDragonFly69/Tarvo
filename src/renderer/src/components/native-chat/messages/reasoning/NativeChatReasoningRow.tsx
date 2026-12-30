@@ -1,3 +1,4 @@
+import { cn } from '@/lib/class-names'
 import { NativeChatThinkingMotion } from './NativeChatThinkingMotion'
 import { GrokBuildReasoningFold } from '../../grok/GrokBuildReasoningFold'
 import { DeepSeekAnalysis, DeepSeekReasoningStatus } from './DeepSeekActivity'
@@ -91,7 +92,9 @@ export function NativeChatReasoningRow({
     !history && streaming && !disclosure.open ? liveReasoningPreview(markdown) : ''
   const summary = history ? historyPreview(history) : streaming ? '' : firstSentence(markdown)
   const headline = history
-    ? t('components.native-chat.historyThinking', 'Thinking')
+    ? streaming
+      ? t('components.native-chat.historyThinking', 'Thinking')
+      : t('components.native-chat.historyThought', 'Thought')
     : thinkingStyle === 'gemini'
       ? nativeChatThinkingLabel(
           thinkingStyle,
@@ -213,7 +216,11 @@ export function NativeChatReasoningRow({
         <CollapsibleTrigger asChild>
           <button
             type="button"
-            className="group/reasoning flex min-h-6 w-full min-w-0 items-center gap-1.5 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className={cn(
+              'group/reasoning flex min-h-6 w-full min-w-0 items-center gap-1.5 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+              // In a work log it is one row among the tool rows, on their columns.
+              history && 'px-1.5'
+            )}
           >
             {history || headline === label ? null : <span className="sr-only">{label}: </span>}
             {streaming && thinkingStyle !== 'gemini' ? (
@@ -248,11 +255,11 @@ export function NativeChatReasoningRow({
                   </span>
                 ) : null}
                 <span
-                  className={
-                    livePreview
-                      ? 'shrink-0 text-sm leading-relaxed text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground'
-                      : 'min-w-0 truncate text-sm leading-relaxed text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground'
-                  }
+                  className={cn(
+                    'text-chat-foreground-faint transition-colors group-hover/reasoning:text-chat-foreground',
+                    history ? 'text-chat-preview' : 'text-sm leading-relaxed',
+                    livePreview || history ? 'shrink-0' : 'min-w-0 truncate'
+                  )}
                 >
                   {headline}
                 </span>
@@ -272,7 +279,7 @@ export function NativeChatReasoningRow({
                   </span>
                 ) : null}
                 {history ? (
-                  <span className="min-w-0 flex-1 truncate text-xs text-chat-foreground-faint">
+                  <span className="min-w-0 flex-1 truncate text-chat-preview text-chat-foreground-faint">
                     {summary}
                   </span>
                 ) : null}

@@ -107,7 +107,7 @@ it('keeps a pathless tool image once, by reference, through journal, wire, previ
   ).toBe(false)
 })
 
-it('leaves a read tool on its file path thumbnail', () => {
+it('keeps the pixels a read returned, under the name of the file it read', async () => {
   const lane = new AcpTimelineTranslator({ sessionId: 's', dialect: OPENCODE_ACP_DIALECT })
   lane.openPrompt('p', 1)
   const read = toolBody(lane, {
@@ -124,8 +124,10 @@ it('leaves a read tool on its file path thumbnail', () => {
       }
     ]
   })
-  expect(read.outputImagePaths).toBeUndefined()
+  const [kept] = read.outputImagePaths ?? []
+  await store.whenWritten(kept!)
+  expect(await readFile(kept!)).toEqual(PNG)
   expect(
     nativeChatToolRunViewedImages([structuredAgentSessionToolCallBlock(read, 'item')])
-  ).toEqual([{ type: 'image-ref', path: '/images/diagram.png' }])
+  ).toEqual([{ type: 'image-ref', path: kept, alt: 'diagram.png' }])
 })

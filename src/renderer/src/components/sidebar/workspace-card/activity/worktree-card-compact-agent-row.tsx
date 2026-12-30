@@ -8,9 +8,9 @@ import {
 } from '@/components/agent/status/AgentStateDot'
 import { AgentChildRowContent } from '@/components/agent/status/AgentChildRowContent'
 import type { DashboardAgentRow as DashboardAgentRowData } from '@/components/dashboard/rows/dashboard-agent-row'
-import { defaultAgentChatLabel } from '../../../../../../shared/agent-session/conversation-naming/agent-session-chat-label'
-import { sanitizeSidebarSessionTitle } from '../../../../../../shared/agent-status/presentation/sanitize-sidebar-session-title'
 import { CompactAgentBrandAvatar, CompactAgentStatusPill } from './CompactAgentBrandAvatar'
+import { getCompactAgentPrimary } from './compact-agent-primary-title'
+import { SessionStatusMark } from './SessionStatusMark'
 import { resolveCompactAgentStatusPresentation } from './compact-agent-status-presentation'
 import {
   CompactAgentBotBadge,
@@ -23,7 +23,6 @@ import { useClaudeAgentRowView } from '@/components/dashboard/rows/use-claude-ag
 import { useAgentSendTargetRow } from '@/components/dashboard/rows/use-agent-send-target-row'
 import './worktree-card-agent-summary'
 import { agentRowDisplayDotState as getAgentDotState } from '../../../../../../shared/agent-row-dot-state'
-import { getAgentRowPrimaryText } from '../../../../../../shared/agent-status/presentation/agent-row-primary-text'
 import { useAgentRowConversationNaming } from '@/components/dashboard/rows/use-agent-row-conversation-name'
 import { ForkMarkedName } from '@/components/native-chat/fork/ForkMarkedName'
 import { forkMarkedNameText } from '@/components/native-chat/fork/fork-marked-name-text'
@@ -38,21 +37,6 @@ import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presenta
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useCompactAgentDraftState } from './use-compact-agent-draft-state'
 import { SidebarSoftFadeText } from '@/components/sidebar/SidebarSoftFadeText'
-
-function getCompactAgentPrimary(
-  agent: DashboardAgentRowData,
-  conversationName: string | null,
-  workspaceTitle?: string | null
-): string {
-  const cleanName = sanitizeSidebarSessionTitle(conversationName)
-  const cleanPrompt = sanitizeSidebarSessionTitle(getAgentRowPrimaryText(agent.entry))
-  const cleanWorkspace = sanitizeSidebarSessionTitle(workspaceTitle)
-  // "Claude Chat" names every unnamed chat; what the user asked tells them apart.
-  const named = cleanName === defaultAgentChatLabel(agent.agentType) ? '' : cleanName
-  return (
-    named || cleanPrompt || cleanName || cleanWorkspace || agentStateLabel(getAgentDotState(agent))
-  )
-}
 
 /** What the agent itself reported, or null when it has said nothing yet. */
 export function getCompactAgentStatus(
@@ -204,7 +188,15 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     reviewReady
   })
   const draft = useCompactAgentDraftState(agent.tab.worktreeId, agent.paneKey, highlighted)
-  const statusTag = (
+  const statusTag = sessionList ? (
+    <SessionStatusMark
+      state={dotState}
+      unread={isUnvisited}
+      {...draft}
+      shortTime={shortTime}
+      statusDetail={statusLine}
+    />
+  ) : (
     <CompactAgentStatusPill
       state={dotState}
       unread={isUnvisited}
@@ -212,7 +204,6 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
       {...draft}
       shortTime={shortTime}
       highlighted={highlighted}
-      minimal={sessionList}
       statusDetail={statusLine}
     />
   )
@@ -333,7 +324,6 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
                 state={dotState}
                 unread={isUnvisited}
                 reviewReady={reviewReady}
-                statusDot={sessionList}
               />
             </span>
           )}
