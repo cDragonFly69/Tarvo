@@ -1,7 +1,7 @@
 // A Codex bot's own tools reach its threads as thread config, so they need no folder trust, and a
 // thread started anywhere else never sees them.
 import type { SessionMcpTools } from '../mcp-servers/session-mcp-tools'
-import { resolveCuaDriverCommandSync } from '../mcp-servers/cua-driver-command-resolution'
+import { resolveCuaDriverCommand } from '../mcp-servers/cua-driver-command-resolution'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
@@ -22,35 +22,32 @@ export function isTakenByCodexStdio(
  * Codex merges a server into the owner's of the same name, and a url merged into the owner's stdio
  * server stops every thread from starting, so such a server is left out and theirs runs instead.
  */
-export function codexBotToolsThreadConfig(
+export async function codexBotToolsThreadConfig(
   tools: SessionMcpTools,
   ownerStdioNames: ReadonlySet<string>
-): Record<string, unknown> {
-  return Object.fromEntries(
-    tools.servers.flatMap((server): [string, unknown][] => {
-      if (isTakenByCodexStdio(server, ownerStdioNames)) {
-        return []
+): Promise<Record<string, unknown>> {
+  const config: Record<string, unknown> = {}
+  for (const server of tools.servers) {
+    if (isTakenByCodexStdio(server, ownerStdioNames)) {
+      continue
+    }
+    const key = `mcp_servers.${server.name}`
+    if ('url' in server) {
+      config[`${key}.url`] = server.url
+      if (server.headers) {
+        config[`${key}.http_headers`] = server.headers
       }
-      const key = `mcp_servers.${server.name}`
-      if ('url' in server) {
-        const entries: [string, unknown][] = [[`${key}.url`, server.url]]
-        if (server.headers) {
-          entries.push([`${key}.http_headers`, server.headers])
-        }
-        return entries
-      }
-      const entries: [string, unknown][] = [
-        [
-          `${key}.command`,
-          resolveCuaDriverCommandSync(server.command, {
-            env: server.env ? { ...process.env, ...server.env } : process.env
-          })
-        ],
-        [`${key}.args`, server.args]
-      ]
-      return server.env ? [...entries, [`${key}.env`, server.env]] : entries
+      continue
+    }
+    config[`${key}.command`] = await resolveCuaDriverCommand(server.command, {
+      env: server.env ? { ...process.env, ...server.env } : process.env
     })
-  )
+    config[`${key}.args`] = server.args
+    if (server.env) {
+      config[`${key}.env`] = server.env
+    }
+  }
+  return config
 }
 
 async function readCodexOwnerServers(

@@ -28,7 +28,7 @@ export async function claudeBotToolProblems(
     options: {
       settingSources: ['user', 'project', 'local'],
       settings: { disableAllHooks: true },
-      mcpServers: claudeLaunchServers(tools),
+      mcpServers: await claudeLaunchServers(tools),
       mcpServersDelivery: 'argv'
     }
   })

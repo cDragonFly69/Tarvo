@@ -9,7 +9,7 @@ import { botTurnFingerprint } from './bot-turn-memory-update'
 import { botToolsPath } from './bot-tools-path'
 import { hasComposioTool } from './bot-structured-session-wiring'
 
-it('bounds session memos and disk receipts and removes pending summaries on forget', ({
+it('bounds session memos and disk receipts and removes pending summaries on forget', async ({
   onTestFinished
 }) => {
   const folder = mkdtempSync(join(tmpdir(), 'turn-receipts-'))
@@ -33,13 +33,17 @@ it('bounds session memos and disk receipts and removes pending summaries on forg
     receipts.forContext(id, entry, 'provider')
     receipts.save(id, entry)
     if (i === 1) {
+      await receipts.settled()
       utimesSync(join(folder, file(id)), 1, 1)
     }
   }
+  await receipts.settled()
   expect(readdirSync(folder)).toHaveLength(128)
   expect(readdirSync(folder)).not.toContain(file('1'))
-  receipts.stage('128', 'roll', 'pending')
+  await receipts.stage('128', 'roll', 'pending')
+  receipts.save('128', { ...entry, soul: 'changed' })
   receipts.forgetSession('128')
+  await receipts.settled()
   for (const memo of [receipts.sections, receipts.idleSaid, receipts.needsYouSaid]) {
     expect(memo.size).toBe(127)
     expect(memo.has('0')).toBe(false)
@@ -47,7 +51,7 @@ it('bounds session memos and disk receipts and removes pending summaries on forg
   }
   expect(readdirSync(folder)).toHaveLength(127)
   expect(readdirSync(folder)).not.toContain(file('128'))
-  expect(receipts.withSummary('128', 'roll', null)).toBeNull()
+  expect(await receipts.withSummary('128', 'roll', null)).toBeNull()
 })
 
 it('keeps launch instructions available with malformed bot tools', async ({ onTestFinished }) => {

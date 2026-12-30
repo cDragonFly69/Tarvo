@@ -11,7 +11,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js'
 import { spawnProcess } from '@tavro/process-host'
 import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
-import { resolveCuaDriverCommandSync } from '../cua-driver-command-resolution'
+import { resolveCuaDriverCommand } from '../cua-driver-command-resolution'
 import { answerWithNoTools } from './mcp-no-tools-server'
 
 type Connect = () => Promise<McpServerConnection>
@@ -62,7 +62,7 @@ async function runCommand(
     .filter(Boolean)
   const noProxy = [...new Set([...existingNoProxy, '127.0.0.1', 'localhost', '::1'])].join(',')
   const child = spawnProcess({
-    program: resolveCuaDriverCommandSync(connection.command, { env: mergedEnv }),
+    program: await resolveCuaDriverCommand(connection.command, { env: mergedEnv }),
     args: connection.args,
     cwd: process.cwd(),
     env: { ...mergedEnv, NO_PROXY: noProxy, no_proxy: noProxy },

@@ -4,7 +4,7 @@
 // folder of its own, made a git repo so Claude keys it to itself, mirroring the bot's servers; Claude
 // keeps a token by server name and URL, so the chats' launch config finds it.
 import type { SessionMcpTools } from '../mcp-servers/session-mcp-tools'
-import { resolveCuaDriverCommandSync } from '../mcp-servers/cua-driver-command-resolution'
+import { resolveCuaDriverCommand } from '../mcp-servers/cua-driver-command-resolution'
 import type { McpHttpServerConfig, McpStdioServerConfig } from '@anthropic-ai/claude-agent-sdk'
 import { readFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -106,14 +106,14 @@ export function cmdShimmedCommand(
 }
 
 /** The servers as Claude's own config writes them. */
-export function claudeServerConfig(
+export async function claudeServerConfig(
   server: BotToolServer,
   platform: NodeJS.Platform = process.platform
-): McpHttpServerConfig | McpStdioServerConfig {
+): Promise<McpHttpServerConfig | McpStdioServerConfig> {
   if ('url' in server) {
     return { type: 'http', url: server.url, ...(server.headers ? { headers: server.headers } : {}) }
   }
-  const resolvedCommand = resolveCuaDriverCommandSync(server.command, {
+  const resolvedCommand = await resolveCuaDriverCommand(server.command, {
     platform,
     env: server.env ? { ...process.env, ...server.env } : process.env
   })
@@ -125,11 +125,13 @@ export function claudeServerConfig(
 }
 
 /** The bot's servers for a chat's launch, added to the owner's own (never strict). */
-export function claudeLaunchServers(
+export async function claudeLaunchServers(
   tools: SessionMcpTools
-): Record<string, McpHttpServerConfig | McpStdioServerConfig> {
+): Promise<Record<string, McpHttpServerConfig | McpStdioServerConfig>> {
   return Object.fromEntries(
-    tools.servers.map((server) => [server.name, claudeServerConfig(server)])
+    await Promise.all(
+      tools.servers.map(async (server) => [server.name, await claudeServerConfig(server)] as const)
+    )
   )
 }
 
@@ -145,9 +147,9 @@ function claudeMirrorIn(config: Record<string, unknown>, folder: string): Record
   return record(record(record(config.projects)[toClaudeTrustKey(folder, style)]).mcpServers)
 }
 
-const sameConfig = (saved: unknown, server: BotToolServer): boolean => {
+const sameConfig = async (saved: unknown, server: BotToolServer): Promise<boolean> => {
   const entry = record(saved)
-  const wanted = claudeServerConfig(server)
+  const wanted = await claudeServerConfig(server)
   const wantedRecord = record(wanted)
   return ['type', 'url', 'headers', 'command', 'args', 'env'].every(
     (key) =>
@@ -157,21 +159,22 @@ const sameConfig = (saved: unknown, server: BotToolServer): boolean => {
 }
 
 /** Servers the sign-in folder doesn't mirror yet, or mirrors with another config. */
-export function claudeMirrorChanges(
+export async function claudeMirrorChanges(
   mirror: Record<string, unknown>,
   servers: readonly BotToolServer[]
-): BotToolServer[] {
-  return servers.filter((server) => !sameConfig(mirror[server.name], server))
+): Promise<BotToolServer[]> {
+  const same = await Promise.all(servers.map((server) => sameConfig(mirror[server.name], server)))
+  return servers.filter((_, index) => !same[index])
 }
 
 // JSON, so no flag can swallow the name or an argument.
-export const claudeMirrorArgs = (server: BotToolServer): string[] => [
+export const claudeMirrorArgs = async (server: BotToolServer): Promise<string[]> => [
   'mcp',
   'add-json',
   '--scope',
   'local',
   server.name,
-  JSON.stringify(claudeServerConfig(server))
+  JSON.stringify(await claudeServerConfig(server))
 ]
 
 export const claudeUnmirrorArgs = (name: string): string[] => [

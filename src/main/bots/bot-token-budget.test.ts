@@ -100,8 +100,9 @@ it('restores confirmed memory and reminder receipts after restart and keeps even
   const path = folder()
   const file = join(path, 'MEMORY.md')
   writeFileSync(file, '- 2026-12-25 alpha')
-  const launch = (fresh: boolean) => {
+  const launch = async (fresh: boolean) => {
     const receipts = new BotTurnReceipts(() => path)
+    await receipts.load('home')
     const context = createBotTurnContext(
       localBotHomeFilesystem,
       undefined,
@@ -133,14 +134,15 @@ it('restores confirmed memory and reminder receipts after restart and keeps even
       owner: () => context.plan('home', { kind: 'message', role: 'user', blocks: [] })
     }
   }
-  const initial = launch(true)
+  const initial = await launch(true)
   expect((await initial.event())?.text).not.toContain('nag')
   expect((await initial.event())?.text).toContain('alpha')
   initial.receipts.sections.set('home', [{ key: 'work', text: 'task' }])
   initial.receipts.needsYouSaid.set('home', 'ask')
   initial.receipts.idleSaid.set('home', new Map([[1, 'idle']]))
   ;(await initial.owner())?.given(TAKEN)
-  const again = launch(false)
+  await initial.receipts.settled()
+  const again = await launch(false)
   expect(await again.event()).toBeNull()
   expect((await again.owner())?.text).toBe('nag')
   expect(again.receipts.sections.get('home')?.[0]?.key).toBe('work')
@@ -230,14 +232,14 @@ it('compacts idle homes only once above the watermark until cooldown expires', a
   expect(runs).toBe(2)
 })
 
-it('hands a staged summary only to the committed replacement and consumes it on delivery', () => {
+it('hands a staged summary only to the committed replacement and consumes it on delivery', async () => {
   const path = folder()
-  new BotTurnReceipts(() => path).stage('home', 'new', 'context')
+  await new BotTurnReceipts(() => path).stage('home', 'new', 'context')
   const receipts = new BotTurnReceipts(() => path)
-  expect(receipts.withSummary('home', 'old', null)).toBeNull()
-  expect(receipts.withSummary('home', 'new', null)?.text).toBe('context')
-  receipts.withSummary('home', 'new', null)?.given(TAKEN)
-  expect(receipts.withSummary('home', 'new', null)).toBeNull()
+  expect(await receipts.withSummary('home', 'old', null)).toBeNull()
+  expect((await receipts.withSummary('home', 'new', null))?.text).toBe('context')
+  ;(await receipts.withSummary('home', 'new', null))?.given(TAKEN)
+  expect(await receipts.withSummary('home', 'new', null)).toBeNull()
 })
 
 it('caps stalled tidy runs and backs off through restarts while permitting manual runs', async () => {

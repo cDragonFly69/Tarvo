@@ -45,7 +45,7 @@ export async function claudeBotSessionOptions(
     ...(basis.readOnly ? claudeReadOnlyOptions(basis.readOnly) : {}),
     // The user's own CLI may predate reading MCP servers from initialize, the SDK's planned default.
     ...(tools.servers.length > 0 && !toolsOff
-      ? { mcpServers: claudeLaunchServers(tools), mcpServersDelivery: 'argv' as const }
+      ? { mcpServers: await claudeLaunchServers(tools), mcpServersDelivery: 'argv' as const }
       : {})
   }
 }

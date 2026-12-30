@@ -7,9 +7,8 @@ import { syncSystemCodexResourcesIntoManagedHome } from '../codex/configuration/
 import { scrubShieldEnvironment } from '../security/shield/shield-environment-scrubber'
 import {
   isBareCuaDriverCommand,
-  resolveCuaDriverCommandSync,
-  resolveInstalledCuaDriverBinary,
-  resolveInstalledCuaDriverBinarySync
+  resolveCuaDriverCommand,
+  resolveInstalledCuaDriverBinary
 } from './cua-driver-command-resolution'
 import { SessionMcpTools, withSessionMcpToolsEnv } from './session-mcp-tools'
 
@@ -39,12 +38,6 @@ describe('cua-driver & computer-use plugin fixes', () => {
     )
     expect(
       await resolveInstalledCuaDriverBinary('cua-driver', {
-        platform: 'darwin',
-        appBundlePaths: [appBin]
-      })
-    ).toBe(appBin)
-    expect(
-      resolveInstalledCuaDriverBinarySync('cua-driver', {
         platform: 'darwin',
         appBundlePaths: [appBin]
       })
@@ -166,7 +159,7 @@ describe('cua-driver & computer-use plugin fixes', () => {
 
     // Custom wrapper on PATH wins: keep bare command so PATH resolves it.
     expect(
-      resolveCuaDriverCommandSync('cua-driver', {
+      await resolveCuaDriverCommand('cua-driver', {
         platform: 'darwin',
         env: { PATH: pathBinDir },
         appBundlePaths: [appBin]
@@ -175,7 +168,7 @@ describe('cua-driver & computer-use plugin fixes', () => {
 
     // Missing from PATH: fall back to CuaDriver.app binary.
     expect(
-      resolveCuaDriverCommandSync('cua-driver', {
+      await resolveCuaDriverCommand('cua-driver', {
         platform: 'darwin',
         env: { PATH: join(root, 'empty-bin') },
         appBundlePaths: [appBin]

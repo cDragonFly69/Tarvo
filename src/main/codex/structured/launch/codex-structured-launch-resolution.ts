@@ -240,7 +240,7 @@ export function codexStructuredLaunchPart(
     const threadConfig = basis.readOnly
       ? codexReadOnlyThreadConfig(basis.readOnly)
       : tools.servers.length > 0
-        ? codexBotToolsThreadConfig(tools, await readCodexStdioToolNames(codexHome))
+        ? await codexBotToolsThreadConfig(tools, await readCodexStdioToolNames(codexHome))
         : null
     // Codex saves a thread at its first turn; one that exchanged a turn lost its history, not nothing.
     // Turns written since this thread's creation fence ran on it, even before Codex echoed the send.

@@ -1,5 +1,5 @@
 // Resolve macOS CuaDriver.app's embedded CLI when bare `cua-driver` is not on PATH.
-import { accessSync, constants as fsConstants, statSync } from 'node:fs'
+import { constants as fsConstants } from 'node:fs'
 import { access, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -31,20 +31,7 @@ export function macosCuaDriverCandidatePaths(
   ]
 }
 
-function isExecutableFileSync(candidate: string): boolean {
-  try {
-    const info = statSync(candidate)
-    if (!info.isFile()) {
-      return false
-    }
-    accessSync(candidate, fsConstants.X_OK)
-    return true
-  } catch {
-    return false
-  }
-}
-
-async function isExecutableFileAsync(candidate: string): Promise<boolean> {
+async function isExecutableFile(candidate: string): Promise<boolean> {
   try {
     const info = await stat(candidate)
     if (!info.isFile()) {
@@ -57,23 +44,7 @@ async function isExecutableFileAsync(candidate: string): Promise<boolean> {
   }
 }
 
-/** Synchronously resolves bare `cua-driver` to an installed macOS CuaDriver.app binary if present. */
-export function resolveInstalledCuaDriverBinarySync(
-  command: string,
-  options: CuaDriverResolutionOptions = {}
-): string | null {
-  if ((options.platform ?? process.platform) !== 'darwin' || !isBareCuaDriverCommand(command)) {
-    return null
-  }
-  for (const candidate of macosCuaDriverCandidatePaths(options)) {
-    if (isExecutableFileSync(candidate)) {
-      return candidate
-    }
-  }
-  return null
-}
-
-/** Asynchronously resolves bare `cua-driver` to an installed macOS CuaDriver.app binary if present. */
+/** Resolves bare `cua-driver` to an installed macOS CuaDriver.app binary if present. */
 export async function resolveInstalledCuaDriverBinary(
   command: string,
   options: CuaDriverResolutionOptions = {}
@@ -82,18 +53,18 @@ export async function resolveInstalledCuaDriverBinary(
     return null
   }
   for (const candidate of macosCuaDriverCandidatePaths(options)) {
-    if (await isExecutableFileAsync(candidate)) {
+    if (await isExecutableFile(candidate)) {
       return candidate
     }
   }
   return null
 }
 
-function isBareCommandOnPathSync(
+async function isBareCommandOnPath(
   command: string,
   env: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform
-): boolean {
+): Promise<boolean> {
   const pathValue = env.PATH ?? env.Path ?? ''
   if (!pathValue) {
     return false
@@ -104,7 +75,7 @@ function isBareCommandOnPathSync(
     if (!dir) {
       continue
     }
-    if (isExecutableFileSync(join(dir, command))) {
+    if (await isExecutableFile(join(dir, command))) {
       return true
     }
   }
@@ -112,16 +83,16 @@ function isBareCommandOnPathSync(
 }
 
 /** Returns the installed macOS CuaDriver.app executable when bare `cua-driver` is not on PATH. */
-export function resolveCuaDriverCommandSync(
+export async function resolveCuaDriverCommand(
   command: string,
   options: CuaDriverResolutionOptions = {}
-): string {
+): Promise<string> {
   const platform = options.platform ?? process.platform
   if (platform !== 'darwin' || !isBareCuaDriverCommand(command)) {
     return command
   }
-  if (isBareCommandOnPathSync(BARE_CUA_DRIVER, options.env, platform)) {
+  if (await isBareCommandOnPath(BARE_CUA_DRIVER, options.env, platform)) {
     return command
   }
-  return resolveInstalledCuaDriverBinarySync(command, options) ?? command
+  return (await resolveInstalledCuaDriverBinary(command, options)) ?? command
 }

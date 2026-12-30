@@ -23,7 +23,11 @@ async function deliverToClaude(
   }
   const platform = platformOf(launch)
   const mcpServers = Object.fromEntries(
-    launch.servers.map((server) => [server.name, claudeServerConfig(server, platform)])
+    await Promise.all(
+      launch.servers.map(
+        async (server) => [server.name, await claudeServerConfig(server, platform)] as const
+      )
+    )
   )
   const path = await launchFilePath(launch, 'claude', { mcpServers })
   // One token: --mcp-config takes every value after it, so a prompt after it would be read as one.
