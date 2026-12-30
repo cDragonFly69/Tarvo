@@ -1,3 +1,10 @@
+import type {
+  NetworkDeepAuditOptimizeResult,
+  NetworkDeepAuditReport
+} from './network-deep-audit-types'
+
+export * from './network-deep-audit-types'
+
 export type NetworkMonitorAgentId =
   | 'tavro'
   | 'claude'
@@ -205,4 +212,6 @@ export type NetworkMonitorApi = {
   getProxyControllerState?: () => Promise<ProxyControllerState>
   pinProxyNode?: (request?: PinProxyNodeRequest) => Promise<ProxyControllerState>
   checkNetworkLeaks?: (options?: { forceRefresh?: boolean }) => Promise<NetworkLeakResult>
+  runNetworkDeepAudit?: () => Promise<NetworkDeepAuditReport>
+  optimizeNetworkDeepAudit?: () => Promise<NetworkDeepAuditOptimizeResult>
 }

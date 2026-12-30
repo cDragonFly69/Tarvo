@@ -11,6 +11,7 @@ import { useNetworkStrictProxy } from './use-network-strict-proxy'
 import { NetworkActivitySection } from './NetworkActivitySection'
 import { NetworkClaudeGuardBanner } from './NetworkClaudeGuardBanner'
 import { NetworkClaudeResidueCard } from './NetworkClaudeResidueCard'
+import { NetworkDeepAuditCard } from './NetworkDeepAuditCard'
 import { NetworkEgressCard } from './NetworkEgressCard'
 import { NetworkLeakCheck } from './NetworkLeakCheck'
 import { NetworkLiveSparklineProvider } from './NetworkLiveSparkline'
@@ -380,6 +381,17 @@ export function NetworkMonitorPanel({
           <NetworkLeakCheck
             key={derived.effectiveEgress?.ip ?? 'no-egress'}
             proxyUnavailable={derived.connectivity === 'unavailable'}
+          />
+        )}
+
+        {visible && (
+          <NetworkDeepAuditCard
+            api={api}
+            proxyUnavailable={derived.connectivity === 'unavailable'}
+            onAfterOptimize={() => {
+              strictProxy.refresh()
+              handleRefresh()
+            }}
           />
         )}
 

@@ -6,18 +6,33 @@ import type {
   PinProxyNodeRequest
 } from '../../shared/security/network-monitor-types'
 import { checkProxyLeaks } from '../network/managed/proxy-leak-check'
-import { getManagedNetworkIfConfigured } from '../network/managed/network-desktop'
+import { detectSystemHttpProxy } from '../network/managed/system-proxy-probe'
+import { probeTcpProxyEndpoint } from '../network/managed/tcp-proxy-probe'
+import {
+  getManagedNetworkIfConfigured,
+  isManagedNetworkProtectionActive,
+  syncMainProcessNetworkCapture
+} from '../network/managed/network-desktop'
 import type { ManagedConnectionTrafficObserver } from '../network/managed/network-service'
+import { ensureElectronProxyFromEnvironment } from '../network/proxy-settings'
 import {
   getOrCreateNetworkMonitorService,
   installManagedNetworkMonitorTap as installTap,
   resetNetworkMonitorTapForTests,
   setNetworkMonitorListeners
 } from '../security/network-monitor/network-monitor-tap'
+import { runNetworkDeepAudit } from '../security/network-monitor/network-deep-audit'
+import { optimizeNetworkFromDeepAudit } from '../security/network-monitor/network-deep-audit-optimizer'
+import {
+  primaryProxyUrlForCandidates,
+  resolveProbeCandidates
+} from '../security/network-monitor/proxy-client-detect'
+import { findFastestSafeProxyNode } from '../security/network-monitor/proxy-controller-node-benchmark'
 import {
   getProxyControllerClient,
   resetProxyControllerClientForTests
 } from '../security/network-monitor/proxy-controller-client'
+import { detectLocalProxyCandidates } from '../security/shield/shield-auto-detect'
 import { notifyClaudeGuardActivity } from './claude-guard'
 
 const liveContents = new Set<WebContents>()
@@ -136,6 +151,92 @@ export function registerNetworkMonitorHandlers(): void {
       },
       { forceRefresh: options?.forceRefresh === true }
     )
+  })
+  const executeDeepAudit = async () => {
+    const managed = getManagedNetworkIfConfigured()
+    const managedStatus = managed?.settingsSnapshot()
+    const strictProxy = isManagedNetworkProtectionActive()
+    const lockedUrl = managedStatus?.settings.proxyUrl
+    const candidates = await detectLocalProxyCandidates().catch(() => [])
+    const probeCandidates = resolveProbeCandidates(candidates, strictProxy, lockedUrl)
+    const proxyControllerState = await getProxyControllerClient()
+      .getState()
+      .catch(() => null)
+    const cachedEgress = ensureMonitor().getSnapshot().egress
+    const settings = managedStatus?.settings
+    const claudeGuardEnabled = settings
+      ? settings.claudeProxy.mode !== 'direct' &&
+        settings.claudeProxy.mode !== 'inherit' &&
+        settings.claudeProcessGuard !== false
+      : true
+    const quicDisabledInApp = Boolean(
+      managedStatus?.protectionActive ||
+      (settings && (settings.claudeProxy.mode === 'auto' || settings.claudeProxy.mode === 'proxy'))
+    )
+    return runNetworkDeepAudit({
+      proxyCandidates: probeCandidates,
+      cachedEgress,
+      proxyControllerState,
+      strictProxyEnabled: settings?.strictProxy === true,
+      claudeGuardEnabled,
+      encryptedDnsEnabled: settings?.claudeEncryptedDnsFallback !== false,
+      telemetryBlockEnabled: settings?.claudeTelemetryBlock !== false,
+      quicDisabledInApp,
+      webrtcNonProxiedUdpDisabled: quicDisabledInApp
+    })
+  }
+  ipcMain.handle('networkMonitor:runDeepAudit', () => executeDeepAudit())
+  ipcMain.handle('networkMonitor:optimizeDeepAudit', () => {
+    const managed = getManagedNetworkIfConfigured()
+    const controller = getProxyControllerClient()
+    return optimizeNetworkFromDeepAudit({
+      runAudit: executeDeepAudit,
+      getManagedNetworkState: () => {
+        const snap = managed?.settingsSnapshot()
+        return snap
+          ? {
+              settings: snap.settings,
+              revision: snap.revision,
+              protectionActive: snap.protectionActive
+            }
+          : null
+      },
+      saveManagedNetworkSettings: managed
+        ? async (nextState) => {
+            const saved = await managed.saveSettings(nextState)
+            syncMainProcessNetworkCapture()
+            void ensureElectronProxyFromEnvironment({ force: true }).catch(() => {})
+            return {
+              settings: saved.settings,
+              revision: saved.revision,
+              protectionActive: saved.protectionActive
+            }
+          }
+        : undefined,
+      probeLocalProxyUrl: async () => {
+        const systemHttp = await detectSystemHttpProxy().catch(() => null)
+        if (systemHttp) {
+          return systemHttp
+        }
+        const candidates = await detectLocalProxyCandidates().catch(() => [])
+        return primaryProxyUrlForCandidates(candidates)
+      },
+      isProxyReachable: async (url) => (await probeTcpProxyEndpoint(url, 800)).reachable,
+      getProxyControllerState: () => controller.getState(),
+      pinProxyNode: (req) => controller.pinNodeDetailed(req),
+      findFastestSafeNode: (opts) => findFastestSafeProxyNode(opts),
+      disconnectClaudeConnections: (reason) => {
+        managed?.disconnectClaudeConnections(reason)
+      },
+      trustClaudeEgress: managed
+        ? async () => {
+            await managed.trustClaudeProxyEgress()
+          }
+        : undefined,
+      refreshMonitorEgress: async () => {
+        await ensureMonitor().refreshEgress()
+      }
+    })
   })
   ipcMain.handle('networkMonitor:getProxyControllerState', () =>
     getProxyControllerClient().getState()

@@ -9,6 +9,14 @@
 
 ## 一、消息投递与项目上下文（Delivery & Project Context）
 
+### BUG-135：深度网络体检一键开启严格代理时可能锁定已停用的历史代理端口导致复检全线断连
+
+2026-12-30 修复。深度网络体检一键修复最初按配置优先级直接采用历史保存的 `proxyUrl`（如已关闭的 `127.0.0.1:7890`）写入 `strictProxy: true`，当用户已切换至新端口（如 `127.0.0.1:1082`）时，一键优化后会把流量锁死到失效端口导致所有端点报不可达。
+
+现已在 `src/main/security/network-monitor/network-deep-audit-settings-hardener.ts` 中新增 `resolveVerifiedLocalProxyOrigin`，在写入 `strictProxy` 前按「本次实测可用出口代理 > 系统代理探测 > 历史配置」顺序逐项做真实 TCP 可达性校验（`probeTcpProxyEndpoint`）；失效旧端口自动跳过，所有候选均不可达时跳过启用严格代理并提示原因，绝不盲锁死端口。回归用例见 `src/main/security/network-monitor/__tests__/network-deep-audit.test.ts` 与[交付报告](reports/2026-12-30-network-deep-audit.md)。
+
+**重构注意事项**。任何自动启用或改写 `strictProxy` / `claudeProxy.url` 的一键修复逻辑，在保存前必须对候选回环地址完成实时 TCP 探活，且优先采用当前正在生效的系统代理或已通过体检的出口地址，禁止无条件沿用未验证的历史配置。
+
 ### BUG-134：在一个会话里切换账号，其他正在执行的会话也被换到新账号
 
 2026-12-30 修复。Antigravity 在任一会话选账号都会替换全机唯一的登录并重启其他空闲会话；Claude 与 Codex 的会话默认跟随全局选中项，切换 Claude 账号还会断开全部 Claude 连接。

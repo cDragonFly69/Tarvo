@@ -22,6 +22,7 @@ export function useNetworkStrictProxy(
   claudeGuardBusy: boolean
   claudeGuardError: string | null
   toggleClaudeGuard: (enabled: boolean) => void
+  refresh: () => void
 } {
   const t = useTranslate()
   const [enabled, setEnabled] = useState(false)
@@ -31,8 +32,13 @@ export function useNetworkStrictProxy(
   const [claudeGuardEnabled, setClaudeGuardEnabled] = useState(true)
   const [claudeGuardBusy, setClaudeGuardBusy] = useState(false)
   const [claudeGuardError, setClaudeGuardError] = useState<string | null>(null)
+  const [reloadSeq, setReloadSeq] = useState(0)
   const generation = useRef(0)
   const guardGeneration = useRef(0)
+
+  const refresh = useCallback(() => {
+    setReloadSeq((seq) => seq + 1)
+  }, [])
 
   useEffect(() => {
     if (!visible) {
@@ -66,7 +72,7 @@ export function useNetworkStrictProxy(
     return () => {
       cancelled = true
     }
-  }, [managedNetworkApi, visible])
+  }, [managedNetworkApi, visible, reloadSeq])
 
   const toggle = useCallback(
     (nextEnabled: boolean) => {
@@ -215,6 +221,7 @@ export function useNetworkStrictProxy(
     claudeGuardEnabled,
     claudeGuardBusy,
     claudeGuardError,
-    toggleClaudeGuard
+    toggleClaudeGuard,
+    refresh
   }
 }
