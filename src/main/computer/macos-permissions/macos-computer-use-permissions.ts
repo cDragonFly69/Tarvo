@@ -19,7 +19,7 @@ import type {
 } from '../../../shared/computer/computer-use-permissions-types'
 import productIdentity from '../../../shared/product/product-identity.json'
 
-const DEFAULT_COMPUTER_USE_BUNDLE_ID = productIdentity.compatibility.legacyComputerUseBundleId
+const DEFAULT_COMPUTER_USE_BUNDLE_ID = productIdentity.compatibility.computerUseBundleId
 
 // One setup-helper spawn per 5s across every permission, on the monotonic clock; claimed synchronously.
 const SETUP_HELPER_LAUNCH_WINDOW_MS = 5_000

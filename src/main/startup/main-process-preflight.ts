@@ -107,8 +107,7 @@ import {
 } from './main-process-preflight-failure'
 import { ensureWindowsAppDataPath } from './windows-startup/windows-app-data-path'
 import { configureManagedNetworkDesktop } from '../network/managed/network-desktop'
-import { applyProductEnvironmentAliases } from '../../shared/product/product-environment'
-import { migrateLegacyUserDataDirectory } from './profile-startup/migrate-legacy-user-data-directory'
+import { separateTavroFromOrca } from './profile-startup/migrate-legacy-user-data-directory'
 import { configurePackagedUserDataPath } from './profile-startup/ready-app-identity'
 
 export type MainProcessPreflightOptions = {
@@ -118,13 +117,7 @@ export type MainProcessPreflightOptions = {
 
 export function runMainProcessPreflight(options: MainProcessPreflightOptions): boolean {
   try {
-    applyProductEnvironmentAliases(process.env)
-    migrateLegacyUserDataDirectory({
-      appDataPath: os.homedir(),
-      directoryName: '.tavro',
-      legacyDirectoryNames: ['.orca'],
-      platform: process.platform
-    })
+    separateTavroFromOrca()
     return initializeMainProcessPreflight(options)
   } catch (error) {
     console.error('[startup] Preflight failed:', error)

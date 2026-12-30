@@ -1,8 +1,8 @@
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { lstatSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { migrateLegacyUserDataDirectory } from './migrate-legacy-user-data-directory'
+import { migrateLegacyUserDataDirectory } from '../../../shared/product/migrate-product-data-directory'
 
 const temporaryRoots: string[] = []
 
@@ -57,25 +57,26 @@ describe('migrateLegacyUserDataDirectory', () => {
     expect(readFileSync(join(userDataPath, 'state.db'), 'utf8')).toBe('profile-data')
   })
 
-  it('fails without changing either directory when both contain data', () => {
+  it('uses the populated target directory without modifying sibling legacy data', () => {
     const appDataPath = createRoot()
-    const legacyPath = join(appDataPath, 'Dravion')
+    const legacyPath = join(appDataPath, 'orca')
     const targetPath = join(appDataPath, 'Tavro')
     mkdirSync(legacyPath)
     mkdirSync(targetPath)
-    writeFileSync(join(legacyPath, 'legacy.db'), 'old')
-    writeFileSync(join(targetPath, 'current.db'), 'new')
+    writeFileSync(join(legacyPath, 'legacy.db'), 'orca-data')
+    writeFileSync(join(targetPath, 'current.db'), 'tavro-data')
 
-    expect(() =>
-      migrateLegacyUserDataDirectory({
-        appDataPath,
-        directoryName: 'Tavro',
-        legacyDirectoryNames: ['Dravion', 'tavro'],
-        platform: process.platform
-      })
-    ).toThrow('No files were moved')
-    expect(readFileSync(join(legacyPath, 'legacy.db'), 'utf8')).toBe('old')
-    expect(readFileSync(join(targetPath, 'current.db'), 'utf8')).toBe('new')
+    const userDataPath = migrateLegacyUserDataDirectory({
+      appDataPath,
+      directoryName: 'Tavro',
+      legacyDirectoryNames: ['Dravion', 'orca'],
+      platform: process.platform
+    })
+
+    expect(userDataPath).toBe(targetPath)
+    expect(readFileSync(join(legacyPath, 'legacy.db'), 'utf8')).toBe('orca-data')
+    expect(readFileSync(join(targetPath, 'current.db'), 'utf8')).toBe('tavro-data')
+    expect(lstatSync(legacyPath).isSymbolicLink()).toBe(false)
   })
 
   it('does not choose one of two populated legacy profile directories', () => {

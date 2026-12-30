@@ -16,14 +16,15 @@ function isEmptyDirectory(path: string): boolean {
 }
 
 function pointsTo(source: string, target: string): boolean {
-  if (!existsSync(source) || !existsSync(target)) {
-    return false
-  }
   // Case/Unicode aliases can be the same directory without being symbolic links.
-  const sourceStat = statSync(source, { bigint: true })
-  const targetStat = statSync(target, { bigint: true })
+  const sourceStat = statSync(source, { bigint: true, throwIfNoEntry: false })
+  const targetStat = statSync(target, { bigint: true, throwIfNoEntry: false })
   return (
-    sourceStat.ino !== 0n && sourceStat.dev === targetStat.dev && sourceStat.ino === targetStat.ino
+    sourceStat !== undefined &&
+    targetStat !== undefined &&
+    sourceStat.ino !== 0n &&
+    sourceStat.dev === targetStat.dev &&
+    sourceStat.ino === targetStat.ino
   )
 }
 
@@ -31,17 +32,39 @@ function createLegacyPathAlias(source: string, target: string, platform: NodeJS.
   symlinkSync(target, source, platform === 'win32' ? 'junction' : 'dir')
 }
 
-/** Moves one legacy profile without hiding competing data and leaves old paths pointing at it. */
+/** Moves one legacy profile when target is absent or empty; keeps populated target untouched so sibling apps coexist. */
 export function migrateLegacyUserDataDirectory(options: {
   appDataPath: string
   directoryName: string
-  legacyDirectoryNames: readonly string[]
+  legacyDirectoryNames?: readonly string[]
+  /** Orca's own names, where older Tavro builds left links that would send Orca's files into Tavro's data. */
+  retiredAliasNames?: readonly string[]
   platform: NodeJS.Platform
 }): string {
   const target = join(options.appDataPath, options.directoryName)
   mkdirSync(options.appDataPath, { recursive: true })
 
-  const legacyPaths = [...new Set(options.legacyDirectoryNames)]
+  for (const name of options.retiredAliasNames ?? []) {
+    const alias = join(options.appDataPath, name)
+    try {
+      // A real directory, or a link elsewhere, belongs to Orca or the user.
+      if (
+        lstatSync(alias, { throwIfNoEntry: false })?.isSymbolicLink() &&
+        pointsTo(alias, target)
+      ) {
+        unlinkSync(alias)
+      }
+    } catch (error) {
+      console.warn(`[startup] Could not remove the retired link at ${alias}:`, error)
+    }
+  }
+
+  const hasTarget = existsSync(target)
+  if (hasTarget && !isEmptyDirectory(target)) {
+    return target
+  }
+
+  const legacyPaths = [...new Set(options.legacyDirectoryNames ?? [])]
     .map((directoryName) => join(options.appDataPath, directoryName))
     .filter((path) => path !== target && existsSync(path) && !pointsTo(path, target))
   for (const path of legacyPaths) {
@@ -59,15 +82,8 @@ export function migrateLegacyUserDataDirectory(options: {
     )
   }
 
-  const hasTarget = existsSync(target)
-  if (hasTarget && !isEmptyDirectory(target) && dataSources.length > 0) {
-    throw new Error(
-      `Cannot migrate Tavro data because both ${target} and legacy data at ${dataSources[0]} exist. No files were moved.`
-    )
-  }
-
   const source = dataSources[0] ?? legacyPaths[0]
-  if (hasTarget && isEmptyDirectory(target) && source) {
+  if (hasTarget && source) {
     rmdirSync(target)
   }
   if (!source) {

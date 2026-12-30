@@ -1,10 +1,7 @@
 import { access, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { runProcess } from '@tavro/process-host'
-import {
-  LEGACY_SERVE_LAUNCHD_LABEL_PREFIX,
-  SERVE_LAUNCHD_LABEL_PREFIX
-} from './serve-bundle-coordination'
+import { SERVE_LAUNCHD_LABEL_PREFIX } from './serve-bundle-coordination'
 
 /** One `tavro serve service install` unit; profiles other than the default carry a hash suffix. */
 export type InstalledServeServiceUnit = {
@@ -49,10 +46,8 @@ export async function listInstalledServeServiceUnits(
 ): Promise<InstalledServeServiceUnit[]> {
   if (platform === 'darwin') {
     const dir = launchdDir(homeDir)
-    const prefixes = [SERVE_LAUNCHD_LABEL_PREFIX, LEGACY_SERVE_LAUNCHD_LABEL_PREFIX]
-      .map((prefix) => prefix.replace(/\./g, '\\.'))
-      .join('|')
-    const label = new RegExp(`^(?:${prefixes})(\\.[0-9a-f]{8})?\\.plist$`)
+    const prefix = SERVE_LAUNCHD_LABEL_PREFIX.replace(/\./g, '\\.')
+    const label = new RegExp(`^${prefix}(\\.[0-9a-f]{8})?\\.plist$`)
     return (await listNames(dir, (file) => label.test(file))).map(
       (file): InstalledServeServiceUnit => ({
         manager: 'launchd',

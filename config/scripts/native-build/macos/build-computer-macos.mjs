@@ -20,8 +20,7 @@ const productIdentity = JSON.parse(
   readFileSync(path.join(repoRoot, 'src', 'shared', 'product', 'product-identity.json'), 'utf8')
 )
 const bundleId =
-  process.env.TAVRO_COMPUTER_MACOS_BUNDLE_ID ??
-  productIdentity.compatibility.legacyComputerUseBundleId
+  process.env.TAVRO_COMPUTER_MACOS_BUNDLE_ID ?? productIdentity.compatibility.computerUseBundleId
 const displayName = 'Tavro Computer Use'
 const isMacRelease = macosReleasePolicy.isMacReleaseBuild()
 const signingIdentity = resolveSigningIdentity()

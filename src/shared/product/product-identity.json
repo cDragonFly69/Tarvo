@@ -9,12 +9,12 @@
     "protocolScheme": "tavro",
     "legacyProtocolScheme": "orca",
     "dataDirectory": "Tavro",
-    "legacyDataDirectory": "orca",
+    "retiredDataDirectoryAliases": ["orca"],
     "runtimeDataDirectory": "Tavro",
-    "legacyRuntimeDataDirectories": ["Dravion", "orca"],
+    "legacyRuntimeDataDirectories": ["Dravion"],
     "macKeychainName": "Dravion",
     "macSafeStorageName": "orca",
-    "legacyComputerUseBundleId": "com.stablyai.orca.computer-use",
+    "computerUseBundleId": "com.stablyai.tavro.computer-use",
     "devKeychainName": "Dravion Dev",
     "macExecutableUuidName": "Dravion"
   }

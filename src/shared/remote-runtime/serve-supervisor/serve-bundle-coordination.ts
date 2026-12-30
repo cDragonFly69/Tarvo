@@ -4,8 +4,6 @@ import { dirname, join } from 'node:path'
 
 /** launchd label prefix `tavro serve service install` writes. */
 export const SERVE_LAUNCHD_LABEL_PREFIX = 'com.stablyai.tavro.serve'
-/** Old services remain recognized so upgrades can park and uninstall them. */
-export const LEGACY_SERVE_LAUNCHD_LABEL_PREFIX = 'com.stablyai.orca.serve'
 export const SERVE_COORDINATION_PROTOCOL = 1
 /** tavrod restarts its own browser helper; under the serve prefix so older installers park it too. */
 export const TAVROD_BROWSER_PARK_LABEL = `${SERVE_LAUNCHD_LABEL_PREFIX}.tavrod-browser`
@@ -64,9 +62,7 @@ export const ackFileName = (attemptId: string, pid: number): string => `${attemp
 export function isServeSupervisorLabel(label: string | undefined): label is string {
   return (
     typeof label === 'string' &&
-    [SERVE_LAUNCHD_LABEL_PREFIX, LEGACY_SERVE_LAUNCHD_LABEL_PREFIX].some(
-      (prefix) => label === prefix || label.startsWith(`${prefix}.`)
-    )
+    (label === SERVE_LAUNCHD_LABEL_PREFIX || label.startsWith(`${SERVE_LAUNCHD_LABEL_PREFIX}.`))
   )
 }
 

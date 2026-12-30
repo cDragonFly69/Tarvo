@@ -9,16 +9,16 @@ describe('Tavro deep links', () => {
     expect(isRoutedTavroDeepLink('other://plugins/publisher.plugin')).toBe(false)
   })
 
-  it('registers both schemes for packaged Windows launches', () => {
+  it("registers its own scheme and gives Orca's back on Windows", () => {
     const app = {
       isPackaged: true,
       isDefaultProtocolClient: vi.fn(() => false),
-      setAsDefaultProtocolClient: vi.fn(() => true)
+      setAsDefaultProtocolClient: vi.fn(() => true),
+      removeAsDefaultProtocolClient: vi.fn(() => true)
     }
 
-    expect(
-      registerTavroProtocolClient(app, { platform: 'win32', desktopLaunch: true })
-    ).toBe(true)
-    expect(app.setAsDefaultProtocolClient.mock.calls).toEqual([['tavro'], ['orca']])
+    expect(registerTavroProtocolClient(app, { platform: 'win32', desktopLaunch: true })).toBe(true)
+    expect(app.setAsDefaultProtocolClient.mock.calls).toEqual([['tavro']])
+    expect(app.removeAsDefaultProtocolClient.mock.calls).toEqual([['orca']])
   })
 })

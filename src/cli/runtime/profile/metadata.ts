@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import productIdentity from '../../../shared/product/product-identity.json'
-import { withProductEnvironmentAliases } from '../../../shared/product/product-environment'
+import { withoutOrcaEnvironment } from '../../../shared/product/product-environment'
 import {
   findTransport,
   getLegacyRuntimeMetadataPaths,
@@ -91,9 +91,7 @@ function getRuntimeMetadataCandidates(
   const currentPath = getRuntimeMetadataPath(userDataPath)
   const paths = [currentPath, ...getLegacyRuntimeMetadataPaths(userDataPath)]
   if (resolve(userDataPath) === resolve(getPlatformUserDataPath(platform, homeDir))) {
-    for (const directoryName of [
-      ...productIdentity.compatibility.legacyRuntimeDataDirectories
-    ]) {
+    for (const directoryName of productIdentity.compatibility.legacyRuntimeDataDirectories) {
       const legacyRoot = join(getPlatformDataRoot(platform, homeDir), directoryName)
       paths.push(...getLegacyRuntimeMetadataPaths(legacyRoot))
     }
@@ -119,7 +117,7 @@ export function getDefaultUserDataPath(
   platform: NodeJS.Platform = process.platform,
   homeDir = homedir()
 ): string {
-  const configuredPath = withProductEnvironmentAliases(process.env).TAVRO_USER_DATA_PATH
+  const configuredPath = withoutOrcaEnvironment(process.env).TAVRO_USER_DATA_PATH
   if (configuredPath) {
     return configuredPath
   }
@@ -132,13 +130,6 @@ export function getPlatformUserDataPath(
   homeDir = homedir()
 ): string {
   return join(getPlatformDataRoot(platform, homeDir), productIdentity.compatibility.dataDirectory)
-}
-
-export function getLegacyPlatformUserDataPath(
-  platform: NodeJS.Platform = process.platform,
-  homeDir = homedir()
-): string {
-  return join(getPlatformDataRoot(platform, homeDir), productIdentity.compatibility.legacyDataDirectory)
 }
 
 function getPlatformDataRoot(platform: NodeJS.Platform, homeDir: string): string {

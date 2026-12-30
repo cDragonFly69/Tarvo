@@ -329,10 +329,7 @@ module.exports = {
   protocols: [
     {
       name: productIdentity.name,
-      schemes: [
-        productIdentity.compatibility.protocolScheme,
-        productIdentity.compatibility.legacyProtocolScheme
-      ]
+      schemes: [productIdentity.compatibility.protocolScheme]
     }
   ],
   toolsets: { appimage: '1.0.3' },

@@ -2,7 +2,7 @@ import { access, readdir, readFile } from 'node:fs/promises'
 import { basename, dirname, join, posix, win32 } from 'node:path'
 import type { TavroUninstallInstallKind } from '../../shared/uninstall/tavro-uninstall-types'
 import productIdentity from '../../shared/product/product-identity.json'
-import { MACOS_PRODUCT_BUNDLE_IDS } from '../../shared/product/macos-app-identity'
+import { MACOS_PRODUCT_BUNDLE_ID } from '../../shared/product/macos-app-identity'
 
 export type TavroInstallIdentity = {
   installKind: TavroUninstallInstallKind
@@ -63,10 +63,7 @@ async function otherMacBuild(
         continue
       }
       const plist = await input.readText(posix.join(bundle, 'Contents', 'Info.plist'))
-      if (
-        plist &&
-        MACOS_PRODUCT_BUNDLE_IDS.some((bundleId) => plist.includes(`<string>${bundleId}</string>`))
-      ) {
+      if (plist?.includes(`<string>${MACOS_PRODUCT_BUNDLE_ID}</string>`)) {
         return basename(name, '.app')
       }
     }

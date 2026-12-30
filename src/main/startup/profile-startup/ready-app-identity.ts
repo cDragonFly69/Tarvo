@@ -2,7 +2,7 @@ import type { App } from 'electron'
 import { mkdirSync } from 'node:fs'
 import productIdentity from '../../../shared/product/product-identity.json'
 import type { DevInstanceIdentity } from './dev-instance-identity'
-import { migrateLegacyUserDataDirectory } from './migrate-legacy-user-data-directory'
+import { migrateLegacyUserDataDirectory } from '../../../shared/product/migrate-product-data-directory'
 
 type UserDataApp = Pick<App, 'isPackaged' | 'getPath' | 'setPath'> & {
   commandLine: Pick<App['commandLine'], 'hasSwitch'>
@@ -19,6 +19,7 @@ export function configurePackagedUserDataPath(
     appDataPath: app.getPath('appData'),
     directoryName: productIdentity.compatibility.runtimeDataDirectory,
     legacyDirectoryNames: productIdentity.compatibility.legacyRuntimeDataDirectories,
+    retiredAliasNames: productIdentity.compatibility.retiredDataDirectoryAliases,
     platform: options.platform
   })
   mkdirSync(userDataPath, { recursive: true, mode: 0o700 })

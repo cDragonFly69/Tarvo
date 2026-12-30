@@ -8,9 +8,9 @@ final class TrustedTavroApplicationTests: XCTestCase {
         XCTAssertTrue(TrustedTavroApplication.isTrusted(bundleId: "com.stablyai.tavro.dev.worktree"))
     }
 
-    func testLegacyTavroBundlesRemainTrusted() {
-        XCTAssertTrue(TrustedTavroApplication.isTrusted(bundleId: "com.stablyai.orca"))
-        XCTAssertTrue(TrustedTavroApplication.isTrusted(bundleId: "com.stablyai.orca.dev"))
+    func testOrcaCannotDriveTheTavroSidecar() {
+        XCTAssertFalse(TrustedTavroApplication.isTrusted(bundleId: "com.stablyai.orca"))
+        XCTAssertFalse(TrustedTavroApplication.isTrusted(bundleId: "com.stablyai.orca.dev"))
     }
 
     func testUnrelatedApplicationsRemainUntrusted() {

@@ -34,20 +34,23 @@ describe('Tavro CLI profile identity', () => {
     expect(getPlatformUserDataPath('linux', '/home/test')).toBe('/home/test/.config/Tavro')
   })
 
-  it('prefers Tavro overrides and accepts the previous Tavro environment key', () => {
-    vi.stubEnv('TAVRO_USER_DATA_PATH', '/explicit/tavro')
-    vi.stubEnv('TAVRO_USER_DATA_PATH', '/legacy/orca')
-
-    expect(getDefaultUserDataPath('darwin', '/Users/test')).toBe('/explicit/tavro')
+  it("follows Tavro's own override and ignores the one an Orca shell carries", () => {
     vi.stubEnv('TAVRO_USER_DATA_PATH', '')
-    vi.stubEnv('TAVRO_USER_DATA_PATH', '/legacy/orca')
-    expect(getDefaultUserDataPath('darwin', '/Users/test')).toBe('/legacy/orca')
+    vi.stubEnv('ORCA_USER_DATA_PATH', '/orca/profile')
+    expect(getDefaultUserDataPath('darwin', '/Users/test')).toBe(
+      '/Users/test/Library/Application Support/Tavro'
+    )
+
+    vi.stubEnv('TAVRO_USER_DATA_PATH', '/explicit/tavro')
+    expect(getDefaultUserDataPath('darwin', '/Users/test')).toBe('/explicit/tavro')
   })
 
   it('reads old runtime metadata filenames under an explicitly selected profile', () => {
     const userDataPath = createUserDataPath()
     const [legacyPath] = getLegacyRuntimeMetadataPaths(userDataPath)
-    if (!legacyPath) throw new Error('Expected a legacy metadata filename')
+    if (!legacyPath) {
+      throw new Error('Expected a legacy metadata filename')
+    }
     writeFileSync(
       legacyPath,
       JSON.stringify({

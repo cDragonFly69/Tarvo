@@ -1,0 +1,28 @@
+{
+  "verifiedAt": "2026-12-30T07:24:50.957Z",
+  "appPath": "/Applications/Tavro.app/Contents/MacOS/Tavro",
+  "appVersion": "1.4.265-local.1798615308657.75ae90b4c627",
+  "bundleId": "com.stablyai.tavro",
+  "signingTeam": "GLW4LC32UW",
+  "aliveAtCheck": true,
+  "hasMigrationError": false,
+  "directories": {
+    "tavro": {
+      "isDirectory": true,
+      "isSymbolicLink": false
+    },
+    "orca": {
+      "isDirectory": true,
+      "isSymbolicLink": false
+    }
+  },
+  "cliStatus": {
+    "ok": true,
+    "appRunning": true,
+    "desktopWindowStatus": "available",
+    "runtimeState": "ready",
+    "runtimeReachable": true,
+    "connectionState": "connected",
+    "graphState": "ready"
+  }
+}

@@ -35,7 +35,7 @@ import {
   closeAdmittedEnvironmentStore,
   useInlineEnvironmentStoreForCli
 } from '../shared/remote-runtime/host-store/runtime-environment-store-execution'
-import { applyProductEnvironmentAliases } from '../shared/product/product-environment'
+import { dropOrcaEnvironment } from '../shared/product/product-environment'
 import { homedir } from 'node:os'
 import { basename, dirname } from 'node:path'
 import productIdentity from '../shared/product/product-identity.json'
@@ -63,7 +63,7 @@ export async function main(
     flags?: ReadonlyMap<string, string | boolean>
   ) => void
 ): Promise<void> {
-  applyProductEnvironmentAliases(process.env)
+  dropOrcaEnvironment(process.env)
   // Why: version audits use the bundled launcher; Electron intercepts direct binary version flags.
   if (argv.length === 1 && (argv[0] === '--version' || argv[0] === '-v')) {
     const version = readTavroCliVersion()
@@ -297,7 +297,7 @@ function migrateExecutableDataDirectories(): void {
   migrateLegacyUserDataDirectory({
     appDataPath: homedir(),
     directoryName: '.tavro',
-    legacyDirectoryNames: ['.orca'],
+    retiredAliasNames: ['.orca'],
     platform: process.platform
   })
   if (!process.env.TAVRO_USER_DATA_PATH) {
@@ -306,6 +306,7 @@ function migrateExecutableDataDirectories(): void {
       appDataPath: dirname(profilePath),
       directoryName: basename(profilePath),
       legacyDirectoryNames: productIdentity.compatibility.legacyRuntimeDataDirectories,
+      retiredAliasNames: productIdentity.compatibility.retiredDataDirectoryAliases,
       platform: process.platform
     })
   }

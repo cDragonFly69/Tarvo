@@ -26,19 +26,11 @@ function identityForRunningApp(appName: 'Orca' | 'Tavro') {
 }
 
 describe('macOS install identity', () => {
-  it('finds a legacy Orca installation beside Tavro', async () => {
+  it('does not report Orca as another Tavro build', async () => {
     await expect(identityForRunningApp('Tavro')).resolves.toMatchObject({
       installKind: 'mac-app',
       appPath: '/Applications/Tavro.app',
-      otherTavroBuildName: 'Orca'
-    })
-  })
-
-  it('finds Tavro beside a legacy Orca installation', async () => {
-    await expect(identityForRunningApp('Orca')).resolves.toMatchObject({
-      installKind: 'mac-app',
-      appPath: '/Applications/Orca.app',
-      otherTavroBuildName: 'Tavro'
+      otherTavroBuildName: null
     })
   })
 })
