@@ -3,26 +3,8 @@ import type { CcSwitchRouteBinding } from '../../shared/cc-switch/cc-switch-type
 import { auditClaudeLaunchSettings } from '../network/managed/claude-network-environment'
 import { ensureAntigravityGatewayEndpoint, withLoopbackNoProxy } from './cc-switch-cliproxy-gateway'
 import { resolveBoundCcSwitchCliRouteOffMain } from './cc-switch-route-worker-client'
-import { CC_SWITCH_CLAUDE_MODEL_ENV } from './cc-switch-settings'
+import { CC_SWITCH_CLAUDE_MODEL_ENV, CLAUDE_ROUTE_ENV } from './claude-route-env'
 import { ccSwitchProtocolEndpoint } from './cc-switch-protocol-bridge'
-
-export const CLAUDE_ROUTE_ENV = new Set([
-  'ANTHROPIC_API_KEY',
-  'ANTHROPIC_AUTH_TOKEN',
-  'ANTHROPIC_BASE_URL',
-  'ANTHROPIC_CUSTOM_HEADERS',
-  'ANTHROPIC_SMALL_FAST_MODEL',
-  ...CC_SWITCH_CLAUDE_MODEL_ENV,
-  'CLAUDE_CONFIG_DIR',
-  'CLAUDE_CODE_OAUTH_TOKEN',
-  'CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR',
-  'CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR',
-  'CLAUDE_CODE_USE_BEDROCK',
-  'CLAUDE_CODE_USE_VERTEX',
-  'CLAUDE_CODE_USE_FOUNDRY',
-  'AWS_BEARER_TOKEN_BEDROCK',
-  'CLAUDE_CODE_EFFORT_LEVEL'
-])
 
 export async function withCcSwitchClaudeLaunch(
   env: Record<string, string>,
