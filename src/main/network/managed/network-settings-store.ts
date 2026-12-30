@@ -2,7 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs'
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { z } from 'zod'
 import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import {
   DEFAULT_MANAGED_NETWORK_SETTINGS,
   managedNetworkStateSchema,
@@ -13,33 +15,7 @@ import { validateNetworkSettings } from './network-policy'
 const MAX_SETTINGS_BYTES = 65_536
 // Its own file: older builds refuse to start on a settings key they do not know.
 const CLAUDE_REQUIREMENT_FILE = 'claude-strict-proxy-requirement.json'
-
-/** The file's text, or null when there is no file. */
-function readSettingsText(path: string): string | null {
-  let descriptor: number
-  try {
-    descriptor = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK)
-  } catch (error) {
-    if (errnoCodeOrUnknown(error) === 'ENOENT') {
-      return null
-    }
-    throw error
-  }
-  try {
-    const info = fstatSync(descriptor)
-    if (!info.isFile() || info.size > MAX_SETTINGS_BYTES) {
-      throw new Error('The managed network settings file is invalid or too large.')
-    }
-    const buffer = Buffer.alloc(info.size + 1)
-    const size = readSync(descriptor, buffer, 0, buffer.length, 0)
-    if (size !== info.size) {
-      throw new Error('The managed network settings file changed while being read.')
-    }
-    return buffer.toString('utf8', 0, size)
-  } finally {
-    closeSync(descriptor)
-  }
-}
+const claudeRequirementSchema = lazyZodSchema(() => z.object({ required: z.boolean() }))
 
 export class NetworkSettingsStore {
   private state: ManagedNetworkState = {
@@ -61,23 +37,45 @@ export class NetworkSettingsStore {
   }
 
   loadBeforeReady(): void {
-    this.claudeRequirement = this.savedClaudeRequirement = this.readClaudeRequirement()
-    const text = readSettingsText(this.path)
-    if (text !== null) {
-      const raw = managedNetworkStateSchema.parse(JSON.parse(text))
-      this.state = { settings: validateNetworkSettings(raw.settings), revision: raw.revision }
+    for (const path of [this.claudeRequirementPath, this.path]) {
+      try {
+        const descriptor = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK)
+        try {
+          const info = fstatSync(descriptor)
+          if (!info.isFile() || info.size > MAX_SETTINGS_BYTES) {
+            throw new Error('The managed network settings file is invalid or too large.')
+          }
+          const buffer = Buffer.alloc(info.size + 1)
+          const size = readSync(descriptor, buffer, 0, buffer.length, 0)
+          if (size !== info.size) {
+            throw new Error('The managed network settings file changed while being read.')
+          }
+          this.apply(path, JSON.parse(buffer.toString('utf8', 0, size)))
+        } finally {
+          closeSync(descriptor)
+        }
+      } catch (error) {
+        if (errnoCodeOrUnknown(error) === 'ENOENT') {
+          continue
+        }
+        if (path === this.path) {
+          throw error
+        }
+        // A damaged rule file still protects.
+        this.claudeRequirement = true
+      }
     }
     this.claudeRequirement ??= this.state.settings.strictProxy || undefined
   }
 
-  private readClaudeRequirement(): boolean | undefined {
-    try {
-      const text = readSettingsText(this.claudeRequirementPath)
-      // Only an explicit `false` lifts it, so a damaged file still protects.
-      return text === null ? undefined : JSON.parse(text)?.required !== false
-    } catch {
-      return true
+  private apply(path: string, value: unknown): void {
+    if (path === this.path) {
+      const raw = managedNetworkStateSchema.parse(value)
+      this.state = { settings: validateNetworkSettings(raw.settings), revision: raw.revision }
+      return
     }
+    const { required } = claudeRequirementSchema.parse(value)
+    this.claudeRequirement = this.savedClaudeRequirement = required
   }
 
   async setClaudeRequiresStrictProxy(required: boolean): Promise<void> {
