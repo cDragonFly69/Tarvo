@@ -1,0 +1,16 @@
+{
+  "utc": "2026-12-10T03:55:23+00:00",
+  "actualEBase": "fe522480060e9fae4529988a035c85d74020863c",
+  "actualETree": "3c6207d7d8cdddaa82accff103350d7e4606158c",
+  "privateTestCommit": "cbf7af2c3f189acb1299ab33797a80ef0c8b72eb",
+  "privateTestTree": "199f22c72d173a4aa5def7acf50b40e8495ec755",
+  "patchSha256": "08520fb4811e46bc4963c0a5ece4e8bc8fc53cb65aa284a9abb1cc92598de855",
+  "testBlob": "df594e0261c744e369e0536faba370b10f52a40e",
+  "testFileSha256": "5056ffd3f1512290d9d34de01cb3a77758b711316e61bf67726ded621541a009",
+  "state": "one private test source candidate; no test, compiler, lint, package, app or build invoked",
+  "owner": "journal_resume / GPT-6.2 Astra Max",
+  "path": "src/main/ipc/runtime-journal-history-reopen.test.ts",
+  "scope": "draft only, actual IPC handler registration with a local loopback and synthetic stock Writer/Reader, no app, remote, package, or push",
+  "originalReceiptSHA256": "e7f226722e5eac24deb2eeaa4d1a6176378b08ecfbed5e1bc8f32b73aa1b31ff",
+  "trackedImportsAtE": 16
+}

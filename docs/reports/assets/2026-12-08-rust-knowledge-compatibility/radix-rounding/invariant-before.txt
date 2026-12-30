@@ -1,0 +1,25 @@
+   Compiling unicode-normalization v0.1.26
+   Compiling tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.50s
+     Running tests/yaml_compatibility.rs (/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/5c9196b0e251c1c6/out/yaml_compatibility-5c9196b0e251c1c6)
+
+running 1 test
+test radix_integers_round_once_and_preserve_distant_low_bits_on_rewrite ... FAILED
+
+failures:
+
+---- radix_integers_round_once_and_preserve_distant_low_bits_on_rewrite stdout ----
+
+thread 'radix_integers_round_once_and_preserve_distant_low_bits_on_rewrite' (161179656) panicked at crates/tavro-knowledge/tests/yaml_compatibility.rs:73:17:
+assertion `left == right` failed: 0x10000000000000801
+  left: 4895412794951729152
+ right: 4895412794951729153
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    radix_integers_round_once_and_preserve_distant_low_bits_on_rewrite
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p tavro-knowledge --test yaml_compatibility`

@@ -1,0 +1,127 @@
+file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs:457
+  throw new Error(failure)
+        ^
+
+Error: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-timestamp'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-binary'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-nested'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-date'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-utc-default'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-negative-zone'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-hour-zone'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-small-zone-legacy-rule'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-year-zero-overflow'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-leap-overflow'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-expanded-year'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-timestamp-uri'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-binary-uri'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-timestamp-block'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-binary-block'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-anchors'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-binary-empty'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-binary-incomplete'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-binary-unpadded'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-binary-url-alphabet'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-binary-ignored-chars'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-binary-early-padding'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-binary-padding-tail'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-binary-utf16-low-byte'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-binary-utf16-padding'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-binary-numeric'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-collection-tag'
++   },
++   {
++     mismatch: '知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。',
++     name: 'json-tag-extra'
++   }
++ ]
+- []
+
+    at file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs:403:10
+    at file:///Users/dragonfly/codeproject/Tavro/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs:457:9
+
+Node.js v24.22.3

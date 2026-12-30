@@ -1,0 +1,18 @@
+$ resolvePkgRoot / resolveAiBase / readProvisionState on this machine
+{
+  "pkgRoot": "/Users/dragonfly/.dsh/profiles/acp/node_modules/dsh-purge-community",
+  "aiBase": "/Applications/DeepSeek Harness.app/Contents/Resources/app/dsh/node_modules/@deepseek-ai",
+  "bundle": "/Applications/DeepSeek Harness.app",
+  "state": {
+    "installed": true,
+    "registered": true,
+    "hostUnpacked": true,
+    "offerVersion": "1.8.16",
+    "offerName": "DSH Purge Community",
+    "offerSource": {
+      "kind": "local",
+      "path": "/Users/dragonfly/.dsh/dsh-purge/community-source/dsh-purge-community"
+    }
+  }
+}
+exit=0

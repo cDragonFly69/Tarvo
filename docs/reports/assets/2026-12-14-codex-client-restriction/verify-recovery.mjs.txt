@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { mkdir, mkdtemp } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { join } from 'node:path'
+import { setAppEnvironment } from '../../../../src/shared/app-lifecycle/app-environment.ts'
+import { CcSwitchProtocolBridge } from '../../../../src/main/cc-switch/cc-switch-protocol-bridge.ts'
+import { openCodexAppServerConnection } from '../../../../src/main/codex/app-server/codex-app-server-connection.ts'
+import { CodexTurnFailures } from '../../../../src/main/codex/structured/journal/codex-turn-failures.ts'
+import { codexProviderRetryRowBody } from '../../../../src/main/codex/structured/journal/codex-provider-retry-row.ts'
+import { CODEX_JOURNAL_ADMITTED } from '../../../../src/main/codex/structured/journal/codex-structured-journal-contracts.ts'
+
+const [scratch, command = 'codex'] = process.argv.slice(2)
+assert.ok(scratch, 'Provide an isolated scratch directory')
+const cwd = await mkdtemp(join(scratch, 'codex-'))
+const home = join(cwd, '.codex')
+await mkdir(home)
+setAppEnvironment({
+  getPath: () => cwd,
+  getAppPath: () => process.cwd(),
+  getVersion: () => 'fixture',
+  isPackaged: () => false,
+  onWillQuit: () => {},
+  exit: () => {},
+  getAppMetrics: () => []
+})
+const model = 'gpt-6.3-astra'
+const modelProvider = 'tavro_cc_switch'
+const requests = []
+const retries = []
+const rows = []
+const failures = new CodexTurnFailures({
+  authentication: () => 'api',
+  activeTurn: () => null,
+  append: (_id, _payload, frame) => {
+    rows.push(frame.body)
+    return CODEX_JOURNAL_ADMITTED
+  }
+})
+const bridge = new CcSwitchProtocolBridge()
+const server = createServer(async (req, res) => {
+  const chunks = []
+  for await (const chunk of req) chunks.push(chunk)
+  const body = JSON.parse(Buffer.concat(chunks))
+  requests.push({ path: req.url, model: body.model, originator: req.headers.originator })
+  if (req.url === '/restricted/v1/responses') {
+    res.writeHead(403, { 'content-type': 'application/json' })
+    res.end(
+      '{"error":{"message":"This account only allows Codex official clients","type":"forbidden_error"}}' +
+        'event: response.failed\ndata: {"type":"response.failed","sequence_number":0}\n\n'
+    )
+    return
+  }
+  if (req.url !== '/allowed/v1/responses') {
+    res.writeHead(404).end()
+    return
+  }
+  res.writeHead(200, { 'content-type': 'text/event-stream' })
+  const item = {
+    id: 'msg_local', type: 'message', role: 'assistant', status: 'completed',
+    content: [{ type: 'output_text', text: 'LOCAL_RECOVERY_OK', annotations: [] }]
+  }
+  const response = { id: 'resp_local', object: 'response', model }
+  const events = [
+    { type: 'response.created', response: { ...response, status: 'in_progress', output: [] } },
+    { type: 'response.output_item.added', output_index: 0, item: { ...item, status: 'in_progress', content: [] } },
+    { type: 'response.output_item.done', output_index: 0, item },
+    { type: 'response.completed', response: { ...response, status: 'completed', output: [item] } }
+  ]
+  for (const [sequence_number, event] of events.entries()) {
+    res.write('event: ' + event.type + '\ndata: ' + JSON.stringify({ ...event, sequence_number }) + '\n\n')
+  }
+  res.end()
+})
+
+async function runTurn(source, resumeId) {
+  const endpoint = bridge.register({
+    authentication: 'api', app: 'codex', model, protocol: 'responses', providerId: source,
+    name: source, identity: source, endpointIdentity: source, reasoningLevels: [],
+    key: 'local-' + source, bearer: true,
+    baseURL: 'http://127.0.0.1:' + server.address().port + '/' + source + '/v1'
+  })
+  const provider = {
+    name: 'CC Switch', base_url: endpoint.baseURL, wire_api: 'responses',
+    env_key: 'TAVRO_CC_SWITCH_API_KEY', requires_openai_auth: false
+  }
+  const fields = Object.entries(provider).map(([k, v]) => k + '=' + JSON.stringify(v)).join(',')
+  const end = Promise.withResolvers()
+  let received = false
+  const conn = await openCodexAppServerConnection({
+    command, cwd,
+    args: ['-c', 'model_provider=' + JSON.stringify(modelProvider), '-c',
+      'model_providers.' + modelProvider + '={' + fields + '}', '-c', 'model=' + JSON.stringify(model),
+      '-c', 'check_for_update_on_startup=false', 'app-server'],
+    env: { HOME: cwd, USERPROFILE: cwd, CODEX_HOME: home, TAVRO_CC_SWITCH_API_KEY: endpoint.key },
+    envToDelete: Object.keys(process.env).filter(key =>
+      !['HOME','USERPROFILE','CODEX_HOME','PATH','TMPDIR','TAVRO_BACKGROUND_LAUNCH','TAVRO_CC_SWITCH_API_KEY','SystemRoot'].includes(key)
+    )
+  }, {
+    onNotification(method, params) {
+      if (method === 'error' && params.willRetry) {
+        retries.push(codexProviderRetryRowBody(params))
+        failures.observeRetry(params, params.threadId)
+      }
+      if (method === 'error' && params.willRetry === false) {
+        failures.appendTerminal('notification:error', params, params, params.threadId)
+      }
+      if (method === 'item/completed' && params.item?.text === 'LOCAL_RECOVERY_OK') received = true
+      if (method === 'turn/completed') {
+        failures.appendCompletion(params, params.threadId, () => {})
+        end.resolve(params.turn.status)
+      }
+    }
+  })
+  const timer = setTimeout(() => end.reject(new Error('Turn deadline exceeded')), 15000)
+  try {
+    const { thread } = await conn.request(resumeId ? 'thread/resume' : 'thread/start', {
+      ...(resumeId ? { threadId: resumeId } : {}), modelProvider, cwd, model,
+      approvalPolicy: 'never', sandbox: 'read-only'
+    })
+    await conn.request('turn/start', { threadId: thread.id, input: [{ type: 'text', text: 'Local fixture only' }] })
+    return { id: thread.id, status: await end.promise, received }
+  } finally {
+    clearTimeout(timer)
+    assert.equal(await conn.close(), true)
+  }
+}
+
+try {
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  await bridge.start()
+  const first = await runTurn('restricted')
+  assert.equal(first.status, 'failed')
+  assert.equal(requests.length, 1)
+  assert.equal(requests[0].path, '/restricted/v1/responses')
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0].failure.kind, 'codexOfficialClientRequired')
+  assert.doesNotMatch(JSON.stringify([rows, retries]), /127\.0\.0\.1|response\.failed/)
+  const second = await runTurn('allowed', first.id)
+  assert.equal(second.status, 'completed')
+  assert.equal(second.received, true)
+  assert.equal(second.id, first.id)
+  assert.equal(requests.length, 2)
+  assert.equal(requests.at(-1).path, '/allowed/v1/responses')
+  assert.ok(requests.every(r => r.model === model && r.originator === 'tavro_desktop'))
+  console.log(JSON.stringify({
+    upstream: 'local fixtures only', requests, failure: rows[0].failure.kind,
+    cliRetries: retries.length, failedRows: rows.length, resumedSameThread: true, replyReceived: true, bothProcessesClosed: true
+  }, null, 2))
+} finally {
+  failures.dispose()
+  await bridge.close()
+  server.closeAllConnections()
+  await new Promise(resolve => server.close(resolve))
+}

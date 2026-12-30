@@ -1,0 +1,35 @@
+{
+  "head": "3170b81efd44e0a7d353c04986bdc14437d0cf4f",
+  "command": [
+    "timeout",
+    "60",
+    "python3",
+    "config/scripts/runtime-verification/rust-knowledge/verify-codex-knowledge-mcp.py",
+    "--codex",
+    "/opt/homebrew/bin/codex",
+    "--runtime",
+    "native/tavro-rust/.build/darwin-arm64/tavro-rust"
+  ],
+  "exitCode": 0,
+  "scriptSha256": "0514309f3ebf72d5ce5d0cf7706568dcd00da37a3374d555481a77ff7787e373",
+  "scriptMatchesHead": true,
+  "clientPath": "/opt/homebrew/lib/node_modules/@openai/codex/bin/codex.js",
+  "clientSha256After": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b",
+  "runtimeSha256After": "2a597a8f32569b5d65c2498358f3470567d53037eaa80a5d377ffa8c9f413f17",
+  "result": {
+    "passed": true,
+    "client": "codex-cli 0.175.0",
+    "transport": "Codex app-server to Tavro MCP via stdio",
+    "modelTurns": 0,
+    "network": "OS-denied",
+    "searchMatches": 1,
+    "revision": 1,
+    "verifiedPages": 2,
+    "staleRevisionRejected": true,
+    "rustSha256": "2a597a8f32569b5d65c2498358f3470567d53037eaa80a5d377ffa8c9f413f17"
+  },
+  "limits": [
+    "Client and script hashes recorded after execution; runtime result hash matches final standard artifact.",
+    "Synthetic offline library, no model turns or real account UI."
+  ]
+}

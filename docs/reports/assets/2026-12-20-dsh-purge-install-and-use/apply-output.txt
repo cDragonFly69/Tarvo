@@ -1,0 +1,9 @@
+alreadyUnpacked false
+aiBase /Applications/DeepSeek Harness.app/Contents/Resources/app/dsh/node_modules/@deepseek-ai extracted true
+counts {"applied":52,"already":9,"missing_file":7,"na":2,"skipped":1,"disabled":2}
+blocking 0 []
+launcher chmod ok
+swapped {"scheduled":true,"pending":true,"manualQuit":true,"restarting":false,"token":"1bfda950-3d29-41d5-9ab2-3c7475ff2fce","phase":"starting"}
+stamp written
+markers true
+handoff: /Applications/DeepSeek Harness.app/Contents/Resources/app.asar.purge-handoff.json phase=waiting_for_quit pid=33877

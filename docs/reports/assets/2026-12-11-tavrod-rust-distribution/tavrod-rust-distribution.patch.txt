@@ -1,0 +1,607 @@
+diff --git a/.github/actions/prepare-tavrod-prebuilds/action.yml b/.github/actions/prepare-tavrod-prebuilds/action.yml
+index 2cdc356b60fd8a5eb4ebabfbad942a4ccf3043eb..8a5942e16593cfdcb332da5dd8c04bc64400f93c 100644
+--- a/.github/actions/prepare-tavrod-prebuilds/action.yml
++++ b/.github/actions/prepare-tavrod-prebuilds/action.yml
+@@ -26,6 +26,20 @@ outputs:
+ runs:
+   using: composite
+   steps:
++    - name: Install the Tavrod Rust toolchain
++      shell: bash
++      run: |
++        toolchain=1.100.1
++        if [ "$RUNNER_OS" = Windows ]; then
++          case "$RUNNER_ARCH" in
++            X64) toolchain="$toolchain-x86_64-pc-windows-msvc" ;;
++            ARM64) toolchain="$toolchain-aarch64-pc-windows-msvc" ;;
++            *) echo "Unsupported Tavrod Windows architecture: $RUNNER_ARCH" >&2; exit 1 ;;
++          esac
++        fi
++        rustup toolchain install "$toolchain" --profile minimal
++        echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
++
+     - name: Resolve this Windows server prebuild cache
+       id: tavrod-prebuild-cache-identity
+       if: >-
+diff --git a/.github/workflows/node-server-tests.yml b/.github/workflows/node-server-tests.yml
+index f0cfda6378cd0acb5860d886f6884d09d77c5ff2..299c45c137df25e8fa99614262d6d2e9b1d3769b 100644
+--- a/.github/workflows/node-server-tests.yml
++++ b/.github/workflows/node-server-tests.yml
+@@ -457,6 +457,8 @@ jobs:
+           cache-pnpm-store: 'false'
+       - name: Build and smoke this runner's node-pty prebuild slot under the pinned Node
+         run: |
++          sh config/scripts/tavrod-distribution/prebuilds/install-tavrod-linux-rust.sh
++          export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+           pnpm build:tavrod-prebuilds
+           pnpm build:tavrod-prebuilds --require-slots "$(node "$(if [ -f config/scripts/tavrod-distribution/prebuilds/build-tavrod-prebuilds.mjs ]; then printf %s config/scripts/tavrod-distribution/prebuilds/build-tavrod-prebuilds.mjs; else printf %s config/scripts/build-tavrod-prebuilds.mjs; fi)" --print-slot)"
+           pnpm build:tavrod-prebuilds --smoke
+@@ -518,6 +520,9 @@ jobs:
+             quay.io/pypa/manylinux2014_x86_64@sha256:6f74cabeac2432570aa4bfdb29f7c1f30313d4d6654d764c44e574b6ffdd4ed5 bash -s <<'GLIBC217_COMPAT_SLOT'
+           set -eu
+           export PATH="$(dirname "$COMPAT_NODE"):$PATH"
++          yum -y install glibc-static
++          sh config/scripts/tavrod-distribution/prebuilds/install-tavrod-linux-rust.sh
++          export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+           node "$(if [ -f config/scripts/tavrod-distribution/prebuilds/build-tavrod-prebuilds.mjs ]; then printf %s config/scripts/tavrod-distribution/prebuilds/build-tavrod-prebuilds.mjs; else printf %s config/scripts/build-tavrod-prebuilds.mjs; fi)" --slot=linux-x64-glibc217
+           node "$(if [ -f config/scripts/tavrod-distribution/prebuilds/build-tavrod-prebuilds.mjs ]; then printf %s config/scripts/tavrod-distribution/prebuilds/build-tavrod-prebuilds.mjs; else printf %s config/scripts/build-tavrod-prebuilds.mjs; fi)" --require-slots linux-x64-glibc217
+           # The image's devtoolset LD_LIBRARY_PATH must not stand in for a host C++ runtime.
+@@ -577,7 +582,9 @@ jobs:
+             node:24.22.1-alpine@sha256:6a1c190e17215d844926b0677f4bf87273ff7d5e54db06d3b5b5863ab0b09a3d sleep infinity
+           docker exec -i tavrod-alpine sh -s <<'NODE_SERVER_PREPARATION'
+           set -eu
+-          apk add --no-cache bash git libstdc++ python3 make g++
++          apk add --no-cache bash curl git libstdc++ python3 make g++
++          sh config/scripts/tavrod-distribution/prebuilds/install-tavrod-linux-rust.sh
++          export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+           git config --global --add safe.directory /work
+           npm install -g "$(node -p "require('./package.json').packageManager.split('+')[0]")"
+           pnpm install --frozen-lockfile --ignore-scripts
+diff --git a/config/scripts/ci/unit-selection/run-node-server-tests.mjs b/config/scripts/ci/unit-selection/run-node-server-tests.mjs
+index da2bc0b9e290a24ea7f74499a9c0d14caaa8814a..89d69b0e8300f2b3ee716310faa5bf5bdd25cb41 100644
+--- a/config/scripts/ci/unit-selection/run-node-server-tests.mjs
++++ b/config/scripts/ci/unit-selection/run-node-server-tests.mjs
+@@ -24,6 +24,8 @@ import {
+   REQUIRED_TEST_INPUTS_ENV
+ } from '../../node-server/qualification/node-server-test-paths.mjs'
+ 
++import { smokeTavrodRustRuntime } from '../../tavrod-distribution/prebuilds/tavrod-rust-runtime-smoke.mjs'
++
+ const root = resolve(import.meta.dirname, '../../../..')
+ const target = currentTarget()
+ const artifact = process.argv.includes('--artifact')
+@@ -61,6 +63,7 @@ function run(program, args) {
+ }
+ 
+ if (artifact) {
++  smokeTavrodRustRuntime(packageDir, target)
+   const nonce = randomUUID()
+   const result = runProcessSync({
+     program: runtimePath,
+diff --git a/config/scripts/native-build/build-rust-runtime.mjs b/config/scripts/native-build/build-rust-runtime.mjs
+index cd5ebcc64617b55ed81960791fbeaf86c19cd721..a4bbd05d334b8aea61f2eae1c86dd09dd0ee78f7 100644
+--- a/config/scripts/native-build/build-rust-runtime.mjs
++++ b/config/scripts/native-build/build-rust-runtime.mjs
+@@ -21,6 +21,11 @@ const RUST_TRIPLE_BY_TARGET = {
+   'darwin-x64': 'x86_64-apple-darwin',
+   'linux-arm64': 'aarch64-unknown-linux-gnu',
+   'linux-x64': 'x86_64-unknown-linux-gnu',
++  'linux-arm64-glibc': 'aarch64-unknown-linux-gnu',
++  'linux-x64-glibc': 'x86_64-unknown-linux-gnu',
++  'linux-x64-glibc217': 'x86_64-unknown-linux-gnu',
++  'linux-arm64-musl': 'aarch64-unknown-linux-musl',
++  'linux-x64-musl': 'x86_64-unknown-linux-musl',
+   'win32-arm64': 'aarch64-pc-windows-msvc',
+   'win32-x64': 'x86_64-pc-windows-msvc'
+ }
+@@ -130,6 +135,16 @@ export function buildRustRuntime({
+     args.push('--target', crossTriple)
+   }
+ 
++  if (target === 'linux-x64-glibc217') {
++    const rustflags =
++      env.CARGO_ENCODED_RUSTFLAGS?.split('\x1f') ?? env.RUSTFLAGS?.split(/\s+/) ?? []
++    env.CARGO_ENCODED_RUSTFLAGS = [
++      ...rustflags.filter(Boolean),
++      '-C',
++      'target-feature=+crt-static'
++    ].join('\x1f')
++  }
++
+   console.log(`[rust-runtime] building tavro-rust (${target})...`)
+   const result = spawnSync(command, args, { cwd: crateRoot, env, stdio: 'inherit' })
+   if (result.error) {
+@@ -140,9 +155,10 @@ export function buildRustRuntime({
+   }
+ 
+   const binaryName = rustRuntimeBinaryName(platform)
++  const cargoTargetDir = resolve(crateRoot, env.CARGO_TARGET_DIR ?? 'target')
+   const builtPath = crossTriple
+-    ? join(crateRoot, 'target', crossTriple, 'release', binaryName)
+-    : join(crateRoot, 'target', 'release', binaryName)
++    ? join(cargoTargetDir, crossTriple, 'release', binaryName)
++    : join(cargoTargetDir, 'release', binaryName)
+   if (!existsSync(builtPath)) {
+     throw new Error(`Expected built Rust binary at ${builtPath}`)
+   }
+diff --git a/config/scripts/tavrod-distribution/prebuilds/build-tavrod-prebuilds.mjs b/config/scripts/tavrod-distribution/prebuilds/build-tavrod-prebuilds.mjs
+index 384f80d3ce5ca46fba345ece6c9e16e60b4719ed..5c46a8df91f356a4c4f699f4143432b846f1121e 100644
+--- a/config/scripts/tavrod-distribution/prebuilds/build-tavrod-prebuilds.mjs
++++ b/config/scripts/tavrod-distribution/prebuilds/build-tavrod-prebuilds.mjs
+@@ -9,7 +9,11 @@ import { createRequire } from 'node:module'
+ import { dirname, join } from 'node:path'
+ import process from 'node:process'
+ import { NODE_RUNTIME_PIN } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
+-import { TAVROD_PROVIDER_EXEC_SLOT_FILE } from '../../../../src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts'
++import {
++  TAVROD_PROVIDER_EXEC_SLOT_FILE,
++  tavrodRustRuntimeFilename
++} from '../../../../src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts'
++import { buildRustRuntime } from '../../native-build/build-rust-runtime.mjs'
+ import { buildProviderExec } from '../../native-build/posix/build-provider-exec.mjs'
+ import {
+   assertCompatSlotHost,
+@@ -128,7 +132,7 @@ export function bindingGypForLibc(bindingGyp, libc) {
+ }
+ 
+ const GLIBC_SYMVER_GUARD =
+-  '#if defined(__linux__)\n#  if defined(__x86_64__)\n#    define TAVRO_GLIBC_COMPAT_VERSION'
++  '#if defined(__linux__)\n#  if defined(__x86_64__)\n#    define ORCA_GLIBC_COMPAT_VERSION'
+ 
+ // Guard GLIBC symbol pins: musl has no versioned GLIBC symbols and never defines __GLIBC__.
+ export function ptySourceForLibc(ptySource, libc) {
+@@ -261,6 +265,7 @@ async function build() {
+   const providerExec = slotNeedsProviderExec(slot)
+     ? [[TAVROD_PROVIDER_EXEC_SLOT_FILE, buildProviderExec({ target: slot })]]
+     : []
++  const rustRuntime = buildRustRuntime({ root: ROOT, target: slot })
+ 
+   buildJournalFileLock(
+     join(buildDir, process.platform === 'win32' ? 'journal-file-lock.exe' : 'journal-file-lock')
+@@ -275,7 +280,8 @@ async function build() {
+       nodePtyDir: sourceDir
+     }),
+     ...compatAddons,
+-    ...providerExec
++    ...providerExec,
++    [tavrodRustRuntimeFilename(slot), rustRuntime]
+   ]) {
+     if (!existsSync(source)) {
+       throw new Error(`[tavrod-prebuilds] ${slot} needs ${relative}, but ${source} is missing`)
+diff --git a/config/scripts/tavrod-distribution/prebuilds/tavrod-prebuild-slot-contents.mjs b/config/scripts/tavrod-distribution/prebuilds/tavrod-prebuild-slot-contents.mjs
+index edf423270ea52c58b6e5880d1311b6c3add2d231..0220a99743125822e09d28686ec6176bcc0909b3 100644
+--- a/config/scripts/tavrod-distribution/prebuilds/tavrod-prebuild-slot-contents.mjs
++++ b/config/scripts/tavrod-distribution/prebuilds/tavrod-prebuild-slot-contents.mjs
+@@ -5,8 +5,14 @@ import { createRequire } from 'node:module'
+ import { join } from 'node:path'
+ import {
+   TAVROD_PROVIDER_EXEC_FILENAME,
+-  TAVROD_PROVIDER_EXEC_SLOT_FILE
++  TAVROD_PROVIDER_EXEC_SLOT_FILE,
++  tavrodRustRuntimeFilename
+ } from '../../../../src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts'
++import {
++  describePeMachine,
++  PE_MACHINE,
++  readPeMachine
++} from '../../native-build/windows/windows-pe-machine.cjs'
+ 
+ const require = createRequire(import.meta.url)
+ 
+@@ -29,13 +35,25 @@ export const COMPAT_SLOT_ADDONS = Object.freeze({
+ })
+ 
+ // Find native files missing compat replacements: base-target binaries require newer glibc/libstdc++ than the compat host.
+-export function findCompatAddonGaps(targetFilenames, compatSources) {
++export function findCompatAddonGaps(targetFilenames, compatSources, compat) {
++  const executables = tavrodSlotExecutables(compat)
+   return targetFilenames.filter(
+     (file) =>
+-      (file.endsWith('.node') || file === TAVROD_PROVIDER_EXEC_FILENAME) && !compatSources.has(file)
++      (file.endsWith('.node') || Object.hasOwn(executables, file)) && !compatSources.has(file)
+   )
+ }
+ 
++/** Maps shipped executables to files in the platform's own prebuild slot. */
++export function tavrodSlotExecutables(slot) {
++  const rust = tavrodRustRuntimeFilename(slot)
++  return {
++    [rust]: rust,
++    ...(slotNeedsProviderExec(slot)
++      ? { [TAVROD_PROVIDER_EXEC_FILENAME]: TAVROD_PROVIDER_EXEC_SLOT_FILE }
++      : {})
++  }
++}
++
+ /** Every POSIX slot carries the provider exec helper its server launches agent CLIs through. */
+ export function slotNeedsProviderExec(slot) {
+   return !slot.startsWith('win32-')
+@@ -210,7 +228,7 @@ export function findSlotProblems(manifest, prebuildsDir, requiredSlots) {
+     }
+     const required = [
+       ...(isCompatSlot(slot) ? Object.keys(COMPAT_SLOT_ADDONS) : []),
+-      ...(slotNeedsProviderExec(slot) ? [TAVROD_PROVIDER_EXEC_SLOT_FILE] : [])
++      ...Object.values(tavrodSlotExecutables(slot))
+     ]
+     for (const file of required) {
+       if (!Object.hasOwn(entry.files ?? {}, file)) {
+@@ -223,6 +241,13 @@ export function findSlotProblems(manifest, prebuildsDir, requiredSlots) {
+         problems.push(`${slot}/${file}: missing`)
+       } else if (sha256Of(path) !== expected) {
+         problems.push(`${slot}/${file}: sha256 does not match the manifest`)
++      } else if (slot.startsWith('win32-') && file === tavrodRustRuntimeFilename(slot)) {
++        const machine = readPeMachine(path)
++        if (machine !== PE_MACHINE[slot.slice('win32-'.length)]) {
++          problems.push(
++            `${slot}/${file}: expected target PE architecture, got ${describePeMachine(machine)}`
++          )
++        }
+       }
+     }
+   }
+diff --git a/config/scripts/tavrod-distribution/prebuilds/tavrod-prebuild-smoke.mjs b/config/scripts/tavrod-distribution/prebuilds/tavrod-prebuild-smoke.mjs
+index 18b15f012fc94156571984e2fbba1477f276122c..a639961419262df358fa7553533553da4e920753 100644
+--- a/config/scripts/tavrod-distribution/prebuilds/tavrod-prebuild-smoke.mjs
++++ b/config/scripts/tavrod-distribution/prebuilds/tavrod-prebuild-smoke.mjs
+@@ -12,6 +12,7 @@ import {
+ } from './tavrod-prebuild-slot-contents.mjs'
+ import { TAVROD_PROVIDER_EXEC_SLOT_FILE } from '../../../../src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts'
+ import { ensurePinnedNodeExecutable } from './pinned-node-downloads.mjs'
++import { smokeTavrodRustRuntime } from './tavrod-rust-runtime-smoke.mjs'
+ import { runProcessSync } from '@tavro/process-host'
+ 
+ const require = createRequire(import.meta.url)
+@@ -71,6 +72,7 @@ export async function runTavrodPrebuildSmoke({ slot, prebuildsDir }) {
+   if (slotNeedsProviderExec(slot)) {
+     smokeProviderExec(slot, join(prebuildsDir, slot, ...TAVROD_PROVIDER_EXEC_SLOT_FILE.split('/')))
+   }
++  smokeTavrodRustRuntime(join(prebuildsDir, slot), slot)
+   console.log(
+     `[tavrod-prebuilds] ${slot} loads and spawns under pinned Node ${NODE_RUNTIME_PIN.version}`
+   )
+diff --git a/config/scripts/tavrod-distribution/prebuilds/tavrod-windows-prebuild-cache.mjs b/config/scripts/tavrod-distribution/prebuilds/tavrod-windows-prebuild-cache.mjs
+index cd564f7d48d98b7f46155e7e9c6d078a9e0e753a..8d24a47d74c1cb24e48a9964e3804353ce46092b 100644
+--- a/config/scripts/tavrod-distribution/prebuilds/tavrod-windows-prebuild-cache.mjs
++++ b/config/scripts/tavrod-distribution/prebuilds/tavrod-windows-prebuild-cache.mjs
+@@ -3,6 +3,8 @@ import { appendFileSync, lstatSync, readFileSync, readdirSync } from 'node:fs'
+ import { createRequire } from 'node:module'
+ import { dirname, join, resolve } from 'node:path'
+ import { NODE_RUNTIME_PIN } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
++import { tavrodRustRuntimeFilename } from '../../../../src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts'
++import { rustRuntimeFingerprint } from '../../native-build/build-rust-runtime.mjs'
+ import { assertNodePtyPatchApplied } from './build-tavrod-prebuilds.mjs'
+ import { nativeDependencyLockDigest } from '../../native-build/node-addons/native-dependency-lock-digest.mjs'
+ import {
+@@ -27,6 +29,7 @@ export const WINDOWS_PREBUILD_CACHE_INPUTS = [
+   'config/scripts/native-build/build-journal-file-lock.mjs',
+   'config/patches/node-pty@1.1.0.patch',
+   'src/shared/node-runtime/node-runtime-pin.ts',
++  'src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts',
+   'config/scripts/tavrod-distribution/prebuilds/build-tavrod-prebuilds.mjs',
+   'config/scripts/tavrod-distribution/prebuilds/tavrod-prebuild-node-gyp.mjs',
+   'config/scripts/native-build/windows/initialize-windows-native-toolchain.mjs',
+@@ -90,6 +93,7 @@ export function windowsPrebuildCacheIdentity({
+       slot,
+       imageOS,
+       locked,
++      rustRuntime: rustRuntimeFingerprint(repository, slot),
+       scripts: WINDOWS_PREBUILD_PACKAGE_SCRIPTS.map((name) => [name, scripts?.[name] ?? null])
+     })
+   )
+@@ -158,14 +162,15 @@ export function validateWindowsPrebuildCache({
+   }
+   const slotDir = join(prebuildsDir, slot)
+   const sources = slotSourceFiles({ platform, arch, buildDir: slotDir, nodePtyDir: sourceDir })
+-  const expected = sources.map(([relative]) => relative).sort()
++  const rustRuntime = tavrodRustRuntimeFilename(slot)
++  const expected = [...sources.map(([relative]) => relative), rustRuntime]
+   const sameFiles = (files, expectedFiles) =>
+     JSON.stringify(files.sort()) === JSON.stringify(expectedFiles.sort())
+   if (
+     !sameFiles(Object.keys(entry.files ?? {}), expected) ||
+-    !sameFiles(filesBelow(slotDir), [...expected, 'conpty/'])
++    !sameFiles(filesBelow(slotDir), [...expected, 'bin/', 'conpty/'])
+   ) {
+-    throw new Error(`Cached ${slot} must contain exactly the current ConPTY payload`)
++    throw new Error(`Cached ${slot} must contain exactly the current native payload`)
+   }
+   const problems = findSlotProblems(manifest, prebuildsDir, [slot])
+   if (problems.length > 0) {
+diff --git a/config/scripts/tavrod-distribution/server-bundle/build-tavrod.mjs b/config/scripts/tavrod-distribution/server-bundle/build-tavrod.mjs
+index 5566a7ea736bda578f933266b080a46d8cfc495f..f515680f73521d01d6c6bd30bd75bf3f8b3b6232 100644
+--- a/config/scripts/tavrod-distribution/server-bundle/build-tavrod.mjs
++++ b/config/scripts/tavrod-distribution/server-bundle/build-tavrod.mjs
+@@ -49,8 +49,6 @@ import {
+   TAVROD_NODE_RUNTIME_MARKER_FILENAME,
+   TAVROD_PARCEL_WATCHER_ENTRY,
+   TAVROD_PARCEL_WATCHER_NATIVE,
+-  TAVROD_PROVIDER_EXEC_FILENAME,
+-  TAVROD_PROVIDER_EXEC_SLOT_FILE,
+   TAVROD_SERVER_TARGET_FILENAME,
+   TAVROD_VERSION_FILENAME,
+   tavrodNodePtySlotFiles,
+@@ -61,7 +59,11 @@ import {
+   NODE_RUNTIME_ASSETS,
+   NODE_RUNTIME_PIN
+ } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
+-import { findSlotProblems, readManifest } from '../prebuilds/tavrod-prebuild-slot-contents.mjs'
++import {
++  findSlotProblems,
++  readManifest,
++  tavrodSlotExecutables
++} from '../prebuilds/tavrod-prebuild-slot-contents.mjs'
+ import {
+   agentBrowserDependencyBinaryPath,
+   tavrodAgentBrowserNativeName
+@@ -150,10 +152,11 @@ function stagePrebuildSlot(target) {
+   }
+   const slotFiles = Object.keys(readManifest(PREBUILDS_DIR).slots[target].files).sort()
+   const expected = tavrodNodePtySlotFiles(target).sort()
+-  const providerExec = targetIsWindows ? [] : [TAVROD_PROVIDER_EXEC_SLOT_FILE]
+-  if (slotFiles.join('\0') !== [...expected, ...providerExec].sort().join('\0')) {
++  const executables = Object.entries(tavrodSlotExecutables(target))
++  const expectedFiles = [...expected, ...executables.map(([, file]) => file)].sort()
++  if (slotFiles.join('\0') !== expectedFiles.join('\0')) {
+     throw new Error(
+-      `[build-tavrod] ${target} prebuild ships ${slotFiles.join(', ')}; tavrod-artifacts.ts expects ${[...expected, ...providerExec].join(', ')}`
++      `[build-tavrod] ${target} prebuild ships ${slotFiles.join(', ')}; tavrod-artifacts.ts expects ${expectedFiles.join(', ')}`
+     )
+   }
+   const sourceDir = dirname(createRequire(import.meta.url).resolve('node-pty/package.json'))
+@@ -170,12 +173,13 @@ function stagePrebuildSlot(target) {
+       chmodSync(destination, 0o755)
+     }
+   }
+-  // Beside the server entry: the server execs every POSIX provider CLI through it.
+-  for (const file of providerExec) {
+-    const destination = join(OUT_DIR, ...TAVROD_PROVIDER_EXEC_FILENAME.split('/'))
++  for (const [artifact, file] of executables) {
++    const destination = join(OUT_DIR, ...artifact.split('/'))
+     mkdirSync(dirname(destination), { recursive: true })
+     copyFileSync(join(PREBUILDS_DIR, target, ...file.split('/')), destination)
+-    chmodSync(destination, 0o755)
++    if (!targetIsWindows) {
++      chmodSync(destination, 0o755)
++    }
+   }
+ }
+ 
+diff --git a/config/scripts/tavrod-distribution/template/build-tavrod-template.mjs b/config/scripts/tavrod-distribution/template/build-tavrod-template.mjs
+index d8b03fb20b7e5c6c7736ad165ee2c5d944b57572..5467529815f51d23433025a3a95980c53ba8a9f7 100644
+--- a/config/scripts/tavrod-distribution/template/build-tavrod-template.mjs
++++ b/config/scripts/tavrod-distribution/template/build-tavrod-template.mjs
+@@ -14,8 +14,6 @@ import { dirname, join, resolve } from 'node:path'
+ import {
+   TAVROD_NODE_PTY_DIR,
+   TAVROD_NODE_RUNTIME_MARKER_FILENAME,
+-  TAVROD_PROVIDER_EXEC_FILENAME,
+-  TAVROD_PROVIDER_EXEC_SLOT_FILE,
+   TAVROD_SERVER_TARGET_FILENAME,
+   TAVROD_TEMPLATE_MANIFEST_FILENAME,
+   TAVROD_TEMPLATE_TARGETS_DIR,
+@@ -36,7 +34,8 @@ import {
+   COMPAT_SLOT_ADDONS,
+   findCompatAddonGaps,
+   findSlotProblems,
+-  readManifest
++  readManifest,
++  tavrodSlotExecutables
+ } from '../prebuilds/tavrod-prebuild-slot-contents.mjs'
+ import { runProcessSync } from '@tavro/process-host'
+ import { verifyPackagedTavrodTemplate } from './verify-packaged-tavrod-template.cjs'
+@@ -75,7 +74,10 @@ function buildTargetPackage(target) {
+     cwd: root,
+     // Desktop template omits optional ~10MB browsers per target; packaging references the app's own copy instead.
+     // A checkout has no app copy, so TAVROD_OMIT_AGENT_BROWSER=0 keeps drivers for local Chromium serve.
+-    env: { ...process.env, TAVROD_OMIT_AGENT_BROWSER: process.env.TAVROD_OMIT_AGENT_BROWSER ?? '1' },
++    env: {
++      ...process.env,
++      TAVROD_OMIT_AGENT_BROWSER: process.env.TAVROD_OMIT_AGENT_BROWSER ?? '1'
++    },
+     stdio: 'inherit',
+     timeoutMs: null
+   })
+@@ -144,13 +146,13 @@ function stageCompatTarget(compat, basePackageDir) {
+       shipped,
+       join(TAVROD_PREBUILDS_DIR, compat, ...file.split('/'))
+     ]),
+-    [
+-      TAVROD_PROVIDER_EXEC_FILENAME,
+-      join(TAVROD_PREBUILDS_DIR, compat, ...TAVROD_PROVIDER_EXEC_SLOT_FILE.split('/'))
+-    ]
++    ...Object.entries(tavrodSlotExecutables(compat)).map(([shipped, file]) => [
++      shipped,
++      join(TAVROD_PREBUILDS_DIR, compat, ...file.split('/'))
++    ])
+   ])
+   // Why fatal: the base binary would pass every check here and fail only on a compat host.
+-  const gaps = findCompatAddonGaps(tavrodTemplateTargetFilenames(compat), slotFiles)
++  const gaps = findCompatAddonGaps(tavrodTemplateTargetFilenames(compat), slotFiles, compat)
+   if (gaps.length > 0) {
+     throw new Error(`compat target ${compat} would ship base-target addons: ${gaps.join(', ')}`)
+   }
+diff --git a/src/cli/index.ts b/src/cli/index.ts
+index b0082cd7fae51678e31df36f250bf35bd6e745d7..9acd766d18aabdd34a09034fb089adb1c37fa5d4 100644
+--- a/src/cli/index.ts
++++ b/src/cli/index.ts
+@@ -58,7 +58,10 @@ function resolveInvocationCwd(): string {
+ export async function main(
+   argv = process.argv.slice(2),
+   cwd = resolveInvocationCwd(),
+-  configureExecutable?: (commandPath: readonly string[]) => void
++  configureExecutable?: (
++    commandPath: readonly string[],
++    flags?: ReadonlyMap<string, string | boolean>
++  ) => void
+ ): Promise<void> {
+   applyProductEnvironmentAliases(process.env)
+   // Why: version audits use the bundled launcher; Electron intercepts direct binary version flags.
+@@ -82,6 +85,7 @@ export async function main(
+       printHelp(COMMAND_SPECS, ['claude-teams'])
+       return
+     }
++    configureExecutable?.(['claude-teams'])
+     await runClaudeTeams(argv.slice(1), cwd)
+     return
+   }
+@@ -121,7 +125,7 @@ export async function main(
+   try {
+     // Report invalid commands before runtime lookup can mask them with connection errors.
+     validateCommandAndFlags(COMMAND_SPECS, parsed)
+-    configureExecutable?.(parsed.commandPath)
++    configureExecutable?.(parsed.commandPath, parsed.flags)
+     const commandSpec = findCommandSpec(COMMAND_SPECS, parsed.commandPath)
+     // A local client only: the token names a session on this host.
+     await adoptSessionToolCaller(process.env, async (token) =>
+@@ -289,8 +293,7 @@ async function runAgentTeamsTmuxShim(argv: string[]): Promise<void> {
+   }
+ }
+ 
+-if (require.main === module) {
+-  applyProductEnvironmentAliases(process.env)
++function migrateExecutableDataDirectories(): void {
+   migrateLegacyUserDataDirectory({
+     appDataPath: homedir(),
+     directoryName: '.tavro',
+@@ -306,9 +309,18 @@ if (require.main === module) {
+       platform: process.platform
+     })
+   }
+-  void main(process.argv.slice(2), resolveInvocationCwd(), (commandPath) => {
++}
++
++if (require.main === module) {
++  void main(process.argv.slice(2), resolveInvocationCwd(), (commandPath, flags) => {
++    const [group, command] = commandPath
++    const skillDryRun =
++      group === 'skills' && (command === 'install' || command === 'update') && flags?.has('dry-run')
++    if (!skillDryRun) {
++      migrateExecutableDataDirectories()
++    }
+     // Serve supervises a local host; claude-teams supervises its agent child and stays on the worker default.
+-    if (commandPath[0] !== 'serve') {
++    if (group !== 'serve' && group !== 'claude-teams') {
+       useInlineEnvironmentStoreForCli()
+     }
+   }).finally(closeAdmittedEnvironmentStore)
+diff --git a/src/main/rust-runtime/rust-runtime-path.ts b/src/main/rust-runtime/rust-runtime-path.ts
+index 200742fbb3328c12fec30d1b17258fb1e634d64d..d4ddb646bbd2058e4160e6672dd9d6f2fe12035c 100644
+--- a/src/main/rust-runtime/rust-runtime-path.ts
++++ b/src/main/rust-runtime/rust-runtime-path.ts
+@@ -1,5 +1,6 @@
+ import { join } from 'node:path'
+ import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
++import { tavrodRustRuntimeFilename } from '../../shared/remote-runtime/tavrod-distribution/tavrod-artifacts'
+ 
+ export function rustRuntimeBinaryName(platform: NodeJS.Platform = process.platform): string {
+   return platform === 'win32' ? 'tavro-rust.exe' : 'tavro-rust'
+@@ -26,5 +27,5 @@ export function resolveBundledRustRuntimePath(
+       ? join(process.resourcesPath, '..', 'MacOS', binary)
+       : join(process.resourcesPath, 'bin', binary)
+   }
+-  return join(app.getAppPath(), 'bin', binary)
++  return join(app.getAppPath(), ...tavrodRustRuntimeFilename(platform).split('/'))
+ }
+diff --git a/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts b/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts
+index 6579d9f99db5a23bc43787bf95abab0f038e27fd..ad3f492e81b8fb9064bf18fc4a6635c24c17e5ef 100644
+--- a/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts
++++ b/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts
+@@ -14,9 +14,15 @@ export const TAVROD_PROVIDER_EXEC_FILENAME = 'bin/tavro-provider-exec'
+ /** Its path in a POSIX prebuild slot, compiled by the slot's own toolchain at its libc floor. */
+ export const TAVROD_PROVIDER_EXEC_SLOT_FILE = 'provider-exec/tavro-provider-exec'
+ 
++export function tavrodRustRuntimeFilename(target: string): string {
++  return isWindowsTarget(target) ? 'bin/tavro-rust.exe' : 'bin/tavro-rust'
++}
++
+ /** Files every install path must mark executable; SFTP and plain copies drop the mode. */
+ export function isTavrodExecutableArtifact(filename: string): boolean {
+-  return /(?:^|\/)(?:rg|spawn-helper|tavro-provider-exec|journal-file-lock)$/.test(filename)
++  return /(?:^|\/)(?:rg|spawn-helper|tavro-provider-exec|tavro-rust|journal-file-lock)$/.test(
++    filename
++  )
+ }
+ 
+ export function tavrodBunRuntimeFilename(target: string): string {
+@@ -101,7 +107,9 @@ export function tavrodNodePtySlotFiles(target: string): string[] {
+ }
+ 
+ export function tavrodNodePtyNativeArtifacts(target: string): string[] {
+-  return tavrodNodePtySlotFiles(target).map((file) => `${TAVROD_NODE_PTY_DIR}/build/Release/${file}`)
++  return tavrodNodePtySlotFiles(target).map(
++    (file) => `${TAVROD_NODE_PTY_DIR}/build/Release/${file}`
++  )
+ }
+ 
+ export const TAVROD_PARCEL_WATCHER_ENTRY = 'node_modules/@parcel/watcher/index.js'
+@@ -323,7 +331,7 @@ export function tavrodArtifactFilenames(
+   } else {
+     filenames.push(TAVROD_PROVIDER_EXEC_FILENAME)
+   }
+-  filenames.push(...mobileWebAssets)
++  filenames.push(tavrodRustRuntimeFilename(target), ...mobileWebAssets)
+   return filenames
+ }
+ 
+diff --git a/config/scripts/tavrod-distribution/prebuilds/install-tavrod-linux-rust.sh b/config/scripts/tavrod-distribution/prebuilds/install-tavrod-linux-rust.sh
+new file mode 100644
+index 0000000000000000000000000000000000000000..d1f95555aa85312218d4479f3f4defd5ad9ca565
+--- /dev/null
++++ b/config/scripts/tavrod-distribution/prebuilds/install-tavrod-linux-rust.sh
+@@ -0,0 +1,14 @@
++#!/bin/sh
++set -eu
++
++version=1.100.1
++if ! command -v rustup >/dev/null 2>&1; then
++  installer=$(mktemp)
++  trap 'rm -f "$installer"' EXIT
++  curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 https://sh.rustup.rs -o "$installer"
++  sh "$installer" -y --profile minimal --default-toolchain "$version" --no-modify-path
++  export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
++fi
++rustup toolchain install "$version" --profile minimal
++rustup default "$version"
++rustc --version
+diff --git a/config/scripts/tavrod-distribution/prebuilds/tavrod-rust-runtime-smoke.mjs b/config/scripts/tavrod-distribution/prebuilds/tavrod-rust-runtime-smoke.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..773d2843d4158f97cdebf8e1458a5420bd0d82fc
+--- /dev/null
++++ b/config/scripts/tavrod-distribution/prebuilds/tavrod-rust-runtime-smoke.mjs
+@@ -0,0 +1,36 @@
++import { join } from 'node:path'
++import { runProcessSync } from '@tavro/process-host'
++import { tavrodRustRuntimeFilename } from '../../../../src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts'
++
++export function smokeTavrodRustRuntime(directory, target) {
++  const program = join(directory, ...tavrodRustRuntimeFilename(target).split('/'))
++  const input = JSON.stringify({
++    rootPath: directory,
++    query: 'rust-smoke',
++    limit: 5,
++    source: { kind: 'stdin' }
++  })
++  const expectedPath = 'docs/Tavrod-Rust-Smoke-跨平台.md'
++  const result = runProcessSync({
++    program,
++    args: ['workspace-search-paths'],
++    input: `${input}\nREADME.md\0${expectedPath}\0`,
++    timeoutMs: 10_000
++  })
++  if (result.code !== 0) {
++    throw new Error(
++      `[${target}] bundled workspace-search-paths failed (exit ${result.code}): ${result.stderr}`
++    )
++  }
++  const response = JSON.parse(result.stdout)
++  if (
++    response.status !== 'ok' ||
++    response.paths?.length !== 1 ||
++    response.paths[0] !== expectedPath
++  ) {
++    throw new Error(
++      `[${target}] unexpected bundled workspace-search-paths response: ${result.stdout}`
++    )
++  }
++  console.log(`[${target}] bundled tavro-rust verified workspace-search-paths`)
++}

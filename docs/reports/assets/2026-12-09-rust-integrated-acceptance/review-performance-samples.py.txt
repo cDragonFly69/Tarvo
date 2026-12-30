@@ -1,0 +1,48 @@
+"""Recompute retained measurements; this does not run a new benchmark."""
+import hashlib
+import json
+import math
+from pathlib import Path
+from statistics import median
+
+root = Path.cwd()
+evidence = root / 'docs/reports/assets/2026-12-09-rust-integrated-acceptance'
+results = []
+for slug, filename, sample_key in [
+    ('2026-12-09-claude-rollup-perf-closure', 'benchmark-varied-final.json', 'rows'),
+    ('2026-12-09-claude-rollup-perf-closure', 'benchmark-fixed-final.json', 'rows'),
+    ('2026-12-09-antigravity-rust-usage', 'benchmark-final.json', 'samples'),
+]:
+    path = root / 'docs/reports/assets' / slug / filename
+    data = json.loads(path.read_text())
+    current_hashes = data.get('sourceHashes', {}).get('current', {})
+    current_mismatches = [
+        name for name, expected in current_hashes.items()
+        if not (root / name).is_file() or hashlib.sha256((root / name).read_bytes()).hexdigest() != expected
+    ]
+    assert not current_mismatches, current_mismatches
+    rows = data[sample_key]
+    scenarios = []
+    for scenario in sorted({row['scenario'] for row in rows}):
+        samples = [row for row in rows if row['scenario'] == scenario]
+        hashes = {row['outputSha256'] for row in samples}
+        assert len(hashes) == 1
+        arms = {}
+        for arm in ('baseline', 'current'):
+            values = sorted(row['elapsedMs'] for row in samples if row['arm'] == arm)
+            assert len(values) == 8
+            arms[arm] = {'samples': len(values), 'medianMs': median(values), 'p95Ms': values[math.ceil(0.95 * len(values)) - 1]}
+        scenarios.append({
+            'scenario': scenario, **arms,
+            'medianDeltaPct': (arms['current']['medianMs'] / arms['baseline']['medianMs'] - 1) * 100,
+            'p95DeltaPct': (arms['current']['p95Ms'] / arms['baseline']['p95Ms'] - 1) * 100,
+            'allRecordedOutputHashesMatch': True,
+        })
+    results.append({
+        'source': str(path.relative_to(root)), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+        'node': data.get('node', data.get('nodeVersion')), 'samples': len(rows), 'scenarios': scenarios,
+        'currentSourceFingerprintsChecked': len(current_hashes), 'currentSourceMismatches': current_mismatches,
+    })
+output = {'scope': 'Read-only arithmetic and recorded hash review; no new performance sampling or full-output execution.', 'rounding': 'Calculate percentages from raw samples before display rounding.', 'p95': 'nearest-rank; eight samples means the observed maximum', 'datasets': results}
+(evidence / 'performance-sample-review.json').write_text(json.dumps(output, ensure_ascii=False, indent=2) + '\n')
+print(json.dumps(output, ensure_ascii=False, indent=2))

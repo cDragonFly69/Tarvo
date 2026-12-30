@@ -1,0 +1,9 @@
+before_version=1.4.217-local.1797744772237.4cdce4fa9dc1
+before_pid=38612
+staging_sign_ok
+staging_version=1.4.217-local.1797753162455.7e60804bed2c build_version=1.4.217-local.1797753162455.7e60804bed2c
+installed_sign_ok
+installed_version=1.4.217-local.1797753162455.7e60804bed2c
+backup_removed
+no_staging_leftovers
+after_pid=38612

@@ -1,0 +1,28 @@
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |node-shared| src/main/antigravity-usage/antigravity-rust-usage.test.ts (4 tests | 1 failed) 169ms
+   ❯ Rust Antigravity SQLite/protobuf/journal parity and lifecycle (4)
+     × rejects partial compact output on protocol failure or cancellation and reaps the real child 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node-shared| src/main/antigravity-usage/antigravity-rust-usage.test.ts > Rust Antigravity SQLite/protobuf/journal parity and lifecycle > rejects partial compact output on protocol failure or cancellation and reaps the real child
+Error: Unsolicited Rust usage output before finalization.
+ ❯ RustUsageOutput.receive src/main/usage/rollups/rust-usage-output.ts:15:15
+     13|     if (!batchPending) {
+     14|       if (!finalized) {
+     15|         throw new Error('Unsolicited Rust usage output before finaliza…
+       |               ^
+     16|       }
+     17|       return null
+ ❯ Socket.receive src/main/usage/rollups/rust-usage-process.ts:64:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 5 passed (6)
+   Start at  14:00:31
+   Duration  496ms (transform 39%, tests 33%, setup 16%, worker 6%, import 5%)
+

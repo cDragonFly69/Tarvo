@@ -1,0 +1,67 @@
+$ node config/scripts/preflight/changed-checks/check-changed.mjs --base=4a2272d478fb2c17203dcc7d359fdafb8f7e33ea --timeout=1
+check:changed: 2936 changed file(s) since 4a2272d478fb2c17203dcc7d359fdafb8f7e33ea (4a2272d478); running 54 check(s).
+
+✗ format (0.1s)
+Checking formatting...
+
+docs/reports/2026-12-09-codex-protocol-bridge-client-headers-fix.md (2ms)
+
+Format issues found in above 1 files. Run without `--check` to fix.
+Finished in 15ms on 138 files using 14 threads.
+✓ oxlint (1.5s)
+✓ agent-status-map-ratchet (1.2s)
+✓ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals, tsconfig.test) (5.4s)
+✓ daemon-blocking-call-ratchet (0.8s)
+✓ bot-card-field-reader-ratchet (3.6s)
+✓ direct-link-open-ratchet (0.4s)
+✓ e2e-typecheck-ratchet (2.5s)
+✓ focus-read-ratchet (2.3s)
+✓ host-list-render-ratchet (0.3s)
+✓ id-only-store-write-ratchet (0.1s)
+✓ flaky-test-pattern-ratchet (7.3s)
+✓ layout-writer-ratchets (2.7s)
+✓ legacy-relay-fence-ratchet (2.8s)
+✓ changed-code quality (17.4s)
+✓ main-blocking-api-ratchet (9.1s)
+✓ main-sync-fs-ratchet (6.5s)
+✓ max-lines-ratchet (1.0s)
+✓ memo-translate-subscription-ratchet (0.2s)
+✓ path-literal-ratchet (0.2s)
+✓ main-sync-spawn-ratchet (3.2s)
+✓ recurring-timer-ratchet (1.0s)
+✓ render-path-translate-ratchet (1.3s)
+✓ repo-host-read-ratchet (1.0s)
+✓ runtime-electron-ratchet (1.4s)
+✓ tab-map-seam-ratchet (0.2s)
+✓ terminal-parking-ownership-ratchet (0.2s)
+✓ ts-nocheck-ratchet (0.9s)
+✓ unproven-pty-retirement-ratchet (0.7s)
+✓ whole-hot-map-selector-ratchet (0.8s)
+✓ workspace-record-read-ratchet (0.5s)
+✓ worktree-id-composer-ratchet (0.9s)
+✓ main-blocking-helper-ratchet (18.9s)
+✓ rpc params catalog (1.2s)
+✓ zod-prefer-lazy-ratchet (1.4s)
+✓ acp protocol (0.0s)
+✓ bundled skill guides (0.1s)
+✓ skill bundle manifest (0.1s)
+✓ localization coverage (2.6s)
+✓ startup and worktree localization coverage (0.3s)
+✓ mobile localization (3.0s)
+✓ mobile localization coverage (1.2s)
+✓ localization catalogs (7.6s)
+✓ reliability gates (0.1s)
+✓ node runtime pin (0.2s)
+✓ test file runners (3.9s)
+✓ mobile shared dependency versions (0.3s)
+✓ readme local links (0.1s)
+✓ compiled :has() restyle scope (1.4s)
+✓ react-compiler-compat-ratchet (26.3s)
+✓ dead design-system classes (2.0s)
+✓ import boundaries (6.8s)
+… 62.1s elapsed; running: unit tests 60.0s, localization extraction 16.0s
+✓ localization extraction (16.6s)
+✓ unit tests (67.0s)
+
+✗ 1 of 54 check(s) failed in 69.2s: format
+[ELIFECYCLE] Command failed with exit code 1.

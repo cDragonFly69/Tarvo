@@ -1,0 +1,56 @@
+[
+  {
+    "path": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/radix-rounding/before-standard-runtime/knowledge-equivalence.json",
+    "sha256Before": "f334502659b8a56fb98af4a458b7d72d58ca877cd736f9eb1b7f8e06fd74ede9",
+    "sha256After": "f334502659b8a56fb98af4a458b7d72d58ca877cd736f9eb1b7f8e06fd74ede9",
+    "jsonValuesUnchanged": true
+  },
+  {
+    "path": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/radix-rounding/before-standard-runtime/legacy-paths.json",
+    "sha256Before": "a3129a72e9562146954ada463ea5d3266eff26f9c198594d55b63fe5e068b0ab",
+    "sha256After": "a3129a72e9562146954ada463ea5d3266eff26f9c198594d55b63fe5e068b0ab",
+    "jsonValuesUnchanged": true
+  },
+  {
+    "path": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/radix-rounding/before-standard-runtime/yaml-baseline.json",
+    "sha256Before": "76e9eb6c785ef08e918d99dc08695f7c51cb62bf7a48a6a882220580a418e5ac",
+    "sha256After": "f94b8d60a12ef0e3071fd494bdc2881f4cd851b7f77250d3d97f6d53dbceb961",
+    "jsonValuesUnchanged": true
+  },
+  {
+    "path": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/radix-rounding/build-inputs-after.json",
+    "sha256Before": "5d9d709927650675ec1780a033eabe1b3e0028b1483092243dc40fdb6590a436",
+    "sha256After": "5d9d709927650675ec1780a033eabe1b3e0028b1483092243dc40fdb6590a436",
+    "jsonValuesUnchanged": true
+  },
+  {
+    "path": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/radix-rounding/build-inputs-before.json",
+    "sha256Before": "5d9d709927650675ec1780a033eabe1b3e0028b1483092243dc40fdb6590a436",
+    "sha256After": "5d9d709927650675ec1780a033eabe1b3e0028b1483092243dc40fdb6590a436",
+    "jsonValuesUnchanged": true
+  },
+  {
+    "path": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/radix-rounding/current-standard-runtime/knowledge-equivalence.json",
+    "sha256Before": "b4ff79aecef02b0eddce54d1484d78eb1ce2970fa258847347de51daaaf987f2",
+    "sha256After": "b4ff79aecef02b0eddce54d1484d78eb1ce2970fa258847347de51daaaf987f2",
+    "jsonValuesUnchanged": true
+  },
+  {
+    "path": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/radix-rounding/current-standard-runtime/legacy-paths.json",
+    "sha256Before": "d9537877a3a0592ed4bf605f5a4a617f37c6aed277a7e318b9f0752d22fc5f33",
+    "sha256After": "d9537877a3a0592ed4bf605f5a4a617f37c6aed277a7e318b9f0752d22fc5f33",
+    "jsonValuesUnchanged": true
+  },
+  {
+    "path": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/radix-rounding/current-standard-runtime/yaml-baseline.json",
+    "sha256Before": "b204d53c37e00a180c93dc12ef48c138c8cfe83877aa49fa88c79f44483506da",
+    "sha256After": "94a47b597d809925952512c8a185297353181641a4efa759956f8e450da632c2",
+    "jsonValuesUnchanged": true
+  },
+  {
+    "path": "docs/reports/assets/2026-12-08-rust-knowledge-compatibility/radix-rounding/verification.json",
+    "sha256Before": "2cf405c636ae7e1d0e7295affa440c6dce62fb7c248a0bf8d27fa503cf634596",
+    "sha256After": "2cf405c636ae7e1d0e7295affa440c6dce62fb7c248a0bf8d27fa503cf634596",
+    "jsonValuesUnchanged": true
+  }
+]

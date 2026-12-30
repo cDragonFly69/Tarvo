@@ -1,0 +1,8 @@
+{
+  "base": "394dfaddb0e0629d85e2791b05c8758d03ededd8",
+  "platform": "Darwin arm64",
+  "node": "24.22.3",
+  "testFilesPassed": 2,
+  "testsPassed": 17,
+  "witness": "WAL checkpoint busy=0; snapshot reply exact; 4 scoped misses; storage key mismatch rejected; spawn/mismatch surfaced; closed child reaped"
+}

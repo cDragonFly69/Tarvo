@@ -1,0 +1,5 @@
+Initial targeted run failed: 1 passed / 1 failed.
+Runner selected bun-shared despite Node 24 orchestration.
+The worker home-directory override was ineffective after removal of the previous parent HOME guard; the Claude cold scan returned non-fixture sessions.
+The assertion diff containing local usage metadata was removed from this evidence file. No user records are retained here. Temporary scan caches were removed by the test finally block.
+This run is invalid for functional acceptance; repair environment isolation before rerunning.

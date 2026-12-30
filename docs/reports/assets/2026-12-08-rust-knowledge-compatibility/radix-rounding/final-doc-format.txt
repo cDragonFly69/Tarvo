@@ -1,0 +1,4 @@
+$ timeout 60 pnpm exec oxfmt --write docs/reports/2026-12-08-rust-knowledge-compatibility.md docs/reports/assets/2026-12-08-rust-knowledge-compatibility/radix-rounding/status.md
+Finished in 5ms on 2 files using 14 threads.
+
+exitCode=0

@@ -1,0 +1,729 @@
+--- before/native/tavro-rust/crates/tavro-knowledge/src/yaml_header.rs
++++ after/native/tavro-rust/crates/tavro-knowledge/src/yaml_header.rs
+@@ -1,9 +1,11 @@
+ use std::borrow::Cow;
++use std::collections::{BTreeMap, HashSet};
+ use std::sync::LazyLock;
+ 
+ use regex::Regex;
+ use yaml_rust2::scanner::{Scanner, TScalarStyle, TokenType};
+ 
++use crate::yaml_json_tags::json_tag_value;
+ use crate::{Result, invalid};
+ 
+ // Adapted from yaml's ISC-licensed core scalar rules; see LICENSE.yaml and SOURCE_PROVENANCE.md.
+@@ -37,7 +39,11 @@
+     } else {
+         return None;
+     };
+-    matches!(kind, "int" | "float" | "bool" | "null").then(|| kind.to_owned())
++    matches!(
++        kind,
++        "int" | "float" | "bool" | "null" | "timestamp" | "binary"
++    )
++    .then(|| kind.to_owned())
+ }
+ 
+ fn is_unsupported_yaml_extension_tag(handle: &str, suffix: &str) -> bool {
+@@ -48,10 +54,7 @@
+     } else {
+         None
+     };
+-    matches!(
+-        kind,
+-        Some("timestamp" | "binary" | "set" | "omap" | "pairs")
+-    )
++    matches!(kind, Some("set" | "omap" | "pairs"))
+ }
+ 
+ fn parse_huge_int_as_yaml_float(value: &str) -> Option<String> {
+@@ -124,8 +127,13 @@
+     significand as f64 * 2_f64.powi(exponent)
+ }
+ 
++pub(crate) struct NormalizedHeader<'a> {
++    pub source: Cow<'a, str>,
++    pub json_scalars: BTreeMap<String, serde_json::Value>,
++}
++
+ // The legacy YAML core schema treats unknown tagged scalars as strings, including numbers.
+-pub(crate) fn normalize_yaml_header(header: &str) -> Result<Cow<'_, str>> {
++pub(crate) fn normalize_yaml_header(header: &str) -> Result<NormalizedHeader<'_>> {
+     let header_chars: Vec<char> = header.chars().collect();
+     let offsets: Vec<_> = header
+         .char_indices()
+@@ -145,8 +153,28 @@
+     if let Some(error) = scanner.get_error() {
+         return Err(invalid(format!("YAML 数据无效：{error}")));
+     }
++    let occupied: HashSet<usize> = tokens
++        .iter()
++        .filter_map(|token| {
++            let TokenType::Tag(_, suffix) = &token.1 else {
++                return None;
++            };
++            suffix
++                .trim_start_matches('!')
++                .strip_prefix("tavro-json-value-")?
++                .split('-')
++                .next()?
++                .parse()
++                .ok()
++        })
++        .collect();
++    let namespace = (0..=occupied.len())
++        .find(|index| !occupied.contains(index))
++        .expect("one more namespace than occupied tags");
++    let json_tag = format!("tavro-json-value-{namespace}");
+     let mut edits = Vec::new();
+     let mut tag = None;
++    let mut json_scalars = BTreeMap::new();
+     for (token_index, token) in tokens.iter().enumerate() {
+         // yaml-rust2 counts block-scalar UTF-8 bytes in index(); line/column stays usable afterward.
+         let start = || {
+@@ -161,7 +189,7 @@
+             TokenType::Tag(handle, suffix) => {
+                 if is_unsupported_yaml_extension_tag(handle, suffix) {
+                     return Err(invalid(
+-                        "知识卡片 YAML 头不支持非 JSON 扩展标签（!!timestamp/!!binary/!!set/!!omap/!!pairs）。",
++                        "知识卡片 YAML 头不支持集合扩展标签（!!set/!!omap/!!pairs）。",
+                     ));
+                 }
+                 let start = start()?;
+@@ -177,7 +205,8 @@
+                 let tagged = tag.take();
+                 let kind = tagged.as_ref().and_then(|(_, kind)| kind.as_deref());
+                 if let Some((tag_start, Some(kind))) = &tagged {
+-                    if !core_scalar(kind, value) {
++                    if !matches!(kind.as_str(), "timestamp" | "binary") && !core_scalar(kind, value)
++                    {
+                         edits.push((*tag_start, None, STRING_TAG.to_owned()));
+                         continue;
+                     }
+@@ -200,6 +229,18 @@
+                     }
+                 };
+                 match kind {
++                    Some(kind @ ("timestamp" | "binary")) => {
++                        let replacement = format!("!{json_tag}-{}", json_scalars.len());
++                        json_scalars.insert(replacement.clone(), json_tag_value(kind, value)?);
++                        let tag_start = tagged.as_ref().expect("explicit JSON scalar tag").0;
++                        edits.push((tag_start, None, replacement));
++                        let length = if style == TScalarStyle::Plain {
++                            plain_scalar_length(&header_chars, &lines, &tokens, token_index, start)
++                        } else {
++                            scalar_len()
++                        };
++                        edits.push((start, Some(length), serde_json::to_string(value)?));
++                    }
+                     Some("null") if style != TScalarStyle::Plain => {
+                         edits.push((start, Some(scalar_len()), "null".to_owned()));
+                     }
+@@ -246,11 +287,34 @@
+                     _ => {}
+                 }
+             }
+-            _ => tag = None,
++            _ => {
++                if let Some((tag_start, Some(kind))) = tag.take()
++                    && matches!(kind.as_str(), "timestamp" | "binary")
++                {
++                    let collection = matches!(
++                        token.1,
++                        TokenType::FlowMappingStart
++                            | TokenType::FlowSequenceStart
++                            | TokenType::BlockMappingStart
++                            | TokenType::BlockSequenceStart
++                    );
++                    let replacement = if collection {
++                        STRING_TAG.to_owned()
++                    } else {
++                        let replacement = format!("!{json_tag}-{}", json_scalars.len());
++                        json_scalars.insert(replacement.clone(), json_tag_value(&kind, "")?);
++                        replacement
++                    };
++                    edits.push((tag_start, None, replacement));
++                }
++            }
+         }
+     }
+     if edits.is_empty() {
+-        return Ok(Cow::Borrowed(header));
++        return Ok(NormalizedHeader {
++            source: Cow::Borrowed(header),
++            json_scalars,
++        });
+     }
+     let mut normalized = String::with_capacity(header.len());
+     let mut cursor = 0;
+@@ -273,7 +337,10 @@
+         cursor = end;
+     }
+     normalized.push_str(&header[cursor..]);
+-    Ok(Cow::Owned(normalized))
++    Ok(NormalizedHeader {
++        source: Cow::Owned(normalized),
++        json_scalars,
++    })
+ }
+ 
+ fn normalize_overflowing_float(value: &str) -> Option<String> {
+@@ -323,6 +390,28 @@
+         _ => header_chars.len(),
+     };
+     if end > start && header_chars.get(end - 1) == Some(&'\n') {
++        end -= 1;
++    }
++    end.saturating_sub(start)
++}
++
++fn plain_scalar_length(
++    header_chars: &[char],
++    lines: &[usize],
++    tokens: &[yaml_rust2::scanner::Token],
++    token_index: usize,
++    start: usize,
++) -> usize {
++    let mut end = tokens
++        .get(token_index + 1)
++        .and_then(|next| {
++            lines
++                .get(next.0.line().saturating_sub(1))
++                .map(|line| line + next.0.col())
++        })
++        .unwrap_or(header_chars.len())
++        .min(header_chars.len());
++    while end > start && header_chars[end - 1].is_whitespace() {
+         end -= 1;
+     }
+     end.saturating_sub(start)
+--- /dev/null
++++ after/native/tavro-rust/crates/tavro-knowledge/src/yaml_json_tags.rs
+@@ -0,0 +1,209 @@
++use std::{collections::BTreeMap, sync::LazyLock};
++
++use chrono::{Datelike, Duration, NaiveDate};
++use regex::Regex;
++use serde_json::{Value, json};
++use serde_yaml::Value as YamlValue;
++
++use crate::{Result, invalid};
++
++// Adapted from yaml 2.9.1's ISC-licensed timestamp resolver; see SOURCE_PROVENANCE.md.
++static TIMESTAMP: LazyLock<Regex> = LazyLock::new(|| {
++    Regex::new(r"\A([0-9]{4})-([0-9]{1,2})-([0-9]{1,2})(?:(?:t|T|[ \t]+)([0-9]{1,2}):([0-9]{1,2}):([0-9]{1,2})(\.[0-9]+)?(?:[ \t]*(Z|[-+][012]?[0-9](?::[0-9]{2})?))?)?\z")
++        .expect("constant YAML timestamp regex")
++});
++const MILLIS_PER_MINUTE: i64 = 60_000;
++const MILLIS_PER_HOUR: i64 = 60 * MILLIS_PER_MINUTE;
++const MILLIS_PER_DAY: i64 = 24 * MILLIS_PER_HOUR;
++
++pub(crate) fn json_tag_value(kind: &str, scalar: &str) -> Result<Value> {
++    match kind {
++        "timestamp" => timestamp_json(scalar),
++        "binary" => Ok(binary_json(scalar)),
++        _ => Err(invalid("未知 YAML JSON 标量标签。")),
++    }
++}
++
++fn timestamp_json(scalar: &str) -> Result<Value> {
++    let matched = TIMESTAMP
++        .captures(scalar)
++        .ok_or_else(|| invalid("!!timestamp 需要 yyyy-mm-dd 开头的日期。"))?;
++    let part = |index| {
++        matched
++            .get(index)
++            .map(|value| {
++                value
++                    .as_str()
++                    .parse::<i64>()
++                    .expect("validated timestamp digits")
++            })
++            .unwrap_or(0)
++    };
++    let mut year = part(1);
++    if year < 100 {
++        year += 1900;
++    }
++    let month = part(2) - 1;
++    let start = NaiveDate::from_ymd_opt(
++        (year + month.div_euclid(12)) as i32,
++        (month.rem_euclid(12) + 1) as u32,
++        1,
++    )
++    .and_then(|date| date.and_hms_opt(0, 0, 0))
++    .ok_or_else(|| invalid("YAML 日期超出可表示范围。"))?;
++    let millis = matched.get(7).map_or(0, |fraction| {
++        fraction.as_str()[1..]
++            .bytes()
++            .chain(std::iter::repeat(b'0'))
++            .take(3)
++            .fold(0_i64, |value, digit| value * 10 + i64::from(digit - b'0'))
++    });
++    let offset = matched.get(8).map_or(0, |zone| {
++        let zone = zone.as_str();
++        if zone == "Z" {
++            return 0;
++        }
++        let mut minutes = zone[1..].split(':').fold(0_i64, |value, part| {
++            value * 60 + part.parse::<i64>().expect("validated timestamp zone")
++        });
++        // The legacy resolver applies this rule even to a colon zone such as +00:01.
++        if minutes < 30 {
++            minutes *= 60;
++        }
++        minutes * if zone.starts_with('-') { -1 } else { 1 }
++    });
++    let seconds = format!(
++        "{}{}",
++        matched.get(6).map_or("0", |m| m.as_str()),
++        matched.get(7).map_or("", |m| m.as_str())
++    )
++    .parse::<f64>()
++    .expect("validated timestamp seconds") as i64;
++    let elapsed = (part(3) - 1) * MILLIS_PER_DAY
++        + part(4) * MILLIS_PER_HOUR
++        + (part(5) - offset) * MILLIS_PER_MINUTE
++        + seconds * 1000
++        + millis;
++    let date = start
++        .checked_add_signed(Duration::milliseconds(elapsed))
++        .ok_or_else(|| invalid("YAML 日期超出可表示范围。"))?;
++    let year = if (0..=9999).contains(&date.year()) {
++        format!("{:04}", date.year())
++    } else {
++        format!("{:+07}", date.year())
++    };
++    Ok(Value::String(format!(
++        "{year}{}",
++        date.format("-%m-%dT%H:%M:%S%.3fZ")
++    )))
++}
++
++fn binary_json(scalar: &str) -> Value {
++    let mut data = Vec::<u8>::new();
++    let mut accumulator = 0_u16;
++    let mut bits = 0;
++    // Buffer.from(base64) consumes low UTF-16 bytes, skips non-alphabet bytes and stops at '='.
++    for byte in scalar.encode_utf16().map(|unit| unit as u8) {
++        let sextet = match byte {
++            b'A'..=b'Z' => byte - b'A',
++            b'a'..=b'z' => byte - b'a' + 26,
++            b'0'..=b'9' => byte - b'0' + 52,
++            b'+' | b'-' => 62,
++            b'/' | b'_' => 63,
++            b'=' => break,
++            _ => continue,
++        };
++        accumulator = (accumulator << 6) | u16::from(sextet);
++        bits += 6;
++        if bits >= 8 {
++            bits -= 8;
++            data.push((accumulator >> bits) as u8);
++            accumulator &= (1 << bits) - 1;
++        }
++    }
++    json!({"type": "Buffer", "data": data})
++}
++
++pub(crate) fn header_json(
++    header: YamlValue,
++    json_scalars: &BTreeMap<String, Value>,
++    known_fields: &[&str],
++) -> Result<Value> {
++    if json_scalars.is_empty() {
++        return Ok(serde_json::to_value(header)?);
++    }
++    let header = if let YamlValue::Mapping(fields) = header {
++        let fields = fields
++            .into_iter()
++            .map(|(key, value)| {
++                reject_tagged_key(&key, json_scalars)?;
++                let field = key.as_str();
++                let memory = field == Some("personalMemory");
++                if memory && json_scalar(&value, json_scalars).is_some() {
++                    return Err(invalid(
++                        "personalMemory 必须是对象，不能是日期或二进制标量。",
++                    ));
++                }
++                let allowed = memory || field.is_some_and(|key| !known_fields.contains(&key));
++                Ok((key, resolve_json_tags(value, json_scalars, allowed)?))
++            })
++            .collect::<Result<_>>()?;
++        YamlValue::Mapping(fields)
++    } else {
++        resolve_json_tags(header, json_scalars, false)?
++    };
++    Ok(serde_json::to_value(header)?)
++}
++
++fn json_scalar<'a>(
++    value: &YamlValue,
++    json_scalars: &'a BTreeMap<String, Value>,
++) -> Option<&'a Value> {
++    let YamlValue::Tagged(tagged) = value else {
++        return None;
++    };
++    json_scalars.get(&tagged.tag.to_string())
++}
++
++fn reject_tagged_key(key: &YamlValue, json_scalars: &BTreeMap<String, Value>) -> Result<()> {
++    if json_scalar(key, json_scalars).is_some() {
++        return Err(invalid("日期或二进制标签不能用作知识 YAML 对象键。"));
++    }
++    Ok(())
++}
++
++fn resolve_json_tags(
++    value: YamlValue,
++    json_scalars: &BTreeMap<String, Value>,
++    allowed: bool,
++) -> Result<YamlValue> {
++    if let Some(json) = json_scalar(&value, json_scalars) {
++        if !allowed {
++            return Err(invalid("知识卡片的该字段不接受日期或二进制标量。"));
++        }
++        return Ok(serde_yaml::to_value(json)?);
++    }
++    Ok(match value {
++        YamlValue::Mapping(fields) => {
++            let fields = fields
++                .into_iter()
++                .map(|(key, value)| {
++                    reject_tagged_key(&key, json_scalars)?;
++                    Ok((key, resolve_json_tags(value, json_scalars, allowed)?))
++                })
++                .collect::<Result<_>>()?;
++            YamlValue::Mapping(fields)
++        }
++        YamlValue::Sequence(items) => YamlValue::Sequence(
++            items
++                .into_iter()
++                .map(|item| resolve_json_tags(item, json_scalars, allowed))
++                .collect::<Result<_>>()?,
++        ),
++        YamlValue::Tagged(tagged) => YamlValue::Tagged(Box::new(serde_yaml::value::TaggedValue {
++            tag: tagged.tag,
++            value: resolve_json_tags(tagged.value, json_scalars, allowed)?,
++        })),
++        other => other,
++    })
++}
+--- before/native/tavro-rust/crates/tavro-knowledge/src/card.rs
++++ after/native/tavro-rust/crates/tavro-knowledge/src/card.rs
+@@ -7,6 +7,7 @@
+ 
+ use crate::contract::{MAX_JS_INTEGER, js_whitespace, validate_id, validate_string_length};
+ use crate::yaml_header::normalize_yaml_header;
++use crate::yaml_json_tags::header_json;
+ use crate::{KNOWLEDGE_MAX_MARKDOWN_BYTES, KnowledgeCard, Result, invalid};
+ 
+ const KNOWN_FIELDS: &[&str] = &[
+@@ -49,8 +50,10 @@
+         .captures(&text)
+         .ok_or_else(|| invalid("知识卡片缺少完整的 YAML 头。"))?;
+     let header = &matched[1];
+-    let yaml: serde_yaml::Value = serde_yaml::from_str(&normalize_yaml_header(header)?)?;
+-    let Value::Object(mut values) = serde_json::to_value(yaml)? else {
++    let normalized = normalize_yaml_header(header)?;
++    let yaml = serde_yaml::from_str(&normalized.source)?;
++    let Value::Object(mut values) = header_json(yaml, &normalized.json_scalars, KNOWN_FIELDS)?
++    else {
+         return Err(invalid("知识卡片 YAML 头必须是字符串键的对象。"));
+     };
+     let body = matched[2].strip_prefix('\n').unwrap_or(&matched[2]);
+@@ -144,7 +147,10 @@
+ 
+ fn normalize_json_negative_zero(value: &mut Value) {
+     match value {
+-        Value::Number(number) if number.as_f64() == Some(0.0) && number.as_f64().is_some_and(f64::is_sign_negative) => {
++        Value::Number(number)
++            if number.as_f64() == Some(0.0)
++                && number.as_f64().is_some_and(f64::is_sign_negative) =>
++        {
+             *value = Value::Number(0.into());
+         }
+         Value::Array(items) => {
+--- before/native/tavro-rust/crates/tavro-knowledge/src/lib.rs
++++ after/native/tavro-rust/crates/tavro-knowledge/src/lib.rs
+@@ -8,6 +8,7 @@
+ mod redaction;
+ mod store;
+ mod yaml_header;
++mod yaml_json_tags;
+ 
+ pub use card::{content_sha256, parse_knowledge_card, render_knowledge_card};
+ pub use contract::*;
+--- /dev/null
++++ after/native/tavro-rust/crates/tavro-knowledge/tests/yaml_json_tags.rs
+@@ -0,0 +1,44 @@
++use serde_json::json;
++use tavro_knowledge::{parse_knowledge_card, render_knowledge_card};
++
++fn markdown(memory: &str) -> String {
++    format!(
++        "---\nid: json-tags\ntype: note\ntitle: test\ntags: []\nsources: []\nlinks: []\nimportance: 0.6\ncreatedBy: user\nrevision: 1\ncreatedAt: '2026-12-08T00:00:00Z'\nupdatedAt: '2026-12-08T00:00:00Z'\npersonalMemory: {memory}\n---\nbody\n"
++    )
++}
++
++#[test]
++fn extension_scalars_preserve_legacy_json_values_through_rewrite() {
++    let input = markdown(
++        "{nested: [{ts: !!timestamp '2001-2-3 04:05:06.12399 +5:30'}, [!!binary AAH/]], date: !<tag:yaml.org,2002:timestamp> 2026-12-08, bin: !<tag:yaml.org,2002:binary> SGVsbG8=, overflow: !!timestamp '9999-99-99T99:99:99Z', plain: 2026-12-08}",
++    );
++    let expected = json!({
++        "nested": [{"ts": "2001-02-02T22:35:06.123Z"}, [{"type":"Buffer","data":[0,1,255]}]],
++        "date":"2026-12-08T00:00:00.000Z",
++        "bin":{"type":"Buffer","data":[72,101,108,108,111]},
++        "overflow":"+010007-06-11T04:40:39.000Z",
++        "plain":"2026-12-08"
++    });
++    let parsed = parse_knowledge_card(&input).unwrap();
++    assert_eq!(json!(parsed.personal_memory), expected);
++    let rewritten = parse_knowledge_card(&render_knowledge_card(&parsed).unwrap()).unwrap();
++    assert_eq!(json!(rewritten.personal_memory), expected);
++}
++
++#[test]
++fn json_tag_conversion_keeps_schema_and_yaml_rejection_boundaries() {
++    for memory in [
++        "!!timestamp 2026-12-08",
++        "!!binary SGVsbG8=",
++        "{ts: !!timestamp bad}",
++        "{ts: !!timestamp 2026-12-08, ts: other}",
++        "{ts: &date !!timestamp 2026-12-08, other: *date}",
++    ] {
++        assert!(parse_knowledge_card(&markdown(memory)).is_err(), "{memory}");
++    }
++    for field in ["title: test", "createdAt: '2026-12-08T00:00:00Z'"] {
++        let key = field.split(':').next().unwrap();
++        let input = markdown("{}").replace(field, &format!("{key}: !!timestamp 2026-12-08"));
++        assert!(parse_knowledge_card(&input).is_err(), "{key}");
++    }
++}
+--- before/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs
++++ after/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs
+@@ -274,19 +274,19 @@
+   const card = original.record('card-000').card
+   const markdown = renderKnowledgeCard({ ...card, id: 'yaml-card', sources: [] })
+   const cases = knowledgeYamlCases(markdown)
+-  // Cases where Rust enforces an explicit safe rejection boundary rather than non-JSON / lone-surrogate coercion
++  // Lone surrogates and extension-tagged keys remain explicit compatibility boundaries.
+   const explicitRejectCases = [
++    ['unicode-lone-surrogate-yaml-rejected', markdown.replace(/title: .*\n/, 'title: "\\ud800"\n')],
+     [
+-      'tag-timestamp-memory-rejected',
+-      markdown.replace('\n---\n', '\npersonalMemory: {ts: !!timestamp 2026-12-08T00:00:00Z}\n---\n')
++      'timestamp-key-rejected',
++      markdown.replace('\n---\n', '\npersonalMemory: {!!timestamp 2026-12-08: value}\n---\n')
+     ],
+     [
+-      'tag-binary-memory-rejected',
+-      markdown.replace('\n---\n', '\npersonalMemory: {bin: !!binary SGVsbG8=}\n---\n')
+-    ],
+-    ['unicode-lone-surrogate-yaml-rejected', markdown.replace(/title: .*\n/, 'title: "\\ud800"\n')]
++      'binary-key-rejected',
++      markdown.replace('\n---\n', '\npersonalMemory: {!!binary SGVsbG8=: value}\n---\n')
++    ]
+   ]
+-  for (const [name, text] of cases) {
++  for (const [name, text, fixedExpectation] of cases) {
+     database.prepare('DELETE FROM knowledge_revisions WHERE card_id = ?').run('yaml-card')
+     let expected
+     let baselineError
+@@ -294,6 +294,24 @@
+       expected = parseKnowledgeCard(text)
+     } catch (error) {
+       baselineError = error.message
++    }
++    let legacyJsonPipeline
++    if (fixedExpectation) {
++      assert.equal(Boolean(expected), fixedExpectation.accepted, `${name}: fixed legacy acceptance`)
++      if (expected) {
++        const parsedJson = JSON.parse(JSON.stringify(expected))
++        if (fixedExpectation.personalMemory) {
++          assert.deepEqual(
++            parsedJson.personalMemory,
++            fixedExpectation.personalMemory,
++            `${name}: fixed JSON value`
++          )
++        }
++        const rendered = renderKnowledgeCard(expected)
++        const reparsed = parseKnowledgeCard(rendered)
++        assert.deepEqual(reparsed, parsedJson, `${name}: legacy render and reparse`)
++        legacyJsonPipeline = { parsedJson, rendered, reparsed }
++      }
+     }
+     const rev = expected?.revision ?? 1
+     database
+@@ -351,6 +369,9 @@
+       card: expected ?? null,
+       roundTrip: roundTrip ?? null,
+       baselineError: baselineError ?? null,
++      ...(fixedExpectation
++        ? { fixedExpectation, legacyJsonPipeline: legacyJsonPipeline ?? null }
++        : {}),
+       mismatch: mismatch ?? null
+     })
+     checks.push({
+--- before/config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs
++++ after/config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs
+@@ -1,6 +1,9 @@
++import { knowledgeJsonTagCases } from './knowledge-json-tag-fixtures.mjs'
++
+ export function knowledgeYamlCases(markdown) {
+   return [
+     ['ordinary', markdown],
++    ...knowledgeJsonTagCases(markdown),
+     ['BOM-CRLF', `\uFEFF${markdown.replaceAll('\n', '\r\n')}`],
+     ['block-title', markdown.replace(/title: .*\n/, 'title: |-\n  中文 😀\n  second line\n')],
+     ['explicit-string', markdown.replace(/title: .*\n/, 'title: !!str 123\n')],
+--- /dev/null
++++ after/config/scripts/runtime-verification/rust-knowledge/knowledge-json-tag-fixtures.mjs
+@@ -0,0 +1,136 @@
++export function knowledgeJsonTagCases(markdown) {
++  const memory = (name, yaml, expected) => [
++    `json-tag-${name}`,
++    markdown.replace('\n---\n', `\npersonalMemory: ${yaml}\n---\n`),
++    { accepted: true, personalMemory: expected }
++  ]
++  const buffer = (data) => ({ type: 'Buffer', data })
++  const hello = buffer([72, 101, 108, 108, 111])
++  return [
++    memory('timestamp', '{ts: !!timestamp 2026-12-08T00:00:00Z}', {
++      ts: '2026-12-08T00:00:00.000Z'
++    }),
++    memory('binary', '{bin: !!binary SGVsbG8=}', { bin: hello }),
++    memory(
++      'nested',
++      '{nested: [{ts: !!timestamp 2001-2-3 04:05:06.12399 +5:30}, [!!binary AAH/]], plain: 2026-12-08}',
++      { nested: [{ ts: '2001-02-02T22:35:06.123Z' }, [buffer([0, 1, 255])]], plain: '2026-12-08' }
++    ),
++    ...[
++      ['date', '2026-12-08', '2026-12-08T00:00:00.000Z'],
++      ['utc-default', '2001-2-3 4:5:6.1', '2001-02-03T04:05:06.100Z'],
++      ['negative-zone', '2001-2-3t4:5:6.01 -03:30', '2001-02-03T07:35:06.010Z'],
++      ['hour-zone', '2001-2-3T4:5:6 +5', '2001-02-02T23:05:06.000Z'],
++      ['small-zone-legacy-rule', '2001-2-3T4:5:6 +00:01', '2001-02-03T03:05:06.000Z'],
++      ['year-zero-overflow', '0000-0-0T99:99:99.9999Z', '1899-12-04T04:40:39.999Z'],
++      ['leap-overflow', '2023-02-29', '2023-03-01T00:00:00.000Z'],
++      ['expanded-year', '9999-99-99T99:99:99Z', '+010007-06-11T04:40:39.000Z']
++    ].map(([name, text, expected]) =>
++      memory(name, `{ts: !!timestamp '${text}'}`, { ts: expected })
++    ),
++    memory('timestamp-uri', '{ts: !<tag:yaml.org,2002:timestamp> "2026-12-08"}', {
++      ts: '2026-12-08T00:00:00.000Z'
++    }),
++    memory('binary-uri', '{bin: !<tag:yaml.org,2002:binary> SGVsbG8=}', { bin: hello }),
++    memory('timestamp-block', '\n  ts: !!timestamp |-\n    2026-12-08', {
++      ts: '2026-12-08T00:00:00.000Z'
++    }),
++    memory('binary-block', '\n  bin: !!binary |\n    SGVs\n    bG8=\n  next: 中文 😀', {
++      bin: hello,
++      next: '中文 😀'
++    }),
++    memory('anchors', '{ts: &date !!timestamp 2026-12-08, bin: !!binary &bytes SGVsbG8=}', {
++      ts: '2026-12-08T00:00:00.000Z',
++      bin: hello
++    }),
++    memory('binary-plain-multiline', '\n  bin: !!binary SGVs\n    bG8= # comment\n  next: 1', {
++      bin: hello,
++      next: 1
++    }),
++    memory('binary-folded', '\n  bin: !!binary >-\n    SGVs\n    bG8=\n  next: 1', {
++      bin: hello,
++      next: 1
++    }),
++    memory('binary-implicit-empty', '\n  bin: !!binary\n  next: 1', {
++      bin: buffer([]),
++      next: 1
++    }),
++    memory('binary-implicit-empty-anchor', '\n  bin: !!binary &empty\n  next: 1', {
++      bin: buffer([]),
++      next: 1
++    }),
++    memory('timestamp-second-rounding', '{ts: !!timestamp 2001-2-3T4:5:59.999999999999999999Z}', {
++      ts: '2001-02-03T04:06:00.999Z'
++    }),
++    memory(
++      'marker-name-collision',
++      '{ts: !!timestamp 2026-12-08, other: !tavro-json-value-0-0 raw}',
++      {
++        ts: '2026-12-08T00:00:00.000Z',
++        other: 'raw'
++      }
++    ),
++    memory(
++      'marker-encoded-collision',
++      '{ts: !!timestamp 2026-12-08, other: !tavro-json-%76alue-0-0 raw}',
++      {
++        ts: '2026-12-08T00:00:00.000Z',
++        other: 'raw'
++      }
++    ),
++    memory(
++      'marker-json-collision',
++      '{ts: !!timestamp 2026-12-08, other: {"!tavro-json-value-0-0": "raw"}}',
++      {
++        ts: '2026-12-08T00:00:00.000Z',
++        other: { '!tavro-json-value-0-0': 'raw' }
++      }
++    ),
++    ...[
++      ['empty', '', []],
++      ['incomplete', 'a', []],
++      ['unpadded', 'SGVsbG8', [72, 101, 108, 108, 111]],
++      ['url-alphabet', '--__', [251, 239, 255]],
++      ['ignored-chars', 'aGVs!bG8?', [104, 101, 108, 108, 111]],
++      ['early-padding', 'SGV=sbG8', [72, 101]],
++      ['padding-tail', 'SGVsbG8=garbage', [72, 101, 108, 108, 111]],
++      ['utf16-low-byte', 'ŁŁ', [0]],
++      ['utf16-padding', '😀SGVsbG8=', []]
++    ].map(([name, text, expected]) =>
++      memory(`binary-${name}`, `{bin: !!binary ${JSON.stringify(text)}}`, { bin: buffer(expected) })
++    ),
++    memory('binary-numeric', '{bin: !!binary 123}', { bin: buffer([215, 109]) }),
++    memory('binary-huge-numeric', `{bin: !!binary ${'0'.repeat(64)}}`, {
++      bin: buffer(Array.from({ length: 16 }, () => [211, 77, 52]).flat())
++    }),
++    memory('collection-tag', '!!timestamp {ts: !!binary [plain, {value: 1}]}', {
++      ts: ['plain', { value: 1 }]
++    }),
++    ...[
++      ['invalid-date', 'personalMemory: {ts: !!timestamp bad}'],
++      ['empty-date', 'personalMemory: {ts: !!timestamp ""}'],
++      ['date-newline', 'personalMemory: {ts: !!timestamp "2026-12-08\\n"}'],
++      ['memory-date-root', 'personalMemory: !!timestamp 2026-12-08'],
++      ['memory-binary-root', 'personalMemory: !!binary SGVsbG8='],
++      ['duplicate', 'personalMemory: {ts: !!timestamp 2026-12-08, ts: value}'],
++      ['alias', 'personalMemory: {ts: &date !!timestamp 2026-12-08, copy: *date}']
++    ].map(([name, yaml]) => [
++      `json-tag-${name}`,
++      markdown.replace('\n---\n', `\n${yaml}\n---\n`),
++      { accepted: false }
++    ]),
++    ...['title', 'createdAt', 'updatedAt'].map((field) => [
++      `json-tag-date-${field}-schema-rejection`,
++      markdown.replace(new RegExp(`${field}: .*\\n`), `${field}: !!timestamp 2026-12-08\n`),
++      { accepted: false }
++    ]),
++    [
++      'json-tag-extra',
++      markdown.replace(
++        '\n---\n',
++        '\nvendor: {ts: !!timestamp 2026-12-08, bin: !!binary SGVsbG8=}\n---\n'
++      ),
++      { accepted: true }
++    ]
++  ]
++}
+--- before/native/tavro-rust/crates/tavro-knowledge/SOURCE_PROVENANCE.md
++++ after/native/tavro-rust/crates/tavro-knowledge/SOURCE_PROVENANCE.md
+@@ -47,3 +47,7 @@
+ 2026-12-08 的 YAML 标量修复在 `src/yaml_header.rs` 复用已安装的 `yaml` 2.9.1 core schema 正则规则，来源为 `dist/schema/core/{int,float,bool}.js` 与 `dist/schema/common/null.js`。该包使用 ISC 许可，完整版权与许可保存在 `LICENSE.yaml`；原文件、版本和 SHA-256 保存在 [知识兼容证据](../../../../docs/reports/assets/2026-12-08-rust-knowledge-compatibility/yaml-scalar-source.json)。scanner 和 serde_yaml 继续负责结构、重复键与非法语法校验，不另建 YAML 解析器。
+ 
+ 上文所述的 Orca 许可证缺口在 2026-12-08 补齐：仓库根 `LICENSE.orca` 来自上游固定提交 `dc171e6797e40e66eca047dc355ec43eefae716c`，Git blob 为 `fbf46fc17dacb1f65e03e2b6290eb53ba94b149d`；恢复过程见 [知识兼容报告](../../../../docs/reports/2026-12-08-rust-knowledge-compatibility.md)。
++
++2026-12-09 的 JSON 标签兼容在 `src/yaml_json_tags.rs` 继续复用 `yaml` 2.9.1（ISC）日期词法与解析规则，核对上游 `v2.9.1/src/schema/yaml-1.1/timestamp.ts` 和本机安装包 `dist/schema/yaml-1.1/{timestamp,binary}.js`；原文、许可证与 SHA-256 保存在[本轮来源证据](../../../../docs/reports/assets/2026-12-09-rust-knowledge-tag-json/source-provenance.json)。日期计算复用已有 chrono，保留 Date.UTC 的字段溢出、0–99 年调整、毫秒截断及旧时区规则。二进制 JSON 形状和宽容 base64 行为通过项目 Node `v24.22.3` 的 Buffer 实测固定，没有复制 Node C++ 实现或增加依赖。
++
++结构、重复键与语法校验仍由原 YAML scanner/serde_yaml 承担。归一化阶段为已识别的标签创建与原始标签不冲突的临时标识，只在允许 JSON 值的字段中转换；原始扩展字段和修订 before 文本保留。源码来源、完整旧新读写结果与仍拒绝的边界见[交付报告](../../../../docs/reports/2026-12-09-rust-knowledge-tag-json.md)。

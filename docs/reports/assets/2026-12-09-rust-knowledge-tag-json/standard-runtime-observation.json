@@ -1,0 +1,14 @@
+{
+  "beforeReviewedChecks": {
+    "sha256": "eb6c5147a95fbd8f88e1a1555f0b543ec1936876e327d31e1193b574a6043d1f",
+    "stamp": "196a8b4fadd53ddb8dc0e3778f269ce5df068ec379c6d9b432916cff542abf13"
+  },
+  "afterReviewedChecks": {
+    "sha256": "eb6c5147a95fbd8f88e1a1555f0b543ec1936876e327d31e1193b574a6043d1f",
+    "stamp": "196a8b4fadd53ddb8dc0e3778f269ce5df068ec379c6d9b432916cff542abf13"
+  },
+  "unchangedDuringReviewedChecks": true,
+  "reasonChangedEarlier": "pnpm test invokes ensure-native-runtime.mjs, which calls ensureHostRustRuntime regardless of TAVRO_RUST_RUNTIME_PATH override. Raw release build log is in node-integration-final.txt.",
+  "isCurrentFinalSourceBuild": false,
+  "installedApplicationChanged": false
+}

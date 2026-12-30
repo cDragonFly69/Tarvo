@@ -1,0 +1,58 @@
+{
+  "nodeVersion": "v24.22.3",
+  "runtimeSha256": "c9ae5fec55e24abd612bc43277074b0ff6916b5f3cf4f9bf18cbf1a412ba0f87",
+  "codecSha256": "c0529dbf637b3cf5eff0049b2e4900ee2cd5c425ffdacc811f9ad18d0f048184",
+  "measurement": "Diagnostic only; two rounds using preserved database files from profile-before.json.",
+  "results": [
+    {
+      "name": "external-10k-steps-20-dbs",
+      "samples": [
+        {
+          "round": 0,
+          "runtimeAndPipeMs": 41.89629099999996,
+          "jsonParseMs": 6.689791000000014,
+          "decodeIncludingJsonMs": 22.739332999999988,
+          "outputBytes": 2615224,
+          "rawOutputSha256": "a03a46ae5b427fdd8a78ea1cbe15d72e67c504266c02ae64338ee1d4d5d3ecac",
+          "candidates": 10000,
+          "records": 8400
+        },
+        {
+          "round": 1,
+          "runtimeAndPipeMs": 23.911833,
+          "jsonParseMs": 5.035292000000027,
+          "decodeIncludingJsonMs": 33.439458,
+          "outputBytes": 2615224,
+          "rawOutputSha256": "a03a46ae5b427fdd8a78ea1cbe15d72e67c504266c02ae64338ee1d4d5d3ecac",
+          "candidates": 10000,
+          "records": 8400
+        }
+      ]
+    },
+    {
+      "name": "external-5k-steps-4kib-noise",
+      "samples": [
+        {
+          "round": 0,
+          "runtimeAndPipeMs": 31.151749999999993,
+          "jsonParseMs": 3.1641250000000127,
+          "decodeIncludingJsonMs": 5.234499999999969,
+          "outputBytes": 1327654,
+          "rawOutputSha256": "5f07eefac458ba315c05c1af07bbcf20b262002e27c7e12f6ad06aef375b6347",
+          "candidates": 5000,
+          "records": 4400
+        },
+        {
+          "round": 1,
+          "runtimeAndPipeMs": 31.063791000000037,
+          "jsonParseMs": 2.54120800000004,
+          "decodeIncludingJsonMs": 7.422042000000033,
+          "outputBytes": 1327654,
+          "rawOutputSha256": "5f07eefac458ba315c05c1af07bbcf20b262002e27c7e12f6ad06aef375b6347",
+          "candidates": 5000,
+          "records": 4400
+        }
+      ]
+    }
+  ]
+}

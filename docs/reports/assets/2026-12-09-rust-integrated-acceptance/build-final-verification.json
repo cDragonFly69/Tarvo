@@ -1,0 +1,27 @@
+{
+  "head": "84b70560d0f263d712d367447791b5cdd4e050de",
+  "checks": [
+    {
+      "command": ["timeout", "900", "pnpm", "run", "build:cli"],
+      "exit_code": 0,
+      "duration_seconds": 1.851,
+      "log": "build-cli-final.txt"
+    },
+    {
+      "command": ["timeout", "900", "pnpm", "run", "build:electron-vite"],
+      "exit_code": 0,
+      "duration_seconds": 20.026,
+      "log": "build-electron-final.txt"
+    },
+    {
+      "command": ["timeout", "60", "pnpm", "run", "verify:built-skills-cli"],
+      "exit_code": 0,
+      "duration_seconds": 1.554,
+      "log": "cli-built-smoke-final.txt"
+    }
+  ],
+  "source_count": 37075,
+  "source_changes_during_build": [],
+  "source_manifest": "build-final-source-sha256.json",
+  "passed": true
+}

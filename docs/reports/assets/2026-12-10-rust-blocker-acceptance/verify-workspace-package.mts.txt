@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { _electron as electron, type ElectronApplication } from '@stablyai/playwright-test'
+import { createElectronHomeIsolation } from '../tests/e2e/desktop/electron-fixtures/electron-home-isolation'
+import { closeElectronAppForE2E } from '../tests/e2e/desktop/electron-fixtures/electron-process-shutdown'
+
+const bundle = path.resolve(process.argv[2])
+const output = path.resolve(process.argv[3])
+const sandbox = await realpath(await mkdtemp(path.join(tmpdir(), 'tavro-workspace-package-')))
+const workspace = path.join(sandbox, 'fixture')
+const profile = path.join(sandbox, 'profile')
+const spawnLog = path.join(sandbox, 'spawn.ndjson')
+let app: ElectronApplication | undefined
+const result: Record<string, unknown> = { passed: false }
+try {
+  await mkdir(workspace)
+  await writeFile(path.join(workspace, 'README.md'), '# Tavro fixture\nacceptance-token\n')
+  await writeFile(path.join(workspace, 'other.txt'), 'control file\n')
+  const isolation = createElectronHomeIsolation({
+    userDataDir: profile,
+    inheritedEnv: {
+      PATH: '/usr/bin:/bin:/usr/sbin:/sbin',
+      TMPDIR: sandbox,
+      LANG: 'en_US.UTF-8'
+    },
+    launchEnv: { TAVRO_BACKGROUND_LAUNCH: '1' },
+    extraEnv: { TAVRO_E2E_SPAWN_LOG: spawnLog }
+  })
+  execFileSync('/usr/bin/git', ['init', '-q', workspace], { env: isolation.env })
+  execFileSync(
+    '/usr/bin/git',
+    ['-C', workspace, '-c', 'user.name=Tavro Fixture', '-c', 'user.email=fixture@example.invalid',
+      'commit', '--allow-empty', '-qm', 'Initialize workspace'],
+    { env: isolation.env }
+  )
+  const executable = path.join(bundle, 'Contents/MacOS/Tavro')
+  const rust = path.join(bundle, 'Contents/MacOS/tavro-rust')
+  app = await electron.launch({
+    executablePath: executable,
+    args: [`--user-data-dir=${profile}`],
+    env: isolation.env,
+    timeout: 20000
+  })
+  const page = await app.firstWindow({ timeout: 15000 })
+  await page.setViewportSize({ width: 1100, height: 760 })
+  await page.waitForFunction(
+    () => Boolean(window.api?.repos?.add && window.api?.fs?.search),
+    undefined,
+    { timeout: 12000 }
+  )
+  const identity = await app.evaluate(({ app, BrowserWindow }) => ({
+    version: app.getVersion(),
+    profile: app.getPath('userData'),
+    home: app.getPath('home'),
+    visible: BrowserWindow.getAllWindows().some((w) => w.isVisible())
+  }))
+  assert.equal(identity.profile, profile)
+  assert.equal(identity.home, isolation.isolatedHome)
+  assert.equal(identity.visible, false)
+  result.identity = { version: identity.version, isolated: true, visible: false }
+  const checks = await page.evaluate(async (rootPath) => {
+    const project = await window.api.repos.add({ path: rootPath, kind: 'git' })
+    if ('error' in project) throw new Error(project.error)
+    const names = (await window.api.fs.listFiles({ rootPath })).sort()
+    const docs = (await window.api.fs.listMarkdownDocuments({ rootPath })).map((d) => d.relativePath)
+    const found = await window.api.fs.search({ rootPath, query: 'acceptance-token' })
+    const response = await window.api.runtime.call({ method: 'worktree.list' })
+    if (!('ok' in response) || !response.ok) throw new Error('Failed to list fixture worktree')
+    const worktree = (response.result as { worktrees: { path: string; id: string }[] })
+      .worktrees.find((item) => item.path === rootPath)
+    if (!worktree) throw new Error('Fixture worktree is missing')
+    const quick = await window.api.runtime.call({
+      method: 'files.searchPaths',
+      params: { worktree: `id:${worktree.id}`, query: 'README', limit: 10, mode: 'quick-open' }
+    })
+    if (!('ok' in quick) || !quick.ok) throw new Error('Quick Open RPC failed')
+    return { names, docs, files: found.files.map((f) => f.relativePath), total: found.totalMatches,
+      quick: (quick.result as { files: { relativePath: string }[] }).files.map((f) => f.relativePath) }
+  }, workspace)
+  assert.deepEqual(checks, {
+    names: ['README.md', 'other.txt'],
+    docs: ['README.md'],
+    files: ['README.md'],
+    total: 1,
+    quick: ['README.md']
+  })
+  result.checks = checks
+  const spawns = (await readFile(spawnLog, 'utf8'))
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line))
+  const commands = spawns.filter((entry) => entry.file === rust).map((entry) => entry.args[0])
+  for (const command of ['workspace-list-files', 'workspace-list-markdown', 'workspace-search-text', 'workspace-search-paths']) {
+    assert.ok(commands.includes(command), `packaged Rust did not own ${command}`)
+  }
+  result.packagedRustCommands = [...new Set(commands)]
+  result.passed = true
+} catch (error) {
+  result.error = error instanceof Error ? error.message : String(error)
+  throw error
+} finally {
+  await writeFile(output, JSON.stringify(result, null, 2) + '\n')
+  const keepAlive = setInterval(() => {}, 1000)
+  try {
+    if (app) await closeElectronAppForE2E(app)
+    await rm(sandbox, { recursive: true, force: true })
+  } finally {
+    clearInterval(keepAlive)
+  }
+}

@@ -1,0 +1,1 @@
+{"passed": true, "client": "codex-cli 0.175.0", "transport": "Codex app-server to Tavro MCP via stdio", "modelTurns": 0, "network": "OS-denied", "searchMatches": 1, "revision": 1, "verifiedPages": 2, "staleRevisionRejected": true, "rustSha256": "2a597a8f32569b5d65c2498358f3470567d53037eaa80a5d377ffa8c9f413f17"}

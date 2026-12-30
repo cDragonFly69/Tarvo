@@ -1,0 +1,6 @@
+$ timeout 900 cargo build --offline --locked --manifest-path native/tavro-rust/Cargo.toml -p tavro-rust --target-dir /private/tmp/tavro-knowledge-compat-target
+   Compiling tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+   Compiling tavro-rust v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.67s
+
+exitCode=0

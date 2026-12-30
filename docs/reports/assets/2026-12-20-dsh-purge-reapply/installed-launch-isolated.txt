@@ -1,0 +1,16 @@
+profile=/tmp/tavro-dsh-purge-verify.LgZ9Tc
+launched_pid=73943
+alive_after_10s=yes
+pid_version_check:
+73943   00:10 /Applications/Tavro.app/Contents/MacOS/Tavro --user-data-dir=/tmp/tavro-dsh-purge-verify.LgZ9Tc
+graceful_exit=yes
+=== launch log (filtered first 10 lines) ===
+(node:73943) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 will-quit listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `Tavro --trace-warnings ...` to show where the warning was created)
+(electron) 'safeStorage.isEncryptionAvailable' is deprecated and will be removed. Please use 'safeStorage.isAsyncEncryptionAvailable' instead.
+[updater] macos_installer_scheduling_configured {"processType":"Interactive"}
+(node:73943) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 resume listeners added to [PowerMonitor]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+[pty:history] worktreeId=4e371c39-cb9d-4777-8bc0-0926d537c964::/Users/dragonfly shell=zsh histFile=/private/tmp/tavro-dsh-purge-verify.LgZ9Tc/terminal-history/decc791cc143b86b/zsh_history fishSession=none
+[agent-session-journal] old chat journal: absent (reason none, defer none, error none, artifact unknown, keeps, unknown, chats unknown, size unknown, took unknown)
+[updater] release feed deferred: current=1.4.217-local.1797753162455.7e60804bed2c includePrerelease=true; newest release assets are not ready
+[updater] benign check failure: Latest release artifacts are not ready

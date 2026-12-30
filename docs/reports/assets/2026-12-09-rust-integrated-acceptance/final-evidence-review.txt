@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "documentLinksChecked": 83,
+  "pendingSourceSnapshotsChecked": 12,
+  "reversePatchFilesRestoredToHead": 9,
+  "diffWhitespaceExitCode": 0,
+  "gateChecksPassed": 54,
+  "unexpectedSourceDrift": [],
+  "runtimeSha256": "ae91e50a837bd26a924b63b3ffe932148f42d999447f21fdf31222868b517544"
+}

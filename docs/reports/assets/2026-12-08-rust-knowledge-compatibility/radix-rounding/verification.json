@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-09",
+  "scope": "RUST-03 knowledge private radix-rounding repair and evidence corrections",
+  "head": "84b70560d0f263d712d367447791b5cdd4e050de",
+  "branch": "tavro-main",
+  "toolchain": {
+    "node": "v24.22.3",
+    "cargo": "1.100.1",
+    "platform": "darwin-arm64"
+  },
+  "checks": [
+    {
+      "name": "standard-runtime-reproduction-before",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 node --no-warnings config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs native/tavro-rust/.build/darwin-arm64/tavro-rust docs/reports/assets/2026-12-08-rust-knowledge-compatibility/radix-rounding/before-standard-runtime",
+      "exitCode": 1,
+      "expectedFailure": true,
+      "log": "reproduction-before.txt",
+      "mismatches": 2
+    },
+    {
+      "name": "regression-before",
+      "command": "timeout 60 cargo test --offline --locked --manifest-path native/tavro-rust/Cargo.toml -p tavro-knowledge --target-dir /private/tmp/tavro-knowledge-compat-target --test yaml_compatibility radix_integers_round_once_and_preserve_distant_low_bits_on_rewrite -- --exact",
+      "exitCode": 101,
+      "expectedFailure": true,
+      "log": "invariant-before.txt"
+    },
+    {
+      "name": "initial-fix-test",
+      "command": "timeout 60 cargo test --offline --locked --manifest-path native/tavro-rust/Cargo.toml -p tavro-knowledge --target-dir /private/tmp/tavro-knowledge-compat-target -- --test-threads=2",
+      "exitCode": 101,
+      "log": "knowledge-tests-after.txt",
+      "reason": "New wide integer fixture had an extra hex zero; corrected from 133 to 129 bits, preserving the expected f64 bits."
+    },
+    {
+      "name": "knowledge-tests-final",
+      "command": "timeout 60 cargo test --offline --locked --manifest-path native/tavro-rust/Cargo.toml -p tavro-knowledge --target-dir /private/tmp/tavro-knowledge-compat-target -- --test-threads=2",
+      "exitCode": 0,
+      "log": "knowledge-tests-final.txt",
+      "testsPassed": 29
+    },
+    {
+      "name": "knowledge-clippy",
+      "command": "timeout 60 cargo clippy --offline --locked --manifest-path native/tavro-rust/Cargo.toml -p tavro-knowledge --all-targets --target-dir /private/tmp/tavro-knowledge-compat-target -- -D warnings",
+      "exitCode": 0,
+      "log": "knowledge-clippy.txt"
+    },
+    {
+      "name": "standard-build",
+      "command": "CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 timeout 900 pnpm build:rust-runtime",
+      "exitCode": 0,
+      "log": "build-standard.txt",
+      "seconds": 39.48
+    },
+    {
+      "name": "current-equivalence",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 timeout 60 node --no-warnings config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs native/tavro-rust/.build/darwin-arm64/tavro-rust docs/reports/assets/2026-12-08-rust-knowledge-compatibility/radix-rounding/current-standard-runtime",
+      "exitCode": 0,
+      "log": "equivalence-current.txt",
+      "records": 220
+    },
+    {
+      "name": "node-tests",
+      "command": "TAVRO_BACKGROUND_LAUNCH=1 TAVRO_RUST_RUNTIME_PATH=\"$PWD/native/tavro-rust/.build/darwin-arm64/tavro-rust\" timeout 60 pnpm test src/main/tavro-tools/knowledge/legacy-knowledge-import.test.ts --maxWorkers=2",
+      "exitCode": 0,
+      "log": "node-tests-current.txt",
+      "testsPassed": 3
+    },
+    {
+      "name": "script-lint-final",
+      "command": "timeout 60 pnpm exec oxlint --deny-warnings config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs config/scripts/runtime-verification/rust-knowledge/verify-legacy-paths.mjs config/scripts/runtime-verification/rust-knowledge/knowledge-compatibility-evidence.mjs config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs",
+      "exitCode": 0,
+      "log": "scripts-lint-final.txt"
+    },
+    {
+      "name": "evidence-format",
+      "command": "pnpm exec oxfmt --write (reports and JSON paths recorded in format-final.txt)",
+      "exitCode": 0,
+      "log": "format-final.txt",
+      "jsonFilesCompared": 9
+    }
+  ],
+  "sourceSha256": {
+    "native/tavro-rust/crates/tavro-knowledge/src/yaml_header.rs": "04898eb14f8001c48a5c64ab86e152102815a789ae26c38e84f8d55c92b771ac",
+    "native/tavro-rust/crates/tavro-knowledge/tests/yaml_compatibility.rs": "527a6f0dbe94b8e6ca6672e4abd98b21069562afff67b9745d3b113fdb8005e1",
+    "config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs": "db8b199a6e9bbfd4858f29d6bb751cd9ed8fa92d1b39508f181925433e11ea2b",
+    "config/scripts/runtime-verification/rust-knowledge/verify-legacy-paths.mjs": "3bb81c93894bcf7db27d749946eaf59db3e40e52372e73300cf6ff051d833168",
+    "config/scripts/runtime-verification/rust-knowledge/knowledge-compatibility-evidence.mjs": "7f1d7b5f8b04118a8c8d3b2954496a8d95a18e5b32bff0337a29425b87babf29",
+    "config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs": "4c2921adaccf0019bd35807ef92a282c17a000cdee47ac304fb87136b34a15a8"
+  },
+  "currentRuntime": {
+    "path": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+    "sha256": "ae91e50a837bd26a924b63b3ffe932148f42d999447f21fdf31222868b517544",
+    "standardRuntime": true,
+    "sourceFingerprint": "8657ddd4c177dfb53b5e9e3968d20d13394878fd94444b3dad9e2457e20bd0e7",
+    "buildStamp": "8657ddd4c177dfb53b5e9e3968d20d13394878fd94444b3dad9e2457e20bd0e7"
+  },
+  "previousRuntimeSha256": "0fa69437cde9669e406f3fe622f18723ad3bde8db480111710a3fb9c333efd22",
+  "summary": {
+    "records": 220,
+    "paths": {
+      "records": 50,
+      "equivalent": 44,
+      "intentionalRejections": 6
+    },
+    "yaml": {
+      "compared": 130,
+      "accepted": 101,
+      "bidirectionalWrites": 100,
+      "matchedRejections": 29,
+      "intentionalRejections": 3
+    },
+    "unicodeHostRejections": 6
+  },
+  "buildInputCount": 71,
+  "buildInputsUnchanged": true,
+  "verificationInputCount": 98,
+  "verificationInputsUnchanged": true,
+  "sourceDiff": "source-changes.diff",
+  "limits": [
+    "Intentional rejection boundaries remain compatibility changes; not full YAML/Unicode equivalence.",
+    "No Windows/Linux real filesystem, real MCP clients, remote/mobile or full desktop acceptance.",
+    "No full gate or full typecheck in this batch.",
+    "Original 196-record evidence and original verification metadata remain unchanged."
+  ],
+  "syntheticDataOnly": true
+}

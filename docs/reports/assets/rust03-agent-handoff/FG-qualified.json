@@ -1,0 +1,49 @@
+{
+  "owner": "gate_resume / GPT-6.2 Astra Max",
+  "baseE": "fe522480060e9fae4529988a035c85d74020863c",
+  "baseETree": "3c6207d7d8cdddaa82accff103350d7e4606158c",
+  "FCommit": "69325fec43c3960cd3bfa183f5b0c3832d5bc351",
+  "FTree": "1be52cf490797f960fba0dccce3afa9aedb483c2",
+  "GOnlyTree": "79665046cc2802f5e21738bb2a3f97227f636d9d",
+  "candidate": "ec3d12816a973b2d7f8a1a61b4d26364f7097738",
+  "tree": "5754db2a72987f2ecde1cebbf66e5edb65a1d0cf",
+  "patchSHA256": "1d20ebcefe9de59b9f9a24975dedb90e0bcb0093c71a7f14455a1a449659a80d",
+  "native": "1cdf0173a1352d9324505f3fe713e42af78715b3515f3b63e573f87b095d47b2",
+  "sourceStamp": "c9bd8eb74c1e47359580e1196789e4c5a05164fd7d617af3a1f0f4017decbf06",
+  "identitySHA256": "3d3377d58863fd3637a62e96a269a2cbf1f37dc7b40404ac5eaa750a2a4a049b",
+  "officialPlanSHA256": "dc50121bcd89c08e076d08cc13d9da67a795eec792fcbd12dc70d1127aff31a6",
+  "green": true,
+  "noPush": true,
+  "originalQualificationSHA256": "4726f4687602b019ecbb41164cc5425b82dabb606b9bb82b36ea760bf2a324b4",
+  "pathCount": 5,
+  "official": {
+    "start": "2026-12-10T03:54:23.813245+00:00",
+    "end": "2026-12-10T03:55:06.430219+00:00",
+    "exit": 0,
+    "logSHA256": "62332fe4d169014fa093a059aecb4f6d44d2c2917045767545ce77cb6d6f3a3e",
+    "expected": 28,
+    "countPassed": 28,
+    "durationSeconds": 42.5
+  },
+  "F-stagedWatcher": {
+    "start": "2026-12-10T03:54:20.790979+00:00",
+    "end": "2026-12-10T03:54:21.792457+00:00",
+    "exit": 0,
+    "logSHA256": "a39b384d035dfb063abe9f97310c89854359152003c182aed61a94548fd584fe",
+    "total": 8,
+    "passed": 8,
+    "pending": 0,
+    "jsonSHA256": "47c81dcd57751a168543d1b07bf677ee79c34cfcdea30012ebdc05374a7bd3a4"
+  },
+  "G-stagedScanner": {
+    "start": "2026-12-10T03:54:21.793170+00:00",
+    "end": "2026-12-10T03:54:23.812545+00:00",
+    "exit": 0,
+    "logSHA256": "4e2398d864fbbc4e4cce8ec300be47d4352e80bf7bbc00f117010a3b764f1cf2",
+    "total": 7,
+    "passed": 7,
+    "pending": 0,
+    "jsonSHA256": "1e80bcd170a626f40b219e33aa4a995011cd554f2f502e116a2766ba6be1397f"
+  },
+  "limits": "F mocked owner-watcher fixtures; G synthetic SQLite and actual Worker. Only private exact combined gate; no push, real accounts, Electron, package, actual device/platform, or performance claimed here."
+}

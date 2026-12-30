@@ -1,0 +1,25 @@
+Final read-only knowledge evidence review
+2026-12-09T12:45:13.838155+08:00
+Scope: sources, fingerprints, historical evidence and report links. No tests, build or gate rerun.
+HEAD: 84b70560d0f263d712d367447791b5cdd4e050de
+Branch: tavro-main
+Source SHA256 native/tavro-rust/crates/tavro-knowledge/src/yaml_header.rs: 04898eb14f8001c48a5c64ab86e152102815a789ae26c38e84f8d55c92b771ac (working tree / manifest / frozen copy match: True)
+Source SHA256 native/tavro-rust/crates/tavro-knowledge/tests/yaml_compatibility.rs: 527a6f0dbe94b8e6ca6672e4abd98b21069562afff67b9745d3b113fdb8005e1 (working tree / manifest / frozen copy match: True)
+Source SHA256 config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs: db8b199a6e9bbfd4858f29d6bb751cd9ed8fa92d1b39508f181925433e11ea2b (working tree / manifest / frozen copy match: True)
+Source SHA256 config/scripts/runtime-verification/rust-knowledge/verify-legacy-paths.mjs: 3bb81c93894bcf7db27d749946eaf59db3e40e52372e73300cf6ff051d833168 (working tree / manifest / frozen copy match: True)
+Source SHA256 config/scripts/runtime-verification/rust-knowledge/knowledge-compatibility-evidence.mjs: 7f1d7b5f8b04118a8c8d3b2954496a8d95a18e5b32bff0337a29425b87babf29 (working tree / manifest / frozen copy match: True)
+Source SHA256 config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs: 4c2921adaccf0019bd35807ef92a282c17a000cdee47ac304fb87136b34a15a8 (working tree / manifest / frozen copy match: True)
+Verification source hashes checked: 98; before/after identical: True
+Runtime SHA256: ae91e50a837bd26a924b63b3ffe932148f42d999447f21fdf31222868b517544
+Build source stamp: 8657ddd4c177dfb53b5e9e3968d20d13394878fd94444b3dad9e2457e20bd0e7
+Document SHA256 docs/reports/2026-12-08-rust-knowledge-compatibility.md: 4c7f88b52efc7863faa5ca8331d1d7d19d2ba9a38b551408caf099e0ff90794b
+Document SHA256 docs/reports/2026-12-09-rust-knowledge-semantics.md: 3eb5634e93d79788e87a90603607ccef2347468970c5c59750485573c5c941be
+Document SHA256 docs/reports/assets/2026-12-08-rust-knowledge-compatibility/radix-rounding/status.md: 0d237cac45ecdfc8e2292fda7209e4bd469e343e8102a4ff7edcfa832e4200d9
+Local report links checked: 104
+Historical JSON SHA256 docs/reports/assets/2026-12-09-rust-knowledge-semantics/knowledge-equivalence.json: 457716b8df290bb55bb99a8b01a8dc19e419cf1daf8d4012bc4e24e3f404ea5d (HEAD unchanged: True)
+Historical JSON SHA256 docs/reports/assets/2026-12-09-rust-knowledge-semantics/legacy-paths.json: c1923b27e1b43b6b09b24988d7c879de726f2b75258832c245877158b9fb0016 (HEAD unchanged: True)
+Historical JSON SHA256 docs/reports/assets/2026-12-09-rust-knowledge-semantics/verification.json: b681e725f0ead4f0884b35eaa77725b2a17bba5078cf1d8668096361be3426cb (HEAD unchanged: True)
+Historical JSON SHA256 docs/reports/assets/2026-12-09-rust-knowledge-semantics/yaml-baseline.json: a91d38a04b908d6af01e51255ac0d96c74e674d099f66733a4818a5b895a0f1b (HEAD unchanged: True)
+Scoped git diff --check: 0
+Final document format: 0; log: final-doc-format.txt
+Final verification: PASS

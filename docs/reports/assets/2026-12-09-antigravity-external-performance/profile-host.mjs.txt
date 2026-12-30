@@ -1,0 +1,64 @@
+import { Session } from 'node:inspector'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import {
+  bundleAntigravity,
+  digest
+} from '../../../../config/scripts/performance/rust-runtime/antigravity-usage-bundle.mjs'
+
+const outputName = process.argv[2] ?? 'host-compact'
+const temporary = '/private/tmp/tavro-antigravity-external-performance'
+const bundle = join(temporary, `${outputName}.cjs`)
+const sourceHashes = await bundleAntigravity(bundle, false)
+const api = await import(pathToFileURL(bundle).href)
+process.env.TAVRO_RUST_RUNTIME_PATH =
+  '/private/tmp/tavro-antigravity-perf-target/release/tavro-rust'
+const fixture = JSON.parse(readFileSync(join(import.meta.dirname, 'profile-before.json'), 'utf8'))
+const session = new Session()
+session.connect()
+const post = (method, params = {}) =>
+  new Promise((resolve, reject) =>
+    session.post(method, params, (error, result) => (error ? reject(error) : resolve(result)))
+  )
+await post('Profiler.enable')
+await post('Profiler.setSamplingInterval', { interval: 100 })
+await post('Profiler.start')
+const elapsed = []
+for (let i = 0; i < 4; i++) {
+  const start = performance.now()
+  await api.readAntigravityUsage(
+    fixture.scenarios[0].directories,
+    0,
+    api.makeAntigravityUsageCache()
+  )
+  elapsed.push(performance.now() - start)
+}
+const { profile } = await post('Profiler.stop')
+session.disconnect()
+writeFileSync(join(import.meta.dirname, `${outputName}.cpuprofile`), JSON.stringify(profile))
+const self = new Map()
+profile.samples.forEach((id, i) => self.set(id, (self.get(id) ?? 0) + profile.timeDeltas[i]))
+const hotspots = profile.nodes
+  .map((node) => ({
+    function: node.callFrame.functionName,
+    url: node.callFrame.url,
+    line: node.callFrame.lineNumber + 1,
+    selfMs: (self.get(node.id) ?? 0) / 1000
+  }))
+  .sort((a, b) => b.selfMs - a.selfMs)
+  .slice(0, 20)
+const result = {
+  measurement:
+    'Four diagnostic cold-cache scans under V8 profiler; timings are not acceptance samples.',
+  elapsedMs: elapsed,
+  node: process.version,
+  sourceHashes,
+  runtimeSha256: digest(readFileSync(process.env.TAVRO_RUST_RUNTIME_PATH)),
+  hotspots
+}
+writeFileSync(
+  join(import.meta.dirname, `${outputName}.json`),
+  `${JSON.stringify(result, null, 2)}\n`
+)
+console.log(JSON.stringify({ elapsed, hotspots }, null, 2))

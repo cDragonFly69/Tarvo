@@ -1,0 +1,6 @@
+$ pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/tavrod-distribution/template/build-tavrod-template.mjs --targets darwin-arm64
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs
+[verify-packaged-mobile-web-bundle] OK — buildId f7671d8e09b50479459308461b78a11876d26d182fba7cffa74720b24fd849de, 221 asset(s), 16569268 bytes
+[build-tavrod] ok — 0.1.0+ef85f02444df, 18.81 MB, 11871 modules, zero electron and node:sqlite imports, Node 24.22.3 referenced.
+[verify-packaged-tavrod-template] OK — verified 1 Node targets
+[build-tavrod-template] ok — 1 targets

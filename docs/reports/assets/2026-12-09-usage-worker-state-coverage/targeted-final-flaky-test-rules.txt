@@ -1,0 +1,8 @@
+{
+  "filter": "^test-",
+  "paths": [
+    "src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts",
+    "src/main/usage/scan-worker/usage-scan-worker-fixture.ts"
+  ],
+  "matches": []
+}

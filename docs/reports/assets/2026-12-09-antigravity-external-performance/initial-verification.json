@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-09",
+  "head": "84b70560d0f263d712d367447791b5cdd4e050de",
+  "sourceSha256": {
+    "config/scripts/performance/measurement/benchmark-sample-summary.mjs": "feecbd5ec627e7d0ad568f8521c108c1a1cfd478b56f2239d72cd04cb079db1c",
+    "config/scripts/performance/measurement/counterbalanced-benchmark-schedule.mjs": "bc35b40e954fa7ddec0225ed375bd3b113c2e05b8554bc50734d14f89987294d",
+    "config/scripts/performance/rust-runtime/antigravity-usage-benchmark.mjs": "2a56e58a9c0c64a46fd338cfb8cc35a8d5b8bbd0d9a3f57720142c54d27d92d5",
+    "config/scripts/performance/rust-runtime/antigravity-usage-bundle.mjs": "9469ffd883520a3a56bdb042e7477e7c558b12dbce1c441bfbcf838fcfb7d67b",
+    "native/tavro-rust/crates/tavro-usage/src/antigravity_dedupe.rs": "e696d3ed9a87d1f25ed7500cfa84a4854007a8a4ebacb2c3e8c866d7028e9138",
+    "native/tavro-rust/crates/tavro-usage/src/antigravity_journal.rs": "bb02c000c1734765088e240b5f4b82a78d969203050f58bfefe4aa3b0942d9ba",
+    "native/tavro-rust/crates/tavro-usage/src/antigravity_models.rs": "8ec155a633b2d3ba47271a2a8a11cb1e06dbc071fac15851016e11bdfb1e7212",
+    "native/tavro-rust/crates/tavro-usage/src/antigravity_protobuf.rs": "92c2f4b630b6cfd519a8be8c04650ee709008dfb59183cf81baefd10b1e9e922",
+    "native/tavro-rust/crates/tavro-usage/src/antigravity_protocol.rs": "5445cda00cca6baf68c6be5922cd3bbf5d1212c442bad52cc6a50cb1a63cc1bc",
+    "native/tavro-rust/crates/tavro-usage/src/antigravity_sqlite.rs": "c90c78488390cbdad9140922f765385bc57a1695dfc967f919fd92d18cf01685",
+    "native/tavro-rust/crates/tavro-usage/tests/antigravity_usage.rs": "bc73272d5f4218494948d9824b19efc9fafbb9253ec06cc03233309dcef86bc4",
+    "src/main/antigravity-usage/antigravity-model-ids.ts": "399ca713ae2fdaa122abde58682a14f2fcb9d3cd21d01d8ea0fd423d25aafe7e",
+    "src/main/antigravity-usage/antigravity-model-pricing.ts": "008d8cbbf20005a40b16524ca449d86c619fb3e9347e2e39b6378a9e29a8d8dd",
+    "src/main/antigravity-usage/antigravity-rust-usage.test.ts": "3661fe81f7eed31e094b0ae40fdc5506913936f74985f7c60ca3cfd185967869",
+    "src/main/antigravity-usage/antigravity-usage-cache.ts": "f406cb65a41ceab4d15e720a1640b7ed934a5d1a6758be469510a66efcbda155",
+    "src/main/antigravity-usage/antigravity-usage-reader.test.ts": "677a5332114a4a7c532476716dd69c87c0e6bcfed2eac23cb664bdb003cf563b",
+    "src/main/antigravity-usage/antigravity-usage-reader.ts": "b15202bcfe54a738d8798f0e996e05ec3014371484cebaab34750742c3365a27",
+    "src/main/antigravity-usage/antigravity-usage-scanner.ts": "22f37d2ff4bb5bcea994571c983efac647cc9b739dc9209f2dece35343518c15",
+    "src/main/antigravity-usage/antigravity-usage-snapshot.ts": "7c711f503077f835a546c873875f22885c0b9d0e117d07958c38dea13307a528",
+    "src/main/antigravity-usage/journal-usage-event.test.ts": "e8e9f746ffe6db39c649c43f816859e3706db60776e83fcf17b3fac46a2b9d80",
+    "src/main/antigravity-usage/journal-usage-event.ts": "b34881d5ad2778e3c4fa484c701538ed5a2766736fcde3cfe39689be149b3ce6",
+    "src/main/antigravity-usage/journal-usage-scan.ts": "4396eeac068171bae408e779d1548c5767dcba42f6fbfd6b25131c4b5bae100d",
+    "src/main/antigravity-usage/rust-antigravity-usage-codec.ts": "d419b06dd7ea1f0c7b92cd15684c6787622ce7af417924c562408a5aeab0b62f",
+    "src/main/antigravity-usage/rust-antigravity-usage.ts": "187d4cfee44ea964cf63b880131ab9b0520acf92250a25985ddb813adc8c82c5",
+    "src/main/antigravity-usage/store.test.ts": "d28bb46b581e939c3f2307e526685174d9ab7a00d39a0a6ba74863f41cd83583",
+    "src/main/antigravity-usage/store.ts": "9a41d46ef0b1d4226897b915d12c9680583d122769b7cc222ca2f020e16cadbc"
+  },
+  "runtime": {
+    "original": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+    "preservedPath": "/private/tmp/tavro-antigravity-external-performance/tavro-rust-before",
+    "sha256": "ae91e50a837bd26a924b63b3ffe932148f42d999447f21fdf31222868b517544"
+  },
+  "fixturePolicy": "Synthetic corpus generator frozen in initial-sources; generated databases stay in private temporary directory and are never committed."
+}

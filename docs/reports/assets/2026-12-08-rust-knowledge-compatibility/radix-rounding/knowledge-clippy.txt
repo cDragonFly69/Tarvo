@@ -1,0 +1,4 @@
+    Checking tinyvec v1.13.3
+    Checking unicode-normalization v0.1.26
+    Checking tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.46s

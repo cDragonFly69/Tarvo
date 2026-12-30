@@ -1,0 +1,5 @@
+{
+  "src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts": "f9eff872497481a5c8251b4d23db3201c29a63990dfa8d053c05a7663a041a92",
+  "src/main/usage/scan-worker/usage-scan-worker-fixture.ts": "8bbd50d7e7b998252e8ff4c7acf2dce95ec5ec11e6e95836514594d7c7ad2816",
+  "config/scripts/test-runtime/sqlite-admission/vitest-sqlite-runtime-scan.mjs": "e6a5d343d8f82f775e153a7907b431fb8afc212bd39577db9df0ea2ca8c99f4e"
+}

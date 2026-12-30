@@ -1,0 +1,24 @@
+{
+  "recordedAtUtc": "2026-12-09T07:05:46.009421+00:00",
+  "head": "3170b81efd44e0a7d353c04986bdc14437d0cf4f",
+  "changesAfterTargetedVerification": {
+    "native/tavro-rust/Cargo.toml": {
+      "verified": "da64be3eaf32c9767b31aa8f6af8766f840100c8dd124ed8de4521678c7aedea",
+      "current": "96adfa20a1a45dae932251d0cc3b45c7e6a01a3352c669676099062d6ce8c671"
+    },
+    "native/tavro-rust/crates/tavro-cli/Cargo.toml": {
+      "verified": "b7890a5b188114dee66457dc78f98b40b8024053dffa44a5bc4f6622d28eac70",
+      "current": "e266eaa21f24d07b41f8f7aabf85c3a94eaa23befa6a9e226e8c4021906f06d3"
+    },
+    "native/tavro-rust/crates/tavro-history/Cargo.toml": {
+      "verified": "7b12b8f990512092c66b8c70f5a1e8438354f2769cfe34ec2143cc80e08d3933",
+      "current": "13b273cc3b28f6072c432d9af49cbb6f367c4becb28e5d271f4ead9e76c9af7e"
+    },
+    "native/tavro-rust/crates/tavro-history/src/lib.rs": {
+      "verified": "7563e15c97761b5b34f7d4d712b09143b3c4d03de22fae872c859874d2ca7e7a",
+      "current": "d8f6d789d1b5adbdb7eba49a4a43f9192dd515ca7fb6dd3cdca9e4f3b9d281cf"
+    }
+  },
+  "gateStarted": false,
+  "conclusion": "Previous targeted/build passes apply to their frozen snapshots. Current workspace contains new in-progress Rust changes; integration acceptance must be rebuilt and revalidated after freeze."
+}

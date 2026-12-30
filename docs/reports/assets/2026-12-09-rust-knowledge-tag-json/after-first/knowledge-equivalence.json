@@ -1,0 +1,1682 @@
+{
+  "passed": true,
+  "baselineRef": "972794430564d141f0a714001d9f06db35613d0b",
+  "sourceHashes": {
+    "src/main/tavro-tools/knowledge/knowledge-card.ts": "d3f36f40edfc69cce131ddd807743bcf542ea8728daa6aacfe0a9fcaff59eb81",
+    "src/main/tavro-tools/knowledge/knowledge-store.ts": "571d421d17e650b08d80f3f58d661739eecf8fc8b5a4503f055423ce64a2d480",
+    "src/main/sqlite/sync-database.ts": "6f026201a741cb19c687ef70f0cfd504771cf6f45fbef568d16bdeb6a9b70e80",
+    "src/main/tavro-tools/knowledge/legacy-knowledge-import.ts": "46da895aec98d8b1c9f7840b48175f22c55f40dafae3e761a3a3a2024c92ba30",
+    "src/shared/tavro-tools/knowledge-contract.ts": "6db0c94bb6013bb6c47a1dc9197ccbc55edfc3f7895828a36f65a8b610c09cbe",
+    "src/main/diagnostics/main-sync-calls.ts": "efcc9bb53b9284130faf037311b04dcfa6ff0fef22afe0462d2129e8663510d9",
+    "src/main/sqlite/node-sqlite-reader-api.ts": "6c8c3f004884aae9ec00ff2368b6b7ba012b8560e0ec1b232e17afc85d243ba9",
+    "src/main/sqlite/node-sqlite-statement.ts": "97ab5f6413c2a0019fd951c8bf5f6091a331cfc6637897a4cee148f439c7599b",
+    "src/shared/schema/lazy-zod-schema.ts": "b03bc6eb5de8715e098b144f2ce8c213a684eaf88afb3756d1ce031b75dd932a",
+    "src/main/sqlite/sqlite-integer-reader.ts": "077368ae1b6d74ca2d668f445a9f096fad8706b78c6212436c4dc761397ca24f",
+    "src/main/tavro-tools/knowledge/knowledge-query.ts": "e40f3e864719f28474f0668d1cdd47953c53259a0e877e090707154e557372d4",
+    "src/shared/observability/redactor.ts": "494880c02aed99936f1db08f88a3143cbfcda05652edf6013b35312792668a26",
+    "src/main/tavro-tools/tavro-tool-files.ts": "e27f8e885e55ebc5b434c52459a1fe59fe6a9aaaadd8b97280b34fc7ee5cc4c5",
+    "src/shared/observability/credential-assignment-redaction.ts": "bd1d893a6c7a6bac146e514971a28b293b166711a6be35fabd2fc5cf66a5c3a2",
+    "src/shared/file-content/node-bounded-file-reader.ts": "116c053ee92aa5b41911e6008bcebdd1874f5636b1632f9d2335712db8d28b95",
+    "src/shared/document-preview/doc-preview-file-access.ts": "a2edfac6fa32f475e9677c031aa45aa98a4b167d0648401b6bffd91c9dc0063a",
+    "src/shared/file-access/cross-platform-path.ts": "58b59f8dfc66aaf14cdaf19f22521f37c91e1f1f4e96ffcdf84f881be56931a9",
+    "src/shared/file-access/wsl-paths.ts": "1de775d10ce03c92d3a302b8357659d351debbde9842029e0d0140706f0d17c0",
+    "src/shared/file-preview/media-mime-types.ts": "c7046e750a34ef4a2cd38cd5ad935e38e2adcc31e63fbd065a809f9e70b4c22a",
+    "src/shared/file-preview/binary-buffer.ts": "453982bd2114556693a8f0b2d8ab2c48047ed8d688deb9b988a1bad12ee2b338",
+    "src/shared/file-preview/image-mime-types.ts": "8460080a80e2a09fd64466faee1b87df4d8e4803e33bc2f9dd8b3b031a54d536",
+    "src/shared/file-preview/font-file-extensions.ts": "595aa4b93a387d0f3f6865fad065716cedda9786712e5a9860d8ac5fdfb536db"
+  },
+  "inputsBefore": {
+    "head": "45921ea1b5c01c02c7657ee806d1e25f23fae2d9",
+    "target": "darwin-arm64",
+    "sourceHashes": {
+      "config/scripts/native-build/build-rust-runtime.mjs": "d7aa9fd12c30423129abb04e661d9f052ec9619efa61eb069a8abf87a563b15a",
+      "config/scripts/runtime-verification/rust-knowledge/knowledge-compatibility-evidence.mjs": "7f1d7b5f8b04118a8c8d3b2954496a8d95a18e5b32bff0337a29425b87babf29",
+      "config/scripts/runtime-verification/rust-knowledge/knowledge-json-tag-fixtures.mjs": "a05e312f45a3d56642a736e80739be4668f9e4389e773fb81d485aada3002e4c",
+      "config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs": "ec2ed18dd60a2ffb3691ee5685647b79e3bd887a095cb0a7ef54ab4eba27f851",
+      "config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs": "f06855e75d1ba0d775259171d06a3b88da4947876b657431c64bb15265a6d35e",
+      "config/scripts/runtime-verification/rust-knowledge/verify-legacy-paths.mjs": "3bb81c93894bcf7db27d749946eaf59db3e40e52372e73300cf6ff051d833168",
+      "native/tavro-rust/Cargo.lock": "575a615db3f0c76db47b8c4be0495b2d622ab5ee0f3c9ab14efa587f8385e01a",
+      "native/tavro-rust/Cargo.toml": "da64be3eaf32c9767b31aa8f6af8766f840100c8dd124ed8de4521678c7aedea",
+      "native/tavro-rust/crates/tavro-cli/Cargo.toml": "b7890a5b188114dee66457dc78f98b40b8024053dffa44a5bc4f6622d28eac70",
+      "native/tavro-rust/crates/tavro-cli/src/main.rs": "28ecc88d2435cb972e7cd762c4c6763ee43299cbf5d33e8233bfc6d3dbabd9f3",
+      "native/tavro-rust/crates/tavro-cli/src/mcp.rs": "bb243b0e67537666d139952630af2f418d0c033357829a927dbea90bae398db6",
+      "native/tavro-rust/crates/tavro-cli/src/memory_sources.rs": "a0a13d9e62f69b1e1344a3c63d1ef33e8ebb3fa207cf20fac3a6affa0ebb5522",
+      "native/tavro-rust/crates/tavro-cli/src/rpc.rs": "5598ec89334577683f0be425c334888b813d03a2f8ca7b0e84053f77d727104e",
+      "native/tavro-rust/crates/tavro-history/Cargo.toml": "7b12b8f990512092c66b8c70f5a1e8438354f2769cfe34ec2143cc80e08d3933",
+      "native/tavro-rust/crates/tavro-history/src/lib.rs": "7563e15c97761b5b34f7d4d712b09143b3c4d03de22fae872c859874d2ca7e7a",
+      "native/tavro-rust/crates/tavro-history/src/pi_branch.rs": "27e8102295f851fe80035246cbf4e2057e0ee26f4d148065fef9fecc0943e53e",
+      "native/tavro-rust/crates/tavro-history/src/pi_json.rs": "428f842ff59549d7642ebfea7fcc06fd80384616d003374fbe1eefdb5ed194bd",
+      "native/tavro-rust/crates/tavro-history/src/pi_protocol.rs": "106c7b44fcfddc3e66cd9ec5d6c2e2860c59b55cd135984258ea6dbf512430c3",
+      "native/tavro-rust/crates/tavro-history/tests/pi_history.rs": "138755cecd03444e455a9a1151fc637435988521c3204154521c8a5876ef0f29",
+      "native/tavro-rust/crates/tavro-knowledge/Cargo.toml": "7ac5fb864eb0c609899fcf3c603b2a33e5b22de4261d498f88b218fed399a982",
+      "native/tavro-rust/crates/tavro-knowledge/src/card.rs": "4311b54832ba9612d6207ace9a0e6d1bee4fe3fcf48624d584c93bf9d8243e4f",
+      "native/tavro-rust/crates/tavro-knowledge/src/contract.rs": "406e6d9ed8647fdb274a301f19cce076bc8e6a8b85a6066e2cd50894f70b9764",
+      "native/tavro-rust/crates/tavro-knowledge/src/file_access.rs": "d50d34c7ff8f5a12bf392b52469573dbdf71fe65185c3befc72f2c77aa3d722c",
+      "native/tavro-rust/crates/tavro-knowledge/src/legacy.rs": "b7b8b37722b4ef16fe4f9a15ec2972bf86b14e9f422349155d18ab2ab8785291",
+      "native/tavro-rust/crates/tavro-knowledge/src/lib.rs": "9a9a522440cbffa6eb66e4ae0b860e1e677e1b2849f63c35a7189e338cfa1b56",
+      "native/tavro-rust/crates/tavro-knowledge/src/query.rs": "10ccf442cb2d024e4e97ed35d06de25619219defcd39a2f35dc1d7c7b993dfec",
+      "native/tavro-rust/crates/tavro-knowledge/src/redaction.rs": "9357c4553eee14aa16cb90b98f358053062c83ba890235d445c6c1f4c36e4352",
+      "native/tavro-rust/crates/tavro-knowledge/src/store.rs": "8050f3fc7d84c0fda1b9ba28dfc8e922b350d50cdd50e482d511411fc683c201",
+      "native/tavro-rust/crates/tavro-knowledge/src/store/read_snapshot_tests.rs": "10f0078c5528679b8b38411485df4158530e11fc49abe84f23216363d58ab8ef",
+      "native/tavro-rust/crates/tavro-knowledge/src/store/search_cache_tests.rs": "94e9a5e64904ab5809ec11961181c2d7bbb15269751e622d90d128e54f54e21f",
+      "native/tavro-rust/crates/tavro-knowledge/src/yaml_header.rs": "250eafff6a3d98194ded20d860707ba76cfa9aad14d22512972620353b84c689",
+      "native/tavro-rust/crates/tavro-knowledge/src/yaml_json_tags.rs": "d49a68115f138e86c5e32b5dcfb10fd9c923f6e1e0b57986650d2fee6450246f",
+      "native/tavro-rust/crates/tavro-knowledge/tests/credential_boundary.rs": "b1eb4a0bef0b9dd652287a25e406a35345f6c730774a158852bac9266a7f6ed4",
+      "native/tavro-rust/crates/tavro-knowledge/tests/legacy_import.rs": "843ac962245590e45935d4db62642ccdbfa55ae27e62ac7211a4d01dea9e45da",
+      "native/tavro-rust/crates/tavro-knowledge/tests/persistence.rs": "cfc7fb68406bcde264dbe74905ca8729f9a5f8de1f76233f92fe4361bc76084d",
+      "native/tavro-rust/crates/tavro-knowledge/tests/scoped_files.rs": "18d68ffd7448361bdd8d8bf58df44a78617f522dd67104ff289f1a91c375061c",
+      "native/tavro-rust/crates/tavro-knowledge/tests/yaml_compatibility.rs": "527a6f0dbe94b8e6ca6672e4abd98b21069562afff67b9745d3b113fdb8005e1",
+      "native/tavro-rust/crates/tavro-knowledge/tests/yaml_json_tags.rs": "da581e48d82d64f4e9b270f81d4a3ceabb9bcbc4d627fdfbd62d8fb6495b76ab",
+      "native/tavro-rust/crates/tavro-usage/Cargo.toml": "a73ee14578f4f8f95dd2007e5552fbd53aa07ebdc9a839b3a42f800c6e6ca863",
+      "native/tavro-rust/crates/tavro-usage/src/aggregation.rs": "2211d8ceefe1ec26758823eb3f815ffd88c92bc38da6d60f74e365dbf7244449",
+      "native/tavro-rust/crates/tavro-usage/src/antigravity_dedupe.rs": "e696d3ed9a87d1f25ed7500cfa84a4854007a8a4ebacb2c3e8c866d7028e9138",
+      "native/tavro-rust/crates/tavro-usage/src/antigravity_journal.rs": "bb02c000c1734765088e240b5f4b82a78d969203050f58bfefe4aa3b0942d9ba",
+      "native/tavro-rust/crates/tavro-usage/src/antigravity_models.rs": "7d4ca5054c492b698e0f3edcaa361cb57a7a0e0d6cb8b085f32344494c380fcd",
+      "native/tavro-rust/crates/tavro-usage/src/antigravity_protobuf.rs": "92c2f4b630b6cfd519a8be8c04650ee709008dfb59183cf81baefd10b1e9e922",
+      "native/tavro-rust/crates/tavro-usage/src/antigravity_protocol.rs": "4ff51ce26f769d846c82fa3c68698d6a5f489d24c823207f127ac424420928b6",
+      "native/tavro-rust/crates/tavro-usage/src/antigravity_protocol/compact_output.rs": "d9413c710c61e561c15aa91fd71f8b3848a22ff86e8c2a4cb9f0c7bead7e5575",
+      "native/tavro-rust/crates/tavro-usage/src/antigravity_sqlite.rs": "c90c78488390cbdad9140922f765385bc57a1695dfc967f919fd92d18cf01685",
+      "native/tavro-rust/crates/tavro-usage/src/claude_aggregation.rs": "7b04e8efcc23577b579201c0e897d8e7daab44e9bdfaf4c2a437f7a0d5d5f898",
+      "native/tavro-rust/crates/tavro-usage/src/claude_json.rs": "6b630cdb22416d71bd9350d059178da679c4e8d39aaa19d3b234559f83efa12d",
+      "native/tavro-rust/crates/tavro-usage/src/claude_merge_input.rs": "fda0bb200b1719ab64869c5e063fe16a58491280f57f66180b0ea9f25ddb7ba8",
+      "native/tavro-rust/crates/tavro-usage/src/claude_projection.rs": "aff6b58cc6b7661f7fdcaf77fa5712d6e16dd0aa7394fd5b67da656faad3f76b",
+      "native/tavro-rust/crates/tavro-usage/src/claude_projection_input.rs": "cc53d532037e3cd3c7bab83aa764de00093fc62cbe6ab13cab6565b7be49d846",
+      "native/tavro-rust/crates/tavro-usage/src/claude_projection_rows.rs": "7e264d14e78243d9af456ad15042eb12f9ab1e49039aae5dc9512c9217de7638",
+      "native/tavro-rust/crates/tavro-usage/src/claude_record.rs": "0d3b382dab24e8c35bdaf79920386ee58e0201aa44c2e797e0e6b28eadcdaecb",
+      "native/tavro-rust/crates/tavro-usage/src/claude_record_input.rs": "78204cef9bdbe0f293e9cfedb58251ffa99eea5f47646b76ee2571cb3bd672d1",
+      "native/tavro-rust/crates/tavro-usage/src/claude_rollup_frames.rs": "dfdf528d3755388264f3173f22a5918b0d8b2c1d510616880db17584bedae67e",
+      "native/tavro-rust/crates/tavro-usage/src/claude_rollups.rs": "c5b8c67b2a9ee01d01c19ee8f160df7d6b8ef668a5f20f10fb98997d345bbc19",
+      "native/tavro-rust/crates/tavro-usage/src/codex_delta.rs": "cad909cbb91ce02607c76c97b597fa83fa5628a7009e1a8c4bca448fc67d14aa",
+      "native/tavro-rust/crates/tavro-usage/src/codex_json.rs": "541942ec0da0cd682986de617f37e492a0480e3ff9dc21337141af40190ba4cf",
+      "native/tavro-rust/crates/tavro-usage/src/codex_record.rs": "71002c127e6ba48bcb2d597f413496529dfb865cb0ac00e5521f59efa73108bc",
+      "native/tavro-rust/crates/tavro-usage/src/event.rs": "e963d9bfe4e9b383b67f941b3211a2b77545199cb169132ad582e82dd424a935",
+      "native/tavro-rust/crates/tavro-usage/src/jsonl.rs": "cd34c9300784e51b6f02241f6d35f2261cfbe6bd48c2d27483a397896112fb56",
+      "native/tavro-rust/crates/tavro-usage/src/lib.rs": "763c30ee39e006ce476a3c92281e3aaa4e764399273dcfd52bcdc280efdeb3d2",
+      "native/tavro-rust/crates/tavro-usage/src/metric.rs": "95a4d6de0d273da4f0389af08cd6d4dfb6490503ca710ca4b8be5c069e0f0180",
+      "native/tavro-rust/crates/tavro-usage/src/muse_record.rs": "6fe53b32a9207ac6f1fdd152f141631b3e8d0a0a22bdf64270646ea2252e6882",
+      "native/tavro-rust/crates/tavro-usage/src/opencode_record.rs": "3002f220e571909118ac2b07af008a2e685474c9571418b6f1a70ecdde829090",
+      "native/tavro-rust/crates/tavro-usage/src/opencode_schema.rs": "80ff6548ca367c0eb6e31d70c496fcfc743188ef644d97a7190954f1fc3a03c0",
+      "native/tavro-rust/crates/tavro-usage/src/opencode_sqlite.rs": "d69ed9925755cbd309c0541c3aa094531f3dbbcacabb72bad60c227b4025f728",
+      "native/tavro-rust/crates/tavro-usage/src/provider_record.rs": "4a852fa64419f7cc66e95e9992898fb164c3fa5057b9bb5a229787860dd16fa7",
+      "native/tavro-rust/crates/tavro-usage/src/raw_record_input.rs": "a320a9b743586d2e47f754d7ec7d2326c3a4a2ce240b8ffa93984f148ac09dd5",
+      "native/tavro-rust/crates/tavro-usage/src/usage_timestamp.rs": "004647278dcde3a86a613869aa4016ae05ff0f1e3ca33788a82ffb3c0c84e4bb",
+      "native/tavro-rust/crates/tavro-usage/tests/antigravity_usage.rs": "bc73272d5f4218494948d9824b19efc9fafbb9253ec06cc03233309dcef86bc4",
+      "native/tavro-rust/crates/tavro-usage/tests/claude_projection.rs": "01842e8244da4006142e5696893dac866430eb1199f4d9a46ba553017d250ac9",
+      "native/tavro-rust/crates/tavro-usage/tests/claude_records.rs": "c8276c0e9a46ee506f679e18e53edf5b03551ee4adc4959a060ad99b0ab7780a",
+      "native/tavro-rust/crates/tavro-usage/tests/claude_rollups.rs": "ad92173711835682b56365a00888f0dcbaa44d04c29d9c2731ad8554f050c2d5",
+      "native/tavro-rust/crates/tavro-usage/tests/codex_records.rs": "1a8de0693b8940535702dc555f4befbd7447e648dc3f9df73560d8e38dd4acf0",
+      "native/tavro-rust/crates/tavro-usage/tests/input_boundaries.rs": "28b1df6b4155e617fc8ae2d00021b74fa5fbdb9b0501c2d20b45486253f9c4fc",
+      "native/tavro-rust/crates/tavro-usage/tests/muse_records.rs": "46fad546867f5165c1dde1c51f53a72d5b198c21266f6d0337f8e55431c93495",
+      "native/tavro-rust/crates/tavro-usage/tests/opencode_sqlite.rs": "5b8d0256c1d0723da902596c2fc43a6142f210c4ccdd79434f1315148aca8940",
+      "src/main/tavro-tools/knowledge/legacy-knowledge-discovery.ts": "117596b25cf8d9c9088619223948d0a6ceb53b8fbd2d7d836a665f278084aec8",
+      "src/main/tavro-tools/knowledge/legacy-knowledge-import.test.ts": "6137dc8f3db0446f0e3cbd54dae3dc8f0c250bb5b78d99fe642d10cb6b529882",
+      "src/main/tavro-tools/knowledge/rust-knowledge-runtime.ts": "f18f49b09f51bb8337988dddf9e02bb37de3b8f8b79b2b6be1410d400df9a499",
+      "src/packages/process-host/dist/bounded-output-sink.js": "3b6224971865ade59115c07ea10e309fe1148ea3968789dfd43d42d6dcda92fe",
+      "src/packages/process-host/dist/child-termination-reporter.js": "b30ee470e55c028df3f8288dab75ee874b9e438faaedcb3391c4fb5ce275e22d",
+      "src/packages/process-host/dist/growing-byte-buffer.js": "de501c596840681fea2d3da2ecc15019f283c8ee45edd2bf379ee53e94f3c05d",
+      "src/packages/process-host/dist/native-executable-resolution.js": "9719723d1d9f5a0e172e4f29555add70bf7f0c742deb4b7e727fe2191ff8195a",
+      "src/packages/process-host/dist/native-process-spawn.js": "9b93744fc2812c1af2c6d3cf5d8aab59cbc79a5961c659adc64b5eedee19d355",
+      "src/packages/process-host/dist/posix-group-termination.js": "960fdf4277253a0da733dd6e8c97b35e1b9a3082cdcfd9576486745af465f844",
+      "src/packages/process-host/dist/process-spec.js": "28902623696b6f79b98f00414024177e872d997e1ff982b9f67ed0c7ec26699b",
+      "src/packages/process-host/dist/process-tree-kill-gate.js": "530e3d95d331ce7ac03c70cda14414bcf702be266f8c5556d37196590ee51ef1",
+      "src/packages/process-host/dist/process-tree-termination.js": "1ed2144731a9e2581c68ce345158ab7e6bbad60432321004f2e7571e3b9ee0b5",
+      "src/packages/process-host/dist/run-process-sync.js": "a708ba1c49822998c6a5ceac1fe4bd0eb176386d821a51c1370abef6d56aa0fb",
+      "src/packages/process-host/dist/run-process.js": "32523fb17130fea97d570a45e0fe9d7be26feedc6f7bb1dc1bcb5eb7e4fc4dc0",
+      "src/packages/process-host/dist/spawn-observer.js": "80102c1c35f984a4418745915017a927644f4cd1e706d7249fb95d7059b2768e",
+      "src/packages/process-host/dist/spawn-process.js": "662b014dcfd638afe0a0624d18a5ce66e63ae362644103683adef88b02c6c1b3",
+      "src/packages/process-host/dist/spawn-resolution.js": "dfe528ea2a027eb29ef7ef6b04331e7b42bd7a8b36a32af7c155f79909581cf2",
+      "src/packages/process-host/dist/windows-cmd-shim-resolution.js": "f2f740c99052fcebcc1d874455cdf7881ad27ab6eddbd11c82d60d0c6c234e91",
+      "src/packages/process-host/dist/windows-command-line.js": "abe2f179f9f41d64948d8dd72628e363ae6ae867ff73846af631c131defd9ce7",
+      "src/packages/process-host/dist/windows-system-binary.js": "217bd653397d312a4897eb5f6984d27d9f640d18ec820fc54c107424a74ba88d",
+      "src/packages/process-host/dist/windows-tree-kill.js": "a0a39f24816162e65476472927a967bb58be399b681118638418c54286b07c9e",
+      "src/packages/process-host/dist/wsl-distro-allowlist.js": "a6b93834e66844a5eac2df68ccc5de694f6f5eb673a766a14949828ab90a4f7a",
+      "src/packages/process-host/dist/wsl-not-installed-latch.js": "d1c060f634e6670ff3b1ecae5671d126d6c79419eb51b2a4224eeb7cee601de2"
+    },
+    "runtime": {
+      "path": "../../../../private/tmp/tavro-knowledge-compat-target/debug/tavro-rust",
+      "sha256": "8439686812a6398989979ae507169d39b13facdda59aa6c4dcf18afe0b836e6a",
+      "standardRuntime": false,
+      "sourceFingerprint": "b86e5463178caf1b7df612b4cbaf24b1a961c28a8ae68b48782b34f2019b0249",
+      "buildStamp": null
+    }
+  },
+  "inputsAfter": {
+    "head": "45921ea1b5c01c02c7657ee806d1e25f23fae2d9",
+    "target": "darwin-arm64",
+    "sourceHashes": {
+      "config/scripts/native-build/build-rust-runtime.mjs": "d7aa9fd12c30423129abb04e661d9f052ec9619efa61eb069a8abf87a563b15a",
+      "config/scripts/runtime-verification/rust-knowledge/knowledge-compatibility-evidence.mjs": "7f1d7b5f8b04118a8c8d3b2954496a8d95a18e5b32bff0337a29425b87babf29",
+      "config/scripts/runtime-verification/rust-knowledge/knowledge-json-tag-fixtures.mjs": "a05e312f45a3d56642a736e80739be4668f9e4389e773fb81d485aada3002e4c",
+      "config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs": "ec2ed18dd60a2ffb3691ee5685647b79e3bd887a095cb0a7ef54ab4eba27f851",
+      "config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs": "f06855e75d1ba0d775259171d06a3b88da4947876b657431c64bb15265a6d35e",
+      "config/scripts/runtime-verification/rust-knowledge/verify-legacy-paths.mjs": "3bb81c93894bcf7db27d749946eaf59db3e40e52372e73300cf6ff051d833168",
+      "native/tavro-rust/Cargo.lock": "575a615db3f0c76db47b8c4be0495b2d622ab5ee0f3c9ab14efa587f8385e01a",
+      "native/tavro-rust/Cargo.toml": "da64be3eaf32c9767b31aa8f6af8766f840100c8dd124ed8de4521678c7aedea",
+      "native/tavro-rust/crates/tavro-cli/Cargo.toml": "b7890a5b188114dee66457dc78f98b40b8024053dffa44a5bc4f6622d28eac70",
+      "native/tavro-rust/crates/tavro-cli/src/main.rs": "28ecc88d2435cb972e7cd762c4c6763ee43299cbf5d33e8233bfc6d3dbabd9f3",
+      "native/tavro-rust/crates/tavro-cli/src/mcp.rs": "bb243b0e67537666d139952630af2f418d0c033357829a927dbea90bae398db6",
+      "native/tavro-rust/crates/tavro-cli/src/memory_sources.rs": "a0a13d9e62f69b1e1344a3c63d1ef33e8ebb3fa207cf20fac3a6affa0ebb5522",
+      "native/tavro-rust/crates/tavro-cli/src/rpc.rs": "5598ec89334577683f0be425c334888b813d03a2f8ca7b0e84053f77d727104e",
+      "native/tavro-rust/crates/tavro-history/Cargo.toml": "7b12b8f990512092c66b8c70f5a1e8438354f2769cfe34ec2143cc80e08d3933",
+      "native/tavro-rust/crates/tavro-history/src/lib.rs": "7563e15c97761b5b34f7d4d712b09143b3c4d03de22fae872c859874d2ca7e7a",
+      "native/tavro-rust/crates/tavro-history/src/pi_branch.rs": "27e8102295f851fe80035246cbf4e2057e0ee26f4d148065fef9fecc0943e53e",
+      "native/tavro-rust/crates/tavro-history/src/pi_json.rs": "428f842ff59549d7642ebfea7fcc06fd80384616d003374fbe1eefdb5ed194bd",
+      "native/tavro-rust/crates/tavro-history/src/pi_protocol.rs": "106c7b44fcfddc3e66cd9ec5d6c2e2860c59b55cd135984258ea6dbf512430c3",
+      "native/tavro-rust/crates/tavro-history/tests/pi_history.rs": "138755cecd03444e455a9a1151fc637435988521c3204154521c8a5876ef0f29",
+      "native/tavro-rust/crates/tavro-knowledge/Cargo.toml": "7ac5fb864eb0c609899fcf3c603b2a33e5b22de4261d498f88b218fed399a982",
+      "native/tavro-rust/crates/tavro-knowledge/src/card.rs": "4311b54832ba9612d6207ace9a0e6d1bee4fe3fcf48624d584c93bf9d8243e4f",
+      "native/tavro-rust/crates/tavro-knowledge/src/contract.rs": "406e6d9ed8647fdb274a301f19cce076bc8e6a8b85a6066e2cd50894f70b9764",
+      "native/tavro-rust/crates/tavro-knowledge/src/file_access.rs": "d50d34c7ff8f5a12bf392b52469573dbdf71fe65185c3befc72f2c77aa3d722c",
+      "native/tavro-rust/crates/tavro-knowledge/src/legacy.rs": "b7b8b37722b4ef16fe4f9a15ec2972bf86b14e9f422349155d18ab2ab8785291",
+      "native/tavro-rust/crates/tavro-knowledge/src/lib.rs": "9a9a522440cbffa6eb66e4ae0b860e1e677e1b2849f63c35a7189e338cfa1b56",
+      "native/tavro-rust/crates/tavro-knowledge/src/query.rs": "10ccf442cb2d024e4e97ed35d06de25619219defcd39a2f35dc1d7c7b993dfec",
+      "native/tavro-rust/crates/tavro-knowledge/src/redaction.rs": "9357c4553eee14aa16cb90b98f358053062c83ba890235d445c6c1f4c36e4352",
+      "native/tavro-rust/crates/tavro-knowledge/src/store.rs": "8050f3fc7d84c0fda1b9ba28dfc8e922b350d50cdd50e482d511411fc683c201",
+      "native/tavro-rust/crates/tavro-knowledge/src/store/read_snapshot_tests.rs": "10f0078c5528679b8b38411485df4158530e11fc49abe84f23216363d58ab8ef",
+      "native/tavro-rust/crates/tavro-knowledge/src/store/search_cache_tests.rs": "94e9a5e64904ab5809ec11961181c2d7bbb15269751e622d90d128e54f54e21f",
+      "native/tavro-rust/crates/tavro-knowledge/src/yaml_header.rs": "250eafff6a3d98194ded20d860707ba76cfa9aad14d22512972620353b84c689",
+      "native/tavro-rust/crates/tavro-knowledge/src/yaml_json_tags.rs": "d49a68115f138e86c5e32b5dcfb10fd9c923f6e1e0b57986650d2fee6450246f",
+      "native/tavro-rust/crates/tavro-knowledge/tests/credential_boundary.rs": "b1eb4a0bef0b9dd652287a25e406a35345f6c730774a158852bac9266a7f6ed4",
+      "native/tavro-rust/crates/tavro-knowledge/tests/legacy_import.rs": "843ac962245590e45935d4db62642ccdbfa55ae27e62ac7211a4d01dea9e45da",
+      "native/tavro-rust/crates/tavro-knowledge/tests/persistence.rs": "cfc7fb68406bcde264dbe74905ca8729f9a5f8de1f76233f92fe4361bc76084d",
+      "native/tavro-rust/crates/tavro-knowledge/tests/scoped_files.rs": "18d68ffd7448361bdd8d8bf58df44a78617f522dd67104ff289f1a91c375061c",
+      "native/tavro-rust/crates/tavro-knowledge/tests/yaml_compatibility.rs": "527a6f0dbe94b8e6ca6672e4abd98b21069562afff67b9745d3b113fdb8005e1",
+      "native/tavro-rust/crates/tavro-knowledge/tests/yaml_json_tags.rs": "da581e48d82d64f4e9b270f81d4a3ceabb9bcbc4d627fdfbd62d8fb6495b76ab",
+      "native/tavro-rust/crates/tavro-usage/Cargo.toml": "a73ee14578f4f8f95dd2007e5552fbd53aa07ebdc9a839b3a42f800c6e6ca863",
+      "native/tavro-rust/crates/tavro-usage/src/aggregation.rs": "2211d8ceefe1ec26758823eb3f815ffd88c92bc38da6d60f74e365dbf7244449",
+      "native/tavro-rust/crates/tavro-usage/src/antigravity_dedupe.rs": "e696d3ed9a87d1f25ed7500cfa84a4854007a8a4ebacb2c3e8c866d7028e9138",
+      "native/tavro-rust/crates/tavro-usage/src/antigravity_journal.rs": "bb02c000c1734765088e240b5f4b82a78d969203050f58bfefe4aa3b0942d9ba",
+      "native/tavro-rust/crates/tavro-usage/src/antigravity_models.rs": "7d4ca5054c492b698e0f3edcaa361cb57a7a0e0d6cb8b085f32344494c380fcd",
+      "native/tavro-rust/crates/tavro-usage/src/antigravity_protobuf.rs": "92c2f4b630b6cfd519a8be8c04650ee709008dfb59183cf81baefd10b1e9e922",
+      "native/tavro-rust/crates/tavro-usage/src/antigravity_protocol.rs": "4ff51ce26f769d846c82fa3c68698d6a5f489d24c823207f127ac424420928b6",
+      "native/tavro-rust/crates/tavro-usage/src/antigravity_protocol/compact_output.rs": "d9413c710c61e561c15aa91fd71f8b3848a22ff86e8c2a4cb9f0c7bead7e5575",
+      "native/tavro-rust/crates/tavro-usage/src/antigravity_sqlite.rs": "c90c78488390cbdad9140922f765385bc57a1695dfc967f919fd92d18cf01685",
+      "native/tavro-rust/crates/tavro-usage/src/claude_aggregation.rs": "7b04e8efcc23577b579201c0e897d8e7daab44e9bdfaf4c2a437f7a0d5d5f898",
+      "native/tavro-rust/crates/tavro-usage/src/claude_json.rs": "6b630cdb22416d71bd9350d059178da679c4e8d39aaa19d3b234559f83efa12d",
+      "native/tavro-rust/crates/tavro-usage/src/claude_merge_input.rs": "fda0bb200b1719ab64869c5e063fe16a58491280f57f66180b0ea9f25ddb7ba8",
+      "native/tavro-rust/crates/tavro-usage/src/claude_projection.rs": "aff6b58cc6b7661f7fdcaf77fa5712d6e16dd0aa7394fd5b67da656faad3f76b",
+      "native/tavro-rust/crates/tavro-usage/src/claude_projection_input.rs": "cc53d532037e3cd3c7bab83aa764de00093fc62cbe6ab13cab6565b7be49d846",
+      "native/tavro-rust/crates/tavro-usage/src/claude_projection_rows.rs": "7e264d14e78243d9af456ad15042eb12f9ab1e49039aae5dc9512c9217de7638",
+      "native/tavro-rust/crates/tavro-usage/src/claude_record.rs": "0d3b382dab24e8c35bdaf79920386ee58e0201aa44c2e797e0e6b28eadcdaecb",
+      "native/tavro-rust/crates/tavro-usage/src/claude_record_input.rs": "78204cef9bdbe0f293e9cfedb58251ffa99eea5f47646b76ee2571cb3bd672d1",
+      "native/tavro-rust/crates/tavro-usage/src/claude_rollup_frames.rs": "dfdf528d3755388264f3173f22a5918b0d8b2c1d510616880db17584bedae67e",
+      "native/tavro-rust/crates/tavro-usage/src/claude_rollups.rs": "c5b8c67b2a9ee01d01c19ee8f160df7d6b8ef668a5f20f10fb98997d345bbc19",
+      "native/tavro-rust/crates/tavro-usage/src/codex_delta.rs": "cad909cbb91ce02607c76c97b597fa83fa5628a7009e1a8c4bca448fc67d14aa",
+      "native/tavro-rust/crates/tavro-usage/src/codex_json.rs": "541942ec0da0cd682986de617f37e492a0480e3ff9dc21337141af40190ba4cf",
+      "native/tavro-rust/crates/tavro-usage/src/codex_record.rs": "71002c127e6ba48bcb2d597f413496529dfb865cb0ac00e5521f59efa73108bc",
+      "native/tavro-rust/crates/tavro-usage/src/event.rs": "e963d9bfe4e9b383b67f941b3211a2b77545199cb169132ad582e82dd424a935",
+      "native/tavro-rust/crates/tavro-usage/src/jsonl.rs": "cd34c9300784e51b6f02241f6d35f2261cfbe6bd48c2d27483a397896112fb56",
+      "native/tavro-rust/crates/tavro-usage/src/lib.rs": "763c30ee39e006ce476a3c92281e3aaa4e764399273dcfd52bcdc280efdeb3d2",
+      "native/tavro-rust/crates/tavro-usage/src/metric.rs": "95a4d6de0d273da4f0389af08cd6d4dfb6490503ca710ca4b8be5c069e0f0180",
+      "native/tavro-rust/crates/tavro-usage/src/muse_record.rs": "6fe53b32a9207ac6f1fdd152f141631b3e8d0a0a22bdf64270646ea2252e6882",
+      "native/tavro-rust/crates/tavro-usage/src/opencode_record.rs": "3002f220e571909118ac2b07af008a2e685474c9571418b6f1a70ecdde829090",
+      "native/tavro-rust/crates/tavro-usage/src/opencode_schema.rs": "80ff6548ca367c0eb6e31d70c496fcfc743188ef644d97a7190954f1fc3a03c0",
+      "native/tavro-rust/crates/tavro-usage/src/opencode_sqlite.rs": "d69ed9925755cbd309c0541c3aa094531f3dbbcacabb72bad60c227b4025f728",
+      "native/tavro-rust/crates/tavro-usage/src/provider_record.rs": "4a852fa64419f7cc66e95e9992898fb164c3fa5057b9bb5a229787860dd16fa7",
+      "native/tavro-rust/crates/tavro-usage/src/raw_record_input.rs": "a320a9b743586d2e47f754d7ec7d2326c3a4a2ce240b8ffa93984f148ac09dd5",
+      "native/tavro-rust/crates/tavro-usage/src/usage_timestamp.rs": "004647278dcde3a86a613869aa4016ae05ff0f1e3ca33788a82ffb3c0c84e4bb",
+      "native/tavro-rust/crates/tavro-usage/tests/antigravity_usage.rs": "bc73272d5f4218494948d9824b19efc9fafbb9253ec06cc03233309dcef86bc4",
+      "native/tavro-rust/crates/tavro-usage/tests/claude_projection.rs": "01842e8244da4006142e5696893dac866430eb1199f4d9a46ba553017d250ac9",
+      "native/tavro-rust/crates/tavro-usage/tests/claude_records.rs": "c8276c0e9a46ee506f679e18e53edf5b03551ee4adc4959a060ad99b0ab7780a",
+      "native/tavro-rust/crates/tavro-usage/tests/claude_rollups.rs": "ad92173711835682b56365a00888f0dcbaa44d04c29d9c2731ad8554f050c2d5",
+      "native/tavro-rust/crates/tavro-usage/tests/codex_records.rs": "1a8de0693b8940535702dc555f4befbd7447e648dc3f9df73560d8e38dd4acf0",
+      "native/tavro-rust/crates/tavro-usage/tests/input_boundaries.rs": "28b1df6b4155e617fc8ae2d00021b74fa5fbdb9b0501c2d20b45486253f9c4fc",
+      "native/tavro-rust/crates/tavro-usage/tests/muse_records.rs": "46fad546867f5165c1dde1c51f53a72d5b198c21266f6d0337f8e55431c93495",
+      "native/tavro-rust/crates/tavro-usage/tests/opencode_sqlite.rs": "5b8d0256c1d0723da902596c2fc43a6142f210c4ccdd79434f1315148aca8940",
+      "src/main/tavro-tools/knowledge/legacy-knowledge-discovery.ts": "117596b25cf8d9c9088619223948d0a6ceb53b8fbd2d7d836a665f278084aec8",
+      "src/main/tavro-tools/knowledge/legacy-knowledge-import.test.ts": "6137dc8f3db0446f0e3cbd54dae3dc8f0c250bb5b78d99fe642d10cb6b529882",
+      "src/main/tavro-tools/knowledge/rust-knowledge-runtime.ts": "f18f49b09f51bb8337988dddf9e02bb37de3b8f8b79b2b6be1410d400df9a499",
+      "src/packages/process-host/dist/bounded-output-sink.js": "3b6224971865ade59115c07ea10e309fe1148ea3968789dfd43d42d6dcda92fe",
+      "src/packages/process-host/dist/child-termination-reporter.js": "b30ee470e55c028df3f8288dab75ee874b9e438faaedcb3391c4fb5ce275e22d",
+      "src/packages/process-host/dist/growing-byte-buffer.js": "de501c596840681fea2d3da2ecc15019f283c8ee45edd2bf379ee53e94f3c05d",
+      "src/packages/process-host/dist/native-executable-resolution.js": "9719723d1d9f5a0e172e4f29555add70bf7f0c742deb4b7e727fe2191ff8195a",
+      "src/packages/process-host/dist/native-process-spawn.js": "9b93744fc2812c1af2c6d3cf5d8aab59cbc79a5961c659adc64b5eedee19d355",
+      "src/packages/process-host/dist/posix-group-termination.js": "960fdf4277253a0da733dd6e8c97b35e1b9a3082cdcfd9576486745af465f844",
+      "src/packages/process-host/dist/process-spec.js": "28902623696b6f79b98f00414024177e872d997e1ff982b9f67ed0c7ec26699b",
+      "src/packages/process-host/dist/process-tree-kill-gate.js": "530e3d95d331ce7ac03c70cda14414bcf702be266f8c5556d37196590ee51ef1",
+      "src/packages/process-host/dist/process-tree-termination.js": "1ed2144731a9e2581c68ce345158ab7e6bbad60432321004f2e7571e3b9ee0b5",
+      "src/packages/process-host/dist/run-process-sync.js": "a708ba1c49822998c6a5ceac1fe4bd0eb176386d821a51c1370abef6d56aa0fb",
+      "src/packages/process-host/dist/run-process.js": "32523fb17130fea97d570a45e0fe9d7be26feedc6f7bb1dc1bcb5eb7e4fc4dc0",
+      "src/packages/process-host/dist/spawn-observer.js": "80102c1c35f984a4418745915017a927644f4cd1e706d7249fb95d7059b2768e",
+      "src/packages/process-host/dist/spawn-process.js": "662b014dcfd638afe0a0624d18a5ce66e63ae362644103683adef88b02c6c1b3",
+      "src/packages/process-host/dist/spawn-resolution.js": "dfe528ea2a027eb29ef7ef6b04331e7b42bd7a8b36a32af7c155f79909581cf2",
+      "src/packages/process-host/dist/windows-cmd-shim-resolution.js": "f2f740c99052fcebcc1d874455cdf7881ad27ab6eddbd11c82d60d0c6c234e91",
+      "src/packages/process-host/dist/windows-command-line.js": "abe2f179f9f41d64948d8dd72628e363ae6ae867ff73846af631c131defd9ce7",
+      "src/packages/process-host/dist/windows-system-binary.js": "217bd653397d312a4897eb5f6984d27d9f640d18ec820fc54c107424a74ba88d",
+      "src/packages/process-host/dist/windows-tree-kill.js": "a0a39f24816162e65476472927a967bb58be399b681118638418c54286b07c9e",
+      "src/packages/process-host/dist/wsl-distro-allowlist.js": "a6b93834e66844a5eac2df68ccc5de694f6f5eb673a766a14949828ab90a4f7a",
+      "src/packages/process-host/dist/wsl-not-installed-latch.js": "d1c060f634e6670ff3b1ecae5671d126d6c79419eb51b2a4224eeb7cee601de2"
+    },
+    "runtime": {
+      "path": "../../../../private/tmp/tavro-knowledge-compat-target/debug/tavro-rust",
+      "sha256": "8439686812a6398989979ae507169d39b13facdda59aa6c4dcf18afe0b836e6a",
+      "standardRuntime": false,
+      "sourceFingerprint": "b86e5463178caf1b7df612b4cbaf24b1a961c28a8ae68b48782b34f2019b0249",
+      "buildStamp": null
+    }
+  },
+  "summary": {
+    "records": 264,
+    "paths": {
+      "records": 50,
+      "equivalent": 44,
+      "intentionalRejections": 6
+    },
+    "yaml": {
+      "compared": 176,
+      "accepted": 137,
+      "bidirectionalWrites": 136,
+      "matchedRejections": 39,
+      "intentionalRejections": 1
+    },
+    "unicodeHostRejections": 6
+  },
+  "runtimeSha256": "8439686812a6398989979ae507169d39b13facdda59aa6c4dcf18afe0b836e6a",
+  "checks": [
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "unicode-forward",
+      "comparison": "legacy-equivalence",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "unicode-backslash",
+      "comparison": "legacy-equivalence",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "unicode-normalization",
+      "comparison": "legacy-equivalence",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "space-and-url-chars",
+      "comparison": "legacy-equivalence",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "mixed-slashes",
+      "comparison": "legacy-equivalence",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "case-mismatch",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "parent-traversal",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "backslash-traversal",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "mid-traversal",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "dot-component",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "empty-component",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "trailing-slash",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "nul-byte",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "absolute-path",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "unc-backslash",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "unc-slash",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "windows-drive-backslash",
+      "comparison": "intentional-rejection",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "windows-drive-slash",
+      "comparison": "intentional-rejection",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "windows-drive-relative",
+      "comparison": "intentional-rejection",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "missing-file",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "directory-file",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "source-checksum",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "inside-file-link",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "inside-directory-link",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "workspace",
+      "name": "outside-file-link",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "unicode-forward",
+      "comparison": "legacy-equivalence",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "unicode-backslash",
+      "comparison": "legacy-equivalence",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "unicode-normalization",
+      "comparison": "legacy-equivalence",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "space-and-url-chars",
+      "comparison": "legacy-equivalence",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "mixed-slashes",
+      "comparison": "legacy-equivalence",
+      "accepted": true
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "case-mismatch",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "parent-traversal",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "backslash-traversal",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "mid-traversal",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "dot-component",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "empty-component",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "trailing-slash",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "nul-byte",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "absolute-path",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "unc-backslash",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "unc-slash",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "windows-drive-backslash",
+      "comparison": "intentional-rejection",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "windows-drive-slash",
+      "comparison": "intentional-rejection",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "windows-drive-relative",
+      "comparison": "intentional-rejection",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "missing-file",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "directory-file",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "source-checksum",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "inside-file-link",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "inside-directory-link",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "legacy path and rollback compatibility",
+      "format": "index",
+      "name": "outside-file-link",
+      "comparison": "legacy-equivalence",
+      "accepted": false
+    },
+    {
+      "operation": "search",
+      "query": "",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "知识",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "知识",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "知识",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "project",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "project",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "project",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "résumé",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "résumé",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "résumé",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "body project",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "body project",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "body project",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "not-present",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "not-present",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "not-present",
+      "type": "project"
+    },
+    {
+      "operation": "search",
+      "query": "　知识　",
+      "type": null
+    },
+    {
+      "operation": "search",
+      "query": "　知识　",
+      "type": "note"
+    },
+    {
+      "operation": "search",
+      "query": "　知识　",
+      "type": "project"
+    },
+    {
+      "operation": "read-source-history",
+      "id": "card-000"
+    },
+    {
+      "operation": "read-source-history",
+      "id": "card-032"
+    },
+    {
+      "operation": "read-source-history",
+      "id": "card-064"
+    },
+    {
+      "operation": "Rust write read by original TypeScript store"
+    },
+    {
+      "operation": "TypeScript write read by Rust with cache invalidation"
+    },
+    {
+      "operation": "Unicode 1000-code-point save bidirectional compatibility"
+    },
+    {
+      "operation": "Unicode overlong save rejected without persistence changes"
+    },
+    {
+      "operation": "Unicode 8000-code-point search compatibility"
+    },
+    {
+      "operation": "Unicode overlong search rejected"
+    },
+    {
+      "operation": "RPC lone UTF-16 surrogate rejected without crash",
+      "label": "search-lone-high"
+    },
+    {
+      "operation": "RPC lone UTF-16 surrogate rejected without crash",
+      "label": "search-lone-low"
+    },
+    {
+      "operation": "RPC lone UTF-16 surrogate rejected without crash",
+      "label": "save-lone-title"
+    },
+    {
+      "operation": "RPC lone UTF-16 surrogate rejected without crash",
+      "label": "save-lone-body"
+    },
+    {
+      "operation": "RPC lone UTF-16 surrogate rejected without crash",
+      "label": "read-lone-id"
+    },
+    {
+      "operation": "RPC lone UTF-16 surrogate rejected without crash",
+      "label": "import-lone-path"
+    },
+    {
+      "operation": "runtime healthy after lone UTF-16 rejections"
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "ordinary",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-timestamp",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-nested",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-date",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-utc-default",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-negative-zone",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-hour-zone",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-small-zone-legacy-rule",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-year-zero-overflow",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-leap-overflow",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-expanded-year",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-timestamp-uri",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-uri",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-timestamp-block",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-block",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-anchors",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-plain-multiline",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-folded",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-implicit-empty",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-implicit-empty-anchor",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-timestamp-second-rounding",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-marker-name-collision",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-marker-encoded-collision",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-marker-json-collision",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-empty",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-incomplete",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-unpadded",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-url-alphabet",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-ignored-chars",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-early-padding",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-padding-tail",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-utf16-low-byte",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-utf16-padding",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-binary-numeric",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-collection-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-invalid-date",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-empty-date",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-date-newline",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-memory-date-root",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-memory-binary-root",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-duplicate",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-alias",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-date-title-schema-rejection",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-date-createdAt-schema-rejection",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-date-updatedAt-schema-rejection",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "json-tag-extra",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "BOM-CRLF",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "block-title",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "explicit-string",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "local-tag-string",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "local-tag-number",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "local-tag-sequence",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "local-tag-root",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "uri-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "nonspecific-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tagged-extension",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "decimal-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "exponent-revision",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "octal-revision",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "hex-revision",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-combining",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-title-500",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-title-501",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-title-limit",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-title-over-limit",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-before-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "nested-tags",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "signed-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tagged-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "quoted-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "escaped-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "string-leading-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-+0x1",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-0b1",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-0_1",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-1.0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-01e0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-1_000",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-!!float 1",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "revision-!!int 1.0",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "importance-.6",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "importance-+.6",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "importance-00.6",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "importance-6e-1",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "importance-.inf",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "importance--.Inf",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "importance-!!str 0.6",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "title-YES",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "title-on",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "title-true",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "title-2026-12-08",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "title-!!str true",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "memory-nested-numbers",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "duplicate-tagged-key",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-escape",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unknown-field",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "duplicate-key",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "alias",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "null-title",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "nonfinite-importance",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-str-uri",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-int-uri",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-float-uri",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-bool-in-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-null-in-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-seq-explicit",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-map-explicit",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-timestamp-createdAt",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-timestamp-title",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-binary-title",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-set-memory",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-omap-memory",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-str-on-seq",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-map-on-scalar",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-seq-on-scalar",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-directive-custom",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "tag-unknown-double-bang",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "anchor-no-alias-scalar",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "anchor-with-tag-before",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "anchor-with-tag-after",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "anchor-with-int-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "merge-key-literal",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "merge-key-in-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "doc-end-marker",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "multi-doc-in-header",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "block-literal-keep",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "block-folded-indent",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "block-literal-int-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "block-folded-int-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "block-literal-float-tag",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-neg-zero-importance",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-neg-zero-float-importance",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-neg-zero-revision",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-neg-zero-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-max-safe-rev",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-unsafe-rev",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-huge-rev-u64",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-huge-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-overflow-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-nan-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-octal-hex-memory",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-0-0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-0-1",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-1-0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-1-1",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-2-0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-2-1",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-3-0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-3-1",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-4-0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-4-1",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-5-0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-5-1",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-6-0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-6-1",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-7-0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-7-1",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-8-0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-8-1",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-9-0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-9-1",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-10-0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-10-1",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-11-0",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-radix-rounding-11-1",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-sci-importance-small",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-sci-importance-mid",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-sci-importance-zero",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-quoted-vs-plain",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-quoted-revision",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "num-quoted-importance",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-double-bom",
+      "accepted": false
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-bare-cr-body",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-nfc-nfd-title",
+      "accepted": true
+    },
+    {
+      "operation": "YAML persisted-card compatibility",
+      "name": "unicode-non-ascii-key",
+      "accepted": true
+    },
+    {
+      "operation": "YAML explicit safe rejection boundary",
+      "name": "unicode-lone-surrogate-yaml-rejected",
+      "accepted": false
+    }
+  ],
+  "failure": null,
+  "syntheticDataOnly": true,
+  "node": "v24.22.3",
+  "dependencies": {
+    "yaml": "2.9.1",
+    "zod": "4.6.7",
+    "esbuild": "0.28.2"
+  }
+}

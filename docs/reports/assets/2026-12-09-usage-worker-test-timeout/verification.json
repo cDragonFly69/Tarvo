@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-09",
+  "requirement": "RUST-REQ-012",
+  "scope": "RUST-03 1.5 / 2.6 targeted test-timeout-needs-reason repair",
+  "baseCommit": "84b70560d0f263d712d367447791b5cdd4e050de",
+  "nodeVersion": "v24.22.3",
+  "environment": {
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "TAVRO_RUST_RUNTIME_PATH": "/Users/dragonfly/codeproject/Tavro/native/tavro-rust/.build/darwin-arm64/tavro-rust",
+    "NO_COLOR": "1"
+  },
+  "testSourceBeforeSha256": "fdbb916be0cc152d42dfe1f98c452c5d4e21b7799159da6283b83f95d568e258",
+  "sourceSha256": {
+    "src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts": "435bbe4069c97ca8f2ae29e98e9adafbbfb3345d7124c4fbb5eeb117d68a47d8",
+    "config/vitest.config.ts": "0fc1f92ed260f428ab8dc5ce68eb80379cab72a7f652afb2e754208c7eb89e3d"
+  },
+  "runtime": {
+    "path": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+    "sha256Before": "0fa69437cde9669e406f3fe622f18723ad3bde8db480111710a3fb9c333efd22",
+    "sha256After": "0fa69437cde9669e406f3fe622f18723ad3bde8db480111710a3fb9c333efd22"
+  },
+  "checks": [
+    {
+      "log": "node-tests.txt",
+      "command": [
+        "timeout",
+        "60",
+        "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin/node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "config/vitest.config.ts",
+        "src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts",
+        "--maxWorkers=2"
+      ],
+      "exitCode": 0
+    },
+    {
+      "log": "flaky-test-rules.txt",
+      "command": [
+        "timeout",
+        "60",
+        "/Users/dragonfly/codeproject/Tavro/.dravion/orca-toolchain/node_modules/.bin/node",
+        "--input-type=module",
+        "-e",
+        "import assert from 'node:assert/strict'; import { scanAstGrep } from './config/scripts/static-analysis/structural-scan/ast-grep-scan.mjs'; const matches = scanAstGrep(process.cwd(), { filter: '^test-', paths: ['src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts'] }); console.log(JSON.stringify({ file: 'src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts', filter: '^test-', matches }, null, 2)); assert.equal(matches.length, 0);"
+      ],
+      "exitCode": 0
+    },
+    {
+      "log": "format.txt",
+      "command": [
+        "timeout",
+        "60",
+        "/Users/dragonfly/codeproject/Tavro/node_modules/.bin/oxfmt",
+        "--check",
+        "src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts"
+      ],
+      "exitCode": 0
+    },
+    {
+      "log": "lint.txt",
+      "command": [
+        "timeout",
+        "60",
+        "/Users/dragonfly/codeproject/Tavro/node_modules/.bin/oxlint",
+        "src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts"
+      ],
+      "exitCode": 0
+    }
+  ]
+}

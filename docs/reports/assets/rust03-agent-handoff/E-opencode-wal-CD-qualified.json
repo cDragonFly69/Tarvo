@@ -1,0 +1,34 @@
+{
+  "owner": "cache_resume / GPT-6.2 Astra Max",
+  "base": "38c051e83b753be0e2fd7d776b8d0e01c52b7350",
+  "baseTree": "7b2eeb6a38011deee2b0b3f5ab0b1169f145ace6",
+  "forecastAfterApplyTree": "66a11f88804c99bf4b9f7fb515c801d1ab29987e",
+  "patchSha256": "3774e7214dbd56aabe8afb5a22fe46f5db62eef84676ad055325a7c5030a15ea",
+  "patchPaths": 4,
+  "matchingStandardCLISHA256": "1cdf0173a1352d9324505f3fe713e42af78715b3515f3b63e573f87b095d47b2",
+  "state": "actual focused qualification on exact development intake, no standard combined gate or push",
+  "endUTC": "2026-12-10T03:43:34Z",
+  "baseline": {
+    "proofSHA256": "81c1843ec3d7032d92e7456ae0d69ab74a72cbf921f6ecb082f5082add0c95cb",
+    "warmTokens": 120,
+    "coldTokens": 155,
+    "collectorExit": 0
+  },
+  "candidate": {
+    "proofSHA256": "20ae9a154419d8c5c374cb1abd3c710e45cacd554d55e4393e76d783e2b6d1b4",
+    "warmTokens": 155,
+    "coldTokens": 155,
+    "collectorExit": 0
+  },
+  "publication": {
+    "proofSHA256": "e45e9f4d2cab18c73e595747bb73c68bbcd6da4fa3e8ac83739f7cee4ba2bfb2",
+    "retainedOnFailedRefresh": 155,
+    "recovered": 175,
+    "previousGoodCacheUnchangedOnFailure": true
+  },
+  "selectedTests": {
+    "passed": 4,
+    "filtered": 2,
+    "logSHA256": "f8ec71010e109587ce2302fea191334e92452164b9943c7216a1a7192e2345d4"
+  }
+}

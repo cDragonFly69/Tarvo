@@ -1,0 +1,16 @@
+--- before/docs/reports/2026-12-09-codex-protocol-bridge-client-headers-fix.md
++++ after/docs/reports/2026-12-09-codex-protocol-bridge-client-headers-fix.md
+@@ -7,7 +7,12 @@
+ 从本机 `agent-session-domain.db` 的会话 `eb09a6f3-95b6-401c-a3ce-6aa7acf9fa76` 失败记录中提取到上游完整返回：
+ 
+ ```json
+-{"error":{"message":"This account only allows Codex official clients","type":"forbidden_error"}}
++{
++  "error": {
++    "message": "This account only allows Codex official clients",
++    "type": "forbidden_error"
++  }
++}
+ ```
+ 
+ `xsj-1000` 上游会校验 Codex 官方客户端请求头（`User-Agent: codex_cli_rs/...`、`originator: codex_cli_rs`、`openai-beta` 等）。此前 `src/main/cc-switch/cc-switch-protocol-bridge.ts` 在原生同协议透传（`responses` -> `responses`）时只构造了 `Authorization: Bearer <key>`，把 Codex CLI 原本发出的 `user-agent`、`originator`、`openai-beta` 等身份头全部丢弃，导致 Electron `net.fetch` 发送了默认的 Electron/Tavro `User-Agent`，被上游判定为非官方客户端并拒绝。

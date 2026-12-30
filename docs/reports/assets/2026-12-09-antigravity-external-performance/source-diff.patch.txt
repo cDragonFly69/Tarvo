@@ -1,0 +1,917 @@
+diff --git a/config/scripts/performance/rust-runtime/antigravity-usage-benchmark.mjs b/config/scripts/performance/rust-runtime/antigravity-usage-benchmark.mjs
+index d4ff22a7f..9c65405ab 100644
+--- a/config/scripts/performance/rust-runtime/antigravity-usage-benchmark.mjs
++++ b/config/scripts/performance/rust-runtime/antigravity-usage-benchmark.mjs
+@@ -1,5 +1,16 @@
+ import assert from 'node:assert/strict'
+-import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
++import {
++  appendFileSync,
++  copyFileSync,
++  existsSync,
++  mkdirSync,
++  mkdtempSync,
++  readFileSync,
++  readdirSync,
++  rmSync,
++  utimesSync,
++  writeFileSync
++} from 'node:fs'
+ import { cpus, loadavg, tmpdir } from 'node:os'
+ import { dirname, join, resolve } from 'node:path'
+ import { DatabaseSync } from 'node:sqlite'
+@@ -172,18 +183,12 @@ async function worker() {
+   const fixturePath = option('--fixture')
+   const started = performance.now()
+   let result
++  let cacheState
+   if (mode === 'external') {
+     const dirs = JSON.parse(fixturePath)
+     const cache = mod.makeAntigravityUsageCache()
+     result = await mod.readAntigravityUsage(dirs, 0, cache)
+-    result = {
+-      files: result.files.map((f) => ({
+-        root: f.root,
+-        path: f.path,
+-        records: f.records
+-      })),
+-      errors: result.errors
+-    }
++    cacheState = cache
+   } else {
+     const scanner = new mod.AntigravityJournalUsageScan()
+     if (arm === 'baseline') {
+@@ -199,17 +204,70 @@ async function worker() {
+   }
+   const elapsedMs = performance.now() - started
+   const parentPeakRssBytes = process.resourceUsage().maxRSS * 1024
++  const legacyResult = mode === 'external' ? { files: result.files, errors: result.errors } : result
+   process.stdout.write(
+     JSON.stringify({
+       elapsedMs,
+       parentPeakRssBytes,
+-      outputSha256: digest(JSON.stringify(canonical(result)))
++      outputSha256: digest(JSON.stringify(canonical(legacyResult))),
++      fullStateSha256: digest(JSON.stringify(completeState({ result, cache: cacheState })))
+     })
+   )
+ }
+ 
++function completeState(value) {
++  if (value instanceof Map) {
++    return [...value.entries()]
++      .sort(([left], [right]) => String(left).localeCompare(String(right)))
++      .map(([key, entry]) => [key, completeState(entry)])
++  }
++  if (value instanceof Set) {
++    return [...value].sort()
++  }
++  if (Array.isArray(value)) {
++    return value.map(completeState)
++  }
++  if (value && typeof value === 'object') {
++    return Object.fromEntries(
++      Object.keys(value)
++        .sort()
++        .map((key) => [key, completeState(value[key])])
++    )
++  }
++  return value
++}
++
++function fileHashes(directory, prefix = '') {
++  return Object.fromEntries(
++    readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
++      const key = join(prefix, entry.name)
++      const path = join(directory, entry.name)
++      return entry.isDirectory()
++        ? Object.entries(fileHashes(path, key))
++        : [[key, digest(readFileSync(path))]]
++    })
++  )
++}
++
++function exactStats(rows) {
++  const values = rows.map((row) => row.elapsedMs).sort((a, b) => a - b)
++  const middle = Math.floor(values.length / 2)
++  return {
++    median: values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2,
++    p95: values[Math.ceil(values.length * 0.95) - 1]
++  }
++}
++
+ async function compare() {
+   const pairs = integer('--pairs', '8')
++  const outPath = option('--output', '')
++  if (outPath) {
++    assert.equal(existsSync(outPath), false, 'Refusing to overwrite an existing benchmark')
++    mkdirSync(dirname(resolve(outPath)), { recursive: true })
++    writeFileSync(`${outPath}.samples.ndjson`, '', { flag: 'wx' })
++  }
++  const snapshotPath = option('--baseline-snapshot', '')
++  const snapshot = snapshotPath ? JSON.parse(readFileSync(snapshotPath, 'utf8')) : null
+   const runtime = resolve(
+     option(
+       '--runtime',
+@@ -225,14 +283,41 @@ async function compare() {
+   const sourceHashes = {}
+   const bundles = {}
+   const runtimeSha256 = digest(readFileSync(runtime))
++  const runtimes = { baseline: snapshot?.runtime ?? runtime, current: runtime }
++  if (snapshot) {
++    assert.equal(digest(readFileSync(snapshot.runtime)), snapshot.runtimeSha256)
++  }
+   const startedAt = new Date().toISOString()
+   const loadStart = loadavg()
+   const rows = []
++  const measurementSources = Object.fromEntries(
++    [
++      import.meta.filename,
++      join(import.meta.dirname, 'antigravity-usage-bundle.mjs'),
++      join(import.meta.dirname, '../measurement/benchmark-sample-summary.mjs'),
++      join(import.meta.dirname, '../measurement/counterbalanced-benchmark-schedule.mjs'),
++      ...(snapshotPath ? [resolve(snapshotPath)] : [])
++    ].map((path) => [path, digest(readFileSync(path))])
++  )
++  const rustDirectory = 'native/tavro-rust/crates/tavro-usage/src'
++  const rustSourceHashes = Object.fromEntries(
++    Object.entries(fileHashes(join(root, rustDirectory)))
++      .filter(([path]) => path.startsWith('antigravity'))
++      .map(([path, hash]) => [join(rustDirectory, path), hash])
++  )
++  let fixtureHashes
++  let bundleHashes
+ 
+   try {
+     for (const arm of ['baseline', 'current']) {
+       bundles[arm] = join(temporary, `${arm}.cjs`)
+-      sourceHashes[arm] = await bundleAntigravity(bundles[arm], arm === 'baseline')
++      if (arm === 'baseline' && snapshot) {
++        assert.equal(digest(readFileSync(snapshot.bundle)), snapshot.bundleSha256)
++        copyFileSync(snapshot.bundle, bundles[arm])
++        sourceHashes[arm] = snapshot.sourceHashes
++      } else {
++        sourceHashes[arm] = await bundleAntigravity(bundles[arm], arm === 'baseline')
++      }
+     }
+ 
+     const extCleanDirs = createExternalFixture(join(temporary, 'ext-clean'), 20, 500, 0)
+@@ -256,10 +341,15 @@ async function compare() {
+         mode: 'journal',
+         fixture: journalPath
+       }
+-    ]
++    ].filter((scenario) => !args.includes('--external-only') || scenario.mode === 'external')
++    fixtureHashes = fileHashes(temporary)
++    bundleHashes = Object.fromEntries(
++      Object.entries(bundles).map(([arm, path]) => [arm, digest(readFileSync(path))])
++    )
+ 
+     for (const scenario of scenarios) {
+       let expectedHash
++      let expectedFullState
+       for (const [round, order] of buildCounterbalancedSchedule(
+         pairs,
+         'baseline',
+@@ -274,11 +364,11 @@ async function compare() {
+               '--bundle',
+               bundles[arm],
+               '--runtime',
+-              runtime,
++              runtimes[arm],
+               '--mode',
+               scenario.mode,
+               '--arm',
+-              arm,
++              snapshot && arm === 'baseline' ? 'current' : arm,
+               '--fixture',
+               scenario.fixture
+             ],
+@@ -287,6 +377,20 @@ async function compare() {
+             timeoutMs: 60_000,
+             maxOutputBytes: 4 * 1024 * 1024
+           })
++          if (result.timedOut || result.code !== 0 || result.outputTruncated) {
++            if (outPath) {
++              appendFileSync(
++                `${outPath}.samples.ndjson`,
++                `${JSON.stringify({
++                  kind: 'workerFailure',
++                  scenario: scenario.name,
++                  round,
++                  arm,
++                  result
++                })}\n`
++              )
++            }
++          }
+           assert.equal(result.timedOut, false, `worker timed out for ${scenario.name}/${arm}`)
+           assert.equal(
+             result.code,
+@@ -295,8 +399,14 @@ async function compare() {
+           )
+           assert.equal(result.outputTruncated, false)
+           const sample = JSON.parse(result.stdout)
++          const row = { scenario: scenario.name, round, arm, ...sample }
++          rows.push(row)
++          if (outPath) {
++            appendFileSync(`${outPath}.samples.ndjson`, `${JSON.stringify(row)}\n`)
++          }
+           if (expectedHash === undefined) {
+             expectedHash = sample.outputSha256
++            expectedFullState = sample.fullStateSha256
+           } else {
+             assert.equal(
+               sample.outputSha256,
+@@ -304,12 +414,11 @@ async function compare() {
+               `output hash mismatch on ${scenario.name}/${arm} round ${round}`
+             )
+           }
+-          rows.push({
+-            scenario: scenario.name,
+-            round,
+-            arm,
+-            ...sample
+-          })
++          assert.equal(
++            sample.fullStateSha256,
++            expectedFullState,
++            `complete result/cache state mismatch on ${scenario.name}/${arm} round ${round}`
++          )
+         }
+       }
+     }
+@@ -320,24 +429,51 @@ async function compare() {
+       const curr = rows.filter((r) => r.scenario === scenario.name && r.arm === 'current')
+       const baseMs = summarizeBenchmarkSamples(base.map((r) => r.elapsedMs))
+       const currMs = summarizeBenchmarkSamples(curr.map((r) => r.elapsedMs))
+-      const baseRss = summarizeBenchmarkSamples(base.map((r) => r.parentPeakRssBytes))
+-      const currRss = summarizeBenchmarkSamples(curr.map((r) => r.parentPeakRssBytes))
++      const baseRss = summarizeRss(base)
++      const currRss = summarizeRss(curr)
++      const baseExact = exactStats(base)
++      const currExact = exactStats(curr)
+       summary[scenario.name] = {
+         baselineElapsedMs: baseMs,
+         currentElapsedMs: currMs,
+         medianDeltaPct: Number(
+-          (((currMs.medianMs - baseMs.medianMs) / baseMs.medianMs) * 100).toFixed(2)
++          (((currExact.median - baseExact.median) / baseExact.median) * 100).toFixed(2)
+         ),
+-        p95DeltaPct: Number((((currMs.p95Ms - baseMs.p95Ms) / baseMs.p95Ms) * 100).toFixed(2)),
++        p95DeltaPct: Number((((currExact.p95 - baseExact.p95) / baseExact.p95) * 100).toFixed(2)),
+         baselineParentRssBytes: baseRss,
+         currentParentRssBytes: currRss,
+         outputSha256: base[0].outputSha256,
++        fullStateSha256: base[0].fullStateSha256,
+         allHashesMatch: rows
+           .filter((r) => r.scenario === scenario.name)
+-          .every((r) => r.outputSha256 === base[0].outputSha256)
++          .every(
++            (r) =>
++              r.outputSha256 === base[0].outputSha256 &&
++              r.fullStateSha256 === base[0].fullStateSha256
++          )
+       }
+     }
+ 
++    assert.equal(
++      digest(readFileSync(runtime)),
++      runtimeSha256,
++      'Rust runtime changed during measurement'
++    )
++    if (snapshot) {
++      assert.equal(digest(readFileSync(snapshot.runtime)), snapshot.runtimeSha256)
++    }
++    for (const [path, hash] of Object.entries({ ...sourceHashes.current, ...rustSourceHashes })) {
++      assert.equal(digest(readFileSync(join(root, path))), hash, `Changed source: ${path}`)
++    }
++    for (const [path, hash] of Object.entries(measurementSources)) {
++      assert.equal(digest(readFileSync(path)), hash, `Changed benchmark: ${path}`)
++    }
++    assert.deepEqual(
++      fileHashes(temporary),
++      fixtureHashes,
++      'Fixture or bundle changed during measurement'
++    )
++
+     const report = {
+       startedAt,
+       finishedAt: new Date().toISOString(),
+@@ -348,20 +484,56 @@ async function compare() {
+       loadAvgEnd: loadavg(),
+       pairs,
+       runtimeSha256,
++      baselineSnapshot: snapshot,
+       sourceHashes,
++      rustSourceHashes,
++      measurementSources,
++      fixtureHashes,
++      bundleHashes,
++      stateScope:
++        'Full reader result including existingDirs and all cache databases, candidates, models, resolved snapshot, signature and dirty state. Journal includes full scan result. Hashing runs after timing/RSS measurement.',
+       summary,
+       samples: rows
+     }
+ 
+-    const outPath = option('--output', '')
+     if (outPath) {
+-      mkdirSync(dirname(resolve(outPath)), { recursive: true })
+-      writeFileSync(resolve(outPath), `${JSON.stringify(report, null, 2)}\n`, 'utf8')
++      writeFileSync(resolve(outPath), `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx' })
+     }
+     console.log(JSON.stringify(summary, null, 2))
++  } catch (error) {
++    if (outPath) {
++      writeFileSync(
++        `${outPath}.failed.json`,
++        `${JSON.stringify(
++          {
++            startedAt,
++            status: 'failed',
++            error: String(error),
++            runtimeSha256,
++            sourceHashes,
++            rustSourceHashes,
++            measurementSources,
++            fixtureHashes,
++            bundleHashes,
++            samples: rows
++          },
++          null,
++          2
++        )}\n`,
++        { flag: 'wx' }
++      )
++    }
++    throw error
+   } finally {
+     rmSync(temporary, { recursive: true, force: true })
+   }
+ }
+ 
++function summarizeRss(rows) {
++  const { samples, medianMs, p95Ms, minMs, maxMs } = summarizeBenchmarkSamples(
++    rows.map((row) => row.parentPeakRssBytes)
++  )
++  return { samples, medianBytes: medianMs, p95Bytes: p95Ms, minBytes: minMs, maxBytes: maxMs }
++}
++
+ await (args.includes('--worker') ? worker() : compare())
+diff --git a/native/tavro-rust/crates/tavro-usage/src/antigravity_models.rs b/native/tavro-rust/crates/tavro-usage/src/antigravity_models.rs
+index 78ad0f6be..3b9ba1a54 100644
+--- a/native/tavro-rust/crates/tavro-usage/src/antigravity_models.rs
++++ b/native/tavro-rust/crates/tavro-usage/src/antigravity_models.rs
+@@ -4,8 +4,15 @@
+ use serde::{Deserialize, Serialize, Serializer};
+ use std::collections::BTreeMap;
+ 
+-fn serialize_js_number<S: Serializer>(value: &f64, serializer: S) -> Result<S::Ok, S::Error> {
+-    if value.is_finite() && value.fract() == 0.0 && *value >= -9_007_199_254_740_991.0 && *value <= 9_007_199_254_740_991.0 {
++pub(crate) fn serialize_js_number<S: Serializer>(
++    value: &f64,
++    serializer: S,
++) -> Result<S::Ok, S::Error> {
++    if value.is_finite()
++        && value.fract() == 0.0
++        && *value >= -9_007_199_254_740_991.0
++        && *value <= 9_007_199_254_740_991.0
++    {
+         serializer.serialize_i64(*value as i64)
+     } else {
+         serializer.serialize_f64(*value)
+diff --git a/native/tavro-rust/crates/tavro-usage/src/antigravity_protocol.rs b/native/tavro-rust/crates/tavro-usage/src/antigravity_protocol.rs
+index 1a940d78b..9e67434e6 100644
+--- a/native/tavro-rust/crates/tavro-usage/src/antigravity_protocol.rs
++++ b/native/tavro-rust/crates/tavro-usage/src/antigravity_protocol.rs
+@@ -1,5 +1,7 @@
+ // Bounded stdin/stdout NDJSON protocol for Antigravity external DB and journal usage scans.
+ 
++mod compact_output;
++
+ use crate::{
+     UsageError,
+     antigravity_dedupe::{PendingAntigravityDatabase, resolve_antigravity_candidates},
+@@ -19,6 +21,9 @@ const MAX_FRAME_BYTES: usize = 8 * 1024 * 1024;
+ #[derive(Deserialize)]
+ #[serde(tag = "op", rename_all = "camelCase")]
+ enum RequestFrame {
++    ExternalStart {
++        encoding: compact_output::Encoding,
++    },
+     #[serde(rename_all = "camelCase")]
+     ReadDb {
+         index: usize,
+@@ -42,9 +47,13 @@ enum RequestFrame {
+         candidates: Vec<UsageCandidate>,
+     },
+     #[serde(rename_all = "camelCase")]
+-    JournalStart { db_path: String },
++    JournalStart {
++        db_path: String,
++    },
+     #[serde(rename_all = "camelCase")]
+-    JournalKnown { stamps: Vec<(String, String)> },
++    JournalKnown {
++        stamps: Vec<(String, String)>,
++    },
+ }
+ 
+ #[derive(Serialize)]
+@@ -131,6 +140,8 @@ pub fn serve_antigravity_usage<R: BufRead, W: Write>(
+     let mut read_results: Vec<ReadDbOutcome> = Vec::new();
+     let mut journal_db_path: Option<PathBuf> = None;
+     let mut known_stamps: HashMap<String, String> = HashMap::new();
++    let mut compact_bytes = None;
++    let mut compact_count = 0;
+ 
+     let mut line_buf = Vec::with_capacity(4096);
+     let mut line_num = 0usize;
+@@ -142,6 +153,22 @@ pub fn serve_antigravity_usage<R: BufRead, W: Write>(
+                 message: error.to_string(),
+             })?;
+         match frame {
++            RequestFrame::ExternalStart {
++                encoding: compact_output::Encoding::CompactV1,
++            } => {
++                if !matches!(mode, Mode::Unset) {
++                    return Err(UsageError::InvalidLine {
++                        line: line_num,
++                        message: "ExternalStart must be the first frame".into(),
++                    });
++                }
++                mode = Mode::External;
++                let mut bytes = compact_output::ResponseBuffer::new();
++                bytes.write_all(
++                    b"{\"kind\":\"external\",\"encoding\":\"compact-v1\",\"readResults\":[",
++                )?;
++                compact_bytes = Some(bytes);
++            }
+             RequestFrame::ReadDb {
+                 index,
+                 root,
+@@ -163,30 +190,34 @@ pub fn serve_antigravity_usage<R: BufRead, W: Write>(
+                         message: "Invalid fallbackTimestamp".into(),
+                     });
+                 }
+-                match read_antigravity_database(PathBuf::from(&path).as_path(), &session_id, fallback_timestamp) {
+-                    Ok(Some(data)) => {
+-                        let cached_copy = return_cache_data.then(|| Some(data.clone()));
+-                        read_results.push(ReadDbOutcome {
+-                            index,
+-                            ok: true,
+-                            data: cached_copy,
+-                        });
+-                        pending_by_index.insert(index, PendingAntigravityDatabase { root, path, data });
+-                    }
+-                    Ok(None) => {
+-                        read_results.push(ReadDbOutcome {
+-                            index,
+-                            ok: true,
+-                            data: return_cache_data.then_some(None),
+-                        });
+-                    }
+-                    Err(_) => {
+-                        read_results.push(ReadDbOutcome {
+-                            index,
+-                            ok: false,
+-                            data: None,
+-                        });
+-                    }
++                let result = read_antigravity_database(
++                    PathBuf::from(&path).as_path(),
++                    &session_id,
++                    fallback_timestamp,
++                );
++                let data = if return_cache_data {
++                    result.as_ref().ok().map(|data| data.as_ref())
++                } else {
++                    None
++                };
++                if let Some(bytes) = &mut compact_bytes {
++                    // Retain encoded cache bytes until EOF; the host rejects early stdout.
++                    compact_output::write_outcome(
++                        bytes,
++                        &mut compact_count,
++                        index,
++                        result.is_ok(),
++                        data,
++                    )?;
++                } else {
++                    read_results.push(ReadDbOutcome {
++                        index,
++                        ok: result.is_ok(),
++                        data: data.map(|data| data.cloned()),
++                    });
++                }
++                if let Ok(Some(data)) = result {
++                    pending_by_index.insert(index, PendingAntigravityDatabase { root, path, data });
+                 }
+             }
+             RequestFrame::CachedDbStart {
+@@ -221,12 +252,13 @@ pub fn serve_antigravity_usage<R: BufRead, W: Write>(
+                         message: "CachedDbCandidates requires external mode".into(),
+                     });
+                 }
+-                let entry = pending_by_index.get_mut(&index).ok_or_else(|| {
+-                    UsageError::InvalidLine {
+-                        line: line_num,
+-                        message: "CachedDbCandidates for unknown index".into(),
+-                    }
+-                })?;
++                let entry =
++                    pending_by_index
++                        .get_mut(&index)
++                        .ok_or_else(|| UsageError::InvalidLine {
++                            line: line_num,
++                            message: "CachedDbCandidates for unknown index".into(),
++                        })?;
+                 entry.data.candidates.extend(candidates);
+             }
+             RequestFrame::JournalStart { db_path } => {
+@@ -257,15 +289,23 @@ pub fn serve_antigravity_usage<R: BufRead, W: Write>(
+         Mode::Unset | Mode::External => {
+             let pending: Vec<PendingAntigravityDatabase> = pending_by_index.into_values().collect();
+             let files = resolve_antigravity_candidates(pending);
+-            serde_json::to_writer(
+-                &mut writer,
+-                &ExternalResponse {
+-                    kind: "external",
+-                    read_results,
+-                    files,
+-                },
+-            )
+-            .map_err(|e| UsageError::InvalidEvent(e.to_string()))?;
++            if let Some(bytes) = compact_bytes {
++                writer.write_all(bytes.as_slice())?;
++                writer.write_all(b"],\"files\":")?;
++                serde_json::to_writer(&mut writer, &compact_output::Files(&files))
++                    .map_err(|error| UsageError::InvalidEvent(error.to_string()))?;
++                writer.write_all(b"}")?;
++            } else {
++                serde_json::to_writer(
++                    &mut writer,
++                    &ExternalResponse {
++                        kind: "external",
++                        read_results,
++                        files,
++                    },
++                )
++                .map_err(|e| UsageError::InvalidEvent(e.to_string()))?;
++            }
+         }
+         Mode::Journal => {
+             let db_path = journal_db_path
+diff --git a/native/tavro-rust/crates/tavro-usage/tests/antigravity_usage.rs b/native/tavro-rust/crates/tavro-usage/tests/antigravity_usage.rs
+index 5114dcf10..039cb9e3e 100644
+--- a/native/tavro-rust/crates/tavro-usage/tests/antigravity_usage.rs
++++ b/native/tavro-rust/crates/tavro-usage/tests/antigravity_usage.rs
+@@ -18,10 +18,7 @@ fn decode_base64(input: &str) -> Vec<u8> {
+             _ => panic!("invalid base64 char {b}"),
+         }
+     }
+-    let bytes: Vec<u8> = input
+-        .bytes()
+-        .filter(|b| !b.is_ascii_whitespace())
+-        .collect();
++    let bytes: Vec<u8> = input.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
+     let (chunks, remainder) = bytes.as_chunks::<4>();
+     assert!(remainder.is_empty());
+     let mut out = Vec::with_capacity(chunks.len() * 3);
+@@ -373,7 +370,10 @@ fn rejects_corrupted_and_truncated_protobuf_and_isolates_db_errors_in_protocol()
+         ("truncated-varint.db", &[0x80]),
+         ("truncated-bytes.db", &[0x4a, 0x05, 0x01, 0x02]),
+         ("unsupported-wire.db", &[0x0b]), // field 1, wire type 3
+-        ("invalid-utf8.db", &[0x4a, 0x06, 0x10, 0x05, 0x5a, 0x02, 0xff, 0xfe]),
++        (
++            "invalid-utf8.db",
++            &[0x4a, 0x06, 0x10, 0x05, 0x5a, 0x02, 0xff, 0xfe],
++        ),
+     ];
+ 
+     for (name, blob) in bad_cases {
+@@ -426,6 +426,27 @@ fn rejects_corrupted_and_truncated_protobuf_and_isolates_db_errors_in_protocol()
+     assert_eq!(resp["readResults"][1]["ok"], true);
+     assert!(resp["readResults"][1]["data"].is_null());
+ 
++    let start = "{\"op\":\"externalStart\",\"encoding\":\"compact-v1\"}\n";
++    let mut compact_out = Vec::new();
++    serve_antigravity_usage(format!("{start}{req}").as_bytes(), &mut compact_out).unwrap();
++    let compact: Value = serde_json::from_slice(&compact_out).unwrap();
++    assert_eq!(compact["encoding"], "compact-v1");
++    assert_eq!(compact["readResults"], resp["readResults"]);
++    assert_eq!(compact["files"], json!([]));
++
++    // A failed request must not publish bytes before the input has been accepted.
++    for suffix in [
++        "{\"op\":\"readDb\"",
++        "{\"op\":\"journalStart\",\"dbPath\":\"ignored\"}\n",
++        start,
++    ] {
++        let mut partial = Vec::new();
++        assert!(
++            serve_antigravity_usage(format!("{start}{suffix}").as_bytes(), &mut partial).is_err()
++        );
++        assert!(partial.is_empty());
++    }
++
+     // Truncated request frame without trailing newline is rejected
+     let mut err_out = Vec::new();
+     assert!(serve_antigravity_usage(&b"{\"op\":\"journalStart\""[..], &mut err_out).is_err());
+diff --git a/src/main/antigravity-usage/antigravity-rust-usage.test.ts b/src/main/antigravity-usage/antigravity-rust-usage.test.ts
+index 968e8d4ec..75e099c98 100644
+--- a/src/main/antigravity-usage/antigravity-rust-usage.test.ts
++++ b/src/main/antigravity-usage/antigravity-rust-usage.test.ts
+@@ -1,8 +1,12 @@
+-import { mkdir, mkdtemp, readFile, rm, utimes } from 'node:fs/promises'
++import { spawnProcess } from '@tavro/process-host'
++import type { ChildProcessWithoutNullStreams } from 'node:child_process'
++import { once } from 'node:events'
++import { mkdir, mkdtemp, readFile, realpath, rm, utimes } from 'node:fs/promises'
+ import { tmpdir } from 'node:os'
+ import { join, resolve } from 'node:path'
+ import { describe, expect, it } from 'vitest'
+ import Database from '../sqlite/sync-database'
++import { createRustUsageProcess } from '../usage/rollups/rust-usage-process'
+ import { makeAntigravityUsageCache } from './antigravity-usage-cache'
+ import { readAntigravityUsage } from './antigravity-usage-reader'
+ import { AntigravityUsageScanner } from './antigravity-usage-scanner'
+@@ -12,6 +16,10 @@ import {
+   resolveAntigravityDatabasesWithRust,
+   scanAntigravityJournalWithRust
+ } from './rust-antigravity-usage'
++import {
++  parseAntigravityExternalResponse,
++  type AntigravityExternalRustResult
++} from './rust-antigravity-usage-codec'
+ 
+ function canonical(value: unknown): unknown {
+   if (Array.isArray(value)) {
+@@ -311,6 +319,26 @@ describe('Rust Antigravity SQLite/protobuf/journal parity and lifecycle', () =>
+         records: file.records
+       }))
+       expect(canonical(normalizedFiles)).toEqual(expected.mergedFiles)
++      for (const [path, key] of [
++        [db1Path, 'db1Data'],
++        [db2Path, 'db2Data'],
++        [db3Path, 'db3Data'],
++        [db4Path, 'db4Data']
++      ]) {
++        const entry = cache.databases.get(await realpath(path))
++        expect(entry).toBeDefined()
++        const data = entry!.data
++        expect(
++          canonical(
++            data === null
++              ? null
++              : {
++                  candidates: data.candidates,
++                  models: Object.fromEntries(data.models)
++                }
++          )
++        ).toEqual(expected[key])
++      }
+ 
+       // Warm cache hit returns exact same files
+       const warm = await readAntigravityUsage([convA, convB], 0, cache)
+@@ -449,4 +477,72 @@ describe('Rust Antigravity SQLite/protobuf/journal parity and lifecycle', () =>
+       })
+     ).rejects.toThrow()
+   })
++
++  it('rejects partial compact output on protocol failure or cancellation and reaps the real child', async () => {
++    const dir = await mkdtemp(join(tmpdir(), 'tavro-agy-rust-partial-'))
++    const dbPath = join(dir, 'partial.db')
++    const db = new Database(dbPath)
++    try {
++      db.exec('CREATE TABLE steps(idx INTEGER, metadata BLOB);')
++      db.prepare('INSERT INTO steps VALUES (0, ?)').run(
++        fieldBytes(9, concatBytes(fieldVarint(1, 1026), fieldVarint(2, 10)))
++      )
++    } finally {
++      db.close()
++    }
++    try {
++      for (const cancel of [false, true]) {
++        let child: ChildProcessWithoutNullStreams | undefined
++        let firstOutput: Promise<unknown[]> | undefined
++        const proc = createRustUsageProcess<AntigravityExternalRustResult>({
++          args: () => ['antigravity-usage'],
++          label: 'Rust Antigravity usage',
++          emptyResult: () => ({ readResults: [], files: [] }),
++          decode: parseAntigravityExternalResponse,
++          spawnProcess: (spec) => {
++            child = spawnProcess(spec)
++            if (cancel) {
++              firstOutput = once(child.stdout, 'data')
++            }
++            return child
++          }
++        })
++        try {
++          await proc.write('{"op":"externalStart","encoding":"compact-v1"}\n')
++          await proc.write(
++            `${JSON.stringify({
++              op: 'readDb',
++              index: 0,
++              root: dir,
++              path: dbPath,
++              sessionId: 's'.repeat(128 * 1024),
++              fallbackTimestamp: 1000,
++              returnCacheData: true
++            })}\n`
++          )
++          if (!cancel) {
++            await proc.write('{"op":"journalStart","dbPath":"ignored"}\n')
++          }
++          const rejected = expect(proc.finalize()).rejects.toThrow(
++            cancel ? 'aborted' : 'Unexpected JournalStart'
++          )
++          if (cancel) {
++            const output = await firstOutput!
++            const chunk: unknown = output[0]
++            if (!Buffer.isBuffer(chunk)) {
++              throw new Error('Expected compact output bytes from the real runtime')
++            }
++            expect(chunk.toString('utf8')).toContain('"encoding":"compact-v1"')
++            await proc.abort()
++          }
++          await rejected
++          expect(child!.exitCode !== null || child!.signalCode !== null).toBe(true)
++        } finally {
++          await proc.abort()
++        }
++      }
++    } finally {
++      await rm(dir, { recursive: true, force: true })
++    }
++  })
+ })
+diff --git a/src/main/antigravity-usage/rust-antigravity-usage-codec.ts b/src/main/antigravity-usage/rust-antigravity-usage-codec.ts
+index a7e509ec9..d48a5ee4e 100644
+--- a/src/main/antigravity-usage/rust-antigravity-usage-codec.ts
++++ b/src/main/antigravity-usage/rust-antigravity-usage-codec.ts
+@@ -1,9 +1,5 @@
+ import type { UsageLogEntry } from '../../shared/agent-usage/analytics/usage-log-types'
+-import type {
+-  AntigravityTokenTotals,
+-  AntigravityUsageRecord,
+-  UsageCandidate
+-} from './antigravity-model-ids'
++import type { AntigravityUsageRecord, UsageCandidate } from './antigravity-model-ids'
+ import type { AntigravityDatabaseData, AntigravityUsageFile } from './antigravity-usage-cache'
+ 
+ export type AntigravityExternalReadOutcome = {
+@@ -41,70 +37,84 @@ function isNonNegativeInt(value: unknown): value is number {
+   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+ }
+ 
+-function parseTotals(value: unknown): AntigravityTokenTotals {
+-  if (
+-    !isRecord(value) ||
+-    !isNonNegativeInt(value.uncachedInputTokens) ||
+-    !isNonNegativeInt(value.cachedInputTokens) ||
+-    !isNonNegativeInt(value.cacheCreationTokens) ||
+-    !isNonNegativeInt(value.outputTokens) ||
+-    !isNonNegativeInt(value.reasoningTokens)
+-  ) {
+-    throw new Error('Invalid Rust Antigravity token totals.')
+-  }
+-  return {
+-    uncachedInputTokens: value.uncachedInputTokens,
+-    cachedInputTokens: value.cachedInputTokens,
+-    cacheCreationTokens: value.cacheCreationTokens,
+-    outputTokens: value.outputTokens,
+-    reasoningTokens: value.reasoningTokens
+-  }
+-}
+-
+ function parseRecord(value: unknown): AntigravityUsageRecord {
++  if (!Array.isArray(value) || value.length !== 13) {
++    throw new Error('Invalid Rust Antigravity usage record.')
++  }
++  const [
++    provider,
++    sessionId,
++    timestampMs,
++    model,
++    rateModel,
++    uncachedInputTokens,
++    cachedInputTokens,
++    cacheCreationTokens,
++    outputTokens,
++    reasoningTokens,
++    reportedCostUsd,
++    speed,
++    dedupeKey
++  ]: unknown[] = value
+   if (
+-    !isRecord(value) ||
+-    value.provider !== 'antigravity' ||
+-    typeof value.sessionId !== 'string' ||
+-    !isFiniteNumber(value.timestampMs) ||
+-    typeof value.model !== 'string' ||
+-    !(value.rateModel === undefined || typeof value.rateModel === 'string') ||
+-    !(value.reportedCostUsd === null || isFiniteNumber(value.reportedCostUsd)) ||
+-    value.speed !== 'standard' ||
+-    !(value.dedupeKey === null || typeof value.dedupeKey === 'string')
++    provider !== 'antigravity' ||
++    typeof sessionId !== 'string' ||
++    !isFiniteNumber(timestampMs) ||
++    typeof model !== 'string' ||
++    !(rateModel === null || typeof rateModel === 'string') ||
++    !isNonNegativeInt(uncachedInputTokens) ||
++    !isNonNegativeInt(cachedInputTokens) ||
++    !isNonNegativeInt(cacheCreationTokens) ||
++    !isNonNegativeInt(outputTokens) ||
++    !isNonNegativeInt(reasoningTokens) ||
++    !(reportedCostUsd === null || isFiniteNumber(reportedCostUsd)) ||
++    speed !== 'standard' ||
++    !(dedupeKey === null || typeof dedupeKey === 'string')
+   ) {
+     throw new Error('Invalid Rust Antigravity usage record.')
+   }
+-  return {
++  const record: Omit<AntigravityUsageRecord, 'rateModel'> & { rateModel?: string } = {
+     provider: 'antigravity',
+-    sessionId: value.sessionId,
+-    timestampMs: value.timestampMs,
+-    model: value.model,
+-    ...(value.rateModel !== undefined ? { rateModel: value.rateModel } : {}),
+-    totals: parseTotals(value.totals),
+-    reportedCostUsd: value.reportedCostUsd,
++    sessionId,
++    timestampMs,
++    model,
++    totals: {
++      uncachedInputTokens,
++      cachedInputTokens,
++      cacheCreationTokens,
++      outputTokens,
++      reasoningTokens
++    },
++    reportedCostUsd,
+     speed: 'standard',
+-    dedupeKey: value.dedupeKey
++    dedupeKey
++  }
++  if (rateModel !== null) {
++    record.rateModel = rateModel
+   }
++  return record
+ }
+ 
+ function parseCandidate(value: unknown): UsageCandidate {
++  if (!Array.isArray(value) || value.length !== 5) {
++    throw new Error('Invalid Rust Antigravity usage candidate.')
++  }
++  const [record, modelId, modelQuality, keys, timestampQuality]: unknown[] = value
+   if (
+-    !isRecord(value) ||
+-    !isNonNegativeInt(value.modelId) ||
+-    !isNonNegativeInt(value.modelQuality) ||
+-    !isNonNegativeInt(value.timestampQuality) ||
+-    !Array.isArray(value.keys) ||
+-    !value.keys.every((key): key is string => typeof key === 'string')
++    !isNonNegativeInt(modelId) ||
++    !isNonNegativeInt(modelQuality) ||
++    !isNonNegativeInt(timestampQuality) ||
++    !Array.isArray(keys) ||
++    !keys.every((key): key is string => typeof key === 'string')
+   ) {
+     throw new Error('Invalid Rust Antigravity usage candidate.')
+   }
+   return {
+-    record: parseRecord(value.record),
+-    modelId: value.modelId,
+-    modelQuality: value.modelQuality,
+-    keys: value.keys,
+-    timestampQuality: value.timestampQuality
++    record: parseRecord(record),
++    modelId,
++    modelQuality,
++    keys,
++    timestampQuality
+   }
+ }
+ 
+@@ -138,6 +148,7 @@ export function parseAntigravityExternalResponse(raw: string): AntigravityExtern
+   if (
+     !isRecord(parsed) ||
+     parsed.kind !== 'external' ||
++    parsed.encoding !== 'compact-v1' ||
+     !Array.isArray(parsed.readResults) ||
+     !Array.isArray(parsed.files)
+   ) {
+diff --git a/src/main/antigravity-usage/rust-antigravity-usage.ts b/src/main/antigravity-usage/rust-antigravity-usage.ts
+index 63298a82c..ab9761dec 100644
+--- a/src/main/antigravity-usage/rust-antigravity-usage.ts
++++ b/src/main/antigravity-usage/rust-antigravity-usage.ts
+@@ -53,6 +53,7 @@ export async function resolveAntigravityDatabasesWithRust(
+   }
+   options?.signal?.addEventListener('abort', onAbort, { once: true })
+   try {
++    await proc.write(`${JSON.stringify({ op: 'externalStart', encoding: 'compact-v1' })}\n`)
+     for (const item of items) {
+       options?.signal?.throwIfAborted()
+       if (item.kind === 'read') {

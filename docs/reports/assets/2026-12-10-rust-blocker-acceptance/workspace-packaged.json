@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "identity": {
+    "version": "1.4.217-local.1796911928024.d7f326c95a6a",
+    "isolated": true,
+    "visible": false
+  },
+  "checks": {
+    "names": ["README.md", "other.txt"],
+    "docs": ["README.md"],
+    "files": ["README.md"],
+    "total": 1,
+    "quick": ["README.md"]
+  },
+  "packagedRustCommands": [
+    "workspace-list-files",
+    "workspace-list-markdown",
+    "workspace-search-text",
+    "workspace-search-paths"
+  ]
+}

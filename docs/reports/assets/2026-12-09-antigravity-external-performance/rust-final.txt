@@ -1,0 +1,17 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s
+     Running unittests src/lib.rs (/private/tmp/tavro-antigravity-perf-target/debug/build/tavro-usage/6ea3325d4ec2e97f/out/tavro_usage-6ea3325d4ec2e97f)
+
+running 1 test
+test antigravity_protocol::compact_output::tests::rejects_escaped_json_at_the_byte_limit_before_allocating_past_it ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/antigravity_usage.rs (/private/tmp/tavro-antigravity-perf-target/debug/build/tavro-usage/1541fa540930f938/out/antigravity_usage-1541fa540930f938)
+
+running 3 tests
+test matches_frozen_baseline_external_databases_and_cross_db_merge ... ok
+test matches_frozen_baseline_journal_scan_and_incremental_reuse ... ok
+test rejects_corrupted_and_truncated_protobuf_and_isolates_db_errors_in_protocol ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

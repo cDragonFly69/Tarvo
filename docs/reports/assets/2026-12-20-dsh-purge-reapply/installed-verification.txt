@@ -1,0 +1,13 @@
+$ codesign --verify --deep --strict /Applications/Tavro.app
+exit=0
+$ version
+1.4.217-local.1797753162455.7e60804bed2c
+$ asar sha256 build vs installed
+d48d07579adc9989377c37c94681854e9ac72cf0ecdd346cc73780a8518e673b  dist/mac-arm64/Tavro.app/Contents/Resources/app.asar
+d48d07579adc9989377c37c94681854e9ac72cf0ecdd346cc73780a8518e673b  /Applications/Tavro.app/Contents/Resources/app.asar
+$ main-runtime markers
+includes(app.asar) occurrences = 3
+has DSH_SURFACE desktop = true
+$ old main process kept alive
+  PID  ELAPSED COMMAND
+38612 02:45:47 /Applications/Tavro.app/Contents/MacOS/Tavro

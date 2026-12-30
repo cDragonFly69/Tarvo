@@ -1,0 +1,25 @@
+{
+  "ref": "refs/heads/tavro-main",
+  "before": {
+    "refs/heads/main": "68013a0ba0762308da3918a12b701d856b0e5da7",
+    "refs/heads/tavro-main": "604aff7bdb2392cf5de7a1d0484a7b66978fddd4"
+  },
+  "after": {
+    "refs/heads/main": "68013a0ba0762308da3918a12b701d856b0e5da7",
+    "refs/heads/tavro-main": "204b88e7f949ab0487d7e095f818e50952fd2b9b"
+  },
+  "freshReadUTC": "2026-12-10T04:55:35.548+00:00",
+  "pushStartedUTC": "2026-12-10T04:55:35.549+00:00",
+  "pushEndUTC": "2026-12-10T04:55:40.063+00:00",
+  "pushAttempts": 1,
+  "pushExit": 0,
+  "verifiedUTC": "2026-12-10T04:55:42.231+00:00",
+  "tree": "4f48202733a8de281afc30753b834d2534a317f4",
+  "mode": "ordinary-fast-forward-only; no force tags release or main push",
+  "finalSHA256": "99e1b399ebece6f5cf152fb095f04ab41b43027fa4b2434b9d0a9c6f782717ec",
+  "repo": "cDragonFly69/Tarvo",
+  "owner": "evidence_resume / GPT-6.2 Astra Max",
+  "originalPushReceiptSHA256": "e90ad35132204edb267520957adcdc61e23ddb6694a345d6c5f092a1d1f78db6",
+  "scope": "exact two added test files; no production source, runtime, package, or release change",
+  "pathCount": 2
+}

@@ -1,0 +1,49 @@
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs && node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts --maxWorkers=2
+(node:26289) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/dragonfly/codeproject/Tavro/src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/dragonfly/codeproject/Tavro/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[rust-runtime] building tavro-rust (darwin-arm64)...
+   Compiling tavro-usage v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-usage)
+   Compiling tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+   Compiling tavro-rust v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-cli)
+    Finished `release` profile [optimized] target(s) in 33.12s
+
+ RUN  v5.1.0 /Users/dragonfly/codeproject/Tavro
+
+ ❯ |node-runtime| src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts (2 tests | 2 failed) 269ms
+   ❯ 2.6 usage scan-worker end-to-end equivalence, incremental cache, and recovery (2)
+     × preserves all five providers and persisted source state through warm, append, rename, corrupt-cache recovery, and deletion 143ms
+     × migrates legacy inline cache via exclusive splitCacheFile, fails closed on missing Rust binary, and disposes cleanly 125ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node-runtime| src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts > 2.6 usage scan-worker end-to-end equivalence, incremental cache, and recovery > preserves all five providers and persisted source state through warm, append, rename, corrupt-cache recovery, and deletion
+Error: Usage fixture worker escaped its synthetic home
+ ❯ Object.<anonymous> ../../../../private/tmp/ovkvt/tavro-usage-e2e-yDTOJx/usage-scan-worker.cjs:1:116
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node-runtime| src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts > 2.6 usage scan-worker end-to-end equivalence, incremental cache, and recovery > migrates legacy inline cache via exclusive splitCacheFile, fails closed on missing Rust binary, and disposes cleanly
+AssertionError: expected [Function] to throw error including 'nonexistent-tavro-rust' but got 'Usage fixture worker escaped its synt…'
+
+Expected: "nonexistent-tavro-rust"
+Received: "Usage fixture worker escaped its synthetic home"
+
+ ❯ src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts:377:8
+    375|       await expect(
+    376|         scanCodexUsageOnWorker((body) => brokenClient.scan(body), [], …
+    377|       ).rejects.toThrow('nonexistent-tavro-rust')
+       |        ^
+    378|       expect(await readFile(sourceCache.path)).toEqual(cacheBeforeFail…
+    379|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  13:44:48
+   Duration  849ms (transform 50%, tests 35%, import 11%, setup 3%)
+
+[ELIFECYCLE] Test failed. See above for more details.

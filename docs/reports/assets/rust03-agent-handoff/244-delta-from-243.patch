@@ -1,0 +1,107 @@
+diff --git a/src/main/ipc/filesystem/watchers/filesystem-watcher-unsupported-root.test.ts b/src/main/ipc/filesystem/watchers/filesystem-watcher-unsupported-root.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..6efc1621aa05fa5298d0ad83f9eff143f8a86448
+--- /dev/null
++++ b/src/main/ipc/filesystem/watchers/filesystem-watcher-unsupported-root.test.ts
+@@ -0,0 +1,101 @@
++import { EventEmitter } from 'node:events'
++import { mkdir, mkdtemp, rm } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { expect, it, vi } from 'vitest'
++import type { FsChangedPayload } from '../../../../shared/file-watch/filesystem-change-event'
++import { WATCH_BATCH_LEADING_MS } from '../../../../shared/file-watch/filesystem-watch-batch-window'
++import type { subscribeViaWatcherProcess } from '../watcher-process/parcel-watcher-process'
++import { WatcherProcessFailure } from '../watcher-process/parcel-watcher-process-failure'
++import { registerFilesystemWatcherHandlers } from './filesystem-watcher-handlers'
++import { getLocalWatcherRoot } from './filesystem-watcher-paths'
++import { closeAllWatchers } from './filesystem-watcher-shutdown'
++
++const { handle, subscribe } = vi.hoisted(() => ({
++  handle: vi.fn<(channel: string, handler: (event: unknown, args: unknown) => unknown) => void>(),
++  subscribe: vi.fn<typeof subscribeViaWatcherProcess>()
++}))
++
++vi.mock('electron', () => ({ ipcMain: { handle } }))
++vi.mock('../watcher-process/parcel-watcher-process', () => ({
++  subscribeViaWatcherProcess: subscribe,
++  disposeWatcherProcess: vi.fn()
++}))
++
++function createSender(id: number) {
++  return Object.assign(new EventEmitter(), {
++    id,
++    isDestroyed: () => false,
++    send: vi.fn<(channel: string, payload: FsChangedPayload) => void>()
++  })
++}
++
++it('degrades only the root whose backend rejects the subscription', async () => {
++  const fixture = await mkdtemp(join(tmpdir(), 'tavro-watch-unsupported-'))
++  const liveDir = join(fixture, 'live')
++  const unsupportedDir = join(fixture, 'unsupported')
++  const liveRoot = getLocalWatcherRoot(liveDir).path
++  const unsupportedRoot = getLocalWatcherRoot(unsupportedDir).path
++  const live = createSender(61)
++  const unavailable = createSender(62)
++  const next = createSender(63)
++  const unsubscribe = vi.fn(() => Promise.resolve())
++  const error = new WatcherProcessFailure(
++    'Synthetic backend does not support this root',
++    'subscription',
++    'subscribe_failed'
++  )
++  try {
++    await Promise.all([mkdir(liveDir), mkdir(unsupportedDir)])
++    subscribe.mockImplementation(async (directory) => {
++      if (directory === liveRoot) {
++        return { unsubscribe }
++      }
++      if (directory === unsupportedRoot) {
++        throw error
++      }
++      throw new Error('Unexpected watch root')
++    })
++
++    registerFilesystemWatcherHandlers()
++    const watch = handle.mock.calls.find(([channel]) => channel === 'fs:watchWorktree')?.[1]
++    if (!watch) {
++      throw new Error('Watcher handler was not registered')
++    }
++
++    expect(await watch({ sender: live }, { worktreePath: liveDir })).toBe('watching')
++    expect(await watch({ sender: unavailable }, { worktreePath: unsupportedDir })).toBe(
++      'unavailable'
++    )
++    expect(await watch({ sender: next }, { worktreePath: unsupportedDir })).toBe('unavailable')
++    expect(await watch({ sender: live }, { worktreePath: liveDir })).toBe('watching')
++    expect(subscribe.mock.calls.map(([directory]) => directory)).toEqual([
++      liveRoot,
++      unsupportedRoot
++    ])
++    expect(unsubscribe).not.toHaveBeenCalled()
++
++    const emitFromLiveRoot = subscribe.mock.calls[0]?.[1]
++    if (!emitFromLiveRoot) {
++      throw new Error('Live watch callback was not registered')
++    }
++    vi.useFakeTimers({ now: 1_000 })
++    const absolutePath = join(liveRoot, 'ordinary.txt')
++    emitFromLiveRoot(null, [{ type: 'delete', path: absolutePath }])
++    await vi.advanceTimersByTimeAsync(WATCH_BATCH_LEADING_MS)
++    expect(live.send).toHaveBeenCalledExactlyOnceWith('fs:changed', {
++      worktreePath: liveRoot,
++      events: [{ kind: 'delete', absolutePath }]
++    })
++    expect(unavailable.send).not.toHaveBeenCalled()
++    expect(next.send).not.toHaveBeenCalled()
++  } finally {
++    vi.useRealTimers()
++    try {
++      await closeAllWatchers()
++    } finally {
++      await rm(fixture, { recursive: true, force: true })
++    }
++  }
++  expect(unsubscribe).toHaveBeenCalledTimes(1)
++})

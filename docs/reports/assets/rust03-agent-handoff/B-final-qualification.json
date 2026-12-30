@@ -1,0 +1,42 @@
+{
+  "executor": "gate_resume / GPT-6.2 Astra Max",
+  "sourceCommit": "a14d34ca1f440edafd97c906c3bdf6d30f98627d",
+  "candidate": "fa56928d131c13db22831c57ecc067de6716c2b6",
+  "tree": "6f9511672f17f37cf8c83980de1f46f2ab8ee40b",
+  "sourcePatchSHA256": "8c6870bdadfe73c93824ad529424b96468cc1ee11f3bb7d9792089612857d85a",
+  "identSHA256": "925c94cf4460816e95e4a79007743ef4ce0a71ac7718992cb8f53ef3d0bafcdb",
+  "allGatesGreen": true,
+  "noPushThisJob": true,
+  "originalReceiptSHA256": "4534bb4f370e1d9897a557e60be6cc29253f0f346d9789034ce11e9b98b7cb28",
+  "freshFocused": {
+    "start": "2026-12-10T03:31:48.270186+00:00",
+    "end": "2026-12-10T03:31:54.675895+00:00",
+    "exit": 0,
+    "sha256": "8ad9787bd11cb0e762c5af3a1a1ae314447da852fd5146a49b5d8d17ae64de9f",
+    "jsonSHA256": "2b6f21f2b8b8a534cdc70fcb6bba0f70d087a96cd766768a8429c6aed461392a",
+    "total": 35,
+    "passed": 35,
+    "failed": 0,
+    "pending": 0
+  },
+  "freshOfficial": {
+    "start": "2026-12-10T03:31:54.676536+00:00",
+    "end": "2026-12-10T03:32:43.942247+00:00",
+    "exit": 0,
+    "sha256": "cc1c2b694ba6e86f9b5d3d3f8c1c43a5da990173114f30c5d641a167576be60a",
+    "expected": 31
+  },
+  "freshFocusedPerGroup": {
+    "Gemini": 18,
+    "Bot": 7,
+    "Linux release list": 10
+  },
+  "prerequisiteAudit": {
+    "sourceGitTree": "6d1e1e19a1394e2385150d923f59b9f6a11f6dd5",
+    "files": 104,
+    "AandBbytesEqual": true,
+    "stableRelativePathAndByteHashSHA256": "9df100317bdc211a680c4c93ffbacf466ff6ee0bd7bbbe43cde95751a3dc0c12",
+    "originalSHA256": "efda57836641ad75c6ec3957644331e3adbe807c8410f22f584995897eb4f714"
+  },
+  "limits": "No real providers, credentials, terminal, app, network, Linux OS/install, signing, package, performance or shared branch; offline fake release feeds, synthetic SQLite and buffers. Git copy not included."
+}

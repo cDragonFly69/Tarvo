@@ -1,0 +1,126 @@
+{
+  "environment": {
+    "CARGO_HOME": "/private/tmp/tavro-rust-toolchain/cargo",
+    "RUSTUP_HOME": "/private/tmp/tavro-rust-toolchain/rustup",
+    "CARGO_BUILD_JOBS": "2",
+    "TAVRO_BACKGROUND_LAUNCH": "1",
+    "TAVRO_RUST_RUNTIME_PATH": "/private/tmp/tavro-knowledge-compat-target/debug/tavro-rust"
+  },
+  "checks": [
+    {
+      "name": "knowledge-tests-final",
+      "command": [
+        "timeout",
+        "60",
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "native/tavro-rust/Cargo.toml",
+        "-p",
+        "tavro-knowledge",
+        "--target-dir",
+        "/private/tmp/tavro-knowledge-compat-target",
+        "--",
+        "--test-threads=2"
+      ],
+      "exitCode": 0,
+      "seconds": 5.368,
+      "log": "knowledge-tests-final.txt"
+    },
+    {
+      "name": "knowledge-clippy-final",
+      "command": [
+        "timeout",
+        "60",
+        "cargo",
+        "clippy",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "native/tavro-rust/Cargo.toml",
+        "-p",
+        "tavro-knowledge",
+        "--target-dir",
+        "/private/tmp/tavro-knowledge-compat-target",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exitCode": 0,
+      "seconds": 0.877,
+      "log": "knowledge-clippy-final.txt"
+    },
+    {
+      "name": "scripts-lint-final",
+      "command": [
+        "timeout",
+        "60",
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "config/scripts/runtime-verification/rust-knowledge/knowledge-json-tag-fixtures.mjs",
+        "config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs",
+        "config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 0.279,
+      "log": "scripts-lint-final.txt"
+    },
+    {
+      "name": "build-isolated-final",
+      "command": [
+        "timeout",
+        "900",
+        "cargo",
+        "build",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "native/tavro-rust/Cargo.toml",
+        "-p",
+        "tavro-rust",
+        "--target-dir",
+        "/private/tmp/tavro-knowledge-compat-target"
+      ],
+      "exitCode": 0,
+      "seconds": 1.921,
+      "log": "build-isolated-final.txt",
+      "sourceInputsUnchanged": true,
+      "sourceInputCount": 73,
+      "runtimeSha256": "e33896d99cd115d323c65083fbfb7ecb997061f2434e86fd5e01d06f2165c516"
+    },
+    {
+      "name": "equivalence-final",
+      "command": [
+        "timeout",
+        "60",
+        "node",
+        "--no-warnings",
+        "config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs",
+        "/private/tmp/tavro-knowledge-compat-target/debug/tavro-rust",
+        "/Users/dragonfly/codeproject/Tavro/docs/reports/assets/2026-12-09-rust-knowledge-tag-json/after-final"
+      ],
+      "exitCode": 0,
+      "seconds": 3.086,
+      "log": "equivalence-final.txt"
+    },
+    {
+      "name": "node-integration-final",
+      "command": [
+        "timeout",
+        "60",
+        "pnpm",
+        "test",
+        "src/main/tavro-tools/knowledge/legacy-knowledge-import.test.ts",
+        "--maxWorkers=2"
+      ],
+      "exitCode": 0,
+      "seconds": 41.344,
+      "log": "node-integration-final.txt"
+    }
+  ]
+}

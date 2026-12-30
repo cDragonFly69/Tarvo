@@ -1,0 +1,2 @@
+{"status": "ok", "files": [{"filePath": "<isolated-fixture>/README.md", "relativePath": "README.md", "matches": [{"line": 2, "column": 1, "matchLength": 15, "lineContent": "find-this-token"}], "matchCount": 1}], "totalMatches": 1, "truncated": false}
+PASS native Rust 3/3: list files, list Markdown, search text; pnpm-locked ripgrep

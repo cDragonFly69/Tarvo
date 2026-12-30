@@ -1,0 +1,188 @@
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { setSpawnObserver } from '@tavro/process-host/spawn-observer'
+import { AGENT_SESSION_ITEM_WIRE_VERSION } from '../agent-session-wire/publication/history/agent-session-item-presentation-contract'
+import { expect, it, vi } from 'vitest'
+import * as rustPath from '../../rust-runtime/rust-runtime-path'
+import { openJournalDomainDatabase } from './database/journal-domain-database'
+import { journalDatabasePath, journalDomainDatabasePath } from './database/journal-host-database'
+import { JournalSqlReaderPool } from './journal-sql-reader-pool'
+import { journalSqlReads } from './journal-sql-reads'
+import { journalSqlReaderPath } from './journal-sql-worker-bundle.test-fixture'
+import {
+  pointItemCases,
+  seedPointItemFormat1Fixture,
+  syntheticSession
+} from './point-item-format1.fixture'
+
+it('releases its SQLite snapshot before qualification, preserves the captured item and closes with work in flight', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'rust-point-'))
+  const bin = join(root, 'test-runtime')
+  const started = join(root, 'started')
+  const released = join(root, 'released')
+  const original = journalDatabasePath(root)
+  const domain = journalDomainDatabasePath(root)
+  const nativeBinary = process.env.TAVRO_42C_VERIFY_BINARY
+  if (!nativeBinary) throw new Error('missing built Rust runtime')
+  const writer = openJournalDomainDatabase(domain).db
+  const visible = pointItemCases[0].id
+  const pools: JournalSqlReaderPool[] = []
+  const resolver = vi.spyOn(rustPath, 'resolveBundledRustRuntimePath').mockReturnValue(bin)
+  try {
+    seedPointItemFormat1Fixture(writer)
+    const createReader = () => {
+      const pool = new JournalSqlReaderPool(domain, original, journalSqlReaderPath())
+      pools.push(pool)
+      return { pool, reads: journalSqlReads(pool, syntheticSession) }
+    }
+    const golden = readFileSync(
+      new URL('./point-item-format1.expected.ndjson', import.meta.url),
+      'utf8'
+    ).split('\n')[0]!
+    vi.stubEnv('TAVRO_RUST_JOURNAL_POINT_ITEMS', undefined)
+    const legacy = createReader()
+    expect(JSON.stringify({ kind: 'item', item: await legacy.reads.item(visible) })).toBe(golden)
+    expect(resolver).not.toHaveBeenCalled()
+    await legacy.pool.close()
+    vi.stubEnv('TAVRO_RUST_JOURNAL_POINT_ITEMS', 'strict')
+    const strict = createReader()
+    expect(resolver).toHaveBeenCalledTimes(1)
+    for (const row of pointItemCases.slice(1)) expect(await strict.reads.item(row.id)).toBeNull()
+    const rowJson = writer
+      .prepare('SELECT payload_json FROM journal_items WHERE item_id=?')
+      .get(visible)?.payload_json
+    expect(typeof rowJson).toBe('string')
+    const updateJson = writer.prepare('UPDATE journal_items SET payload_json=? WHERE item_id=?')
+    updateJson.run(
+      JSON.stringify({ ...JSON.parse(String(rowJson)), itemId: pointItemCases[2].id }),
+      visible
+    )
+    await expect(strict.reads.item(visible)).rejects.toThrow('does not match its storage key')
+    updateJson.run(String(rowJson), visible)
+    await expect(strict.reads.item(visible)).rejects.toMatchObject({
+      code: 'journal_native_unavailable'
+    })
+
+    const writeRuntime = (script: string) => {
+      writeFileSync(bin, `#!${process.execPath}\n${script}\n`, { mode: 0o700 })
+      chmodSync(bin, 0o700)
+    }
+    writeFileSync(bin, "#!/bin/sh\n/bin/cat >/dev/null\nprintf '%s' '\"altered\"'\n", { mode: 0o700 })
+    await expect(strict.reads.item(visible)).rejects.toMatchObject({
+      code: 'journal_native_projection_invalid'
+    })
+
+    writeRuntime(`
+const fs = require('node:fs')
+const { spawnSync } = require('node:child_process')
+const input = fs.readFileSync(0)
+fs.writeFileSync(${JSON.stringify(started)}, String(process.pid))
+const timer = setInterval(() => {
+  if (!fs.existsSync(${JSON.stringify(released)})) return
+  clearInterval(timer)
+  const reply = spawnSync(${JSON.stringify(nativeBinary)}, ['journal-tool-output'], { input })
+  process.stdout.write(reply.stdout)
+  process.exitCode = reply.status ?? 1
+}, 10)
+`)
+    const pending = strict.reads.item(visible)
+    void pending.catch(() => {})
+    await vi.waitFor(() => expect(existsSync(started)).toBe(true))
+    writer.prepare('UPDATE journal_items SET hidden=1 WHERE item_id=?').run(visible)
+    const checkpoint = writer.pragma('wal_checkpoint(RESTART)') as { busy: number }[]
+    expect(checkpoint[0]?.busy).toBe(0)
+    writeFileSync(released, '')
+    expect(JSON.stringify({ kind: 'item', item: await pending })).toBe(golden)
+    expect(await strict.reads.item(visible)).toBeNull()
+
+    writer.prepare('UPDATE journal_items SET hidden=0 WHERE item_id=?').run(visible)
+    rmSync(started)
+    rmSync(released)
+    const interrupted = strict.reads.item(visible)
+    const expectedClose = expect(interrupted).rejects.toMatchObject({ code: 'journal_closed' })
+    await vi.waitFor(() => expect(existsSync(started)).toBe(true))
+    const pid = Number(readFileSync(started, 'utf8'))
+    expect(pid).toBeGreaterThan(0)
+    await strict.pool.close()
+    await expectedClose
+    expect(() => process.kill(pid, 0)).toThrow('ESRCH')
+    console.log(
+      '[TAVRO_JOURNAL_RUST_POINT] WAL checkpoint busy=0; snapshot reply exact; 4 scoped misses; storage key mismatch rejected; spawn/mismatch surfaced; closed child reaped'
+    )
+  } finally {
+    await Promise.all(pools.map((pool) => pool.close()))
+    resolver.mockRestore()
+    vi.unstubAllEnvs()
+    writer.close()
+    rmSync(root, { recursive: true, force: true })
+  }
+}, 10000)
+
+it('qualifies the current item detail read and compares warm host latency', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'rust-detail-'))
+  const domain = journalDomainDatabasePath(root)
+  const writer = openJournalDomainDatabase(domain).db
+  const binary = process.env.TAVRO_42C_VERIFY_BINARY
+  if (!binary) throw new Error('missing built Rust runtime')
+  const visible = pointItemCases[0].id
+  const resolver = vi.spyOn(rustPath, 'resolveBundledRustRuntimePath').mockReturnValue(binary)
+  const pool = () => new JournalSqlReaderPool(domain, journalDatabasePath(root), journalSqlReaderPath())
+  const timings = { default: [] as number[], strict: [] as number[] }
+  let spawns = 0
+  setSpawnObserver((program) => { if (program === binary) spawns++ })
+  try {
+    seedPointItemFormat1Fixture(writer)
+    const update = writer.prepare('UPDATE journal_items SET wire_version=? WHERE item_id=?')
+    const versions = writer.prepare('SELECT wire_version FROM journal_items WHERE item_id=?')
+    const initialVersion = Number(versions.get(visible)?.wire_version)
+    update.run(AGENT_SESSION_ITEM_WIRE_VERSION, visible)
+    if (process.env.TAVRO_JOURNAL_FIXTURE_EXPORT) {
+      const row = writer.prepare('SELECT * FROM journal_items WHERE item_id=?').get(visible)!
+      const { output_blob, ...fields } = row
+      writeFileSync(process.env.TAVRO_JOURNAL_FIXTURE_EXPORT,
+        JSON.stringify({ fields, blobHex: Buffer.from(output_blob as Uint8Array).toString('hex') }),
+        { flag: 'wx', mode: 0o600 })
+    }
+    const golden = JSON.parse(readFileSync(new URL('./point-item-format1.expected.ndjson', import.meta.url), 'utf8').split('\n')[0]!).item
+    vi.stubEnv('TAVRO_RUST_JOURNAL_POINT_ITEMS', undefined)
+    const legacy = pool()
+    vi.stubEnv('TAVRO_RUST_JOURNAL_POINT_ITEMS', 'strict')
+    const strict = pool()
+    try {
+      const reads = {
+        default: journalSqlReads(legacy, syntheticSession),
+        strict: journalSqlReads(strict, syntheticSession)
+      }
+      for (const mode of ['default', 'strict'] as const) {
+        expect(await reads[mode].itemDetail(visible)).toEqual(golden)
+      }
+      expect(spawns).toBe(1)
+      for (const row of pointItemCases.slice(1)) expect(await reads.strict.itemDetail(row.id)).toBeNull()
+      expect(spawns).toBe(1)
+      for (let i = 0; i < 128; i++) {
+        const order = i % 2 ? ['strict', 'default'] as const : ['default', 'strict'] as const
+        for (const mode of order) {
+          const start = performance.now()
+          const item = await reads[mode].itemDetail(visible)
+          const duration = performance.now() - start
+          expect(item).toEqual(golden)
+          if (i >= 8) timings[mode].push(duration)
+        }
+      }
+      expect(spawns).toBe(129)
+      update.run(initialVersion === AGENT_SESSION_ITEM_WIRE_VERSION ? 0 : initialVersion, visible)
+      expect(await reads.strict.itemDetail(visible)).toEqual(await reads.default.itemDetail(visible))
+      expect(spawns).toBe(129)
+      console.log('[TAVRO_JOURNAL_RUST_DETAIL]', JSON.stringify({ spawns, timings }))
+    } finally {
+      await Promise.all([legacy.close(), strict.close()])
+    }
+  } finally {
+    setSpawnObserver(null)
+    resolver.mockRestore()
+    vi.unstubAllEnvs()
+    writer.close()
+    rmSync(root, { recursive: true, force: true })
+  }
+}, 15000)

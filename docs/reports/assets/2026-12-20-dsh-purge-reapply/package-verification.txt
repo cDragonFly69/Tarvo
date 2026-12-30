@@ -1,0 +1,13 @@
+app=/Users/dragonfly/tavro/workspaces/Tavro/fix-dsh-purge-reapply/dist/mac-arm64/Tavro.app
+$ codesign --verify --deep --strict
+exit=0
+$ version
+1.4.217-local.1797753162455.7e60804bed2c
+$ lipo -archs
+arm64
+$ main-runtime markers
+includes(app.asar) occurrences = 3
+has unpacked reuse guard = true
+has DSH_SURFACE desktop = true
+$ sha256 asar
+d48d07579adc9989377c37c94681854e9ac72cf0ecdd346cc73780a8518e673b  /Users/dragonfly/tavro/workspaces/Tavro/fix-dsh-purge-reapply/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar

@@ -1,0 +1,18 @@
+{
+  "owner": "cache_resume / GPT-6.2 Astra Max",
+  "old": "972794430564d141f0a714001d9f06db35613d0b",
+  "newQualifyingBase": "fe522480060e9fae4529988a035c85d74020863c",
+  "checkpointBytes": 14041,
+  "appendReadBytes": 457,
+  "rowsBeforeAndAfter": 2,
+  "tokens": [45, 54],
+  "cacheWrite": [8, 13],
+  "cacheWrite1hour": [4, 9],
+  "threeProcessExitCodes": [0, 0, 0],
+  "warmSourceReread": false,
+  "coldPublicSHA256": "f02f55f360e2617c65415e3dcb79b8621b4bc212fa8ec920d2ad98dfe3b6ec3e",
+  "persistedV8SidecarSHA256": "900a143f539583c4335d9e4f8eed3575b73d2982c046b449932ef6f0752f487b",
+  "originalReportSHA256": "d33f6cd544b13ea461fd828f59120ede273475baa83dfc269933cec51bf0b28b",
+  "originalEvidenceBundleSHA256": "eff1aad2a65ce96c347133c2da99244dfb455637dd352621bd0991a9dbb29e05",
+  "limits": "Actual old writer and new CLI with synthetic Claude messages only; no real account, production source change, UI, release or whole-domain assurance."
+}

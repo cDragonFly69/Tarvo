@@ -1,0 +1,26 @@
+$ pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/tavrod-distribution/template/build-tavrod-template.mjs --targets darwin-arm64
+$ node config/scripts/workspace-package-build/build-workspace-packages.mjs
+[verify-packaged-mobile-web-bundle] OK — buildId 9d5cda7e96b1a783bc89af4c8e5bbbc6354111efce8c0bc3b7deeedea758e962, 221 asset(s), 16569259 bytes
+[build-tavrod] profile state worker check failed: Error: Packaged profile runtime preflight failed: code=1 signal=none
+stderr:
+tavrod: failed to start: Error: Bundled file watcher readiness timed out
+    at Timeout.<anonymous> (<isolated-checkout>/out/.tavrod-template-build/darwin-arm64/tavrod/tavrod-server.js:13657:54212)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
+    at smokeProfileStateWorkers (file://<isolated-checkout>/config/scripts/tavrod-distribution/server-bundle/profile-state-worker-smoke.mjs:99:13)
+    at file://<isolated-checkout>/config/scripts/tavrod-distribution/server-bundle/build-tavrod.mjs:418:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+file://<isolated-checkout>/config/scripts/tavrod-distribution/template/build-tavrod-template.mjs:83
+    throw new Error(`tavrod ${target} package build failed with exit ${result.code ?? 'unknown'}`)
+          ^
+
+Error: tavrod darwin-arm64 package build failed with exit 1
+    at buildTargetPackage (file://<isolated-checkout>/config/scripts/tavrod-distribution/template/build-tavrod-template.mjs:83:11)
+    at file://<isolated-checkout>/config/scripts/tavrod-distribution/template/build-tavrod-template.mjs:195:46
+    at Array.map (<anonymous>)
+    at main (file://<isolated-checkout>/config/scripts/tavrod-distribution/template/build-tavrod-template.mjs:195:21)
+    at file://<isolated-checkout>/config/scripts/tavrod-distribution/template/build-tavrod-template.mjs:243:9
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.22.3
+[ELIFECYCLE] Command failed with exit code 1.

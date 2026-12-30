@@ -1,0 +1,181 @@
+{
+  "method": "JSON numbers parsed exactly with Decimal; recursive type/value comparison also checks zero sign. Changed original bytes retained as text.",
+  "allValuesUnchanged": true,
+  "files": [
+    {
+      "path": "after-final/knowledge-equivalence.json",
+      "beforeSha256": "4c4677d844016135aabdc0278b3111afa0d879f43ca247160ce37d08524d37d2",
+      "afterSha256": "4c4677d844016135aabdc0278b3111afa0d879f43ca247160ce37d08524d37d2",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "after-final/legacy-paths.json",
+      "beforeSha256": "3e38732b395088d3fcfc7692c892837cada745ec6ab7264ff5f468532520e4c8",
+      "afterSha256": "3e38732b395088d3fcfc7692c892837cada745ec6ab7264ff5f468532520e4c8",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "after-final/yaml-baseline.json",
+      "beforeSha256": "546963572762b5224d8da4bbb2573ff0be2e135dd2927c56596cddca5bcc77cc",
+      "afterSha256": "837e82d0a6b40ab2750a1f7a2f43abd964703a91ce4827558e8ab65749052592",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": "before-format/after-final/yaml-baseline.json.txt"
+    },
+    {
+      "path": "after-first/knowledge-equivalence.json",
+      "beforeSha256": "21b7cb2ef52f7cabbebcb0f7404ae028ef184de692802f41460e6ce86cbabaee",
+      "afterSha256": "21b7cb2ef52f7cabbebcb0f7404ae028ef184de692802f41460e6ce86cbabaee",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "after-first/legacy-paths.json",
+      "beforeSha256": "9ed73aa2442886493e67730588bc39aa78f983b8146c3b0309103b61f777393d",
+      "afterSha256": "9ed73aa2442886493e67730588bc39aa78f983b8146c3b0309103b61f777393d",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "after-first/yaml-baseline.json",
+      "beforeSha256": "e67ad1cc90524ef42d1e7ccc3e62d9e8d8aca675123694f8e393df9e122b2c6f",
+      "afterSha256": "aae57ca58f7cb0e8565272cc6956e0732b17d22a75f72dd46c2c31d795ee2c64",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": "before-format/after-first/yaml-baseline.json.txt"
+    },
+    {
+      "path": "after-reviewed/knowledge-equivalence.json",
+      "beforeSha256": "e11f46e37e76394187e0154dfbfea2606c4c899dac961dd63321f12b3efb432b",
+      "afterSha256": "e11f46e37e76394187e0154dfbfea2606c4c899dac961dd63321f12b3efb432b",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "after-reviewed/legacy-paths.json",
+      "beforeSha256": "f5701783a6df0b0f8c03d4c878a73c00444fdfa0618a80353e81bf6aea47492f",
+      "afterSha256": "f5701783a6df0b0f8c03d4c878a73c00444fdfa0618a80353e81bf6aea47492f",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "after-reviewed/yaml-baseline.json",
+      "beforeSha256": "a378e016f051d89fe203630e4c0c12c3772242ba9dcc21317b6b2d41c2de5399",
+      "afterSha256": "8596ab6314823bb969f8ae0acbefadddacec6ea597dc562c1fec0a9ef597deed",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": "before-format/after-reviewed/yaml-baseline.json.txt"
+    },
+    {
+      "path": "baseline-fingerprint.json",
+      "beforeSha256": "42ce9a4fdcf4ff9cf176b860a2bebbc2ff08f6bae3749883a0b69c1d4abbd5a2",
+      "afterSha256": "42ce9a4fdcf4ff9cf176b860a2bebbc2ff08f6bae3749883a0b69c1d4abbd5a2",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "before-runtime/knowledge-equivalence.json",
+      "beforeSha256": "f23eed68527c7534222bf3eac9e79ae5d7f6435ba0da661bc6013567cd391099",
+      "afterSha256": "f23eed68527c7534222bf3eac9e79ae5d7f6435ba0da661bc6013567cd391099",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "before-runtime/legacy-paths.json",
+      "beforeSha256": "f2fcf8eb7a43866b5c0a8a2a920ec9be0c8e79919b982de56c0da4e4c081c5a9",
+      "afterSha256": "f2fcf8eb7a43866b5c0a8a2a920ec9be0c8e79919b982de56c0da4e4c081c5a9",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "before-runtime/yaml-baseline.json",
+      "beforeSha256": "f067a1d93a81fda3033b017a73256de8e9d16f2a5593ae2f1c03e53cae687595",
+      "afterSha256": "4714b967180fbddf3476e0d65d0e7a099da0aae1f9f53d9b84bda62021e0cc5e",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": "before-format/before-runtime/yaml-baseline.json.txt"
+    },
+    {
+      "path": "build-final-inputs-after.json",
+      "beforeSha256": "1139bb95884123e3d20794dbeb8bea526b95fe30cd69e97810c98f07d7083ade",
+      "afterSha256": "1139bb95884123e3d20794dbeb8bea526b95fe30cd69e97810c98f07d7083ade",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "build-final-inputs-before.json",
+      "beforeSha256": "1139bb95884123e3d20794dbeb8bea526b95fe30cd69e97810c98f07d7083ade",
+      "afterSha256": "1139bb95884123e3d20794dbeb8bea526b95fe30cd69e97810c98f07d7083ade",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "build-inputs-after.json",
+      "beforeSha256": "31572e2b35d72c793b7b3ec9a7068c557de942051a7e67c634c5d9cc210b6853",
+      "afterSha256": "31572e2b35d72c793b7b3ec9a7068c557de942051a7e67c634c5d9cc210b6853",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "build-inputs-before.json",
+      "beforeSha256": "31572e2b35d72c793b7b3ec9a7068c557de942051a7e67c634c5d9cc210b6853",
+      "afterSha256": "31572e2b35d72c793b7b3ec9a7068c557de942051a7e67c634c5d9cc210b6853",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "build-reviewed-inputs-after.json",
+      "beforeSha256": "e1a43791aa8e2acce36e121a2770b319afe7be6f887af7611d7d01beb787d83f",
+      "afterSha256": "e1a43791aa8e2acce36e121a2770b319afe7be6f887af7611d7d01beb787d83f",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "build-reviewed-inputs-before.json",
+      "beforeSha256": "e1a43791aa8e2acce36e121a2770b319afe7be6f887af7611d7d01beb787d83f",
+      "afterSha256": "e1a43791aa8e2acce36e121a2770b319afe7be6f887af7611d7d01beb787d83f",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "checks-final.json",
+      "beforeSha256": "23ff7616c8668dc0f8f0d5d2f55d44efee3d93c685323647beb72e13656b17b3",
+      "afterSha256": "23ff7616c8668dc0f8f0d5d2f55d44efee3d93c685323647beb72e13656b17b3",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "checks-reviewed.json",
+      "beforeSha256": "3de4d9b7ab658b9b6f1e469dfe0cf5bc8bd9a372fd3f2fc555a89b7c165ee835",
+      "afterSha256": "3de4d9b7ab658b9b6f1e469dfe0cf5bc8bd9a372fd3f2fc555a89b7c165ee835",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "prior-evidence-preservation.json",
+      "beforeSha256": "51446d584bbaa4eb0e50830f389c3e65d3b0cb81c1bd1d6f936ba8de8c0dbefc",
+      "afterSha256": "51446d584bbaa4eb0e50830f389c3e65d3b0cb81c1bd1d6f936ba8de8c0dbefc",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "source-provenance.json",
+      "beforeSha256": "71de5dfbb053ac5f86fe31a753dfd301c7fccd634807f00d479b6282cee3c766",
+      "afterSha256": "71de5dfbb053ac5f86fe31a753dfd301c7fccd634807f00d479b6282cee3c766",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "standard-runtime-observation.json",
+      "beforeSha256": "c7b04634e8f83aa589652cadc9cb8e4354d3efc42e09062bf13581550755b60f",
+      "afterSha256": "c7b04634e8f83aa589652cadc9cb8e4354d3efc42e09062bf13581550755b60f",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    },
+    {
+      "path": "verification.json",
+      "beforeSha256": "3cda0b1834794f629e79167547e568394dbba36af9d2027c78450f93ce46e92e",
+      "afterSha256": "3cda0b1834794f629e79167547e568394dbba36af9d2027c78450f93ce46e92e",
+      "sameParsedValuesIncludingSignedZero": true,
+      "originalBytes": null
+    }
+  ]
+}

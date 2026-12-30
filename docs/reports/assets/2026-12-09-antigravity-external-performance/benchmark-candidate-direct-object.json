@@ -1,0 +1,369 @@
+{
+  "startedAt": "2026-12-09T05:54:50.229Z",
+  "finishedAt": "2026-12-09T05:54:53.057Z",
+  "platform": "darwin-arm64",
+  "nodeVersion": "v24.22.3",
+  "cpuCount": 14,
+  "loadAvgStart": [16.25537109375, 20.32958984375, 14.81201171875],
+  "loadAvgEnd": [16.25537109375, 20.32958984375, 14.81201171875],
+  "pairs": 2,
+  "runtimeSha256": "c9ae5fec55e24abd612bc43277074b0ff6916b5f3cf4f9bf18cbf1a412ba0f87",
+  "sourceHashes": {
+    "baseline": {
+      "src/main/antigravity-usage/antigravity-usage-scanner.ts": "ef15ad9a28eca570ed0f37d119abcf810a059c8214a12515bedc1ca068d40518",
+      "src/main/antigravity-usage/antigravity-usage-snapshot.ts": "7c711f503077f835a546c873875f22885c0b9d0e117d07958c38dea13307a528",
+      "src/main/antigravity-usage/antigravity-usage-cache.ts": "f406cb65a41ceab4d15e720a1640b7ed934a5d1a6758be469510a66efcbda155",
+      "src/main/antigravity-usage/journal-usage-scan.ts": "a2a90afc4f40216ade9d9452b14a3ff98ff252c85fe34cd1f469135b07690818",
+      "src/main/antigravity-usage/antigravity-usage-reader.ts": "568f701b59897cbf3bfa2da6cf2619be7449ca46cffea56783cc5fab8c70c5ba",
+      "src/main/antigravity-usage/antigravity-database-reader.ts": "71afa6d10355a322b2fc9937577e7755f98ed4e3c191a4e6f6a0ddbffc3fe66b",
+      "src/main/antigravity-usage/journal-usage-event.ts": "b34881d5ad2778e3c4fa484c701538ed5a2766736fcde3cfe39689be149b3ce6",
+      "src/main/antigravity-usage/antigravity-usage-dedupe.ts": "f4cc7265ec43dc3dee5dfe1dc5c007ebe98e0d818b40d730a8de643ef1b28352",
+      "src/main/antigravity-usage/antigravity-protobuf-usage.ts": "8c7087f7e393486d85ace603d1d9bdf9d14a23cbb940aee5621180d9dd75853b",
+      "src/main/sqlite/sync-database.ts": "6f026201a741cb19c687ef70f0cfd504771cf6f45fbef568d16bdeb6a9b70e80",
+      "src/main/antigravity-usage/antigravity-model-ids.ts": "11f89688fd92a32740a3e5200c9e4bbd86acb60ff69c1f757741109345f68817",
+      "src/main/usage/rollups/estimated-usage-cost.ts": "20a36022e9aa83b53176ff9e398b8b18cb0c009fc36b76d3580ff2b71d9c82ad",
+      "src/shared/agent-usage/analytics/usage-cost-details.ts": "709b583ff3ce5e07f0a7268d2837912e4e6e0592095d17ea61e37ef7cef57e0b",
+      "src/main/usage/reporting/range-query/usage-calendar-range.ts": "7586476c17c84b6e86d650ac3e0b2e479bc1a614bebbaf11106b7c642e229526",
+      "src/main/usage/reporting/range-query/usage-event-window.ts": "d6b6784eb5c494eb9af92f0855ec374ac2106d815c6de32819270da435af4766",
+      "src/main/usage/cache/usage-cache-snapshot-writer.ts": "3ec8f13882040e069e5411db7df8b1ae19b00f4d370bfc3a32a0b6ce5529a847",
+      "src/main/antigravity-usage/antigravity-model-pricing.ts": "008d8cbbf20005a40b16524ca449d86c619fb3e9347e2e39b6378a9e29a8d8dd",
+      "src/main/sqlite/node-sqlite-reader-api.ts": "6c8c3f004884aae9ec00ff2368b6b7ba012b8560e0ec1b232e17afc85d243ba9",
+      "src/main/diagnostics/main-sync-calls.ts": "efcc9bb53b9284130faf037311b04dcfa6ff0fef22afe0462d2129e8663510d9",
+      "src/main/sqlite/node-sqlite-statement.ts": "97ab5f6413c2a0019fd951c8bf5f6091a331cfc6637897a4cee148f439c7599b",
+      "src/main/filesystem/durable-file-write.ts": "d7aeab1409f7dc8605aceafbcc6ecf8f428129bb4805b53842c8ea44ab03f422",
+      "src/main/sqlite/sqlite-integer-reader.ts": "077368ae1b6d74ca2d668f445a9f096fad8706b78c6212436c4dc761397ca24f",
+      "src/main/claude-usage/claude-model-pricing.ts": "c479af9927d2dd3c17abfefdcbd5bbb4183ea80f92bbe2a4e8018207326d3355",
+      "src/shared/file-write/windows-retry-file-operations.ts": "e138b7f6675289a74c56b7835264a1368f9fd81d692ba4ed08467bf4d5c22033",
+      "src/main/filesystem/atomic-file-publication.ts": "2fadbd70333360c0d854e0a2c7d717150545745d14821b5df5f957bbb5a0abad",
+      "src/main/claude-usage/claude-billable-tokens.ts": "fa457df0ea5a48970684ba2cebc192a3d63a884b02729fa3ba21cd2f5636262d",
+      "src/main/filesystem/concurrent-file-edit-guard.ts": "3d5f8f8abd35faa5a1ca2a8335cc647e28ba98e4ac31bbbc36d155f0ae8b7abc",
+      "src/main/filesystem/hard-link-unsupported-error.ts": "f12246a21f52c72cc9b1bfc42211cb52a9cfa9ba4324e5474f85eafb28991e8d",
+      "src/main/filesystem/file-content-observation.ts": "e39d19c03410af375a4036af8c00f083368ce5faede60d5175ec2a0c8409bb51",
+      "src/main/filesystem/permission-errors.ts": "083da8764b7d6cde9e682a101be527dbb2efe8cfea1a225aeee42d7ca9e913f3",
+      "src/shared/errors/definitive-filesystem-absence.ts": "5bc63b48cff51bf7be3b6ccc05ea0eae3df607a64c50288e80509ced5556954a",
+      "src/main/windows/windows-directory-acl.ts": "729b718109fa9b0b1db113756c5943b5ab4308ff7471bbf7dc425166421ad3ee",
+      "src/shared/file-content/node-file-content-equality.ts": "1e8b91fa8afdcd9f05bfe7cddfcd148e3400429bfae2fcf8d563524b2d0b01e2",
+      "src/main/filesystem/file-identity-key.ts": "315c3abc479caa35c737b6c2e13b4bb5cf1acfcddea4150628c51887ae77650b",
+      "src/shared/secure-storage/windows-security-addon.ts": "73e62347556830bd7df30ddf59376ff0f7878b1728524c5b1de2efe1bbfc4566",
+      "src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts": "94ce842a11f9c7698adcbacece333d2f444f0e15dfe976c7f9af9b9f01dfa41a"
+    },
+    "current": {
+      "src/main/antigravity-usage/antigravity-usage-snapshot.ts": "7c711f503077f835a546c873875f22885c0b9d0e117d07958c38dea13307a528",
+      "src/main/antigravity-usage/journal-usage-scan.ts": "4396eeac068171bae408e779d1548c5767dcba42f6fbfd6b25131c4b5bae100d",
+      "src/main/antigravity-usage/antigravity-usage-scanner.ts": "22f37d2ff4bb5bcea994571c983efac647cc9b739dc9209f2dece35343518c15",
+      "src/main/antigravity-usage/antigravity-usage-cache.ts": "f406cb65a41ceab4d15e720a1640b7ed934a5d1a6758be469510a66efcbda155",
+      "src/main/antigravity-usage/antigravity-usage-reader.ts": "b15202bcfe54a738d8798f0e996e05ec3014371484cebaab34750742c3365a27",
+      "src/main/usage/reporting/range-query/usage-calendar-range.ts": "7586476c17c84b6e86d650ac3e0b2e479bc1a614bebbaf11106b7c642e229526",
+      "src/main/usage/rollups/estimated-usage-cost.ts": "20a36022e9aa83b53176ff9e398b8b18cb0c009fc36b76d3580ff2b71d9c82ad",
+      "src/main/usage/reporting/range-query/usage-event-window.ts": "d6b6784eb5c494eb9af92f0855ec374ac2106d815c6de32819270da435af4766",
+      "src/main/antigravity-usage/rust-antigravity-usage.ts": "e2a400c4886d8bf21c42d63bd217c79b517294a90e66b5ca514e3b544dace065",
+      "src/shared/agent-usage/analytics/usage-cost-details.ts": "709b583ff3ce5e07f0a7268d2837912e4e6e0592095d17ea61e37ef7cef57e0b",
+      "src/main/usage/cache/usage-cache-snapshot-writer.ts": "3ec8f13882040e069e5411db7df8b1ae19b00f4d370bfc3a32a0b6ce5529a847",
+      "src/main/antigravity-usage/antigravity-model-pricing.ts": "008d8cbbf20005a40b16524ca449d86c619fb3e9347e2e39b6378a9e29a8d8dd",
+      "src/main/filesystem/durable-file-write.ts": "d7aeab1409f7dc8605aceafbcc6ecf8f428129bb4805b53842c8ea44ab03f422",
+      "src/main/antigravity-usage/antigravity-model-ids.ts": "399ca713ae2fdaa122abde58682a14f2fcb9d3cd21d01d8ea0fd423d25aafe7e",
+      "src/main/claude-usage/claude-model-pricing.ts": "c479af9927d2dd3c17abfefdcbd5bbb4183ea80f92bbe2a4e8018207326d3355",
+      "src/main/antigravity-usage/rust-antigravity-usage-codec.ts": "ba0726e7a2e310542825e88fe0a814b5f3326f1c5e23cdb07f246737af8888b5",
+      "src/main/usage/rollups/rust-usage-process.ts": "367dbf9591c7a4fda080c4b4f49b4ef4f1671fea1e9a2b563a4a91fb240e1373",
+      "src/main/diagnostics/main-sync-calls.ts": "efcc9bb53b9284130faf037311b04dcfa6ff0fef22afe0462d2129e8663510d9",
+      "src/shared/file-write/windows-retry-file-operations.ts": "e138b7f6675289a74c56b7835264a1368f9fd81d692ba4ed08467bf4d5c22033",
+      "src/main/filesystem/atomic-file-publication.ts": "2fadbd70333360c0d854e0a2c7d717150545745d14821b5df5f957bbb5a0abad",
+      "src/main/claude-usage/claude-billable-tokens.ts": "fa457df0ea5a48970684ba2cebc192a3d63a884b02729fa3ba21cd2f5636262d",
+      "src/main/filesystem/permission-errors.ts": "083da8764b7d6cde9e682a101be527dbb2efe8cfea1a225aeee42d7ca9e913f3",
+      "src/main/filesystem/file-content-observation.ts": "e39d19c03410af375a4036af8c00f083368ce5faede60d5175ec2a0c8409bb51",
+      "src/main/windows/windows-directory-acl.ts": "729b718109fa9b0b1db113756c5943b5ab4308ff7471bbf7dc425166421ad3ee",
+      "src/main/filesystem/concurrent-file-edit-guard.ts": "3d5f8f8abd35faa5a1ca2a8335cc647e28ba98e4ac31bbbc36d155f0ae8b7abc",
+      "src/main/filesystem/hard-link-unsupported-error.ts": "f12246a21f52c72cc9b1bfc42211cb52a9cfa9ba4324e5474f85eafb28991e8d",
+      "src/packages/process-host/dist/run-process.js": "32523fb17130fea97d570a45e0fe9d7be26feedc6f7bb1dc1bcb5eb7e4fc4dc0",
+      "src/main/rust-runtime/rust-runtime-path.ts": "125a9aacffea1beb310bcae199a2afd77b5a453aedddded8b99d63c9590246dd",
+      "src/shared/errors/definitive-filesystem-absence.ts": "5bc63b48cff51bf7be3b6ccc05ea0eae3df607a64c50288e80509ced5556954a",
+      "src/shared/file-content/node-file-content-equality.ts": "1e8b91fa8afdcd9f05bfe7cddfcd148e3400429bfae2fcf8d563524b2d0b01e2",
+      "src/main/usage/rollups/rust-usage-frames.ts": "23da8ad240ed4169974893da375eef558f5cdc43a03204823139c88f851d0440",
+      "src/main/usage/rollups/rust-usage-output.ts": "80a229a9c9b9c9d6269c40c9881fbfffe81a6278b2e40c73ed68b7c99aefe1cf",
+      "src/shared/secure-storage/windows-security-addon.ts": "73e62347556830bd7df30ddf59376ff0f7878b1728524c5b1de2efe1bbfc4566",
+      "src/main/filesystem/file-identity-key.ts": "315c3abc479caa35c737b6c2e13b4bb5cf1acfcddea4150628c51887ae77650b",
+      "src/shared/app-lifecycle/app-environment.ts": "4c81f4b8dad990d14ac69988f88b3090e80457a1699eda436123c27dca42166b",
+      "src/packages/process-host/dist/spawn-process.js": "662b014dcfd638afe0a0624d18a5ce66e63ae362644103683adef88b02c6c1b3",
+      "src/packages/process-host/dist/process-tree-termination.js": "1ed2144731a9e2581c68ce345158ab7e6bbad60432321004f2e7571e3b9ee0b5",
+      "src/packages/process-host/dist/run-process-sync.js": "a708ba1c49822998c6a5ceac1fe4bd0eb176386d821a51c1370abef6d56aa0fb",
+      "src/packages/process-host/dist/posix-group-termination.js": "960fdf4277253a0da733dd6e8c97b35e1b9a3082cdcfd9576486745af465f844",
+      "src/packages/process-host/dist/process-spec.js": "28902623696b6f79b98f00414024177e872d997e1ff982b9f67ed0c7ec26699b",
+      "src/packages/process-host/dist/child-termination-reporter.js": "b30ee470e55c028df3f8288dab75ee874b9e438faaedcb3391c4fb5ce275e22d",
+      "src/packages/process-host/dist/bounded-output-sink.js": "3b6224971865ade59115c07ea10e309fe1148ea3968789dfd43d42d6dcda92fe",
+      "src/packages/process-host/dist/windows-tree-kill.js": "a0a39f24816162e65476472927a967bb58be399b681118638418c54286b07c9e",
+      "src/shared/remote-runtime/tavrod-distribution/tavrod-artifacts.ts": "94ce842a11f9c7698adcbacece333d2f444f0e15dfe976c7f9af9b9f01dfa41a",
+      "src/packages/process-host/dist/native-process-spawn.js": "9b93744fc2812c1af2c6d3cf5d8aab59cbc79a5961c659adc64b5eedee19d355",
+      "src/packages/process-host/dist/spawn-observer.js": "80102c1c35f984a4418745915017a927644f4cd1e706d7249fb95d7059b2768e",
+      "src/packages/process-host/dist/spawn-resolution.js": "dfe528ea2a027eb29ef7ef6b04331e7b42bd7a8b36a32af7c155f79909581cf2",
+      "src/packages/process-host/dist/process-tree-kill-gate.js": "530e3d95d331ce7ac03c70cda14414bcf702be266f8c5556d37196590ee51ef1",
+      "src/packages/process-host/dist/growing-byte-buffer.js": "de501c596840681fea2d3da2ecc15019f283c8ee45edd2bf379ee53e94f3c05d",
+      "src/packages/process-host/dist/windows-cmd-shim-resolution.js": "f2f740c99052fcebcc1d874455cdf7881ad27ab6eddbd11c82d60d0c6c234e91",
+      "src/packages/process-host/dist/windows-system-binary.js": "217bd653397d312a4897eb5f6984d27d9f640d18ec820fc54c107424a74ba88d",
+      "src/packages/process-host/dist/windows-command-line.js": "abe2f179f9f41d64948d8dd72628e363ae6ae867ff73846af631c131defd9ce7",
+      "src/packages/process-host/dist/wsl-not-installed-latch.js": "d1c060f634e6670ff3b1ecae5671d126d6c79419eb51b2a4224eeb7cee601de2",
+      "src/packages/process-host/dist/wsl-distro-allowlist.js": "a6b93834e66844a5eac2df68ccc5de694f6f5eb673a766a14949828ab90a4f7a",
+      "src/packages/process-host/dist/native-executable-resolution.js": "9719723d1d9f5a0e172e4f29555add70bf7f0c742deb4b7e727fe2191ff8195a"
+    }
+  },
+  "measurementSources": {
+    "/Users/dragonfly/codeproject/Tavro/config/scripts/performance/rust-runtime/antigravity-usage-benchmark.mjs": "b5ee4fbdafbb3cefa8e5ff87901c21de548452deff36714341bdfa5de699a4a1",
+    "/Users/dragonfly/codeproject/Tavro/config/scripts/performance/rust-runtime/antigravity-usage-bundle.mjs": "9469ffd883520a3a56bdb042e7477e7c558b12dbce1c441bfbcf838fcfb7d67b"
+  },
+  "fixtureHashes": {
+    "baseline.cjs": "316c82b8064401c9f8e830683a53238bc874c672faffd7b09e96c69c1c7fb7e3",
+    "current.cjs": "13f3ba226f2b3e3a33e452c42eacbb21d8356076b44d49f19f8dd6c5ac71f7ee",
+    "ext-clean/convA/session-000.db": "d4c3e197ca2ee577b75c5551f73388656c7972ddf7a66a0940c097b307cf019c",
+    "ext-clean/convA/session-002.db": "d6fdb10a37ed8429b3f5f3ca375c240c92e46a194330a8ce057b4cb1248ed6b4",
+    "ext-clean/convA/session-004.db": "8ede111c8ad97998412f9b32684a5bfffa2ab7516f6f214453db442fee162b88",
+    "ext-clean/convA/session-006.db": "fd03b66514953ab94aa2003f2755c7885f76fd403b7c246e8876d48ad50e0b8c",
+    "ext-clean/convA/session-008.db": "52a26c2e4d65282af01e36de0ed2026f6a34fcc2f2df3f5c1fdca52e3e08455b",
+    "ext-clean/convA/session-010.db": "8336d862c60c5c3ddb3f9e8c4488dc0e6c8631064d10ba56eff5ae6370d38b1b",
+    "ext-clean/convA/session-012.db": "56f3c7f28fc0415eed4d178250a2dfd9687dd130291914699d52213fd05915a1",
+    "ext-clean/convA/session-014.db": "a23111079151199c101a27589bd19c0753dc3b27278f311006e02c21bbd18525",
+    "ext-clean/convA/session-016.db": "52d34435a9488641ce26cbd5fa33b1078114a0c84f93f193720525f12f7d534c",
+    "ext-clean/convA/session-018.db": "5666d0db10cea8a0b9cf79d129dcbd05cf4b2d29397e14f56073d651bbbd7358",
+    "ext-clean/convB/session-001.db": "7ba1ae4873ea62bca09bcefee92f60dceeac00e2d0f704ae4bce7b192a44b004",
+    "ext-clean/convB/session-003.db": "39432b07510391044fa6e50875977db497846673f00c107bd21d8d6fce1b801b",
+    "ext-clean/convB/session-005.db": "baf2342e8418ccefacb44fa032fe0aa8bbfe432120f7a78519600a5d88e5214d",
+    "ext-clean/convB/session-007.db": "02710e147bc1f71f6db91a170a34821e032067ab1b6c60139f7798eaa82a2a68",
+    "ext-clean/convB/session-009.db": "bc0dee91417bed46e51c45e8f2c7f9d132e6088e5a8ced0b4d4a07b0e78255c7",
+    "ext-clean/convB/session-011.db": "76e60d0c37d4c762ad4317572cc814612a620342e1ffc18075e3a0478cd917f2",
+    "ext-clean/convB/session-013.db": "1316673c221db7606cf03703bc3570ee9b2fbe16655663c2bf19e02b84eafe6b",
+    "ext-clean/convB/session-015.db": "45dff4ed7d9dd56bf0d662ac5837624ab220b2c6391cdebec93fec80dd43019f",
+    "ext-clean/convB/session-017.db": "bb88c0ab07869fc11d6e72691b7f160c244a76ce8f92ad16fb3f908075903f18",
+    "ext-clean/convB/session-019.db": "6f11a1ea8bb554a69db8c6a34ddb28bab8473206300ebbab9a3f5c7be302d11b",
+    "ext-noise/convA/session-000.db": "29d9f40bd49b22101507cd5fa77afe73785e63280bd1289dc1bc8416b838d614",
+    "ext-noise/convA/session-002.db": "7d30e002f292ccbb4bd29211e97435bec4e33327c95b3ec35ecda28e5fd06eeb",
+    "ext-noise/convA/session-004.db": "332e2b149088525c93739b6c7018164d747233ea2b7325b190e1a196b8b75df3",
+    "ext-noise/convA/session-006.db": "8373c5d0c2a33831318af7a2e63440e9f43f966da3f54fa47980d96ad4067d0a",
+    "ext-noise/convA/session-008.db": "daffbda3fb650bfd71b9a52a0dd11cb90235e5e415150462589904a3b9f5ffdd",
+    "ext-noise/convB/session-001.db": "ee60ed47c387b2a3e98f78c58b6e0cb1c7410e23ef08a481a133c81ee6f6e2c5",
+    "ext-noise/convB/session-003.db": "9bb5a5419491835fb405dc6ef2f82ea7e9569cd5c422f0a678fbaa69fbef02b5",
+    "ext-noise/convB/session-005.db": "897110ea466dd75c115bf05b904ead9a6e39475f22729028b7d67fdbd1c4ce07",
+    "ext-noise/convB/session-007.db": "2e9f9c6850f93db62314da98edcc5d3e3f6e6ea6195583829116cd41ed70a73d",
+    "ext-noise/convB/session-009.db": "9b34a715f8454a799c97f59ecdd2e01d4e4aea2b55bdc41525a72e807287a7b8",
+    "journal.db": "5d565627ab4d9931ed87c1930c4120e611da2606191f0ce9ccd9325be8999e4f"
+  },
+  "bundleHashes": {
+    "baseline": "316c82b8064401c9f8e830683a53238bc874c672faffd7b09e96c69c1c7fb7e3",
+    "current": "13f3ba226f2b3e3a33e452c42eacbb21d8356076b44d49f19f8dd6c5ac71f7ee"
+  },
+  "stateScope": "Full reader result including existingDirs and all cache databases, candidates, models, resolved snapshot, signature and dirty state. Journal includes full scan result. Hashing runs after timing/RSS measurement.",
+  "summary": {
+    "external-10k-steps-20-dbs": {
+      "baselineElapsedMs": {
+        "samples": 2,
+        "medianMs": 45.8,
+        "p95Ms": 49.3,
+        "minMs": 42.3,
+        "maxMs": 49.3
+      },
+      "currentElapsedMs": {
+        "samples": 2,
+        "medianMs": 43.3,
+        "p95Ms": 45.8,
+        "minMs": 40.8,
+        "maxMs": 45.8
+      },
+      "medianDeltaPct": -5.48,
+      "p95DeltaPct": -7.17,
+      "baselineParentRssBytes": {
+        "samples": 2,
+        "medianMs": 96657408,
+        "p95Ms": 96731136,
+        "minMs": 96583680,
+        "maxMs": 96731136
+      },
+      "currentParentRssBytes": {
+        "samples": 2,
+        "medianMs": 99205120,
+        "p95Ms": 99336192,
+        "minMs": 99074048,
+        "maxMs": 99336192
+      },
+      "outputSha256": "2b07c243dbe2767847a7888890be29d165452050f7bd98b7542d30f5ccbb9fb3",
+      "fullStateSha256": "9aed02431802a85885bb65c4e57593db7caa9e3d172546232cc5c4e22f1e575c",
+      "allHashesMatch": true
+    },
+    "external-5k-steps-4kib-noise": {
+      "baselineElapsedMs": {
+        "samples": 2,
+        "medianMs": 33.8,
+        "p95Ms": 33.8,
+        "minMs": 33.8,
+        "maxMs": 33.8
+      },
+      "currentElapsedMs": {
+        "samples": 2,
+        "medianMs": 31.7,
+        "p95Ms": 31.8,
+        "minMs": 31.6,
+        "maxMs": 31.8
+      },
+      "medianDeltaPct": -6.16,
+      "p95DeltaPct": -5.83,
+      "baselineParentRssBytes": {
+        "samples": 2,
+        "medianMs": 98148352,
+        "p95Ms": 98189312,
+        "minMs": 98107392,
+        "maxMs": 98189312
+      },
+      "currentParentRssBytes": {
+        "samples": 2,
+        "medianMs": 83779584,
+        "p95Ms": 83787776,
+        "minMs": 83771392,
+        "maxMs": 83787776
+      },
+      "outputSha256": "d5481ea3b66c3e576ff5c59fd713125e33299db87742febbee49c2a058917e51",
+      "fullStateSha256": "3894d39946b9bc140d0bee7c136500e3b8e49cf7e6d088eebe990c6acfe46a13",
+      "allHashesMatch": true
+    },
+    "journal-10k-turns-500-sessions": {
+      "baselineElapsedMs": {
+        "samples": 2,
+        "medianMs": 304.2,
+        "p95Ms": 307.8,
+        "minMs": 300.6,
+        "maxMs": 307.8
+      },
+      "currentElapsedMs": {
+        "samples": 2,
+        "medianMs": 303.3,
+        "p95Ms": 313.4,
+        "minMs": 293.2,
+        "maxMs": 313.4
+      },
+      "medianDeltaPct": -0.29,
+      "p95DeltaPct": 1.84,
+      "baselineParentRssBytes": {
+        "samples": 2,
+        "medianMs": 78716928,
+        "p95Ms": 78790656,
+        "minMs": 78643200,
+        "maxMs": 78790656
+      },
+      "currentParentRssBytes": {
+        "samples": 2,
+        "medianMs": 75194368,
+        "p95Ms": 75284480,
+        "minMs": 75104256,
+        "maxMs": 75284480
+      },
+      "outputSha256": "be86e1ffab665a47092c61e8d6db645c5297d7a8aaf59509a854c67a67659e29",
+      "fullStateSha256": "0bf90041a1c5c0f26b209736f2115935bc396911f5b00539b58a3b886be9eb1b",
+      "allHashesMatch": true
+    }
+  },
+  "samples": [
+    {
+      "scenario": "external-10k-steps-20-dbs",
+      "round": 0,
+      "arm": "baseline",
+      "elapsedMs": 49.335708000000004,
+      "parentPeakRssBytes": 96583680,
+      "outputSha256": "2b07c243dbe2767847a7888890be29d165452050f7bd98b7542d30f5ccbb9fb3",
+      "fullStateSha256": "9aed02431802a85885bb65c4e57593db7caa9e3d172546232cc5c4e22f1e575c"
+    },
+    {
+      "scenario": "external-10k-steps-20-dbs",
+      "round": 0,
+      "arm": "current",
+      "elapsedMs": 45.798207999999995,
+      "parentPeakRssBytes": 99336192,
+      "outputSha256": "2b07c243dbe2767847a7888890be29d165452050f7bd98b7542d30f5ccbb9fb3",
+      "fullStateSha256": "9aed02431802a85885bb65c4e57593db7caa9e3d172546232cc5c4e22f1e575c"
+    },
+    {
+      "scenario": "external-10k-steps-20-dbs",
+      "round": 1,
+      "arm": "current",
+      "elapsedMs": 40.823541000000006,
+      "parentPeakRssBytes": 99074048,
+      "outputSha256": "2b07c243dbe2767847a7888890be29d165452050f7bd98b7542d30f5ccbb9fb3",
+      "fullStateSha256": "9aed02431802a85885bb65c4e57593db7caa9e3d172546232cc5c4e22f1e575c"
+    },
+    {
+      "scenario": "external-10k-steps-20-dbs",
+      "round": 1,
+      "arm": "baseline",
+      "elapsedMs": 42.30575,
+      "parentPeakRssBytes": 96731136,
+      "outputSha256": "2b07c243dbe2767847a7888890be29d165452050f7bd98b7542d30f5ccbb9fb3",
+      "fullStateSha256": "9aed02431802a85885bb65c4e57593db7caa9e3d172546232cc5c4e22f1e575c"
+    },
+    {
+      "scenario": "external-5k-steps-4kib-noise",
+      "round": 0,
+      "arm": "baseline",
+      "elapsedMs": 33.751916,
+      "parentPeakRssBytes": 98107392,
+      "outputSha256": "d5481ea3b66c3e576ff5c59fd713125e33299db87742febbee49c2a058917e51",
+      "fullStateSha256": "3894d39946b9bc140d0bee7c136500e3b8e49cf7e6d088eebe990c6acfe46a13"
+    },
+    {
+      "scenario": "external-5k-steps-4kib-noise",
+      "round": 0,
+      "arm": "current",
+      "elapsedMs": 31.815917,
+      "parentPeakRssBytes": 83771392,
+      "outputSha256": "d5481ea3b66c3e576ff5c59fd713125e33299db87742febbee49c2a058917e51",
+      "fullStateSha256": "3894d39946b9bc140d0bee7c136500e3b8e49cf7e6d088eebe990c6acfe46a13"
+    },
+    {
+      "scenario": "external-5k-steps-4kib-noise",
+      "round": 1,
+      "arm": "current",
+      "elapsedMs": 31.559917,
+      "parentPeakRssBytes": 83787776,
+      "outputSha256": "d5481ea3b66c3e576ff5c59fd713125e33299db87742febbee49c2a058917e51",
+      "fullStateSha256": "3894d39946b9bc140d0bee7c136500e3b8e49cf7e6d088eebe990c6acfe46a13"
+    },
+    {
+      "scenario": "external-5k-steps-4kib-noise",
+      "round": 1,
+      "arm": "baseline",
+      "elapsedMs": 33.786916999999995,
+      "parentPeakRssBytes": 98189312,
+      "outputSha256": "d5481ea3b66c3e576ff5c59fd713125e33299db87742febbee49c2a058917e51",
+      "fullStateSha256": "3894d39946b9bc140d0bee7c136500e3b8e49cf7e6d088eebe990c6acfe46a13"
+    },
+    {
+      "scenario": "journal-10k-turns-500-sessions",
+      "round": 0,
+      "arm": "baseline",
+      "elapsedMs": 300.636708,
+      "parentPeakRssBytes": 78643200,
+      "outputSha256": "be86e1ffab665a47092c61e8d6db645c5297d7a8aaf59509a854c67a67659e29",
+      "fullStateSha256": "0bf90041a1c5c0f26b209736f2115935bc396911f5b00539b58a3b886be9eb1b"
+    },
+    {
+      "scenario": "journal-10k-turns-500-sessions",
+      "round": 0,
+      "arm": "current",
+      "elapsedMs": 293.182583,
+      "parentPeakRssBytes": 75284480,
+      "outputSha256": "be86e1ffab665a47092c61e8d6db645c5297d7a8aaf59509a854c67a67659e29",
+      "fullStateSha256": "0bf90041a1c5c0f26b209736f2115935bc396911f5b00539b58a3b886be9eb1b"
+    },
+    {
+      "scenario": "journal-10k-turns-500-sessions",
+      "round": 1,
+      "arm": "current",
+      "elapsedMs": 313.43033399999996,
+      "parentPeakRssBytes": 75104256,
+      "outputSha256": "be86e1ffab665a47092c61e8d6db645c5297d7a8aaf59509a854c67a67659e29",
+      "fullStateSha256": "0bf90041a1c5c0f26b209736f2115935bc396911f5b00539b58a3b886be9eb1b"
+    },
+    {
+      "scenario": "journal-10k-turns-500-sessions",
+      "round": 1,
+      "arm": "baseline",
+      "elapsedMs": 307.758792,
+      "parentPeakRssBytes": 78790656,
+      "outputSha256": "be86e1ffab665a47092c61e8d6db645c5297d7a8aaf59509a854c67a67659e29",
+      "fullStateSha256": "0bf90041a1c5c0f26b209736f2115935bc396911f5b00539b58a3b886be9eb1b"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-09",
+  "head": "84b70560d0f263d712d367447791b5cdd4e050de",
+  "branch": "tavro-main",
+  "node": "v24.22.3",
+  "pnpm": "12.18.0",
+  "runtime": {
+    "path": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+    "sha256": "ae91e50a837bd26a924b63b3ffe932148f42d999447f21fdf31222868b517544"
+  }
+}

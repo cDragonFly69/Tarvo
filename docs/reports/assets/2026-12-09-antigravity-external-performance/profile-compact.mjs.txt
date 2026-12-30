@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { build } from 'esbuild'
+import { runProcessSync } from '@tavro/process-host'
+import { digest } from '../../../../config/scripts/performance/rust-runtime/antigravity-usage-bundle.mjs'
+
+const evidence = import.meta.dirname
+const previous = JSON.parse(readFileSync(join(evidence, 'profile-before.json'), 'utf8'))
+const temporary = '/private/tmp/tavro-antigravity-external-performance'
+const runtime = '/private/tmp/tavro-antigravity-perf-target/release/tavro-rust'
+const codec = join(temporary, 'codec-compact.cjs')
+await build({
+  entryPoints: ['src/main/antigravity-usage/rust-antigravity-usage-codec.ts'],
+  outfile: codec,
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  logLevel: 'silent'
+})
+const { parseAntigravityExternalResponse } = await import(pathToFileURL(codec).href)
+const results = []
+for (const scenario of previous.scenarios) {
+  const request = readFileSync(scenario.requestPath, 'utf8')
+  assert.equal(digest(request), scenario.requestSha256)
+  for (const db of scenario.databases) {
+    assert.equal(digest(readFileSync(db.path)), db.sha256)
+  }
+  const samples = []
+  for (let round = 0; round < 2; round++) {
+    const start = performance.now()
+    const result = runProcessSync({
+      program: runtime,
+      args: ['antigravity-usage'],
+      input: `{"op":"externalStart","encoding":"compact-v1"}\n${request}`,
+      maxOutputBytes: 32 * 1024 * 1024,
+      timeoutMs: 60_000
+    })
+    const runtimeAndPipeMs = performance.now() - start
+    assert.equal(result.code, 0, result.stderr)
+    const jsonStart = performance.now()
+    JSON.parse(result.stdout)
+    const jsonParseMs = performance.now() - jsonStart
+    const decodeStart = performance.now()
+    const decoded = parseAntigravityExternalResponse(result.stdout)
+    const decodeIncludingJsonMs = performance.now() - decodeStart
+    samples.push({
+      round,
+      runtimeAndPipeMs,
+      jsonParseMs,
+      decodeIncludingJsonMs,
+      outputBytes: Buffer.byteLength(result.stdout),
+      rawOutputSha256: digest(result.stdout),
+      candidates: decoded.readResults.reduce((n, r) => n + (r.data?.candidates.length ?? 0), 0),
+      records: decoded.files.reduce((n, f) => n + f.records.length, 0)
+    })
+  }
+  results.push({ name: scenario.name, samples })
+}
+const report = {
+  nodeVersion: process.version,
+  runtimeSha256: digest(readFileSync(runtime)),
+  codecSha256: digest(readFileSync('src/main/antigravity-usage/rust-antigravity-usage-codec.ts')),
+  measurement:
+    'Diagnostic only; two rounds using preserved database files from profile-before.json.',
+  results
+}
+writeFileSync(join(evidence, 'profile-compact.json'), `${JSON.stringify(report, null, 2)}\n`)
+console.log(JSON.stringify(results, null, 2))

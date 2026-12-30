@@ -1,0 +1,6 @@
+$ timeout 60 cargo clippy --offline --locked --manifest-path /private/tmp/tavro-knowledge-id-standalone/Cargo.toml --target-dir /private/tmp/tavro-knowledge-compat-target --all-targets -- -D warnings
+    Checking tavro-knowledge v0.1.0 (/private/tmp/tavro-knowledge-id-standalone)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.55s
+
+exitCode=0
+seconds=1.792

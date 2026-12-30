@@ -1,0 +1,47 @@
+{
+  "owner": "journal_resume / GPT-6.2 Astra / Max",
+  "origin_author": "runtime_domain6",
+  "atUtc": "2026-12-10T03:35:23.410+00:00",
+  "base": "fa56928d131c13db22831c57ecc067de6716c2b6",
+  "baseTree": "6f9511672f17f37cf8c83980de1f46f2ab8ee40b",
+  "stampCommit": "a50ea5c157934bae16fbd41ae0a8e7fc0d8f7429",
+  "stampTree": "e2e159b543470b36966e942a39660490e9f11d39",
+  "candidateCommit": "ece2e0509ad3b0158c55426fe827faff6464d5b6",
+  "candidateTree": "108d16f25cc89392b8b70b936a39a1d30b42939c",
+  "seriesSha256": "03efdd86404a60fc25d04b11d5a2f38513b494be2e797399278a836013402bef",
+  "applyReceiptSha256": "9ddf4b9886882b62d432888fb89106a8e7611c60c7aaf8ec9e0110fce25fed04",
+  "receiverFixtureSha256": "d11b79f63ad7269c9d94969463cf525975994c9d84b564e17c4685d56350d0b2",
+  "priorARedSha256": "934509f3b2e488ac2803c7254a7b7b5cf5de0a1150c7088ff4890850970c9dec",
+  "publication": "two local commits in two private bare stores; no push, no production changes outside private exact projection",
+  "scope_limit": "private exact candidate on sealed B objects only; no live remote probe, no standard changed gate, no Rust 5.5, CI or release",
+  "stampAuthor": "workspace55_gitstatus / GPT-6.2 Astra Max",
+  "originalReceiptSHA256": "4bbbd8e6d9a5f6c333dd567f9b1643bfd9e2d1159fe1e9e0df3f904656bd6e73",
+  "status": "focused green only; not pushed and no standard gate yet",
+  "B": {
+    "status": 1,
+    "counts": {
+      "numFailedTests": 3,
+      "numPassedTests": 1,
+      "numPendingTests": 0,
+      "numTotalTests": 4
+    },
+    "vitestJsonSha256": "bd2664cfbcf206bc50251f69f3900492e38cdd511844e92acea0e89e1ddb03d4",
+    "receiverCheckpointSha256": "0a8ae07746d365974f0ded0c0d16ac4c1be3b61d1b9e49578c63438383f84010"
+  },
+  "C": {
+    "status": 0,
+    "counts": {
+      "numFailedTests": 0,
+      "numPassedTests": 4,
+      "numPendingTests": 0,
+      "numTotalTests": 4
+    },
+    "vitestJsonSha256": "1a0526fbcfa07130201400f57303e3195ed50d5b67ab7c43384da2cfcabac54c",
+    "receiverCheckpointSha256": "b8bd5e7198c738929c0338f63ec7cb28713670b77550708e24ca32f17ebd25ce"
+  },
+  "functionalScope": [
+    "synthetic real Git copy status and row accounting",
+    "real receiver cache freshness and lock coordination",
+    "existing index read time boundary and ordinary work file stamp"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "authors": "journal_resume / GPT-6.2 Astra Max",
+  "gate": "gate_resume / GPT-6.2 Astra Max",
+  "base": "ec3d12816a973b2d7f8a1a61b4d26364f7097738",
+  "pushed": false,
+  "v1": {
+    "commit": "f3299d84f05dae3916d86ae70dbfddbdc44c01c3",
+    "tree": "95b027bd995b41597919aafb036cd1b101181bbf",
+    "originalReceiptSHA256": "ef08e38ebf806271da8febf1b3b80ed471d8ec494691493782ea3d4b9d3a0b4b",
+    "checks": {
+      "node": {
+        "exit": 0,
+        "evidenceSHA256": "37696ca1697914aa7bf249a5a64a61f1a5ef11c935bd576784e4b40aa9f1d845",
+        "startUTC": "2026-12-10T04:19:07Z",
+        "endUTC": "2026-12-10T04:19:20Z"
+      },
+      "format": {
+        "exit": 1,
+        "evidenceSHA256": "0eb7a442d9adc868832eac21973786177f4af2da7ab65a4cf9de61090a1d0f12",
+        "startUTC": "2026-12-10T04:19:41Z",
+        "endUTC": "2026-12-10T04:19:41Z"
+      },
+      "lint": {
+        "exit": 1,
+        "evidenceSHA256": "ead84417fec404a24265b336095dcfda9c184f9ba8d3ab692570dd33d6475720",
+        "startUTC": "2026-12-10T04:19:41Z",
+        "endUTC": "2026-12-10T04:19:41Z"
+      },
+      "type": {
+        "exit": 0,
+        "evidenceSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "startUTC": "2026-12-10T04:19:41Z",
+        "endUTC": "2026-12-10T04:19:54Z"
+      }
+    }
+  },
+  "v2": {
+    "commit": "4a1873b6c1f899f8f60224a3a76f5bd88a378096",
+    "tree": "0b3bed1f35cf2483e24638800fc93ebc6406d894",
+    "originalSourceSHA256": "2b9d476dfed7f71c1e6946e52ccee0e680e46407272fca3767fc5d50cde0a0cc",
+    "checks": {
+      "node": {
+        "exit": 0,
+        "evidenceSHA256": "6f1bd7d4f278eae9e0b8bb6ad3e8bb194c7b3fd167a87f9bea00005b985995e7",
+        "startUTC": "2026-12-10T04:22:48Z",
+        "endUTC": "2026-12-10T04:23:02Z"
+      },
+      "format": {
+        "exit": 0,
+        "evidenceSHA256": "d65e155bcc6ab356d862074f76d3b0b73496f210c2371086cd71cb8002fa995a",
+        "startUTC": "2026-12-10T04:23:02Z",
+        "endUTC": "2026-12-10T04:23:02Z"
+      },
+      "lint": {
+        "exit": 0,
+        "evidenceSHA256": "6216d1ab911d1f4234393bf2600bde7c61def43e18e69b3ea4a791fc7f085c42",
+        "startUTC": "2026-12-10T04:23:02Z",
+        "endUTC": "2026-12-10T04:23:02Z"
+      },
+      "type": {
+        "exit": 0,
+        "evidenceSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "startUTC": "2026-12-10T04:23:02Z",
+        "endUTC": "2026-12-10T04:23:14Z"
+      }
+    },
+    "official": {
+      "startUTC": "2026-12-10T04:23:15Z",
+      "endUTC": "2026-12-10T04:24:28Z",
+      "exit": 1,
+      "passed": 26,
+      "planned": 27,
+      "logSHA256": "579b4b9ce03b65bb3583391f31d1bda01de20ae47e9bb87b8579f6746e78b635",
+      "failedCheck": "changed-code quality",
+      "failure": "two type assertions on one test line 90; retained, not eligible for push"
+    }
+  },
+  "limits": "Mac stock Node/IPC loopback and two synthetic SQLite Journal workers; no real Electron, domain signoff, or release. Prior cloud and disk holds remain historical."
+}

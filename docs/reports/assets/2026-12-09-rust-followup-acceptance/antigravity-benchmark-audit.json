@@ -1,0 +1,46 @@
+{
+  "benchmark": "docs/reports/assets/2026-12-09-rust-followup-acceptance/antigravity-benchmark-final.json",
+  "sampleCount": 48,
+  "node": "v24.22.3",
+  "runtimeSha256": "bd11f1e551b304abcf45359206cde047878fc0e751d6be55234b81667dc27224",
+  "loadAvgStart": [34.3271484375, 38.6044921875, 36.66259765625],
+  "loadAvgEnd": [50.7685546875, 41.90380859375, 37.8662109375],
+  "statistics": [
+    {
+      "scenario": "external-10k-steps-20-dbs",
+      "baselineMedianMs": 43.45866649999999,
+      "currentMedianMs": 45.015896500000004,
+      "medianDeltaPct": 3.583243862303065,
+      "baselineP95Ms": 49.291584,
+      "currentP95Ms": 49.547458000000006,
+      "fullHashesMatch": true
+    },
+    {
+      "scenario": "external-5k-steps-4kib-noise",
+      "baselineMedianMs": 62.1007295,
+      "currentMedianMs": 55.3422085,
+      "medianDeltaPct": -10.883158788013914,
+      "baselineP95Ms": 185.604459,
+      "currentP95Ms": 84.507375,
+      "fullHashesMatch": true
+    },
+    {
+      "scenario": "journal-10k-turns-500-sessions",
+      "baselineMedianMs": 518.158813,
+      "currentMedianMs": 419.600875,
+      "medianDeltaPct": -19.02079739402214,
+      "baselineP95Ms": 995.9675,
+      "currentP95Ms": 1223.0100830000001,
+      "fullHashesMatch": true
+    }
+  ],
+  "checkedCurrentFiles": 66,
+  "sourceDrift": [],
+  "functionalEquivalencePassed": true,
+  "performanceAccepted": false,
+  "limits": [
+    "High system load and large timing spread; not stable performance acceptance.",
+    "Eight-sample nearest-rank p95 is the maximum sample.",
+    "Parent RSS does not measure a simultaneous whole process tree peak."
+  ]
+}

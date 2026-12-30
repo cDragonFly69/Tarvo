@@ -1,0 +1,225 @@
+diff --git a/native/tavro-rust/crates/tavro-cli/src/main.rs b/native/tavro-rust/crates/tavro-cli/src/main.rs
+index cc9a422d7..4c8441616 100644
+--- a/native/tavro-rust/crates/tavro-cli/src/main.rs
++++ b/native/tavro-rust/crates/tavro-cli/src/main.rs
+@@ -27,6 +27,8 @@ enum Command {
+     PiHistory,
+     /// Validate and stream Codex rollout history segments through a bounded private stream.
+     CodexHistory,
++    /// Qualify one bounded, host-captured Journal tool output without database access.
++    JournalToolOutput,
+     /// Run bounded workspace file listing with inventory/byte budgets and two-phase ignore priority.
+     WorkspaceListFiles,
+     /// Run bounded ripgrep JSON full-text search with match clamping and diagnostics.
+@@ -134,7 +136,7 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
+             &serde_json::json!({
+                 "name": "tavro-rust", "version": env!("CARGO_PKG_VERSION"),
+                 "desktopReplacementComplete": false,
+-                "implemented": ["usage.aggregate.codex", "usage.parse.codex", "usage.aggregate.opencode", "usage.read.opencode-sqlite", "usage.aggregate.muse", "usage.parse.muse", "usage.parse.claude", "usage.project.claude-file", "usage.rollups.claude", "usage.read.antigravity-sqlite", "usage.merge.antigravity-usage", "usage.read.antigravity-journal", "history.pi-active-branch", "history.codex-local-history", "workspace.list-files", "workspace.search-text", "workspace.search-paths", "workspace.list-markdown", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
++                "implemented": ["usage.aggregate.codex", "usage.parse.codex", "usage.aggregate.opencode", "usage.read.opencode-sqlite", "usage.aggregate.muse", "usage.parse.muse", "usage.parse.claude", "usage.project.claude-file", "usage.rollups.claude", "usage.read.antigravity-sqlite", "usage.merge.antigravity-usage", "usage.read.antigravity-journal", "history.pi-active-branch", "history.codex-local-history", "journal.stored-tool-output.capture.v1", "workspace.list-files", "workspace.search-text", "workspace.search-paths", "workspace.list-markdown", "knowledge.search", "knowledge.read", "knowledge.save", "knowledge.source", "knowledge.revision", "knowledge.import", "mcp.stdio", "memory.explicit-text-read"],
+                 "limits": ["raw decoding implemented for Codex, Muse, OpenCode, Claude and Antigravity usage only", "desktop host, provider discovery, attribution, pricing, retained event routing and file checkpoints remain TypeScript", "Claude rollup benchmarks cover synthetic in-memory inputs only; full scans and Rust child RSS are unmeasured", "MCP knowledge search covers the recent 60 cards", "external memories require an explicit workspace and text-file allowlist; OpenCode and Antigravity SQLite expose usage only"]
+             }),
+         )?,
+@@ -156,6 +158,12 @@ fn run(arguments: Arguments) -> Result<(), Box<dyn std::error::Error>> {
+                 &mut stdout,
+             )?);
+         }
++        Command::JournalToolOutput => {
++            return Ok(tavro_history::serve_journal_tool_output(
++                io::stdin().lock(),
++                &mut stdout,
++            )?);
++        }
+         Command::WorkspaceListFiles => {
+             return Ok(tavro_workspace::serve_workspace_list_files(
+                 BufReader::with_capacity(64 * 1024, io::stdin()),
+diff --git a/native/tavro-rust/crates/tavro-history/src/journal_tool_output.rs b/native/tavro-rust/crates/tavro-history/src/journal_tool_output.rs
+new file mode 100644
+index 000000000..eb6627966
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-history/src/journal_tool_output.rs
+@@ -0,0 +1,74 @@
++use crate::{HistoryError, codex_json::JsBytes, pi_json::js_to_utf8};
++use sha2::{Digest, Sha256};
++use std::io::{BufRead, Read, Write};
++
++const MAX_HEADER_BYTES: usize = 128;
++const MAX_TOKEN_BYTES: usize = 4096;
++const MIN_STORED_TEXT_BYTES: usize = 512;
++
++/// Qualify one previously admitted, inflated format-1 tool output. The response is the
++/// original JSON string token, including escaped lone surrogates. No SQLite access.
++pub fn serve_journal_tool_output<R: BufRead, W: Write>(
++    mut input: R,
++    mut output: W,
++) -> Result<(), HistoryError> {
++    let mut header = Vec::new();
++    input
++        .by_ref()
++        .take((MAX_HEADER_BYTES + 1) as u64)
++        .read_until(b'\n', &mut header)?;
++    let (expected_bytes, expected_digest) = parse_header(&header)?;
++
++    let mut bytes = Vec::new();
++    input
++        .take((MAX_TOKEN_BYTES + 1) as u64)
++        .read_to_end(&mut bytes)?;
++    if bytes.len() > MAX_TOKEN_BYTES {
++        return Err(invalid("Journal tool output exceeds encoded token budget"));
++    }
++    let token = std::str::from_utf8(&bytes)
++        .ok()
++        .filter(|token| token.starts_with('"') && token.ends_with('"'))
++        .ok_or_else(|| invalid("Expected one UTF-8 Journal tool output string token"))?;
++    let decoded: JsBytes<'_> = serde_json::from_str(token)
++        .map_err(|_| invalid("Invalid Journal tool output string token"))?;
++    let text = js_to_utf8(&decoded.0)
++        .map_err(|_| invalid("Invalid Journal tool output string encoding"))?;
++    if text.len() != expected_bytes {
++        return Err(invalid("Journal tool output byte length mismatch"));
++    }
++    if format!("{:x}", Sha256::digest(text.as_bytes())) != expected_digest {
++        return Err(invalid("Journal tool output digest mismatch"));
++    }
++
++    output.write_all(&bytes)?;
++    output.flush()?;
++    Ok(())
++}
++
++fn parse_header(header: &[u8]) -> Result<(usize, &str), HistoryError> {
++    let parsed = || {
++        if header.len() > MAX_HEADER_BYTES {
++            return None;
++        }
++        let line = std::str::from_utf8(header).ok()?.strip_suffix('\n')?;
++        let (length, digest) = line
++            .strip_prefix("@stored-tool-output-v1 ")?
++            .split_once(' ')?;
++        let length = length.parse::<usize>().ok()?;
++        if !(MIN_STORED_TEXT_BYTES..=MAX_TOKEN_BYTES - 2).contains(&length)
++            || digest.len() != 64
++            || !digest
++                .bytes()
++                .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
++        {
++            return None;
++        }
++        Some((length, digest))
++    };
++    parsed().ok_or_else(|| invalid("Invalid Journal tool output header"))
++}
++
++fn invalid(message: &str) -> HistoryError {
++    HistoryError::Invalid(message.into())
++}
+diff --git a/native/tavro-rust/crates/tavro-history/src/lib.rs b/native/tavro-rust/crates/tavro-history/src/lib.rs
+index 5e2090da9..d1bf3b536 100644
+--- a/native/tavro-rust/crates/tavro-history/src/lib.rs
++++ b/native/tavro-rust/crates/tavro-history/src/lib.rs
+@@ -2,11 +2,13 @@ mod codex_history;
+ mod codex_json;
+ mod codex_line;
+ mod codex_protocol;
++mod journal_tool_output;
+ mod pi_branch;
+ mod pi_json;
+ mod pi_protocol;
+ 
+ pub use codex_protocol::serve_codex_history;
++pub use journal_tool_output::serve_journal_tool_output;
+ pub use pi_protocol::serve_pi_history;
+ 
+ #[derive(Debug, thiserror::Error)]
+diff --git a/native/tavro-rust/crates/tavro-history/src/pi_json.rs b/native/tavro-rust/crates/tavro-history/src/pi_json.rs
+index bc0df881e..eb40c1993 100644
+--- a/native/tavro-rust/crates/tavro-history/src/pi_json.rs
++++ b/native/tavro-rust/crates/tavro-history/src/pi_json.rs
+@@ -25,10 +25,10 @@ impl<'de> Deserialize<'de> for SqliteText<'de> {
+                 formatter.write_str("a JavaScript JSON string")
+             }
+             fn visit_borrowed_bytes<E: Error>(self, bytes: &'de [u8]) -> Result<Self::Value, E> {
+-                sqlite_text(bytes).map(SqliteText).map_err(E::custom)
++                js_to_utf8(bytes).map(SqliteText).map_err(E::custom)
+             }
+             fn visit_bytes<E: Error>(self, bytes: &[u8]) -> Result<Self::Value, E> {
+-                sqlite_text(bytes)
++                js_to_utf8(bytes)
+                     .map(|text| SqliteText(Cow::Owned(text.into_owned())))
+                     .map_err(E::custom)
+             }
+@@ -37,13 +37,13 @@ impl<'de> Deserialize<'de> for SqliteText<'de> {
+     }
+ }
+ 
+-fn sqlite_text(bytes: &[u8]) -> Result<Cow<'_, str>, std::string::FromUtf8Error> {
++pub(crate) fn js_to_utf8(bytes: &[u8]) -> Result<Cow<'_, str>, std::string::FromUtf8Error> {
+     if let Ok(text) = std::str::from_utf8(bytes) {
+         return Ok(Cow::Borrowed(text));
+     }
+     let mut normalized = bytes.to_vec();
+     let mut index = 0;
+-    // Node SQLite binds each unpaired UTF-16 surrogate as one replacement code point.
++    // Node encodes each unpaired UTF-16 surrogate as one replacement code point.
+     while index + 2 < normalized.len() {
+         if normalized[index] == 0xed
+             && normalized[index + 1] >= 0xa0
+diff --git a/native/tavro-rust/crates/tavro-history/tests/journal_tool_output.rs b/native/tavro-rust/crates/tavro-history/tests/journal_tool_output.rs
+new file mode 100644
+index 000000000..459c5624e
+--- /dev/null
++++ b/native/tavro-rust/crates/tavro-history/tests/journal_tool_output.rs
+@@ -0,0 +1,53 @@
++use sha2::{Digest, Sha256};
++use std::io::Cursor;
++use tavro_history::serve_journal_tool_output;
++
++fn qualify(token: &[u8], expected: &[u8]) -> (Result<(), tavro_history::HistoryError>, Vec<u8>) {
++    let mut input = format!(
++        "@stored-tool-output-v1 {} {:x}\n",
++        expected.len(),
++        Sha256::digest(expected)
++    )
++    .into_bytes();
++    input.extend_from_slice(token);
++    let mut reply = Vec::new();
++    let result = serve_journal_tool_output(Cursor::new(input), &mut reply);
++    (result, reply)
++}
++
++#[test]
++fn preserves_the_raw_token_but_checks_the_node_utf8_digest() {
++    let prefix = "a".repeat(512);
++    let raw = format!(r#""{prefix}\ud800A\udfff\ud83e\udded\u0000""#);
++    let expected = format!("{prefix}�A�🧭\0");
++    let (success, reply) = qualify(raw.as_bytes(), expected.as_bytes());
++    success.unwrap();
++    assert_eq!(reply, raw.as_bytes());
++
++    let modified = raw.replace('A', "B");
++    let (failure, reply) = qualify(modified.as_bytes(), expected.as_bytes());
++    assert_eq!(
++        failure.unwrap_err().to_string(),
++        "Journal tool output digest mismatch"
++    );
++    assert!(reply.is_empty());
++}
++
++#[test]
++fn rejects_an_over_budget_or_non_single_token_without_partial_output() {
++    let full_budget = "x".repeat(4094);
++    let raw = format!(r#""{full_budget}""#);
++    assert_eq!(
++        qualify(raw.as_bytes(), full_budget.as_bytes()).1,
++        raw.as_bytes()
++    );
++
++    let over_budget = format!(r#""{full_budget}x""#);
++    let two_tokens = format!(r#""{}" "second""#, "x".repeat(512));
++    let invalid_utf8 = [b'"', 0xff, b'"'];
++    for token in [over_budget.as_bytes(), two_tokens.as_bytes(), &invalid_utf8] {
++        let (failure, reply) = qualify(token, full_budget.as_bytes());
++        assert!(failure.is_err());
++        assert!(reply.is_empty());
++    }
++}

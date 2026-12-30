@@ -1,0 +1,132 @@
+diff --git a/config/scripts/runtime-verification/daemon-lifecycle/runtime-serve-terminal-smoke.mjs b/config/scripts/runtime-verification/daemon-lifecycle/search-smoke.mjs
+index bc864a69..1951a01a 100644
+--- a/config/scripts/runtime-verification/daemon-lifecycle/runtime-serve-terminal-smoke.mjs
++++ b/config/scripts/runtime-verification/daemon-lifecycle/search-smoke.mjs
+@@ -16,7 +16,7 @@ import { currentTarget } from '../../tavrod-distribution/prebuilds/server-build-
+ 
+ const projectDir = resolve(import.meta.dirname, '../../../..')
+ const serveEntry = join(projectDir, 'out', 'main', 'index.js')
+-const TAVROD_DIR = join(projectDir, 'out', 'tavrod')
++const TAVROD_DIR = join('/tmp/r52-install', 'tavrod')
+ const TAVROD_ENTRY = join(TAVROD_DIR, TAVROD_SERVER_ENTRY_FILENAME)
+ const READY_TIMEOUT_MS = 120_000
+ const OUTPUT_TIMEOUT_MS = 30_000
+@@ -36,7 +36,7 @@ function fail(message) {
+ // Use packaged Node/CLI for tavrod and checkout desktop CLI for Electron.
+ export function resolveCli(target, root = projectDir) {
+   if (target === 'tavrod') {
+-    const directory = join(root, 'out', 'tavrod')
++    const directory = TAVROD_DIR
+     const built = join(directory, TAVROD_CLI_ENTRY_FILENAME)
+     if (!existsSync(built)) {
+       throw new Error(`Missing packaged Tavrod CLI at ${built}; run pnpm build:tavrod`)
+@@ -222,6 +222,7 @@ async function main() {
+   let pairing = null
+ 
+   const child = spawn(launch.command, launch.args, {
++    cwd: TAVROD_DIR,
+     stdio: ['ignore', 'pipe', 'pipe'],
+     env: { ...process.env, ...launch.env }
+   })
+@@ -264,92 +265,16 @@ async function main() {
+       throw new Error('worktree.create succeeded but worktree.show cannot resolve it')
+     }
+     log(`server resolves ${shown.id}`)
+-    if (process.argv.includes('--browser')) {
+-      const status = tavro(pairingCode, ['status'])
+-      if (!status?.runtime?.capabilities?.includes('browser.headless.v1')) {
+-        throw new Error(
+-          `status omitted browser.headless.v1: ${JSON.stringify(status?.runtime?.capabilities)}`
+-        )
+-      }
+-      const fixturePath = join(userDataDir, 'browser-smoke.html')
+-      writeFileSync(
+-        fixturePath,
+-        '<!doctype html><title>Tavrod Browser Smoke</title><main>browser-ready</main>'
+-      )
+-      const browserPageId = tavro(pairingCode, [
+-        'tab',
+-        'create',
+-        '--worktree',
+-        created.id,
+-        '--url',
+-        'about:blank'
+-      ])?.browserPageId
+-      if (!browserPageId) {
+-        throw new Error('browser.tabCreate returned no browser page id')
+-      }
+-      const targetFlags = ['--worktree', created.id, '--page', browserPageId]
+-      const targetUrl = pathToFileURL(fixturePath).href
+-      const navigation = tavro(pairingCode, ['goto', ...targetFlags, '--url', targetUrl])
+-      if (navigation?.url !== targetUrl || navigation?.title !== 'Tavrod Browser Smoke') {
+-        throw new Error(`browser.goto returned the wrong page: ${JSON.stringify(navigation)}`)
+-      }
+-      const evaluated = tavro(pairingCode, [
+-        'eval',
+-        ...targetFlags,
+-        '--expression',
+-        'document.querySelector("main")?.textContent'
+-      ])
+-      if (evaluated?.result !== 'browser-ready') {
+-        throw new Error(`browser.eval returned ${JSON.stringify(evaluated)}`)
+-      }
+-      const screenshot = tavro(pairingCode, ['screenshot', ...targetFlags])
+-      if (screenshot?.format !== 'png' || !screenshot.path || !statSync(screenshot.path).size) {
+-        throw new Error('browser.screenshot saved no PNG file')
+-      }
+-      log('browser navigate/evaluate/screenshot round trip OK')
+-    }
+-
+-    const terminal = tavro(pairingCode, ['terminal', 'create', '--worktree', created.id])?.terminal
+-    if (!terminal?.handle) {
+-      throw new Error('terminal.create returned no handle')
+-    }
+-    log(`created ${terminal.handle}`)
+-
+-    // Why invoke node rather than `echo`: the shell differs per platform, node does not.
+-    const nonce = randomBytes(8).toString('hex')
+-    tavro(pairingCode, [
+-      'terminal',
+-      'send',
+-      '--terminal',
+-      terminal.handle,
+-      '--text',
+-      `"${process.execPath}" -e "console.log('TAVRO_SMOKE_' + '${nonce}')"`,
+-      '--enter'
+-    ])
+-
+-    if (!(await waitForNonce(pairingCode, terminal.handle, `TAVRO_SMOKE_${nonce}`))) {
+-      throw new Error(
+-        `terminal produced no output containing ${nonce} within ${OUTPUT_TIMEOUT_MS}ms — ` +
+-          `the server started and answered RPC, but its PTY path is dead`
+-      )
+-    }
+-    log('terminal round trip OK')
+-    if (launch.env.TAVRO_USER_DATA && process.platform !== 'win32') {
+-      const cliNonce = randomBytes(8).toString('hex')
+-      tavro(pairingCode, [
+-        'terminal',
+-        'send',
+-        '--terminal',
+-        terminal.handle,
+-        '--text',
+-        `tavro status && tavro worktree ps --json && printf 'TAVRO_CLI_%s\\n' '${cliNonce}'`,
+-        '--enter'
+-      ])
+-      if (!(await waitForNonce(pairingCode, terminal.handle, `TAVRO_CLI_${cliNonce}`))) {
+-        throw new Error('The managed terminal could not run the execution host CLI')
+-      }
+-      log('execution host CLI round trip OK')
++    const { RuntimeClient } = await import('../../../../src/cli/runtime/client.ts')
++    const client = new RuntimeClient(userDataDir, 12000, pairingCode, null)
++    const { result } = await client.call('files.search', {
++      worktree: created.id, query: 'tavro smoke', caseSensitive: true, maxResults: 4
++    })
++    if (result.totalMatches !== 1 || result.files[0]?.relativePath !== 'README.md' ||
++        result.files[0]?.matches[0]?.lineContent.trim() !== '# tavro smoke') {
++      throw new Error('Unexpected files.search result: ' + JSON.stringify(result).slice(0,600))
+     }
++    log('files.search matched README.md exactly once')
+   } catch (error) {
+     fail(error instanceof Error ? error.message : String(error))
+   } finally {

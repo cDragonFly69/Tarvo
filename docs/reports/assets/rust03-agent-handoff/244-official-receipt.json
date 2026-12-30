@@ -1,0 +1,37 @@
+{
+  "owner": "gate_resume",
+  "model": "GPT-6.2 Astra Max",
+  "commit": "3426dc4318a4cb7dfbee887b4b49939bc93999b4",
+  "tree": "af8b60f5674db0ee251170123b0b73f5ef321b4d",
+  "status": "green isolated candidate; no shared merge or remote push, no native/desktop/network/performance qualification",
+  "identitySHA256": "310087ebb6d3d8950d6198ca331d5848aec7c0034719d6949944ebd9e955a52e",
+  "sourceReceiptSHA256": "f9971f71ad3965388ceb297669d529479dc9e8626317ee1c67569cc91a6e721b",
+  "official": {
+    "start": "2026-12-10T03:21:03.343580+00:00",
+    "end": "2026-12-10T03:23:20.029794+00:00",
+    "exit": 0,
+    "logSHA256": "34f8ac5da97db2c923d846b910fb20bb45ca7f7fa8c6a24bc8f871bbbea3449d",
+    "checksPassed": 46,
+    "checksTotal": 46,
+    "elapsedSeconds": 136.6,
+    "unitSelectors": 69,
+    "changedPaths": 244
+  },
+  "focusedNode": {
+    "start": "2026-12-10T03:24:28.580356+00:00",
+    "end": "2026-12-10T03:24:29.572974+00:00",
+    "exit": 0,
+    "logSHA256": "bc90927667b9e7b52cce0dd51dee89d56b2374bb88077e0a04be0d8af58293a2",
+    "testsPassed": 1,
+    "testsTotal": 1,
+    "resultSha256": "edc54d2da1ed741981e2b9b59d654decbbdf656460497f8fbe18ae4ce481ac52"
+  },
+  "firstWrongFilter": {
+    "start": "2026-12-10T03:23:20.030457+00:00",
+    "end": "2026-12-10T03:23:21.342102+00:00",
+    "exit": 1,
+    "logSHA256": "67a820b99cbab83f31964a6c5c8316843420d2c3f4ac43e9891d1130e24dcf72",
+    "testsExecuted": 0
+  },
+  "qualification": "Only isolated candidate gate and synthetic mocked-subscription check; not shipped, no real Parcel or UI signoff."
+}

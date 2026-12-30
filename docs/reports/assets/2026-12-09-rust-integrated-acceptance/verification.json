@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-09",
+  "head": "84b70560d0f263d712d367447791b5cdd4e050de",
+  "comparisonBase": "4a2272d478fb2c17203dcc7d359fdafb8f7e33ea",
+  "toolchain": {
+    "node": "v24.22.3",
+    "pnpm": "12.18.0",
+    "platform": "darwin-arm64"
+  },
+  "build": {
+    "head": "84b70560d0f263d712d367447791b5cdd4e050de",
+    "checks": [
+      {
+        "command": ["timeout", "900", "pnpm", "run", "build:cli"],
+        "exit_code": 0,
+        "duration_seconds": 1.851,
+        "log": "build-cli-final.txt"
+      },
+      {
+        "command": ["timeout", "900", "pnpm", "run", "build:electron-vite"],
+        "exit_code": 0,
+        "duration_seconds": 20.026,
+        "log": "build-electron-final.txt"
+      },
+      {
+        "command": ["timeout", "60", "pnpm", "run", "verify:built-skills-cli"],
+        "exit_code": 0,
+        "duration_seconds": 1.554,
+        "log": "cli-built-smoke-final.txt"
+      }
+    ],
+    "source_count": 37075,
+    "source_changes_during_build": [],
+    "source_manifest": "build-final-source-sha256.json",
+    "passed": true
+  },
+  "gate": {
+    "command": [
+      "pnpm",
+      "check:changed",
+      "--base=4a2272d478fb2c17203dcc7d359fdafb8f7e33ea",
+      "--timeout=1"
+    ],
+    "exitCode": 0,
+    "checksPassed": 54,
+    "durationSeconds": 66.6,
+    "selectedChangedPaths": 2941,
+    "candidatePathCount": 2913,
+    "sourceFingerprintCount": 627,
+    "sourceChangesDuringGate": [],
+    "realIndexUnchanged": true,
+    "log": "gate-final.txt",
+    "metadata": "gate-final-candidate.json"
+  },
+  "runtime": {
+    "path": "native/tavro-rust/.build/darwin-arm64/tavro-rust",
+    "sha256": "ae91e50a837bd26a924b63b3ffe932148f42d999447f21fdf31222868b517544",
+    "unchangedSincePreflight": true
+  },
+  "sourceVerification": {
+    "buildInputCount": 37075,
+    "currentPathCount": 37075,
+    "resultDocumentsChangedAfterBuild": ["docs/milestones/RUST-03.md"],
+    "unexpectedSourceChangesAfterBuild": [],
+    "unexpectedSourceChangesAfterGate": []
+  },
+  "pendingSourceSnapshots": {
+    "config/scripts/runtime-verification/rust-knowledge/knowledge-compatibility-evidence.mjs": {
+      "sha256": "7f1d7b5f8b04118a8c8d3b2954496a8d95a18e5b32bff0337a29425b87babf29",
+      "snapshot": "final-sources/config/scripts/runtime-verification/rust-knowledge/knowledge-compatibility-evidence.mjs.txt"
+    },
+    "config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs": {
+      "sha256": "4c2921adaccf0019bd35807ef92a282c17a000cdee47ac304fb87136b34a15a8",
+      "snapshot": "final-sources/config/scripts/runtime-verification/rust-knowledge/knowledge-yaml-fixtures.mjs.txt"
+    },
+    "config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs": {
+      "sha256": "db8b199a6e9bbfd4858f29d6bb751cd9ed8fa92d1b39508f181925433e11ea2b",
+      "snapshot": "final-sources/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs.txt",
+      "baselineSha256": "a859d146b6dc3dbb55eee45208e047e87b79a43021a069f06fadc6ec7d511c92",
+      "baselineSnapshot": "baseline-sources/config/scripts/runtime-verification/rust-knowledge/verify-knowledge-compatibility.mjs.txt"
+    },
+    "config/scripts/runtime-verification/rust-knowledge/verify-legacy-paths.mjs": {
+      "sha256": "3bb81c93894bcf7db27d749946eaf59db3e40e52372e73300cf6ff051d833168",
+      "snapshot": "final-sources/config/scripts/runtime-verification/rust-knowledge/verify-legacy-paths.mjs.txt",
+      "baselineSha256": "0081fc99fe4f3545f5d7d4541b6523792c17c591da2dc2c4382cf8942a5a4b9b",
+      "baselineSnapshot": "baseline-sources/config/scripts/runtime-verification/rust-knowledge/verify-legacy-paths.mjs.txt"
+    },
+    "native/tavro-rust/crates/tavro-knowledge/src/yaml_header.rs": {
+      "sha256": "04898eb14f8001c48a5c64ab86e152102815a789ae26c38e84f8d55c92b771ac",
+      "snapshot": "final-sources/native/tavro-rust/crates/tavro-knowledge/src/yaml_header.rs.txt",
+      "baselineSha256": "2a4d7f6614f85ee7b21733d4b5d2f7717c357e90362ef3e897356415229d09c5",
+      "baselineSnapshot": "baseline-sources/native/tavro-rust/crates/tavro-knowledge/src/yaml_header.rs.txt"
+    },
+    "native/tavro-rust/crates/tavro-knowledge/tests/yaml_compatibility.rs": {
+      "sha256": "527a6f0dbe94b8e6ca6672e4abd98b21069562afff67b9745d3b113fdb8005e1",
+      "snapshot": "final-sources/native/tavro-rust/crates/tavro-knowledge/tests/yaml_compatibility.rs.txt",
+      "baselineSha256": "dd62286582187cfc24a74c08233249e0e6dcaecf28402b82b0c6215bdabe9328",
+      "baselineSnapshot": "baseline-sources/native/tavro-rust/crates/tavro-knowledge/tests/yaml_compatibility.rs.txt"
+    },
+    "src/main/cc-switch/cc-switch-cliproxy-auth-sync.ts": {
+      "sha256": "f3af89ee9645bb6117f8329d5b3c669a1b804d48fa71ab5e1f66c13951f97448",
+      "snapshot": "final-sources/src/main/cc-switch/cc-switch-cliproxy-auth-sync.ts.txt",
+      "baselineSha256": "3252e7b0ac817c0e98b216e5edd852365053b19b7b2782c092224acb14aad57b",
+      "baselineSnapshot": "baseline-sources/src/main/cc-switch/cc-switch-cliproxy-auth-sync.ts.txt"
+    },
+    "src/main/cc-switch/cc-switch-cliproxy-gateway.ts": {
+      "sha256": "cccdc72aeb398f1d549a26ca3b653177d03f42d4535464c6ae1b3a6e3ff54847",
+      "snapshot": "final-sources/src/main/cc-switch/cc-switch-cliproxy-gateway.ts.txt",
+      "baselineSha256": "bd75873c3f5bf39481fcae742f4bcb2444dc1e4898feab8474e7e589c11a580c",
+      "baselineSnapshot": "baseline-sources/src/main/cc-switch/cc-switch-cliproxy-gateway.ts.txt"
+    },
+    "src/main/cc-switch/cc-switch-protocol-bridge.test.ts": {
+      "sha256": "b5f77809d11a02475c503893bae71cec181892f59b71989a1e3093441a5ce1e0",
+      "snapshot": "final-sources/src/main/cc-switch/cc-switch-protocol-bridge.test.ts.txt",
+      "baselineSha256": "32f3864912d430f4e828d2a85a046548a786df7e40f4a13b35bd4f99273b428c",
+      "baselineSnapshot": "baseline-sources/src/main/cc-switch/cc-switch-protocol-bridge.test.ts.txt"
+    },
+    "src/main/cc-switch/cc-switch-protocol-bridge.ts": {
+      "sha256": "5db0dc11561fc7799f42e8a7f2d9d38b83693170312c9fc2847fbe74bc513da2",
+      "snapshot": "final-sources/src/main/cc-switch/cc-switch-protocol-bridge.ts.txt",
+      "baselineSha256": "9183664214d5e5a7fe9d65e139be7eb30203d0a2007146bfc7c203d0b150f7f8",
+      "baselineSnapshot": "baseline-sources/src/main/cc-switch/cc-switch-protocol-bridge.ts.txt"
+    },
+    "src/main/cc-switch/cc-switch-protocol-headers.ts": {
+      "sha256": "7aa248af6d54a2f2f833c92780d786f3471dfa39c5c15f791bfe539c72f8f915",
+      "snapshot": "final-sources/src/main/cc-switch/cc-switch-protocol-headers.ts.txt"
+    },
+    "src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts": {
+      "sha256": "435bbe4069c97ca8f2ae29e98e9adafbbfb3345d7124c4fbb5eeb117d68a47d8",
+      "snapshot": "final-sources/src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts.txt",
+      "baselineSha256": "fdbb916be0cc152d42dfe1f98c452c5d4e21b7799159da6283b83f95d568e258",
+      "baselineSnapshot": "baseline-sources/src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts.txt"
+    }
+  },
+  "pendingTrackedSourcePatch": "candidate-source.patch.txt",
+  "documentSha256": {
+    "docs/milestones/RUST-03.md": "aedc282ff3ee76046aa3be8de539610472dc8357dff031bf893fa49f5c0c5c00",
+    "docs/reports/2026-12-09-rust-integrated-acceptance.md": "163543c8e80bd9bd0578d966b3c0b31f5e71ce436443bc203fb23043452284af",
+    "docs/reports/2026-12-09-claude-rollup-perf-closure.md": "07129f7bd6db93d05beb0d34a334daa041ac6afecc04e62a2c154cc86caecf66",
+    "docs/reports/2026-12-09-antigravity-rust-usage.md": "966c65db5779e789ebf55b9bfb0f90cbea2c28a9d4bcecc54966362c29de718f",
+    "docs/reports/2026-12-09-rust-usage-domain2-closure.md": "2852bb50b1792840178c7b605cb748bb50666b47e519d0b115deab80646c83a8",
+    "docs/reports/2026-12-09-codex-protocol-bridge-client-headers-fix.md": "132bc81eaaed689e75a1ec0b73cd9f692ecc2aa9ed0741310e964dd5db9619b3"
+  },
+  "limits": [
+    "This is a local macOS arm64 integration gate and build, not an installed-app or three-platform product acceptance.",
+    "Historical performance samples were reviewed without new benchmark runs; their original runtime and tooling limits remain.",
+    "Antigravity external-library performance, full usage-to-UI equivalence/RSS, and full knowledge compatibility remain open.",
+    "Other chats own their source changes; the integration gate covers them without attributing them to this chat."
+  ],
+  "passed": true
+}

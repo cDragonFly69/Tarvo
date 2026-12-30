@@ -1,0 +1,99 @@
+Linux ARM64 / V2 / 2026-12-13 CST
+patches 47c48371dc1373f2f2e97400a7be99cf0bd8181f19346c6e740b1aae2f0da471 09908d499c28392e6c5681336df4ce95d85a13b8600de2e76f05d68d9a51d628
+Full files exit 0. Gate exits 1, 1, 0. Selected output, ANSI removed. Raw SHA-256 before cleanup.
+151c22dc0e50bf502a378ad489f94b6d10248589
+3f33926bca69a4b3225067a20bf1cabdace85402
+src/main/daemon/history/restoration/history-reader.ts
+src/main/daemon/history/restoration/testing/history-reader.test.ts
+src/main/daemon/history/storage/terminal-history-log.ts
+src/main/daemon/history/storage/testing/terminal-history-log.test.ts
+v24.24.0
+12.18.0
+git version 2.43.0
+rustc 1.100.1 (20ddd0171 2026-11-25)
+43542fff77d84fbda7e60511015beb9cac3010f42c3685f1f7fa5304aafb8569  pnpm-lock.yaml
+c224665920bdbeead1fe3a82b137ee0f0396b7d27f351609e1567720ee2e320d  native/tavro-rust/.build/linux-arm64/tavro-rust
+5a61dbd9b8afb48b8e2bb4f9a97af324ba8daabbcd28aa82e076dc49754e9723  /tmp/full
+a7b599d854324cc1feb69ea7633a1d177c89c5d0a79e6ae818ab3313f1b14568  /tmp/gate1
+2a28b9eaf7b42dfe94a37421e51021cfc9792ae445f05a238e2bfa47ed96f6b3  /tmp/gate2
+ ✓  node-shared  src/main/daemon/history/storage/testing/terminal-history-log.test.ts > terminal history log codec > rejects bad magic and unknown format versions 1ms
+ ✓  node-shared  src/main/daemon/history/storage/testing/terminal-history-log.test.ts > terminal history log codec > rejects the whole log on a batch sequence gap 0ms
+ ✓  node-shared  src/main/daemon/history/storage/testing/terminal-history-log.test.ts > terminal history log codec > truncates a torn final frame and keeps the complete prefix 1ms
+ ✓  node-shared  src/main/daemon/history/storage/testing/terminal-history-log.test.ts > terminal history log codec > keeps only recorded batches after a tear, prefix: 0 1ms
+ ✓  node-shared  src/main/daemon/history/storage/testing/terminal-history-log.test.ts > terminal history log codec > keeps only recorded batches after a tear, prefix: 1 1ms
+ ✓  node-shared  src/main/daemon/history/storage/testing/terminal-history-log.test.ts > terminal history log codec > treats a record frame before any batch frame as unreadable 0ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — checkpoint.json > classifies structurally invalid metadata as unreadable: null 4ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — checkpoint.json > classifies structurally invalid metadata as unreadable: [] 2ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — checkpoint.json > classifies structurally invalid metadata as unreadable: {"cwd":"/tmp","cols":80,"rows":24} 2ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — checkpoint.json > classifies structurally invalid metadata as unreadable: {"cwd":"/home/user/project","cols":1.5,"rows":24,"startedAt":"2026-04-15T10:00:00Z","endedAt":null,"exitCode":null} 2ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — checkpoint.json > classifies structurally invalid metadata as unreadable: {"cwd":"/home/user/project","cols":1001,"rows":24,"startedAt":"2026-04-15T10:00:00Z","endedAt":null,"exitCode":null} 2ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — checkpoint.json > classifies structurally invalid metadata as unreadable: {"cwd":"/home/user/project","cols":80,"rows":501,"startedAt":"2026-04-15T10:00:00Z","endedAt":null,"exitCode":null} 4ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — checkpoint.json > classifies structurally invalid checkpoint JSON as unreadable: null 3ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — checkpoint.json > classifies structurally invalid checkpoint JSON as unreadable: [] 3ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — checkpoint.json > classifies structurally invalid checkpoint JSON as unreadable: {"snapshotAnsi":"only recovery copy"} 4ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — checkpoint.json > classifies unsafe checkpoint fields as unreadable 2ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — checkpoint.json > classifies unsafe checkpoint fields as unreadable 3ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — checkpoint.json > classifies unsafe checkpoint fields as unreadable 2ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — checkpoint.json > classifies unsafe checkpoint fields as unreadable 1ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — checkpoint.json > classifies unsafe checkpoint fields as unreadable 2ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — checkpoint.json > falls back to scrollback.bin when checkpoint.json is corrupt 3ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — scrollback.bin fallback (backward compatibility) > restores from scrollback.bin when checkpoint.json is absent 2ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — scrollback.bin fallback (backward compatibility) > classifies a sole corrupt incremental log as unreadable 2ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — scrollback.bin fallback (backward compatibility) > classifies an unsafe sole-log resize as unreadable 5ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — scrollback.bin fallback (backward compatibility) > flags a malformed current-generation log when checkpoint fallback restores 4ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — scrollback.bin fallback (backward compatibility) > flags a torn current-generation log while restoring its complete prefix 6ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — scrollback.bin fallback (backward compatibility) > checks batch continuity at byte 9 3ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — scrollback.bin fallback (backward compatibility) > checks batch continuity at byte -1 2ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — scrollback.bin fallback (backward compatibility) > checks batch continuity at byte undefined 2ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — scrollback.bin fallback (backward compatibility) > ignores only marked torn first batches from another generation 6ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > detectColdRestore — scrollback.bin fallback (backward compatibility) > truncates alt-screen from scrollback.bin fallback 1ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > listRestorable > returns decoded session ids for encoded on-disk directories 4ms
+ ✓  node-shared  src/main/daemon/history/restoration/testing/history-reader.test.ts > HistoryReader > listRestorable > does not enumerate quarantined bundle metadata as live sessions 3ms
+
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
+   Start at  11:33:22
+   Duration  626ms (transform 52%, setup 16%, tests 13%, worker 12%, import 8%)
+
+/tmp/gate1:✗ unit tests (1.1s)
+/tmp/gate1:✗ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals) (62.9s)
+/tmp/gate1:✗ test file runners (0.6s)
+/tmp/gate1:✗ 3 of 28 check(s) failed in 161.7s: unit tests, typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals), test file runners
+/tmp/gate2:✗ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals) (59.0s)
+/tmp/gate2:✗ test file runners (0.7s)
+/tmp/gate2:✗ 2 of 28 check(s) failed in 133.6s: typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals), test file runners
+fa9ce931daf171f0541617890721080b46914222560d58fe3dcc7b5bb5a86593  /tmp/gate
+$ node config/scripts/preflight/changed-checks/check-changed.mjs --maxWorkers=1 --base=151c22dc0e50bf502a378ad489f94b6d10248589
+check:changed: 4 changed file(s) since 151c22dc0e50bf502a378ad489f94b6d10248589 (151c22dc0e); running 28 check(s).
+✓ unit tests (8.9s)
+✓ format (0.1s)
+✓ oxlint (0.3s)
+✓ changed-code quality (9.7s)
+✓ daemon-blocking-call-ratchet (3.0s)
+✓ direct-link-open-ratchet (0.6s)
+✓ bot-card-field-reader-ratchet (13.6s)
+✓ layout-writer-ratchets (7.4s)
+✓ flaky-test-pattern-ratchet (25.6s)
+✓ legacy-relay-fence-ratchet (10.1s)
+… 61.4s elapsed; running: typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals) 60.0s, main-blocking-api-ratchet 21.0s, main-blocking-helper-ratchet 19.7s
+✓ typecheck (tsconfig.node, tsconfig.tc.web, tsconfig.tc.cli, tsconfig.tc.bot-evals) (64.8s)
+✓ main-blocking-api-ratchet (74.1s)
+… 121.4s elapsed; running: main-blocking-helper-ratchet 79.7s, main-sync-fs-ratchet 55.2s, main-sync-spawn-ratchet 6.9s
+✓ main-sync-spawn-ratchet (7.6s)
+✓ max-lines-ratchet (3.2s)
+✓ memo-translate-subscription-ratchet (0.4s)
+✓ path-literal-ratchet (0.5s)
+✓ main-sync-fs-ratchet (62.8s)
+✓ recurring-timer-ratchet (2.9s)
+✓ repo-host-read-ratchet (2.9s)
+✓ ts-nocheck-ratchet (1.4s)
+✓ unproven-pty-retirement-ratchet (0.8s)
+✓ worktree-id-composer-ratchet (0.8s)
+✓ main-blocking-helper-ratchet (97.4s)
+✓ zod-prefer-lazy-ratchet (5.1s)
+✓ test file runners (10.8s)
+✓ runtime-electron-ratchet (47.2s)
+✓ import boundaries (27.6s)
+… 181.4s elapsed; running: localization extraction 42.3s
+✓ localization extraction (43.5s)
+✓ 28 check(s) passed in 182.7s.

@@ -1,0 +1,20 @@
+{
+  "owner": "capsule_resume / GPT-6.2 Astra Max",
+  "observedUTC": "2026-12-10T03:39:46Z",
+  "status": "public archive integrity and matching tar member only",
+  "source": "https://registry.npmjs.org/@vscode/ripgrep-universal/-/ripgrep-universal-1.18.0.tgz",
+  "http": 200,
+  "archiveSizeBytes": 23900860,
+  "archiveSRI": "sha512-kgrAVy1L/v/8erAjo+I720ifTf7o4rvYUwgsuEu97XAEBtPT9sk3HhcSgFpxMydvNmwdJtXo9/AVee7JjocTrg==",
+  "sameAsProjectLock": true,
+  "tarMembers": 17,
+  "member": {
+    "path": "package/bin/darwin-arm64/rg",
+    "isUniqueRegularFile": true,
+    "mode": "0755",
+    "bytes": 4528512,
+    "sha256": "6ef40346bf31fcce79d9614c7745c198542925a0c7d4911e1ffe794c53392ac1"
+  },
+  "originalVerificationReceiptSHA256": "87b347f724c6e5dd3d6624b810a3974bf36b8d40d525f300beacd4c1f92ef59a",
+  "excludes": "Package or member persistence, installation, execution, packaged app integration, native functional check, performance and release."
+}

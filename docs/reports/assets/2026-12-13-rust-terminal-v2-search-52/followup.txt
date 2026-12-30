@@ -1,0 +1,45 @@
+Linux ARM64 / 2026-12-13 / Node 24.24.0 / Vitest 5.1.0 / timeout 60 / exit 0
+c2c637fab19d08017a2ed57ccdefdf0c8b6111b9
+6410707a95a1d53c5398eab0095edff677f465515376068d660e5174c132399a  /tmp/follow
+[automations] run completion observation failed: Error: terminal_handle_stale
+ ✓  node-shared  src/main/automations/observation/run-completion-watcher-quit.test.ts > AutomationRunCompletionWatcher across a Tavro quit > leaves a run watched at quit for the next start, which completes it from the agent done 6ms
+ ✓  node-shared  src/main/automations/observation/run-completion-watcher-quit.test.ts > AutomationRunCompletionWatcher across a Tavro quit > leaves a run watched when the native update install closes the window long before will-quit 1ms
+ ✓  node-shared  src/main/automations/observation/run-completion-watcher-quit.test.ts > AutomationRunCompletionWatcher across a Tavro quit > fails a run whose wait broke with no quit under way 5ms
+ ✓  node-shared  src/main/automations/observation/run-completion-watcher-quit.test.ts > AutomationRunCompletionWatcher restart with a chat run > settles dispatched chat runs from their chat, whether it already finished or finishes later 52ms
+ ✓  node-shared  src/main/codex/structured/catalog/codex-quota-reserve.test.ts > Codex subscription reserve > protects either 5-hour or weekly window at exactly 1%, including swapped windows 1ms
+ ✓  node-shared  src/main/codex/structured/catalog/codex-quota-reserve.test.ts > Codex subscription reserve > retains a low window through partial and model-specific notifications 1ms
+ ✓  node-shared  src/main/codex/structured/catalog/codex-quota-reserve.test.ts > Codex subscription reserve > never unlocks by the clock alone or an invalid reading; requires fresh quota 1ms
+ ✓  node-shared  src/main/codex/structured/catalog/codex-quota-reserve.test.ts > Codex subscription reserve > a newer low notification beats an older in-flight account read 0ms
+ ✓  node-shared  src/main/codex/structured/catalog/codex-quota-reserve.test.ts > Codex subscription reserve > account invalidation fences old reads and API authentication never consumes subscription quota 0ms
+ ✓  node-shared  src/main/codex/structured/catalog/codex-quota-reserve.test.ts > Codex subscription reserve > rechecks an account notification during account/read without requiring manual refresh 0ms
+ ✓  node-shared  src/main/codex/structured/catalog/codex-quota-reserve.test.ts > Codex subscription reserve > the final dispatch boundary refuses a previously prepared send without claiming delivery 3ms
+ ✓  node-shared  src/main/codex/structured/catalog/codex-quota-reserve.test.ts > Codex subscription reserve > never blocks dispatch on usageCheckFailed and clears failure via observeAccountUsage 1ms
+ ✓  node-shared  src/main/codex/structured/catalog/codex-usage-limits.test.ts > reads the reset Codex's error text names when no report gave one 1ms
+ ✓  node-shared  src/main/codex/structured/catalog/codex-usage-limits.test.ts > never guesses a reset the text does not name exactly 0ms
+ ✓  node-shared  src/main/codex/structured/catalog/codex-usage-limits.test.ts > keeps the report's reset over the text's 0ms
+ ✓  node-shared  src/main/codex/structured/catalog/codex-usage-limits.test.ts > ignores the text's time when Codex runs elsewhere (WSL, SSH, a remote host) 0ms
+ ✓  node-shared  src/main/runtime/orchestration/db/runs/run-coordinator-handover.test.ts > handing a closed chat’s Runs over > sends its workers’ reports, already pointed or still to come, to the chat that reads now 129ms
+ ✓  node-shared  src/main/runtime/rpc/methods/pairing/mobile-relay-hosts.test.ts > mobileRelay.hosts holds > watches the server for a phone that reads relayHostRowsChanged 4ms
+ ✓  node-shared  src/main/runtime/rpc/methods/pairing/mobile-relay-hosts.test.ts > mobileRelay.hosts holds > opens no watch for an older phone, which never hears the event 1ms
+ ✓  node-shared  src/main/runtime/rpc/methods/pairing/mobile-relay-hosts.test.ts > mobileRelay.hosts holds > holds the host list watch for a capable phone that reads the list 1ms
+ ✓  node-shared  src/main/runtime/rpc/methods/pairing/mobile-relay-hosts.test.ts > mobileRelay.hosts holds > releases at once for a phone that left while its read awaited 0ms
+ ✓  node-shared  src/main/runtime/rpc/mobile/e2ee/remote-runtime-client-framing.integration.test.ts > remote runtime client E2EE framing > authenticates a current host with v2, keeps capabilities, and remembers it 83ms
+ ✓  node-shared  src/main/runtime/rpc/mobile/e2ee/remote-runtime-client-framing.integration.test.ts > remote runtime client E2EE framing > falls back to legacy for a host from before v2 without failing the request 33ms
+ ✓  node-shared  src/main/runtime/rpc/mobile/e2ee/remote-runtime-client-framing.integration.test.ts > remote runtime client E2EE framing > falls back to legacy for a v2 host that refuses capabilities on token auth 27ms
+ ✓  node-shared  src/main/runtime/rpc/mobile/e2ee/remote-runtime-client-framing.integration.test.ts > remote runtime client E2EE framing > keeps a latched host working over legacy once the host itself shows it was downgraded 36ms
+ ✓  node-shared  src/main/usage/reporting/range-query/usage-snapshot-cache.test.ts > invalidates projections when either source revision changes and isolates store instances 2ms
+ ✓  node-shared  src/main/usage/reporting/range-query/usage-snapshot-cache.test.ts > distinguishes attribution, range, limits, minutes and calendar rollover 2ms
+ ✓  node-shared  src/main/usage/reporting/range-query/usage-snapshot-cache.test.ts > does not publish an older async snapshot over a new scan revision or retain failed queries 1ms
+ ✓  node-shared  src/main/usage/cache/usage-source-cache-file.test.ts > usage source cache file > moves inline records of a legacy cache into the sidecar and returns only the report 23ms
+ ✓  node-shared  src/main/usage/cache/usage-source-cache-file.test.ts > usage source cache file > gzips large ownership records and still reads plain files, preserving JSON values and Unicode 614ms
+ ✓  node-shared  src/main/usage/cache/usage-source-cache-file.test.ts > usage source cache file > never reuses a source prefix from a truncated or trailing-invalid document 3ms
+ ✓  node-shared  src/main/usage/cache/usage-source-cache-file.test.ts > usage source cache file > drops entries that are not records so one bad entry cannot fail every later scan 1ms
+ ✓  node-shared  src/main/usage/cache/usage-source-cache-file.test.ts > usage source cache file > keeps the prior cache and removes the partial temp when encoding fails after writing 17ms
+ ✓  node  src/main/automations/observation/automation-shutdown-receipt.test.ts > leaves an accepted run recoverable when its terminal snapshot arrives after stop 110ms
+ ✓  node  src/main/automations/observation/automation-shutdown-receipt.test.ts > records the terminal result when the same snapshot arrives under a live scheduler 48ms
+ ✓  node  src/main/automations/observation/automation-shutdown-receipt.test.ts > does not replace a final receipt with an older terminal observation 48ms
+ Test Files  9 passed (9)
+      Tests  36 passed (36)
+   Duration  10.73s (transform 77%, import 13%, tests 7%, setup 1%, worker 1%)
+26
+  eth0: 1319241931  246595    0    0    0     0          0         0 13137712  164200    0    0    0     0       0          0

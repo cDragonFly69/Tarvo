@@ -1,0 +1,8 @@
+Diagnostic harness first attempt, before any valid timing samples:
+Node v24.22.3 exited 1 while importing the generated fixture-generator.cjs.
+TypeError [ERR_INVALID_ARG_TYPE]: The "paths[0]" argument must be of type string. Received undefined
+at resolve (node:path:1257:7)
+at Object.<anonymous> (/private/tmp/tavro-antigravity-external-performance/fixture-generator.cjs:4430:41)
+
+Cause: the reused benchmark import graph included import.meta.dirname inside a CommonJS bundle.
+Correction: extract only the unchanged synthetic external-fixture functions and their required Node imports from the frozen source; omit unrelated benchmark-runner imports.

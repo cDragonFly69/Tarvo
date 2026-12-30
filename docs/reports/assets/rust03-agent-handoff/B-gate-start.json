@@ -1,0 +1,33 @@
+{
+  "stage": "initial combination gate started; no exit or push recorded at this stage",
+  "owner": "gate_resume / GPT-6.2 Astra Max",
+  "base": "a14d34ca1f440edafd97c906c3bdf6d30f98627d",
+  "commit": "fa56928d131c13db22831c57ecc067de6716c2b6",
+  "tree": "6f9511672f17f37cf8c83980de1f46f2ab8ee40b",
+  "groups": [
+    "Gemini stream terminal",
+    "Bot late shutdown completion and fixed-time fixture",
+    "Linux release listing/pagination architecture"
+  ],
+  "pathCount": 9,
+  "patchSHA256": "8c6870bdadfe73c93824ad529424b96468cc1ee11f3bb7d9792089612857d85a",
+  "identityReceiptSHA256": "925c94cf4460816e95e4a79007743ef4ce0a71ac7718992cb8f53ef3d0bafcdb",
+  "independentPreflightSHA256": "f27763b59f88ad030a055b4c91806ac7dbf0475681f41e29fff06dbcef8325a0",
+  "fixture": {
+    "path": "src/main/automations/observation/automation-shutdown-receipt.test.ts",
+    "sha256": "dfc44a226e14ce385db1f409455dce4f15e3d18b55e15d85f4b648854ce7e3fb"
+  },
+  "node": "v24.22.3",
+  "arm64CliSHA256": "1cdf0173a1352d9324505f3fe713e42af78715b3515f3b63e573f87b095d47b2",
+  "nativeSourceStamp": "c9bd8eb74c1e47359580e1196789e4c5a05164fd7d617af3a1f0f4017decbf06",
+  "plannedChecks": 31,
+  "plannedUnitSelectors": 5,
+  "initialOfficialStartUTC": "2026-12-10T03:30:09.280821+00:00",
+  "initialFocused": {
+    "exit": 1,
+    "assertionsExecuted": 0,
+    "stage": "configuration loading",
+    "reason": "local workspace package @tavro/process-host entry could not resolve",
+    "rawLogSHA256": "9e7075bce9616dea91e31b54218df5f18feaf91cc8b13171d2fb5c15fd2cb46c"
+  }
+}

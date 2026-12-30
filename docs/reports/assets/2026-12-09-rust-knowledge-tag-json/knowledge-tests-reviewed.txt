@@ -1,0 +1,84 @@
+$ timeout 60 cargo test --offline --locked --manifest-path native/tavro-rust/Cargo.toml -p tavro-knowledge --target-dir /private/tmp/tavro-knowledge-compat-target -- --test-threads=2
+   Compiling tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.86s
+     Running unittests src/lib.rs (/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/1590c3f45c36f177/out/tavro_knowledge-1590c3f45c36f177)
+
+running 7 tests
+test file_access::path_normalization_tests::windows_drive_prefix_detection_covers_absolute_and_drive_relative ... ok
+test file_access::path_normalization_tests::comparison_normalization_matches_platform_case_and_nfc_rules ... ok
+test store::read_snapshot_tests::source_authorization_and_content_use_one_snapshot_and_release_it_on_failure ... ok
+test store::read_snapshot_tests::details_keep_body_and_history_in_one_snapshot_during_an_external_commit ... ok
+test store::search_cache_tests::read_only_store_neither_creates_nor_changes_database_contents_or_mode ... ok
+test store::search_cache_tests::cached_queries_avoid_card_reads_but_cannot_hide_a_failed_external_refresh ... ok
+test store::search_cache_tests::refresh_uses_one_snapshot_and_observes_a_commit_during_the_next_search ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/credential_boundary.rs (/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/c59ce06ca819daca/out/credential_boundary-c59ce06ca819daca)
+
+running 1 test
+test saved_cards_and_original_sources_never_retain_complete_credentials ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/legacy_import.rs (/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/c8353661de5466d9/out/legacy_import-c8353661de5466d9)
+
+running 4 tests
+test index_database_import_checks_revision_identity_and_epoch_timestamps ... ok
+test lexical_traversal_is_rejected_before_reading_external_files ... ok
+test source_symlink_cannot_import_an_external_file_even_with_matching_checksum ... ok
+test workspace_import_is_atomic_idempotent_and_preserves_original_history ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/persistence.rs (/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/25acb97814e5cebd/out/persistence-25acb97814e5cebd)
+
+running 6 tests
+test database_and_journal_symlinks_cannot_redirect_storage ... ok
+test card_corruption_and_source_identity_abort_saves_without_partial_history ... ok
+test persistence_cas_and_noop_preserve_original_source_and_revisions ... ok
+test serialized_snippet_preserves_javascript_utf16_slice_boundary ... ok
+test yaml_roundtrip_preserves_extensions_and_rejects_aliases_and_duplicate_keys ... ok
+test persisted_search_window_keeps_total_and_rejects_corruption_before_filtering ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/scoped_files.rs (/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/8715c35c92fffb81/out/scoped_files-8715c35c92fffb81)
+
+running 4 tests
+test explicit_nested_unicode_text_is_readable_but_parent_traversal_is_not ... ok
+test case_mismatch_is_rejected_and_symlinked_root_alias_still_validates_inner_boundary ... ok
+test intermediate_symlinks_are_rejected_even_when_the_destination_is_inside_the_root ... ok
+test windows_drive_unc_and_traversal_paths_are_rejected_on_all_platforms ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/yaml_compatibility.rs (/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/5c9196b0e251c1c6/out/yaml_compatibility-5c9196b0e251c1c6)
+
+running 7 tests
+test core_scalar_resolution_does_not_accept_values_rejected_by_legacy_schema ... ok
+test explicit_core_tags_block_scalars_merge_keys_and_directives_match_legacy_semantics ... ok
+test local_tags_preserve_legacy_scalar_values_without_erasing_duplicate_keys ... ok
+test multiline_title_survives_scalar_normalization_and_rendering ... ok
+test special_numbers_huge_integers_negative_zero_and_unicode_boundaries ... ok
+test radix_integers_round_once_and_preserve_distant_low_bits_on_rewrite ... ok
+test unicode_length_uses_the_legacy_schema_code_point_limit ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/yaml_json_tags.rs (/private/tmp/tavro-knowledge-compat-target/debug/build/tavro-knowledge/1833d80a71823a97/out/yaml_json_tags-1833d80a71823a97)
+
+running 2 tests
+test extension_scalars_preserve_legacy_json_values_through_rewrite ... ok
+test json_tag_conversion_keeps_schema_and_yaml_rejection_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests tavro_knowledge
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+exitCode=0

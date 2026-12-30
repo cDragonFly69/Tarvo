@@ -1,0 +1,4 @@
+$ timeout 60 node_modules/.bin/oxfmt --write docs/reports/2026-12-09-rust-knowledge-id-roundtrip.md docs/reports/assets/2026-12-09-rust-knowledge-id-roundtrip/chat-metadata.json docs/reports/assets/2026-12-09-rust-knowledge-id-roundtrip/checks.json docs/reports/assets/2026-12-09-rust-knowledge-id-roundtrip/initial-fingerprints.json docs/reports/assets/2026-12-09-rust-knowledge-id-roundtrip/previous-specialty-review.json docs/reports/assets/2026-12-09-rust-knowledge-id-roundtrip/standalone-dependency-parity.json docs/reports/assets/2026-12-09-rust-knowledge-id-roundtrip/standalone-inputs-after.json docs/reports/assets/2026-12-09-rust-knowledge-id-roundtrip/standalone-inputs-before.json docs/reports/assets/2026-12-09-rust-knowledge-id-roundtrip/verification.json
+Finished in 2ms on 9 files using 14 threads.
+
+exitCode=0

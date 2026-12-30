@@ -1,0 +1,11 @@
+app=/Users/dragonfly/tavro/workspaces/Tavro/dsh-purge-community/dist/mac-arm64/Tavro.app
+$ codesign --verify --deep --strict
+exit=0
+$ version
+1.4.217-local.1797754202044.068a244b9ee2
+$ main-runtime community markers
+dsh-purge-community marker = true
+unpacked reuse guard = true
+includes(app.asar) occurrences = 3
+$ sha256 asar
+1868c8751189ea6f937df29207a6bfd508a730c52a930391505ee49291813736  /Users/dragonfly/tavro/workspaces/Tavro/dsh-purge-community/dist/mac-arm64/Tavro.app/Contents/Resources/app.asar

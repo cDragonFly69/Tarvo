@@ -1,0 +1,132 @@
+"""Run the real worker checks with immutable source/runtime evidence."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--runtime', default='native/tavro-rust/.build/darwin-arm64/tavro-rust')
+parser.add_argument('--prefix', default='targeted-final')
+args = parser.parse_args()
+if not args.prefix or any(c not in 'abcdefghijklmnopqrstuvwxyz0123456789-' for c in args.prefix):
+    raise ValueError('Prefix must use lowercase letters, numbers or hyphens')
+root = Path.cwd()
+evidence = Path(__file__).resolve().parent
+runtime = (root / args.runtime).resolve()
+manifest = evidence / f'{args.prefix}-verification.json'
+if manifest.exists():
+    raise FileExistsError('Choose another prefix to preserve previous evidence')
+env = dict(os.environ)
+env.update({
+    'PATH': str(root / '.dravion/orca-toolchain/node_modules/.bin') + os.pathsep + env['PATH'],
+    'TAVRO_BACKGROUND_LAUNCH': '1',
+    'TAVRO_RUST_RUNTIME_PATH': str(runtime),
+    'NO_COLOR': '1',
+})
+owned = [
+    'src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts',
+    'src/main/usage/scan-worker/usage-scan-worker-fixture.ts',
+    'config/scripts/test-runtime/sqlite-admission/vitest-sqlite-runtime-scan.mjs',
+]
+capture_program = r'''
+import assert from 'node:assert/strict'
+import {build} from 'esbuild'
+import {execFileSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
+import {readFile} from 'node:fs/promises'
+import {relative, resolve} from 'node:path'
+import {rustRuntimeFingerprint,rustRuntimeOutputPath} from './config/scripts/native-build/build-rust-runtime.mjs'
+const root=process.cwd()
+const result=await build({
+  entryPoints:['src/main/usage/scan-worker/usage-scan-worker-e2e.test.ts','src/main/usage/scan-worker/usage-scan-worker-entry.ts'],
+  outdir:'/private/tmp/tavro-usage-evidence-preview',write:false,bundle:true,
+  platform:'node',format:'cjs',external:['vitest','esbuild'],metafile:true,logLevel:'silent'
+})
+const rust=execFileSync('git',['ls-files','--cached','--others','--exclude-standard','-z','--','native/tavro-rust'],{encoding:'utf8'})
+  .split('\0').filter(p=>/\.(?:rs|toml|lock)$/.test(p))
+const paths=[...new Set([...Object.keys(result.metafile.inputs),...rust,
+  'config/scripts/test-runtime/sqlite-admission/vitest-sqlite-runtime-scan.mjs',
+  'config/scripts/test-runtime/sqlite-admission/vitest-node-runtime-files.mjs',
+  'config/scripts/test-runtime/execution-policy/run-vitest.mjs',
+  'config/vitest.config.ts','package.json','pnpm-lock.yaml',
+  'native/tavro-rust/crates/tavro-usage/tests/fixtures/antigravity-usage.json'
+])].sort()
+const hashes=await Promise.all(paths.map(async p=>[p,createHash('sha256').update(await readFile(p)).digest('hex')]))
+const executable=resolve(process.env.TAVRO_RUST_RUNTIME_PATH)
+const target=`${process.platform}-${process.arch}`
+const standard=executable===rustRuntimeOutputPath(root,target)
+const sourceFingerprint=rustRuntimeFingerprint(root,target)
+const buildStamp=standard?(await readFile(`${executable}.sha256`,'utf8')).trim():null
+if(standard) assert.equal(buildStamp,sourceFingerprint,'Standard Rust runtime is stale')
+console.log(JSON.stringify({
+  head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),
+  node:process.version,target,
+  sources:Object.fromEntries(hashes),
+  runtime:{path:relative(root,executable),sha256:createHash('sha256').update(await readFile(executable)).digest('hex'),standard,sourceFingerprint,buildStamp}
+}))
+'''
+
+def capture():
+    return json.loads(subprocess.check_output(
+        ['node', '--input-type=module', '-'], input=capture_program.encode(), cwd=root, env=env,
+    ))
+
+before = capture()
+for path, digest in before['sources'].items():
+    if 'node_modules/' in path:
+        continue
+    target = evidence / f'{args.prefix}-sources' / (path + '.txt')
+    target.parent.mkdir(parents=True, exist_ok=True)
+    data = (root / path).read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise RuntimeError(f'Source changed before snapshot: {path}')
+    target.write_bytes(data)
+(evidence / f'{args.prefix}-before.json').write_text(json.dumps(before, indent=2) + '\n')
+test = owned[0]
+rule_program = (
+    "import assert from 'node:assert/strict'; "
+    "import {scanAstGrep} from './config/scripts/static-analysis/structural-scan/ast-grep-scan.mjs'; "
+    f"const paths={json.dumps(owned[:2])}; "
+    "const matches=scanAstGrep(process.cwd(),{filter:'^test-',paths}); "
+    "console.log(JSON.stringify({filter:'^test-',paths,matches},null,2)); assert.equal(matches.length,0);"
+)
+checks = []
+commands = [
+    ('node-tests', ['node', 'node_modules/vitest/vitest.mjs', 'run', '--config', 'config/vitest.config.ts', test, '--maxWorkers=2']),
+    ('default-tests', ['pnpm', 'test', test, '--maxWorkers=2']),
+    ('format', ['pnpm', 'exec', 'oxfmt', '--check', *owned]),
+    ('lint', ['pnpm', 'exec', 'oxlint', *owned]),
+    ('flaky-test-rules', ['node', '--input-type=module', '-e', rule_program]),
+    ('diff', ['git', 'diff', '--check', '--', *owned]),
+]
+for name, argv in commands:
+    log_name = f'{args.prefix}-{name}.txt'
+    command = ['timeout', '60', *argv]
+    started = time.monotonic()
+    with (evidence / log_name).open('x') as log:
+        result = subprocess.run(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT)
+    check = {'command': command, 'exitCode': result.returncode, 'seconds': round(time.monotonic()-started, 3), 'log': log_name}
+    checks.append(check)
+    print(json.dumps(check), flush=True)
+    if result.returncode:
+        break
+after = capture()
+source_changes = [path for path in sorted(before['sources'].keys() | after['sources'].keys())
+                  if before['sources'].get(path) != after['sources'].get(path)]
+verification = {
+    'date': '2026-12-09', 'requirement': 'RUST-REQ-012', 'scope': 'RUST-03 2.6 worker state coverage',
+    'head': before['head'], 'headAfter': after['head'], 'node': before['node'], 'target': before['target'],
+    'runtimeBefore': before['runtime'], 'runtimeAfter': after['runtime'],
+    'inputCount': len(before['sources']), 'sourceChanges': source_changes,
+    'snapshotManifest': f'{args.prefix}-before.json', 'checks': checks,
+    'passed': len(checks) == len(commands) and all(c['exitCode'] == 0 for c in checks)
+        and not source_changes and before['head'] == after['head'] and before['runtime'] == after['runtime'],
+    'limits': ['Synthetic macOS arm64 worker coverage; no UI, old TS whole-chain comparison or process-tree RSS claim.'],
+}
+manifest.write_text(json.dumps(verification, indent=2) + '\n')
+print(json.dumps({k:v for k,v in verification.items() if k != 'checks'}, indent=2), flush=True)
+sys.exit(0 if verification['passed'] else 1)

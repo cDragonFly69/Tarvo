@@ -1,0 +1,26 @@
+{
+  "ref": "refs/heads/tavro-main",
+  "before": {
+    "refs/heads/main": "68013a0ba0762308da3918a12b701d856b0e5da7",
+    "refs/heads/tavro-main": "fe6fcc2bdaffd9d4d09a6c4b985944cdf8dbd8db"
+  },
+  "after": {
+    "refs/heads/main": "68013a0ba0762308da3918a12b701d856b0e5da7",
+    "refs/heads/tavro-main": "604aff7bdb2392cf5de7a1d0484a7b66978fddd4"
+  },
+  "freshReadUTC": "2026-12-10T04:38:11.917+00:00",
+  "pushStartedUTC": "2026-12-10T04:38:11.917+00:00",
+  "pushEndUTC": "2026-12-10T04:38:17.225+00:00",
+  "pushAttempts": 1,
+  "pushExit": 0,
+  "verifiedUTC": "2026-12-10T04:38:20.419+00:00",
+  "tree": "42c6218db46cbab24965c49aabe15f77cecd3c52",
+  "mode": "ordinary-fast-forward-only; no force tags release or main push",
+  "finalSHA256": "58d236b5075938c1b67f939cd30302af5c5fa0fc9c81fd9104616f44f82b0b7d",
+  "repo": "cDragonFly69/Tarvo",
+  "owner": "evidence_resume / GPT-6.2 Astra Max",
+  "gate": "gate_resume / GPT-6.2 Astra Max",
+  "author": "capsule_resume / GPT-6.2 Astra Max",
+  "originalPushReceiptSHA256": "28cd5511e449e0e40e054cae3e54da05d3135b06c9a561dc0121b4bbbf3f08a6",
+  "scope": "five paths only, local optional ctime and paging guard. Not installed Electron, Rust defaults, whole 5.3, or release."
+}

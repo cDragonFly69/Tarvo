@@ -1,0 +1,28 @@
+    Checking tavro-knowledge v0.1.0 (/Users/dragonfly/codeproject/Tavro/native/tavro-rust/crates/tavro-knowledge)
+error: this `if` statement can be collapsed
+   --> crates/tavro-knowledge/src/yaml_header.rs:278:17
+    |
+278 | /                 if let Some((tag_start, Some(kind))) = tag.take() {
+279 | |                     if matches!(kind.as_str(), "timestamp" | "binary") {
+280 | |                         let collection = matches!(
+281 | |                             token.1,
+...   |
+296 | |                 }
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#collapsible_if
+    = note: `-D clippy::collapsible-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+    |
+278 ~                 if let Some((tag_start, Some(kind))) = tag.take()
+279 ~                     && matches!(kind.as_str(), "timestamp" | "binary") {
+280 |                         let collection = matches!(
+...
+294 |                         edits.push((tag_start, None, replacement));
+295 ~                     }
+    |
+
+error: could not compile `tavro-knowledge` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `tavro-knowledge` (lib test) due to 1 previous error
