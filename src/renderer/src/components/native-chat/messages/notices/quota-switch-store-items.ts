@@ -4,6 +4,8 @@ import type {
 } from '../../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { formatUsageLimitResetShort } from '../../../../../../shared/agent-session/failures/agent-session-usage-limit'
 import { getManagedAccountDisplayName } from '../../../../../../shared/agent-accounts/managed-account-display-names'
+import { HOST_SYSTEM_DEFAULT_USAGE_IDS } from '../../../../../../shared/agent-accounts/host-system-default-usage'
+import { syncActiveSessionProviderAccountSwitch } from '@/lib/provider-accounts/active-session-provider-account-sync'
 import type { AppState } from '@/store/types'
 import {
   emptyClaudeAccountsState,
@@ -102,6 +104,11 @@ export async function switchStoreProviderAccount(args: {
   if (target.kind === 'local') {
     await fetchSettings()
   }
+  await syncActiveSessionProviderAccountSwitch({
+    provider,
+    accountId: accountId ?? HOST_SYSTEM_DEFAULT_USAGE_IDS[provider],
+    host: target
+  })
 }
 
 export function buildStoreQuotaSwitchAccounts(args: {

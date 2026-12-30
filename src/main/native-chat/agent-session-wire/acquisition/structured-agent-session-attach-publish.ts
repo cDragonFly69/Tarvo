@@ -88,6 +88,8 @@ export async function publishAttachedChild(
   const startedFor = owner === 'acquired' ? input.startedFor : current?.startedFor
   const agyLoginGeneration =
     owner === 'acquired' &&
+    // A chat in a saved account's own home never reads the shared login.
+    accountHome === undefined &&
     context.deps.store.getConversation(sessionId)?.provider === 'antigravity'
       ? currentAgyLoginGeneration()
       : current?.agyLoginGeneration

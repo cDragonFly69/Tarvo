@@ -17,6 +17,10 @@ vi.mock('@/lib/bot-catalog', () => ({
   updateBot: (...args: unknown[]) => mocks.updateBot(...args)
 }))
 
+vi.mock('@/lib/provider-accounts/chat-selected-account-follow', () => ({
+  followSelectedAccount: async () => {}
+}))
+
 vi.mock('sonner', () => ({
   toast: { error: (...args: unknown[]) => mocks.toastError(...args) }
 }))

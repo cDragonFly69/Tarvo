@@ -124,9 +124,19 @@ export function resolveSessionProviderDisplay(args: {
   const routeProviderId = selection?.route?.providerId
   const effective = selection?.effectiveRoute
   const native = routeProviderId ? undefined : selection?.nativeAccount
+  // The chat's own account while it is still saved, else the one the host has selected.
+  const ownAntigravityId =
+    effective?.providerId &&
+    antigravityGatewayAccountId(effective.providerId) &&
+    (!antigravityProviders?.length ||
+      antigravityProviders.some((entry) => entry.id === effective.providerId))
+      ? effective.providerId
+      : undefined
   const activeProviderId =
     routeProviderId ??
-    (currentClientApp === 'antigravity' ? antigravityActiveProviderId : undefined)
+    (currentClientApp === 'antigravity'
+      ? (ownAntigravityId ?? antigravityActiveProviderId)
+      : undefined)
   const resolvedProviderId =
     currentClientApp === 'antigravity'
       ? activeProviderId

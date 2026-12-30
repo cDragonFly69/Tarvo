@@ -5,6 +5,7 @@ import {
   clearPendingProviderAccountSwitch,
   publishProviderAccountSync
 } from '@/lib/provider-accounts/provider-account-sync'
+import { followSelectedAccount } from '@/lib/provider-accounts/chat-selected-account-follow'
 import { readHostBots, updateBot } from '@/lib/bot-catalog'
 import {
   botHomeModelSelection,
@@ -24,6 +25,10 @@ export async function applyBotLaunchToHomeChat(
     return
   }
   const result = await api.select(selection)
+  if (!selection.route) {
+    // A bot's settings name the selected account, so its chat moves there with them.
+    await followSelectedAccount(sessionId)
+  }
   clearPendingProviderAccountSwitch(sessionId)
   publishCcSwitchSelection(sessionId, result)
   publishProviderAccountSync({ kind: 'session-route-changed', sessionId })

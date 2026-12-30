@@ -200,7 +200,10 @@ export function registerCcSwitchHandlers(
         canSwitchDraft: canSwitchDraftRecord(host, current, session)
       }
       if (current.provider !== 'codex') {
-        return attachSessionEffectiveRoute(current, selection, routeDeps)
+        const accountHome = current.ccSwitch
+          ? null
+          : ((await host.deps.launchAccountHome?.(current).catch(() => null)) ?? null)
+        return attachSessionEffectiveRoute(current, selection, routeDeps, accountHome)
       }
       const liveHome = session.child?.accountHome
       if (current.ccSwitch && current.ccSwitch.source !== 'official') {

@@ -142,6 +142,9 @@ function createClaudeAdapter(
         ...(deps.prepareLaunchAccountHome
           ? { prepareLaunchAccountHome: deps.prepareLaunchAccountHome }
           : {}),
+        ...(deps.prepareOwnAccountHome
+          ? { prepareOwnAccountHome: deps.prepareOwnAccountHome }
+          : {}),
         ...(deps.resolveClaudeCommand ? { resolveCommand: deps.resolveClaudeCommand } : {}),
         resolveAuthPolicy: deps.resolveClaudeAuthPolicy,
         attachmentDirectory: agentSessionAttachmentStoreRoot(deps.stateDirectory),

@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { syncActiveSessionProviderAccountSwitch } from '@/lib/provider-accounts/active-session-provider-account-sync'
 import { useAppStore } from '@/store/index'
 import {
   selectClaudeProviderAccount,
@@ -141,6 +142,7 @@ export function StatusBarUsageArea({
           if (runtimeTarget.kind === 'local') {
             await fetchSettings()
           }
+          await syncActiveSessionProviderAccountSwitch({ provider, accountId, host: runtimeTarget })
           handleRefresh()
           toast.success(
             t('statusBar.usage.quickSwitchDone', 'Switched to an account with available quota.')

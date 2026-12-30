@@ -21,6 +21,7 @@ import {
   useActiveSessionQuotaAccounts,
   useSystemDefaultQuotaEmails
 } from './use-active-session-quota-accounts'
+import { syncActiveSessionProviderAccountSwitch } from '@/lib/provider-accounts/active-session-provider-account-sync'
 import { useActiveQuotaProviders } from './active-quota-providers'
 
 export function ProviderQuotaRingRailView({
@@ -176,8 +177,9 @@ export function ProviderQuotaRingRail({
         current ? { ...current, selectedAccountId: accountId, activeAccountId: accountId } : current
       )
       void callAntigravityAccounts({ kind: 'local' }, { runtime: 'host' }, 'Select', accountId)
-        .then((next) => {
+        .then(async (next) => {
           setAntigravityAccounts(next)
+          await syncActiveSessionProviderAccountSwitch({ provider: 'antigravity', accountId })
           controller.handleRefresh()
         })
         .catch((cause: unknown) => {
@@ -219,6 +221,7 @@ export function ProviderQuotaRingRail({
         if (runtimeTarget.kind === 'local') {
           await fetchSettings()
         }
+        await syncActiveSessionProviderAccountSwitch({ provider, accountId, host: runtimeTarget })
         controller.handleRefresh()
         toast.success(
           t('statusBar.usage.quickSwitchDone', 'Switched to an account with available quota.')

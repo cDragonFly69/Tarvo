@@ -6,8 +6,8 @@ type AccountSwitchHost = Pick<
 >
 
 /** A running agent keeps the account it launched with, so after an account switch each idle chat of
- *  `agent` whose agent runs on another account than the committed selection stops; its next turn
- *  resumes the conversation on the selected account. Each check runs under the chat's own
+ *  `agent` that would now start on another account stops; its next turn resumes there. A started
+ *  chat stays on its own account, so this reaches chats not yet started, or whose account is gone. Each check runs under the chat's own
  *  serialization against its current agent and selection, so a chat mid-turn or owed work (a lead's
  *  wake-up for a finished background task included) keeps its agent. */
 export async function releaseIdleChatsOnOtherAccount(

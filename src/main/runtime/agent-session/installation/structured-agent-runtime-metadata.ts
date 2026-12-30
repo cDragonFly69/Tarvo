@@ -82,7 +82,18 @@ function cliChatProgram(agent: 'claude' | 'codex'): StructuredAgentChatProgram {
 
 function acpMetadata(spec: AcpLaunchSpec): StructuredAgentRuntimeMetadata {
   const { minimumVersions } = spec
+  const savedAccountHome = spec.hostBackend?.savedAccountHome
   return {
+    ...(savedAccountHome
+      ? {
+          savedAccountHome: async (record, services) =>
+            savedAccountHome(record, {
+              stateDirectory: services.stateDirectory,
+              env: await services.hostLaunchEnvironment(spec.agent),
+              settings: services.hostSettings()
+            })
+        }
+      : {}),
     ...(spec.hostBackend?.followsSelectionBeforeFirstTurn
       ? { followsSelectionBeforeFirstTurn: true as const }
       : {}),

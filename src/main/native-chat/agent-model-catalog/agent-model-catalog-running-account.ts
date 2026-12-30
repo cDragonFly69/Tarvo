@@ -1,5 +1,5 @@
 // A chat's listings belong to the account it runs on: its running agent's, else the one its next
-// start launches under, else the record's. A chat moves accounts when the selection changes.
+// start launches under, else the record's. A chat stays on its account until the person moves it.
 
 import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AgentSessionConversationView } from '../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'

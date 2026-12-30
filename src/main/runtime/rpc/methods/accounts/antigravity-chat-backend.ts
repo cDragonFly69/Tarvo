@@ -7,6 +7,7 @@ import {
   isAntigravityHostAccountHome,
   readyAntigravityHostAcpVersion
 } from '../../../../antigravity/antigravity-host-acp'
+import { antigravityAccountIdForHome } from '../../../../antigravity/antigravity-account-home'
 import { isAntigravityAgyTavroAccountHome } from '../../../../antigravity/antigravity-agy-tavro-home'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { resolveHostStructuredAgentLaunchEnvironment } from '../../../agent-session/launch/structured-agent-launch-support'
@@ -104,8 +105,9 @@ export async function withAntigravityChatBackend(
   }
 }
 
-/** A running `agy acp` may keep the login it started with, so idle chats on agy stop and resume on
- *  the newly selected account at their next send; busy ones keep their turn (#43375). */
+/** A running `agy acp` may keep the login it started with, so idle chats on agy's shared login stop
+ *  and resume on the new one at their next send; busy ones keep their turn (#43375). Chats on a
+ *  saved account of their own are left alone. */
 export async function restartIdleAgyChats(target: AntigravityAccountTarget): Promise<void> {
   if (target.runtime !== 'host') {
     return
@@ -121,7 +123,11 @@ export async function restartIdleAgyChats(target: AntigravityAccountTarget): Pro
       const home =
         host.sessionAgent(id) === 'antigravity' ? host.childAccountHome(id, true) : undefined
       // Tavro's homes use agy's Google login too (Enterprise, the retired server's chats).
-      if (home && (isAntigravityHostAccountHome(home) || isAntigravityAgyTavroAccountHome(home))) {
+      if (
+        home &&
+        antigravityAccountIdForHome(home) === null &&
+        (isAntigravityHostAccountHome(home) || isAntigravityAgyTavroAccountHome(home))
+      ) {
         await host.releaseIdleSession(id, true).catch((error: unknown) => {
           console.warn('[antigravity] an idle chat kept the previous account:', error)
         })

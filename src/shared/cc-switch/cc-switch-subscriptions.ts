@@ -15,6 +15,9 @@ export function antigravityGatewayAccountId(providerId: string): string | undefi
     : undefined
 }
 
+export const antigravityAccountProviderId = (accountId: string): string =>
+  `antigravity-account:${accountId}`
+
 export function subscriptionProviders(
   app: CcSwitchApp,
   state: ClaudeRateLimitAccountsState | CodexRateLimitAccountsState

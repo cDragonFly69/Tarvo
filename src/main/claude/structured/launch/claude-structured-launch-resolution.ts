@@ -43,7 +43,8 @@ import { withNativeChatVisualsEnv } from '../../../native-chat/conversation-file
 import {
   claudeLaunchResumesTranscript,
   claudeRewindForkOptions,
-  claudeSelectedAccountHome
+  claudeLaunchAccountHomes,
+  type ClaudeLaunchAccountDeps
 } from './claude-structured-launch-home'
 import type { StructuredAgentLaunchPartResolver } from '../../../runtime/agent-session/launch/structured-agent-launch-composition'
 import { claudeSessionIdForTavroSession } from '../lifecycle/claude-structured-session-id'
@@ -110,8 +111,7 @@ export type ClaudeStructuredLaunch = {
   forkedFromKey?: string
 }
 
-export type ClaudeStructuredLaunchPartDeps = {
-  prepareLaunchAccountHome?: Parameters<typeof claudeSelectedAccountHome>[1]
+export type ClaudeStructuredLaunchPartDeps = ClaudeLaunchAccountDeps & {
   resolveLaunchArgs: () => Promise<string[]> | string[]
   resolveCommand?: ClaudeEnvDeps['resolveCommand']
   /** Explicit policy identifies the account for sign-in errors; use claudeStructuredAuthPolicyForSettings. */
@@ -161,11 +161,8 @@ export function claudeStructuredLaunchPart(
 ): StructuredAgentLaunchPartResolver<ClaudeStructuredLaunch> {
   return async (basis, identity) => {
     const { record } = basis
-    const accountHome = await claudeSelectedAccountHome(
-      record,
-      deps.prepareLaunchAccountHome,
-      basis.launchDirectory
-    )
+    const homes = await claudeLaunchAccountHomes(record, deps, basis.launchDirectory)
+    const { accountHome } = homes
     const router = record.ccSwitch ? undefined : getClaudeProfileRouter()
     const active = activeProviderContext(record)
     const head = active.head?.handle ?? null
@@ -205,7 +202,7 @@ export function claudeStructuredLaunchPart(
       command: sources.command,
       prefixArgs: sources.prefixArgs,
       cwd,
-      env: await withClaudeLaunchAccountPin(router, claudeProbeEnv(sources), accountHome.path)
+      env: await withClaudeLaunchAccountPin(router, claudeProbeEnv(sources), homes)
     }
     const launchFlags = resolveClaudeLaunchFlags(
       { ...deps, prepareVisuals: basis.visuals },
@@ -262,7 +259,7 @@ export function claudeStructuredLaunchPart(
       sources,
       { runtimeOnPath: false }
     )
-    const accountRecipe = await prepareClaudeLaunchAccount(router, env, accountHome.path)
+    const accountRecipe = await prepareClaudeLaunchAccount(router, env, homes)
     const launchHome = accountRecipe.home
     // Read the config of the account directory the spawn pins, as session acquisition does.
     const chromeArgs = await claudeInChromeDefaultArgs(

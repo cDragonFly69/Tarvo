@@ -13,6 +13,16 @@ import { loopbackHost, normalizeHost, privateLanHost } from './network-policy'
 import { ownsManagedEndpoint } from './network-listeners'
 import { resolveClaudeAutoProxy } from './system-proxy-probe'
 
+/** Whether any Claude account leaves through a proxy of its own. Requests are routed by the selected
+ *  account, so only then does switching accounts move the exit under other chats' connections. */
+export function claudeAccountsHaveOwnExits(
+  settings: Pick<ManagedNetworkSettings, 'claudeAccountProxies'> | undefined
+): boolean {
+  return Object.values(settings?.claudeAccountProxies ?? {}).some(
+    (entry) => entry.enabled !== false && Boolean(entry.proxyUrl?.trim())
+  )
+}
+
 export class ManagedNetworkRouting {
   private cachedAutoClaudeProxy: string | null = null
   private activeClaudeAccountId: string | null = null
@@ -27,8 +37,13 @@ export class ManagedNetworkRouting {
 
   setActiveClaudeAccountId(accountId: string | null): void {
     const trimmed = accountId?.trim() || null
-    if (this.activeClaudeAccountId !== trimmed) {
-      this.activeClaudeAccountId = trimmed
+    if (this.activeClaudeAccountId === trimmed) {
+      return
+    }
+    const before = JSON.stringify(this.activeAccountProxy())
+    this.activeClaudeAccountId = trimmed
+    // Accounts on one exit keep their connections: a running chat stays on its own account.
+    if (JSON.stringify(this.activeAccountProxy()) !== before) {
       this.onRouteChanged?.()
     }
   }

@@ -2,25 +2,39 @@ import { join } from 'node:path'
 import type { ClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-router'
 import { AgentSessionPreSpawnError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { resolveSessionFilePath } from '../../../native-chat/session-file-resolver'
-import { prepareClaudeLaunchAccount } from './claude-launch-account'
+import { prepareClaudeLaunchAccount, type ClaudeLaunchHomes } from './claude-launch-account'
 import type { Options } from '@anthropic-ai/claude-agent-sdk'
 import type { AgentSessionRewindFork } from '../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import {
+  agentSessionAccountHomePath,
   requireLegacyAgentSessionAccountHome,
   type AgentSessionAccountHome
 } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 
-export async function claudeSelectedAccountHome(
+export type ClaudeLaunchAccountDeps = {
+  prepareLaunchAccountHome?: (
+    record: AgentSessionRecord,
+    directory: string
+  ) => Promise<AgentSessionAccountHome | null>
+  /** The prepared account a chat stays on while another is selected; null follows the selection. */
+  prepareOwnAccountHome?: (record: AgentSessionRecord) => Promise<AgentSessionAccountHome | null>
+}
+
+export async function claudeLaunchAccountHomes(
   record: AgentSessionRecord,
-  prepare:
-    | ((record: AgentSessionRecord, directory: string) => Promise<AgentSessionAccountHome | null>)
-    | undefined,
+  deps: ClaudeLaunchAccountDeps,
   directory: () => Promise<string>
-) {
+): Promise<ClaudeLaunchHomes> {
   const selected =
-    record.ccSwitch?.source === 'official' ? await prepare?.(record, await directory()) : null
-  return requireLegacyAgentSessionAccountHome(selected ?? record.accountHome)
+    record.ccSwitch?.source === 'official'
+      ? await deps.prepareLaunchAccountHome?.(record, await directory())
+      : null
+  const own = record.ccSwitch ? null : await deps.prepareOwnAccountHome?.(record)
+  return {
+    accountHome: requireLegacyAgentSessionAccountHome(selected ?? record.accountHome),
+    ownHome: agentSessionAccountHomePath(own ?? null)
+  }
 }
 
 /** Until Claude writes the rewind's session, each launch forks it from the kept conversation. */
@@ -38,7 +52,12 @@ export async function resolveClaudeStructuredLaunchHome(
   env: Record<string, string>,
   recordHome: string
 ): Promise<string> {
-  return (await prepareClaudeLaunchAccount(router, env, recordHome)).home
+  return (
+    await prepareClaudeLaunchAccount(router, env, {
+      accountHome: { variable: 'CLAUDE_CONFIG_DIR', path: recordHome },
+      ownHome: null
+    })
+  ).home
 }
 
 async function claudeTranscriptExists(input: {

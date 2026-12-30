@@ -5,6 +5,10 @@ import { resolveHostStructuredAgentLaunchEnvironment } from '../../agent-session
 import { agentWorkspaceTrustDecisionForWorkspace } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import { TavroRuntimeWithStructuredSessionCliWriterHost } from './structured-session-cli-writer-host'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import type { StructuredAgentAccountHomeServices } from '../../agent-session/installation/structured-agent-runtime-registration-types'
+import { getManagedNetworkIfConfigured } from '../../../network/managed/network-desktop'
+import { claudeAccountsHaveOwnExits } from '../../../network/managed/managed-network-routing'
+import { chatOwnAccountHome } from '../../../cc-switch/chat-own-account-home'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { ccSwitchSubscriptionHome } from '../../../cc-switch/cc-switch-subscription-home'
 
@@ -20,6 +24,7 @@ export abstract class TavroRuntimeWithStructuredSessionAccountHome extends Tavro
     if (!registration) {
       return null
     }
+    const services = this.structuredAgentAccountHomeServices()
     return async ({ launchEnv, location }, permissionMode?: string) =>
       registration.resolveAccountHome(
         {
@@ -34,25 +39,55 @@ export abstract class TavroRuntimeWithStructuredSessionAccountHome extends Tavro
                   (await this.resolveRuntimeFileTarget(worktree)).worktree.path
               : null
         },
-        {
-          getClaudeConfigDirectory: (target) => this.accounts.getClaudeConfigDirectory(target),
-          prepareCodexLaunchHome: this.prepareCodexStructuredLaunchFn,
-          readCodexLaunchHome: this.resolveCodexStructuredLaunchHomeFn,
-          workspaceTrustSettings: () => this.requireStore().getSettings(),
-          workspaceTrustRepoDecision: (launchLocation) =>
-            launchLocation?.workspaceKind === 'folder'
-              ? undefined
-              : agentWorkspaceTrustDecisionForWorkspace(
-                  launchLocation?.workspaceId,
-                  this.requireStore()
-                ),
-          // The chat host's own state root (ensureStructuredAgentSessionHost).
-          stateDirectory: getProfileUserDataPath(),
-          hostLaunchEnvironment: (agent) =>
-            resolveHostStructuredAgentLaunchEnvironment(agent, this.requireStore().getSettings()),
-          hostSettings: () => this.requireStore().getSettings()
-        }
+        services
       )
+  }
+
+  private structuredAgentAccountHomeServices(): StructuredAgentAccountHomeServices {
+    return {
+      getClaudeConfigDirectory: (target) => this.accounts.getClaudeConfigDirectory(target),
+      prepareCodexLaunchHome: this.prepareCodexStructuredLaunchFn,
+      readCodexLaunchHome: this.resolveCodexStructuredLaunchHomeFn,
+      workspaceTrustSettings: () => this.requireStore().getSettings(),
+      workspaceTrustRepoDecision: (launchLocation) =>
+        launchLocation?.workspaceKind === 'folder'
+          ? undefined
+          : agentWorkspaceTrustDecisionForWorkspace(
+              launchLocation?.workspaceId,
+              this.requireStore()
+            ),
+      // The chat host's own state root (ensureStructuredAgentSessionHost).
+      stateDirectory: getProfileUserDataPath(),
+      hostLaunchEnvironment: (agent) =>
+        resolveHostStructuredAgentLaunchEnvironment(agent, this.requireStore().getSettings()),
+      hostSettings: () => this.requireStore().getSettings()
+    }
+  }
+
+  /** See `chatOwnAccountHome`; `prepare` readies it for a start. */
+  chatOwnAccountHome(
+    record: AgentSessionRecord,
+    prepare = false
+  ): Promise<AgentSessionAccountHome | null> {
+    const { provider, location } = record
+    const settings = this.requireStore().getSettings()
+    if (
+      provider === 'claude' &&
+      claudeAccountsHaveOwnExits(getManagedNetworkIfConfigured()?.settingsSnapshot().settings)
+    ) {
+      // Requests leave through the selected account's proxy, so no other account may send any.
+      return Promise.resolve(null)
+    }
+    return chatOwnAccountHome(
+      record,
+      settings,
+      async () => {
+        const read = this.structuredAgentAccountHomeResolver(provider, '', 'identity')
+        const launchEnv = this.structuredAgentLaunchEnv(provider, settings)
+        return (await read?.({ launchEnv, location })) ?? null
+      },
+      prepare
+    )
   }
 
   /** The account home a start of this chat would launch under now, read without side effects; null
@@ -66,21 +101,30 @@ export abstract class TavroRuntimeWithStructuredSessionAccountHome extends Tavro
     if (subscription) {
       return subscription
     }
+    const own = await this.chatOwnAccountHome(record)
+    if (own) {
+      return own
+    }
     const { provider, location } = record
     const metadata = structuredAgentRuntimeMetadata(provider)
     // A chat with no conversation yet starts wherever the selection now points (its catalog read).
     const beforeFirstTurn =
       metadata?.followsSelectionBeforeFirstTurn === true && record.providerHandleChain.length === 0
-    if (!metadata?.launchFollowsSelection?.() && !beforeFirstTurn) {
-      return null
+    let home: AgentSessionAccountHome | null = null
+    if (metadata?.launchFollowsSelection?.() || beforeFirstTurn) {
+      const read = this.structuredAgentAccountHomeResolver(
+        provider,
+        '',
+        beforeFirstTurn ? 'catalog' : purpose
+      )
+      const launchEnv = this.structuredAgentLaunchEnv(provider, this.requireStore().getSettings())
+      home = (await read?.({ launchEnv, location })) ?? null
     }
-    const read = this.structuredAgentAccountHomeResolver(
-      provider,
-      '',
-      beforeFirstTurn ? 'catalog' : purpose
+    const saved = await metadata?.savedAccountHome?.(
+      { ...record, accountHome: home ?? record.accountHome },
+      this.structuredAgentAccountHomeServices()
     )
-    const launchEnv = this.structuredAgentLaunchEnv(provider, this.requireStore().getSettings())
-    return (await read?.({ launchEnv, location })) ?? null
+    return saved ?? home
   }
 
   /** The same account, prepared for a start in `launchDirectory` as a create prepares it. */
@@ -95,6 +139,10 @@ export abstract class TavroRuntimeWithStructuredSessionAccountHome extends Tavro
     )
     if (subscription) {
       return subscription
+    }
+    const own = await this.chatOwnAccountHome(record, true)
+    if (own) {
+      return own
     }
     const { provider, location } = record
     if (!structuredAgentRuntimeMetadata(provider)?.launchFollowsSelection?.()) {

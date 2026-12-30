@@ -2,8 +2,8 @@
 
 import type { AgentSessionStoredAgent } from '../records/agent-session-stored-agent'
 
-/** Account root the chat was created or adopted under, where its history was first written. An agent
- *  whose launch follows the selection starts under the account selected now instead. */
+/** Account root the chat was created or adopted under, where its history was first written. A chat
+ *  that has run stays on the account it launched under (`pinnedAgentSessionAccountHome`). */
 export type LegacyAgentSessionAccountHome = {
   /** Environment variable naming the agent's config directory. */
   variable: string
@@ -86,9 +86,30 @@ export function agentPinsAccountHome(
     : agent.accountLocatorKind === home.kind
 }
 
-/** The account a chat's runtime at `fence` launched under; a chat that follows the selection
- *  moves on, so its founding `accountHome` no longer says where it ran. */
+/** The account a chat's runtime at `fence` launched under; a chat can be moved to another account,
+ *  so its founding `accountHome` no longer says where it ran. */
 export type AgentSessionLaunchedAccount = { fence: number; accountHome: AgentSessionAccountHome }
+
+export type AgentSessionAccountPin = {
+  /** Where the latest proven runtime actually launched; absent before any or from older hosts. */
+  launchedAccount?: AgentSessionLaunchedAccount
+  /** The person moved this chat to the selected account at this fence; a later launch pins again. */
+  accountReleasedAtFence?: number
+}
+
+/** The account a started chat stays on when the host's selection changes; null before its first
+ *  turn, and from the moment the person moves it until it launches again. */
+export function pinnedAgentSessionAccountHome(
+  record: AgentSessionAccountPin & { lastTurn?: unknown; providerContextBoundary?: unknown }
+): AgentSessionAccountHome | null {
+  const { launchedAccount, accountReleasedAtFence } = record
+  const started = Boolean(record.lastTurn ?? record.providerContextBoundary)
+  const released =
+    typeof accountReleasedAtFence === 'number' &&
+    launchedAccount !== undefined &&
+    launchedAccount.fence <= accountReleasedAtFence
+  return launchedAccount && started && !released ? launchedAccount.accountHome : null
+}
 
 export function isOptionalAgentSessionLaunchedAccount(
   value: unknown

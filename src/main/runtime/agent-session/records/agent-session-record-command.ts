@@ -67,6 +67,7 @@ export type AgentSessionRecordCommand =
       modelPicked?: true
       now: number
     }
+  | { kind: 'follow-selected-account'; now: number }
   | { kind: 'options'; args: AgentSessionOptionsReplacement }
   | { kind: 'pick-option'; args: AgentSessionOptionPick }
   | { kind: 'ran-options'; args: AgentSessionRanOptions }
@@ -153,6 +154,13 @@ export function applyAgentSessionRecordCommand(
         command.modelPicked,
         command.nativeEffort
       )
+      break
+    case 'follow-selected-account':
+      next = {
+        ...record,
+        accountReleasedAtFence: record.lease.runtimeFence,
+        updatedAt: command.now
+      }
       break
     case 'options':
       next = replaceAgentSessionRecordOptions(record, command.args)

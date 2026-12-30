@@ -77,6 +77,15 @@ export function acpStructuredLaunchPart(
         : ccSwitchAntigravityHome
       : await homeBeforeFirstTurn(agentSpec, record, basis, deps.dataDirectory)
     const accountHome = movedHome ?? record.accountHome
+    const savedAccountHome =
+      (await agentSpec.hostBackend?.savedAccountHome?.(
+        { ...record, accountHome },
+        {
+          stateDirectory: deps.dataDirectory,
+          env: await basis.environment(),
+          settings: basis.commandSettings?.() ?? {}
+        }
+      )) ?? null
     const {
       env,
       envToDelete,
@@ -86,7 +95,7 @@ export function acpStructuredLaunchPart(
       antigravityChatAuth,
       version,
       dshProviderPatch
-    } = await resolveAcpLaunchInvocation(agentSpec, accountHome, {
+    } = await resolveAcpLaunchInvocation(agentSpec, savedAccountHome ?? accountHome, {
       resolveEnvironment: basis.baseEnvironment,
       resolveLaunchEnv: () => basis.launchEnv(),
       resolveCommandSettings: basis.commandSettings,
@@ -216,6 +225,7 @@ export function acpStructuredLaunchPart(
         ...(mcpServers.length > 0 ? { mcpServers } : {}),
         ...(model ? { launchModel: model } : {}),
         ...(launchedVersion ? { version: launchedVersion } : {}),
+        ...(savedAccountHome ? { accountHome: savedAccountHome } : {}),
         ...(movedHome ? { launchedAccountHome: movedHome } : {}),
         resume: head
           ? {

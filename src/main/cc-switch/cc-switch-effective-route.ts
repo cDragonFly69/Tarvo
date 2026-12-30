@@ -19,8 +19,15 @@ import {
 } from './cc-switch-native-account'
 import { listCcSwitchProvidersOffMain } from './cc-switch-route-worker-client'
 import { readNativeCliRoute } from './native-cli-route'
-import { agentSessionAccountHomePath } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import { subscriptionAccountId } from '../../shared/cc-switch/cc-switch-subscriptions'
+import {
+  agentSessionAccountHomePath,
+  type AgentSessionAccountHome
+} from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import {
+  antigravityAccountProviderId,
+  subscriptionAccountId
+} from '../../shared/cc-switch/cc-switch-subscriptions'
+import { antigravityAccountIdForHome } from '../antigravity/antigravity-account-home'
 import { isNativeLocalLocation } from '../../shared/execution-host/execution-host'
 
 export function resolveFoldedAccountProviderId(
@@ -74,7 +81,9 @@ export async function listCcSwitchAppProviders(
 export async function attachSessionEffectiveRoute(
   record: AgentSessionRecord,
   selection: CcSwitchSelection,
-  deps: CcSwitchEffectiveRouteDeps
+  deps: CcSwitchEffectiveRouteDeps,
+  /** Where the chat starts next, when it can differ from its last launch. */
+  nextAccountHome: AgentSessionAccountHome | null = null
 ): Promise<CcSwitchSelection> {
   if (!isNativeLocalLocation(record.location) || !isCcSwitchApp(record.provider)) {
     return selection
@@ -102,9 +111,8 @@ export async function attachSessionEffectiveRoute(
       ...(native.effort ? { defaultEffort: native.effort } : {})
     }
   }
-  const home = agentSessionAccountHomePath(
-    record.launchedAccount?.accountHome ?? record.accountHome
-  )
+  const accountHome = nextAccountHome ?? record.launchedAccount?.accountHome ?? record.accountHome
+  const home = agentSessionAccountHomePath(accountHome)
   const account =
     !selection.route &&
     record.provider !== 'antigravity' &&
@@ -146,6 +154,20 @@ export async function attachSessionEffectiveRoute(
         }
       : null
   })
+  const antigravityAccountId =
+    record.provider === 'antigravity' && !selection.route
+      ? antigravityAccountIdForHome(accountHome)
+      : null
+  if (antigravityAccountId) {
+    return {
+      ...selection,
+      effectiveRoute: {
+        ...effectiveRoute,
+        providerId: antigravityAccountProviderId(antigravityAccountId),
+        authentication: 'official'
+      }
+    }
+  }
   const authentication = record.ccSwitch
     ? (record.ccSwitch.source ?? 'api')
     : providers.find((provider) => provider.id === effectiveRoute.providerId)?.authentication

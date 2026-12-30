@@ -203,8 +203,8 @@ export function useSidebarAccountSwitcher(setOpen: (open: boolean) => void) {
       .then(async () => {
         if (runtimeTarget.kind === 'local') {
           await fetchSettings()
-          await syncActiveSessionProviderAccountSwitch({ provider, accountId })
         }
+        await syncActiveSessionProviderAccountSwitch({ provider, accountId, host: runtimeTarget })
         // Why: CC Switch session routes exist only on the local host; remote owners keep their own sessions.
         controller.handleRefresh()
         toast.success(
