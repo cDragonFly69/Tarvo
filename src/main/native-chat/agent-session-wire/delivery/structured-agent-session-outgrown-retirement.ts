@@ -7,12 +7,7 @@ import type {
   StructuredAgentSessionHostSession
 } from '../host/structured-agent-session-host-types'
 import { currentAgyLoginGeneration } from '../../../antigravity/antigravity-chat-route'
-import { currentShieldIsolationGeneration } from '../../../security/shield/shield-isolation-generation'
-import {
-  retireOutgrownStructuredAgentSessionChild,
-  stopIdleStructuredAgentSessionChild
-} from '../recovery/structured-agent-session-outgrown-child'
-import type { ShieldModeReleaseOutcome } from '../host/structured-agent-session-shield-switch'
+import { retireOutgrownStructuredAgentSessionChild } from '../recovery/structured-agent-session-outgrown-child'
 import { readJournalSqlWorkAnswerOnce } from '../../agent-session-journal/journal-sql-work-answer'
 import { captureHostStructuredAgentSessionWork } from '../observations/structured-agent-session-read-work'
 import {
@@ -78,10 +73,8 @@ export function createStructuredAgentSessionOutgrownRetirement(input: {
         return record ? ((await deps.launchAccountHome?.(record, 'identity')) ?? null) : null
       },
       launchLoginChanged: () =>
-        (session?.child?.agyLoginGeneration !== undefined &&
-          session.child.agyLoginGeneration !== currentAgyLoginGeneration()) ||
-        (session?.child?.shieldIsolationGeneration !== undefined &&
-          session.child.shieldIsolationGeneration !== currentShieldIsolationGeneration()),
+        session?.child?.agyLoginGeneration !== undefined &&
+        session.child.agyLoginGeneration !== currentAgyLoginGeneration(),
       ...(launchTools ? { launchToolsChanged: () => launchTools.changed(sessionId) } : {}),
       logger: deps.logger,
       ...(committed && session
@@ -125,81 +118,5 @@ export function retireStructuredAgentSessionChildOnOtherAccount(
     if (!submission) {
       await input.retire(sessionId, undefined, undefined, input.committed)
     }
-  })
-}
-
-export function createShieldModeRetirement(input: {
-  deps: StructuredAgentSessionHostDeps
-  sessions: ReadonlyMap<string, StructuredAgentSessionHostSession>
-  serialize: <T>(sessionId: string, task: () => Promise<T>) => Promise<T>
-  delivering: (sessionId: string) => boolean
-  retainedWork: (sessionId: string) => RetirementDeps['work']
-  readStopping: StructuredAgentSessionClientDelivery['readStopping']
-  stopOutgrownAgent: (sessionId: string, onlyIf?: () => boolean) => Promise<void>
-}): (sessionId: string, committed: () => boolean) => Promise<ShieldModeReleaseOutcome> {
-  return (sessionId, committed) =>
-    retireStructuredAgentSessionChildOnShieldModeChange(sessionId, { ...input, committed })
-}
-
-/** After a Shield isolation mode switch: recycle an idle session child launched under a previous
- *  isolation generation. Busy or queued sessions return `deferred` and recycle before their next turn. */
-export function retireStructuredAgentSessionChildOnShieldModeChange(
-  sessionId: string,
-  input: {
-    deps: StructuredAgentSessionHostDeps
-    sessions: ReadonlyMap<string, StructuredAgentSessionHostSession>
-    serialize: <T>(sessionId: string, task: () => Promise<T>) => Promise<T>
-    delivering: (sessionId: string) => boolean
-    retainedWork: (sessionId: string) => RetirementDeps['work']
-    readStopping: StructuredAgentSessionClientDelivery['readStopping']
-    stopOutgrownAgent: (sessionId: string, onlyIf?: () => boolean) => Promise<void>
-    committed: () => boolean
-  }
-): Promise<ShieldModeReleaseOutcome> {
-  return input.serialize(sessionId, async () => {
-    const session = (await input.readStopping(sessionId))
-      ? undefined
-      : input.sessions.get(sessionId)
-    const child = session?.child
-    if (
-      !child ||
-      child.shieldIsolationGeneration === undefined ||
-      child.shieldIsolationGeneration === currentShieldIsolationGeneration()
-    ) {
-      return 'unchanged'
-    }
-    if (child.phase === 'starting' || child.close || input.delivering(sessionId)) {
-      return 'deferred'
-    }
-    const { submission } = await session.journal.reads.input({ kind: 'first-queued' })
-    if (submission) {
-      return 'deferred'
-    }
-    let stopped = false
-    const workHost = { store: input.deps.store, sessions: input.sessions }
-    await stopIdleStructuredAgentSessionChild(sessionId, session, {
-      committed: input.committed,
-      work: {
-        ...input.retainedWork(sessionId),
-        hasOpenDispatch: () => false
-      },
-      currentWorkOnce: () =>
-        readJournalSqlWorkAnswerOnce(
-          session.journal,
-          () => captureHostStructuredAgentSessionWork(workHost, sessionId, session.journal),
-          { kind: 'child-work' }
-        ),
-      stopAgent: async (id, onlyIf) => {
-        input.deps.store.requireWritableRecord(id)
-        await input.stopOutgrownAgent(id, () => {
-          const allowed = onlyIf()
-          if (allowed) {
-            stopped = true
-          }
-          return allowed
-        })
-      }
-    })
-    return stopped ? 'recycled' : 'deferred'
   })
 }

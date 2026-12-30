@@ -1,4 +1,3 @@
-import { shieldDaemonEnvironment } from '../../../security/shield/shield-context'
 import type { SpawnIntent } from '../../../../shared/terminal/pty/admission/spawn-admission-contract'
 import type { ColdRestorePayload } from '../../history/restoration/cold-restore-payload-cache'
 import type { DaemonAuditObservation } from '../../observability/daemon-audit-classifier'
@@ -122,7 +121,7 @@ export abstract class DaemonPtySpawnRequest extends DaemonPtyRuntimeState {
         cols: context.effectiveCols,
         rows: context.effectiveRows,
         cwd: context.attachOnly ? undefined : context.effectiveCwd,
-        env: context.attachOnly ? undefined : shieldDaemonEnvironment(opts.env, opts.envToDelete),
+        env: context.attachOnly ? undefined : opts.env,
         envToDelete: context.attachOnly ? undefined : opts.envToDelete,
         command: context.attachOnly ? undefined : opts.command,
         ...(!context.attachOnly && opts.startupNotice ? { startupNotice: opts.startupNotice } : {}),

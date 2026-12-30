@@ -24,7 +24,6 @@ export type DshCcSwitchProviderPatch = readonly [
 export type DshCcSwitchLaunchEnv = {
   env: Record<string, string>
   apiKeyEnv?: string
-  extraShieldEnvKeys?: readonly string[]
   providerPatch?: DshCcSwitchProviderPatch
   usesLoopbackBridge?: boolean
 }
@@ -116,14 +115,9 @@ export async function dshCcSwitchLaunchEnv(
     [resolved.apiKeyEnv]: childKey,
     [TAVRO_DSH_CC_SWITCH_API_KEY_ENV]: childKey
   }
-  const extraShieldEnvKeys =
-    resolved.apiKeyEnv === TAVRO_DSH_CC_SWITCH_API_KEY_ENV
-      ? [resolved.apiKeyEnv]
-      : [resolved.apiKeyEnv, TAVRO_DSH_CC_SWITCH_API_KEY_ENV]
   return {
     env,
     apiKeyEnv: resolved.apiKeyEnv,
-    extraShieldEnvKeys,
     ...(providerPatch ? { providerPatch } : {}),
     ...(bridged ? { usesLoopbackBridge: true } : {})
   }

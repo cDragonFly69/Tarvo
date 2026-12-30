@@ -3,16 +3,6 @@ import { dirname } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { writeDshCcSwitchProviderPatch } from './dsh-acp-patches'
 import type { DshCcSwitchProviderPatch } from './dsh-cc-switch-launch-env'
-import { TavroShieldBlockedError } from '../security/shield/shield-types'
-
-const shieldLaunchMock = vi.hoisted(() => ({
-  prepareShieldLaunch: vi.fn()
-}))
-
-vi.mock('../security/shield/shield-session-launch', () => ({
-  prepareShieldLaunch: shieldLaunchMock.prepareShieldLaunch
-}))
-
 import { acquireAcpStructuredSession } from '../acp/session/acp-structured-acquire'
 import type { AcpStructuredSessionAdapterDeps } from '../acp/session/acp-structured-session-adapter-deps'
 import type { StructuredAgentSessionAcquireInput } from '../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
@@ -107,19 +97,6 @@ describe('acquireAcpStructuredSession launch.release cleanup on pre-connect erro
     }
   }
 
-  it('calls launch.release once when prepareShieldLaunch throws TavroShieldBlockedError', async () => {
-    const release = vi.fn(async () => undefined)
-    shieldLaunchMock.prepareShieldLaunch.mockRejectedValueOnce(
-      new TavroShieldBlockedError('SHIELD_PROXY_UNREACHABLE', 'shield blocked')
-    )
-
-    await expect(
-      acquireAcpStructuredSession(makeAcquireInput(release, () => false))
-    ).rejects.toThrow(TavroShieldBlockedError)
-
-    expect(release).toHaveBeenCalledTimes(1)
-  })
-
   it('calls launch.release once when abandoned before connect binds onExit', async () => {
     const release = vi.fn(async () => undefined)
     let checks = 0
@@ -127,13 +104,6 @@ describe('acquireAcpStructuredSession launch.release cleanup on pre-connect erro
       checks += 1
       return checks >= 3
     }
-    shieldLaunchMock.prepareShieldLaunch.mockResolvedValueOnce({
-      enabled: false,
-      envOverlay: {},
-      mapPath: (p: string) => p,
-      run: <T>(fn: () => T) => fn(),
-      dispose: async () => undefined
-    })
 
     await expect(acquireAcpStructuredSession(makeAcquireInput(release, abandoned))).rejects.toThrow(
       'closed before it started'

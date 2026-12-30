@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { NetworkProxySettings } from '../../../shared/network/network-proxy'
 import { forwardManagedHttp } from './network-forwarding'
 import { ManagedHttpKeepAlivePool } from './network-http-keepalive-pool'
-import { withAccountListener, type ListenerOptions } from './network-listeners'
 import { NetworkService } from './network-service'
 
 const tempDirs: string[] = []
@@ -161,67 +160,6 @@ describe('ManagedHttpKeepAlivePool hardening', () => {
     expect(res2.body).toBe('ok')
     expect(pool.size).toBe(0)
     expect(dials).toBe(2)
-  })
-
-  it('isolates ephemeral per-account listeners so different pinnedProxy routes never share sockets', async () => {
-    const proxyA = createFakeUpstreamProxy('account-A')
-    const proxyB = createFakeUpstreamProxy('account-B')
-    const portA = await listen(proxyA.server)
-    const portB = await listen(proxyB.server)
-
-    const pool = new ManagedHttpKeepAlivePool()
-    const listeners = new Map()
-    const endpoints = new Map()
-    let nextId = 0
-
-    const baseOptions: ListenerOptions = {
-      forwarding: {
-        httpKeepAlivePool: pool,
-        begin: (_channel, host, port, protocol, client) => ({
-          entry: {
-            id: `acct-${++nextId}`,
-            source: 'executor',
-            host,
-            port: String(port),
-            protocol,
-            route: null,
-            state: 'open',
-            startedAt: Date.now(),
-            bytesSent: 0,
-            bytesReceived: 0
-          },
-          client,
-          abort: new AbortController()
-        }),
-        connect: async () => {
-          throw new Error('base connect must not be called')
-        },
-        finish: () => {}
-      },
-      trackSocket: () => {},
-      isClosed: () => false,
-      listeners,
-      endpoints
-    }
-
-    const connectToPort = (port: number) => async () =>
-      await new Promise<ReturnType<typeof connect>>((resolveSocket, rejectSocket) => {
-        const socket = connect(port, '127.0.0.1')
-        socket.once('connect', () => resolveSocket(socket))
-        socket.once('error', rejectSocket)
-      })
-
-    const targetUrl = 'http://example.internal:80/v1/messages'
-    const [resultA, resultB] = await Promise.all([
-      withAccountListener(baseOptions, connectToPort(portA), (ep) => sendViaProxy(ep, targetUrl)),
-      withAccountListener(baseOptions, connectToPort(portB), (ep) => sendViaProxy(ep, targetUrl))
-    ])
-
-    expect(resultA.body).toBe('account-A')
-    expect(resultB.body).toBe('account-B')
-    expect(proxyA.hits()).toBe(1)
-    expect(proxyB.hits()).toBe(1)
-    expect(pool.size).toBe(0)
   })
 
   it('populates entry.route & entry.proxyEndpoint on reused pooled connections and clears pool when capture proxy settings change', async () => {

@@ -1,28 +1,10 @@
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
-  autoConfigureShieldProxy,
   COMMON_LOCAL_PROXY_PORTS,
   detectLocalProxyCandidates,
   parseEnvProxyCandidates,
   parseScutilProxyOutput
 } from '../shield-auto-detect'
-import { ShieldSettingsStore } from '../shield-settings-store'
-
-const tempDirs: string[] = []
-
-async function createTempStore(): Promise<ShieldSettingsStore> {
-  const dir = await mkdtemp(join(tmpdir(), 'tavro-shield-auto-detect-'))
-  tempDirs.push(dir)
-  return new ShieldSettingsStore(dir)
-}
-
-afterEach(async () => {
-  await Promise.all(tempDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })))
-  vi.restoreAllMocks()
-})
 
 describe('shield-auto-detect', () => {
   it('parses enabled SOCKS/HTTP/HTTPS entries from macOS scutil --proxy output', () => {
@@ -137,78 +119,5 @@ describe('shield-auto-detect', () => {
     expect(fallbackCandidates).toEqual([
       { protocol: 'socks5', host: '127.0.0.1', port: 7890, source: 'scutil' }
     ])
-  })
-
-  it('autoConfigureShieldProxy saves a friendly node, binds account, probes health, and reuses existing node without duplicating', async () => {
-    const store = await createTempStore()
-    vi.spyOn(store, 'probeHealth').mockResolvedValue({
-      probedAt: Date.now(),
-      staleAfterMs: 30 * 60 * 1000,
-      exitIp: '198.51.100.2',
-      country: 'JP',
-      dnsLeak: false,
-      ipv6Leak: false,
-      seatbeltAvailable: true,
-      killSwitchReady: true,
-      driftDetected: false
-    })
-
-    const deps = {
-      platform: 'darwin' as const,
-      readScutilProxy: async () => '',
-      env: {},
-      probePort: async (_host: string, port: number) => port === 7890
-    }
-
-    const first = await autoConfigureShieldProxy(
-      store,
-      { agent: 'claude', accountKey: 'work@example.com' },
-      deps
-    )
-    expect(first.ok).toBe(true)
-    expect(first.detectedNode).toMatchObject({
-      name: '本机代理 (127.0.0.1:7890)',
-      protocol: 'socks5',
-      host: '127.0.0.1',
-      port: 7890
-    })
-    expect(first.snapshot.settings.enabled).toBe(true)
-    expect(first.snapshot.settings.isolationTier).toBe('seatbelt-standard')
-    expect(first.snapshot.settings.nodes).toHaveLength(1)
-    expect(first.snapshot.settings.bindings).toEqual([
-      {
-        agent: 'claude',
-        accountKey: 'work@example.com',
-        nodeId: first.detectedNode!.id
-      }
-    ])
-
-    // Second run with the same host:port reuses existing node instead of creating a duplicate
-    const second = await autoConfigureShieldProxy(
-      store,
-      { agent: 'claude', accountKey: 'work@example.com' },
-      deps
-    )
-    expect(second.ok).toBe(true)
-    expect(second.detectedNode?.id).toBe(first.detectedNode?.id)
-    expect(second.snapshot.settings.nodes).toHaveLength(1)
-  })
-
-  it('autoConfigureShieldProxy returns plain-language message when no local proxy is running', async () => {
-    const store = await createTempStore()
-    const result = await autoConfigureShieldProxy(
-      store,
-      { agent: 'codex' },
-      {
-        platform: 'darwin',
-        readScutilProxy: async () => '',
-        env: {},
-        probePort: async () => false
-      }
-    )
-
-    expect(result.ok).toBe(false)
-    expect(result.message).toContain('未检测到运行中的本机代理软件')
-    expect(result.snapshot.settings.nodes).toHaveLength(0)
   })
 })

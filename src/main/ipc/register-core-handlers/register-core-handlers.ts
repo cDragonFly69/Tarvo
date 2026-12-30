@@ -39,7 +39,6 @@ import { setTrustedBrowserRendererWebContentsId } from '../browser/browser-rende
 import { registerSessionHandlers } from '../session'
 import { registerSettingsHandlers } from '../settings/settings'
 import { registerDiagnosticsHandlers } from '../diagnostics'
-import { registerShieldHandlers } from '../shield'
 import { registerMonitorHandlers } from './monitor-handler-registration'
 import { registerIndependentHandlers } from './independent-handler-registration'
 import { registerSkillsHandlers } from '../skills/skills'
@@ -191,7 +190,6 @@ export async function registerCoreHandlers(
     registerTerminalPreviewHandlers(runtime)
     registerDiagnosticsHandlers()
     registerIndependentHandlers()
-    registerShieldHandlers(store.getProfileStorageDirectory())
     registerMonitorHandlers({
       getSettings: () => store.getSettings(),
       getAgentStatusSnapshot: () => runtime.getAgentStatusSnapshotFn?.() ?? [],

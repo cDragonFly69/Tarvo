@@ -26,7 +26,6 @@ export type ResolvedManagedConnectionRoute = {
   proxy?: string
   upstreamProxy?: string
   proxyEndpoint?: string
-  pinnedProxy?: string
 }
 
 export type ManagedConnection = {

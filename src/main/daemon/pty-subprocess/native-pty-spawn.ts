@@ -1,4 +1,3 @@
-import { shieldPty } from '../../security/shield/shield-context'
 import type { PtyCreationDisposition } from '../../../shared/terminal/pty/lifecycle/pty-creation-disposition'
 import type { TerminalCreationWork } from '../terminal-host/terminal-creation-work'
 import { createDaemonPtyPhysicalOwner } from './daemon-pty-physical-owner'
@@ -72,7 +71,6 @@ export async function spawnNativeDaemonPty(args: {
     assertWslDistroAllowed(shellPath, shellArgs)
     const tcc = wrapShellSpawnForMacosTccAttribution(shellPath, shellArgs, args.env)
     const scoped = wrapPtySpawnInTerminalScope(tcc.file, tcc.args, args.env)
-    const wrapped = shieldPty(scoped.file, scoped.args, scoped.env, true)
     const nodePty = await loadNodePty()
     // Establish the host job before spawning so Windows PTYs inherit membership.
     if (process.platform === 'win32') {
@@ -84,12 +82,12 @@ export async function spawnNativeDaemonPty(args: {
     args.creationWork?.join(attempt.promise)
     let proc: pty.IPty
     const spawnPty = (useConptyDll: boolean): pty.IPty =>
-      nodePty.spawn(wrapped.file, wrapped.args, {
+      nodePty.spawn(scoped.file, scoped.args, {
         name: args.env.TERM ?? 'xterm-256color',
         cols: args.cols,
         rows: args.rows,
         cwd,
-        env: wrapped.env,
+        env: scoped.env,
         // Bundled ConPTY provides the wrap-marker behavior xterm expects.
         ...(process.platform === 'win32' ? { useConptyDll } : {})
       })

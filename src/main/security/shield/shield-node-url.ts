@@ -1,11 +1,6 @@
 import type { ManagedNetworkSettings } from '../../../shared/network/managed-network'
-import {
-  SHIELD_REDACTED_PASSWORD_MASK,
-  type ShieldProxyNode,
-  type ShieldProxyProtocol,
-  type ShieldSettings
-} from '../../../shared/security/shield-types'
 import { loopbackHost, normalizeHost } from '../../network/managed/network-policy'
+import type { ShieldProxyProtocol } from './shield-types'
 
 export type ParsedLoopbackProxy = {
   protocol: ShieldProxyProtocol
@@ -75,37 +70,4 @@ export function resolveManagedNetworkLoopbackProxy(
     return parseLoopbackProxyUrl(settings.claudeProxy.url)
   }
   return null
-}
-
-export function isAutoDetectedLocalProxyName(name: string): boolean {
-  return /^(?:本机代理|Local proxy)\s*\(/i.test(name.trim())
-}
-
-export function formatLocalProxyNodeName(host: string, port: number): string {
-  return `本机代理 (${host}:${port})`
-}
-
-export function buildShieldNodeUrl(node: ShieldProxyNode): string {
-  const protocol = node.protocol === 'socks5' ? 'socks5h:' : `${node.protocol}:`
-  const rawHost = node.host.trim()
-  const formattedHost = rawHost.includes(':') && !rawHost.startsWith('[') ? `[${rawHost}]` : rawHost
-  const url = new URL(`${protocol}//${formattedHost}:${node.port}`)
-  if (node.username) {
-    url.username = node.username
-  }
-  if (node.password) {
-    url.password = node.password
-  }
-  return url.href
-}
-
-export function redactShieldSettings(settings: ShieldSettings): ShieldSettings {
-  return {
-    ...settings,
-    nodes: settings.nodes.map((node) => ({
-      ...node,
-      ...(node.password ? { password: SHIELD_REDACTED_PASSWORD_MASK } : {})
-    })),
-    bindings: settings.bindings.map((binding) => ({ ...binding }))
-  }
 }

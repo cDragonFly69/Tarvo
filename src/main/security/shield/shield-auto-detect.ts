@@ -1,16 +1,8 @@
-import { randomUUID } from 'node:crypto'
 import { connect } from 'node:net'
-import type {
-  ShieldAutoConfigureResult,
-  ShieldProxyNode,
-  ShieldProxyProtocol
-} from '../../../shared/security/shield-types'
 import { readCheckedProcessStdout } from '../../process-output/checked-process-stdout'
 import { getManagedNetworkIfConfigured } from '../../network/managed/network-desktop'
-import { readManagedNetworkProxyFromDisk } from './shield-loopback-sync'
 import { parseLoopbackProxyUrl, resolveManagedNetworkLoopbackProxy } from './shield-node-url'
-import type { ShieldSettingsStore } from './shield-settings-store'
-import { DEFAULT_ISOLATION_DEFAULT_VERSION } from './shield-settings-migration'
+import type { ShieldProxyProtocol } from './shield-types'
 
 const DEFAULT_PROBE_TIMEOUT_MS = 250
 
@@ -253,74 +245,4 @@ export async function detectLocalProxyCandidates(
   )
 
   return reachableChecks.filter((entry) => entry.reachable).map((entry) => entry.candidate)
-}
-
-export async function autoConfigureShieldProxy(
-  store: ShieldSettingsStore,
-  params?: { agent?: string; accountKey?: string },
-  deps: AutoDetectDeps = {}
-): Promise<ShieldAutoConfigureResult> {
-  const effectiveDeps: AutoDetectDeps =
-    deps.managedNetworkProxyUrl === undefined && !getManagedNetworkIfConfigured()
-      ? {
-          ...deps,
-          managedNetworkProxyUrl: await readManagedNetworkProxyFromDisk(store.getUserDataDir())
-        }
-      : deps
-  const candidates = await detectLocalProxyCandidates(effectiveDeps)
-  if (candidates.length === 0) {
-    return {
-      ok: false,
-      snapshot: await store.getSnapshot(params),
-      message: '未检测到运行中的本机代理软件，请先打开 Clash / Surge 等代理软件后再点重试'
-    }
-  }
-
-  const best = candidates[0]
-  const current = await store.load()
-  const normalizedHost = best.host.toLowerCase()
-  const existingNode = current.nodes.find(
-    (node) => node.host.trim().toLowerCase() === normalizedHost && node.port === best.port
-  )
-
-  const targetNode: ShieldProxyNode = existingNode ?? {
-    id: randomUUID(),
-    name: `本机代理 (${best.host}:${best.port})`,
-    protocol: best.protocol,
-    host: best.host,
-    port: best.port
-  }
-
-  if (!existingNode) {
-    await store.upsertNode(targetNode)
-  }
-
-  if (!current.enabled || current.isolationTier === 'off') {
-    await store.updateSettings({
-      enabled: true,
-      isolationTier: 'seatbelt-standard',
-      isolationDefaultVersion: DEFAULT_ISOLATION_DEFAULT_VERSION
-    })
-  }
-
-  if (params?.agent) {
-    await store.bindAccount({
-      agent: params.agent,
-      accountKey: params.accountKey || 'default',
-      nodeId: targetNode.id
-    })
-  }
-
-  await store.probeHealth({
-    agent: params?.agent,
-    accountKey: params?.accountKey || (params?.agent ? 'default' : undefined),
-    forceRefresh: true
-  })
-
-  return {
-    ok: true,
-    detectedNode: targetNode,
-    snapshot: await store.getSnapshot(params),
-    message: `已自动识别并配置本机代理 (${best.host}:${best.port})`
-  }
 }

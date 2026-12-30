@@ -34,11 +34,9 @@ import { settleInterruptedStructuredAgentSessionCommands } from '../rewind/struc
 import { structuredAgentSessionChildOwesWork } from '../recovery/structured-agent-session-outgrown-child'
 import { structuredAgentSessionImmediatePermission } from '../options/structured-agent-session-launch-permission'
 import {
-  createShieldModeRetirement,
   createStructuredAgentSessionOutgrownRetirement,
   retireStructuredAgentSessionChildOnOtherAccount
 } from './structured-agent-session-outgrown-retirement'
-import type { ShieldModeReleaseOutcome } from '../host/structured-agent-session-shield-switch'
 import { closeWhatTheUserClosed } from '../structured-agent-session-user-closed-sends'
 import type { StructuredAgentSessionAcquireAborts } from '../startup/structured-agent-session-acquire-aborts'
 import type { StructuredAgentSessionStopEnding } from '../termination/structured-agent-session-host-stop-event'
@@ -59,8 +57,6 @@ export type StructuredAgentSessionConversationDelivery = {
   dispose: () => void
   /** After an account switch; see `retireStructuredAgentSessionChildOnOtherAccount`. */
   offAccount: (sessionId: string, committed: () => boolean) => Promise<void>
-  /** After a Shield isolation mode switch; see `retireStructuredAgentSessionChildOnShieldModeChange`. */
-  offShieldMode: (sessionId: string, committed: () => boolean) => Promise<ShieldModeReleaseOutcome>
   launchChanges: ReturnType<typeof createStructuredAgentSessionLaunchChanges>
   adoptOpened: (
     sessionId: string,
@@ -294,15 +290,6 @@ export function createStructuredAgentSessionConversationDelivery(input: {
         delivering,
         retire: retireOutgrownChild
       }),
-    offShieldMode: createShieldModeRetirement({
-      deps,
-      sessions,
-      serialize: input.serialize,
-      delivering,
-      retainedWork,
-      readStopping: input.clientDelivery.readStopping,
-      stopOutgrownAgent: stopResting
-    }),
     dispose: () => {
       loop.dispose()
       stopResettling()

@@ -1,4 +1,4 @@
-import { validShieldBinding } from '../security/shield/shield-policy'
+import { validShieldBinding } from './account-proxy-binding'
 import { credentialFileExists, inCredentialFileOrder } from '../credentials/credential-file-io'
 import { lstat, mkdir, readFile, stat } from 'node:fs/promises'
 import { dirname } from 'node:path'

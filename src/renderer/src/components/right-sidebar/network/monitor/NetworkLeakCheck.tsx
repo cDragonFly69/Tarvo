@@ -2,16 +2,18 @@ import { useEffect, useState } from 'react'
 import { ChevronDown, RefreshCw } from 'lucide-react'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
-import type { ShieldApi } from '../../../../../../shared/security/shield-types'
+import type {
+  NetworkLeakResult,
+  NetworkMonitorApi
+} from '../../../../../../shared/security/network-monitor-types'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 
-type LeakResult = 'checking' | 'failed' | { dnsLeak: boolean; ipv6Leak: boolean }
+type LeakResult = 'checking' | 'failed' | NetworkLeakResult
 
-function readProbeShieldHealth(): ShieldApi['probeShieldHealth'] | undefined {
-  return (window as { api?: { shield?: Pick<ShieldApi, 'probeShieldHealth'> } }).api?.shield
-    ?.probeShieldHealth
+function readLeakCheck(): NetworkMonitorApi['checkNetworkLeaks'] {
+  return window.api?.networkMonitor?.checkNetworkLeaks
 }
 
 export function NetworkLeakCheck(): React.JSX.Element {
@@ -19,7 +21,7 @@ export function NetworkLeakCheck(): React.JSX.Element {
   const [refresh, setRefresh] = useState(0)
   const [expanded, setExpanded] = useState(false)
   const [result, setResult] = useState<LeakResult>('checking')
-  const probe = isPairedWebClientWindow() ? undefined : readProbeShieldHealth()
+  const probe = isPairedWebClientWindow() ? undefined : readLeakCheck()
   const systemDns = getRendererAppPlatform() === 'darwin'
 
   useEffect(() => {

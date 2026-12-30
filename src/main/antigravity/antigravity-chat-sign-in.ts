@@ -4,9 +4,6 @@
 
 import { randomUUID } from 'node:crypto'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
-import { shieldContext } from '../security/shield/shield-context'
-import { withShieldSession } from '../security/shield/shield-session-launch'
-import { wrapSpawnWithShield } from '../security/shield/shield-seatbelt-profile'
 import { spawnProcess } from '@tavro/process-host'
 import { createPosixGroupTermination } from '@tavro/process-host/posix-group-termination'
 import { forceTerminateProcessTree } from '@tavro/process-host/process-tree-termination'
@@ -168,76 +165,68 @@ async function logIn(
 ): Promise<string | null> {
   const { signal } = current.ended
   signal.throwIfAborted()
-  return withShieldSession(
-    { agent: 'antigravity', accountKey: env.ANTIGRAVITY_HOME },
-    async (envOverlay) => {
-      const mergedEnv = Object.keys(envOverlay).length > 0 ? { ...env, ...envOverlay } : env
-      const wrapped = wrapSpawnWithShield(command, args, mergedEnv, shieldContext.getStore())
-      const agy = spawnProcess({
-        program: wrapped.file,
-        args: wrapped.args,
-        env: wrapped.env,
-        stdio: 'pipe',
-        detached: process.platform !== 'win32'
-      })
-      current.agy = agy
-      const group = createPosixGroupTermination(agy, () => {})
-      const exit = Promise.withResolvers<number | null>()
-      const closed = Promise.withResolvers<boolean>()
-      let hasClosed = false
-      agy.once('error', (error) => exit.reject(error))
-      agy.once('close', (code) => {
-        hasClosed = true
-        group.close()
-        closed.resolve(true)
-        exit.resolve(code)
-        if (current.stopError && active === current) {
+  const agy = spawnProcess({
+    program: command,
+    args,
+    env,
+    stdio: 'pipe',
+    detached: process.platform !== 'win32'
+  })
+  current.agy = agy
+  const group = createPosixGroupTermination(agy, () => {})
+  const exit = Promise.withResolvers<number | null>()
+  const closed = Promise.withResolvers<boolean>()
+  let hasClosed = false
+  agy.once('error', (error) => exit.reject(error))
+  agy.once('close', (code) => {
+    hasClosed = true
+    group.close()
+    closed.resolve(true)
+    exit.resolve(code)
+    if (current.stopError && active === current) {
+      active = null
+    }
+  })
+  let tail = ''
+  const failed = (error: string): void => publish(current, { phase: 'failed', error })
+  const readers = [agy.stdout, agy.stderr].map((stream) => {
+    const lines = new SearchSubprocessLineAccumulator(AGY_LOGIN_MAX_CHARS)
+    const receive = (line: string): void => receiveLine(current, line)
+    stream.on('data', (chunk: Buffer | string) => {
+      tail = (tail + chunk.toString()).slice(-OUTPUT_TAIL_CHARS)
+      if (!lines.push(chunk, receive)) {
+        failed('Antigravity sign-in output exceeded its line limit. Try again.')
+      }
+    })
+    stream.once('end', () => {
+      const last = lines.finish()
+      if (last !== null) {
+        receive(last)
+      }
+    })
+    stream.on('error', () => failed('Could not read Antigravity sign-in output. Try again.'))
+    return lines
+  })
+  agy.stdin.on('error', () => failed('Could not send the Google sign-in code. Try again.'))
+  try {
+    const code = await waitForPromiseWithSignal(exit.promise, signal)
+    return code === 0 ? null : tail
+  } finally {
+    if (!hasClosed || (signal.aborted && process.platform !== 'win32')) {
+      const stopping = process.platform === 'win32' ? forceTerminateProcessTree(agy) : group.stop()
+      const stopped = await withTimeout(stopping, PROCESS_STOP_TIMEOUT_MS, false)
+      const pipesClosed = await withTimeout(closed.promise, PROCESS_CLOSE_TIMEOUT_MS, false)
+      if (!stopped || !pipesClosed) {
+        current.stopError = new Error('Could not verify that Antigravity sign-in stopped.')
+        console.warn('[antigravity]', current.stopError.message)
+        agy.kill('SIGKILL')
+        if (pipesClosed && active === current) {
           active = null
         }
-      })
-      let tail = ''
-      const failed = (error: string): void => publish(current, { phase: 'failed', error })
-      const readers = [agy.stdout, agy.stderr].map((stream) => {
-        const lines = new SearchSubprocessLineAccumulator(AGY_LOGIN_MAX_CHARS)
-        const receive = (line: string): void => receiveLine(current, line)
-        stream.on('data', (chunk: Buffer | string) => {
-          tail = (tail + chunk.toString()).slice(-OUTPUT_TAIL_CHARS)
-          if (!lines.push(chunk, receive)) {
-            failed('Antigravity sign-in output exceeded its line limit. Try again.')
-          }
-        })
-        stream.once('end', () => {
-          const last = lines.finish()
-          if (last !== null) {
-            receive(last)
-          }
-        })
-        stream.on('error', () => failed('Could not read Antigravity sign-in output. Try again.'))
-        return lines
-      })
-      agy.stdin.on('error', () => failed('Could not send the Google sign-in code. Try again.'))
-      try {
-        const code = await waitForPromiseWithSignal(exit.promise, signal)
-        return code === 0 ? null : tail
-      } finally {
-        if (!hasClosed || (signal.aborted && process.platform !== 'win32')) {
-          const stopping =
-            process.platform === 'win32' ? forceTerminateProcessTree(agy) : group.stop()
-          const stopped = await withTimeout(stopping, PROCESS_STOP_TIMEOUT_MS, false)
-          const pipesClosed = await withTimeout(closed.promise, PROCESS_CLOSE_TIMEOUT_MS, false)
-          if (!stopped || !pipesClosed) {
-            current.stopError = new Error('Could not verify that Antigravity sign-in stopped.')
-            console.warn('[antigravity]', current.stopError.message)
-            agy.kill('SIGKILL')
-            if (pipesClosed && active === current) {
-              active = null
-            }
-          }
-        }
-        readers.forEach((lines) => lines.clear())
       }
     }
-  )
+    readers.forEach((lines) => lines.clear())
+  }
 }
 
 function receiveLine(current: Flow, line: string): void {

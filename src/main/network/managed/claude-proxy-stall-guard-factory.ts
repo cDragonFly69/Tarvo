@@ -192,8 +192,7 @@ export function buildNetworkServiceConnectionsDeps(input: {
       input.claudeStallGuard.setActiveClaudeConnections(
         countProtectedClaudeConnections(input.getSettings(), input.active.values())
       ),
-    routeFor: (entry: TrackedNetworkEntry, pinnedProxy?: string) =>
-      input.routing.connectionRoute(entry, input.capture, pinnedProxy)
+    routeFor: (entry: TrackedNetworkEntry) => input.routing.connectionRoute(entry, input.capture)
   }
 }
 

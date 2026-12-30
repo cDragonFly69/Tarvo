@@ -85,8 +85,6 @@ export function acpStructuredLaunchPart(
       spec,
       antigravityChatAuth,
       version,
-      dshApiKeyEnv,
-      dshShieldEnvKeys,
       dshProviderPatch
     } = await resolveAcpLaunchInvocation(agentSpec, accountHome, {
       resolveEnvironment: basis.baseEnvironment,
@@ -195,11 +193,6 @@ export function acpStructuredLaunchPart(
       ...(instructions?.args ?? []),
       ...dshPatch.args
     ]
-    const shieldExtraEnvKeys = dshShieldEnvKeys?.length
-      ? dshShieldEnvKeys
-      : dshApiKeyEnv
-        ? [dshApiKeyEnv]
-        : undefined
     return {
       launch: {
         spec,
@@ -224,7 +217,6 @@ export function acpStructuredLaunchPart(
         ...(model ? { launchModel: model } : {}),
         ...(launchedVersion ? { version: launchedVersion } : {}),
         ...(movedHome ? { launchedAccountHome: movedHome } : {}),
-        ...(shieldExtraEnvKeys ? { shieldExtraEnvKeys } : {}),
         resume: head
           ? {
               sessionId: head.handle.nativeId,

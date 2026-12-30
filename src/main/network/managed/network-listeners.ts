@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import type { Duplex } from 'node:stream'
 import type { NetworkSource } from '../../../shared/network/managed-network'
-import { CaptureProxyAuthRegistry } from './capture-proxy-auth'
+import type { CaptureProxyAuthRegistry } from './capture-proxy-auth'
 import { CAPTURE_CHANNELS, type CaptureChannel, type CaptureChannelKey } from './capture-channels'
 import {
   forwardManagedHttp,
@@ -107,39 +107,9 @@ export async function withExecutorDownload<T>(
   return withEphemeralExecutor({ ...input, forwarding: { ...input.forwarding, onDownload } }, run)
 }
 
-export function withAccountListener<T>(
-  input: ListenerOptions,
-  connect: NetworkForwarding['connect'],
-  run: (endpoint: string) => Promise<T>,
-  resolveRoute?: NetworkForwarding['resolveRoute']
-) {
-  const auth = new CaptureProxyAuthRegistry()
-  auth.reset(['executor'])
-  return withEphemeralExecutor(
-    {
-      ...input,
-      forwarding: {
-        ...input.forwarding,
-        resolveRoute,
-        connect,
-        httpKeepAlivePool: undefined
-      }
-    },
-    (endpoint) => {
-      const url = auth.proxyUrl('executor', endpoint)
-      if (!url) {
-        throw new Error('Missing account listener credential')
-      }
-      return run(url)
-    },
-    auth
-  )
-}
-
 async function withEphemeralExecutor<T>(
   input: ListenerOptions,
-  run: (endpoint: string) => Promise<T>,
-  auth?: CaptureProxyAuthRegistry
+  run: (endpoint: string) => Promise<T>
 ) {
   const key = Symbol('ephemeral-executor')
   const clients = new Set<Duplex>()
@@ -159,8 +129,7 @@ async function withEphemeralExecutor<T>(
         }
       },
       channel,
-      key,
-      auth
+      key
     )
     return await run(endpoint)
   } finally {

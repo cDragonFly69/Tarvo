@@ -31,7 +31,6 @@ import { excludeReplacedPaneOwner } from '../pane/replaced-pane-owner'
 import { attachViewWithoutOwner } from '../pane/attach-only-view'
 import { wslBridgePtyPresence } from '../../../agent-hooks/wsl-relay/wsl-bridge-pty-presence'
 import { isWslTerminalSpawn } from '../host-env/wsl-terminal-spawn'
-import { spawnProviderWithShield } from '../../../security/shield/shield-pty-spawn'
 
 export async function executePtySpawn(
   ctx: PtySpawnOperationState,
@@ -128,10 +127,7 @@ export async function executePtySpawn(
               throw new SavedResumeFreshRefusal(refusal)
             }
             validateDispatch()
-            providerResult = await spawnProviderWithShield(
-              ctx,
-              args.agentSessionEnsure?.claim.agent ?? (ctx.isClaudeLaunch ? 'claude' : undefined)
-            )
+            providerResult = await ctx.provider.spawn(ctx.spawnOptions)
             ctx.rejectedRegistrationCandidate = providerResult
             // Lower-owner success proves physical commit even when registration observes an early exit.
             facts.reportPtySpawnCommitted?.()
@@ -194,10 +190,7 @@ export async function executePtySpawn(
       validateDispatch()
       ctx.result = facts.attachOnlyView
         ? await attachViewWithoutOwner(ctx.provider, ctx.spawnOptions)
-        : await spawnProviderWithShield(
-            ctx,
-            args.agentSessionEnsure?.claim.agent ?? (ctx.isClaudeLaunch ? 'claude' : undefined)
-          )
+        : await ctx.provider.spawn(ctx.spawnOptions)
       facts.reportPtySpawnCommitted?.()
       ctx.stablePaneOwner = null
       ctx.rejectedRegistrationCandidate = ctx.result

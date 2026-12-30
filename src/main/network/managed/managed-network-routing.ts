@@ -5,8 +5,6 @@ import type {
   NetworkSource
 } from '../../../shared/network/managed-network'
 import { TavroShieldBlockedError } from '../../security/shield/shield-types'
-import { resolveShieldRoute } from '../../security/shield/shield-launch'
-import type { ShieldAccountRoute } from '../../security/shield/shield-types'
 import { checkNetworkServiceClaudeHealth } from './claude-leak-health'
 import { sanitizeProxyUrl } from './claude-proxy-blocked-log'
 import type { ResolvedHttpRoute, NetworkCaptureController } from './network-capture-controller'
@@ -60,15 +58,8 @@ export class ManagedNetworkRouting {
 
   async connectionRoute(
     entry: TrackedNetworkEntry,
-    capture: NetworkCaptureController,
-    pinnedProxy?: string
+    capture: NetworkCaptureController
   ): Promise<{ proxy?: string; upstreamProxy?: string; proxyEndpoint?: string }> {
-    if (pinnedProxy) {
-      return {
-        proxy: pinnedProxy,
-        proxyEndpoint: sanitizeProxyUrl(pinnedProxy) ?? new URL(pinnedProxy).origin
-      }
-    }
     if (this.isStrictSource(entry.source)) {
       if (entry.source === 'claude') {
         await this.prepareClaudeAutoRoute(entry.host)
@@ -123,19 +114,16 @@ export class ManagedNetworkRouting {
     return upstreamProxy ? { proxy, upstreamProxy } : { proxy }
   }
 
-  proxyFor(source: NetworkSource, host: string, account?: ShieldAccountRoute): string | undefined {
+  proxyFor(source: NetworkSource, host: string): string | undefined {
     const settings = this.getSettings()
     if (!this.isReady() || this.isClosed()) {
-      if (account || settings.strictProxy || this.isStrictSource(source)) {
+      if (settings.strictProxy || this.isStrictSource(source)) {
         throw new TavroShieldBlockedError(
           'SHIELD_PROXY_UNREACHABLE',
           '强制代理通道尚未就绪，已拦截直连以保护真实 IP。'
         )
       }
       throw new Error('This managed proxy route is disabled.')
-    }
-    if (account) {
-      return resolveShieldRoute(account).upstream
     }
     if (!this.isStrictSource(source)) {
       throw new Error('This managed proxy route is disabled.')

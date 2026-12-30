@@ -1,5 +1,4 @@
 import type { DatabaseApi } from '../shared/code-workbench/database'
-import type { ShieldApi } from '../shared/security/shield-types'
 import type { ClaudeGuardApi } from '../shared/security/claude-guard-types'
 import type { NetworkMonitorApi } from '../shared/security/network-monitor-types'
 import type { SessionInspectorApi } from '../shared/session-inspector/session-inspector-types'
@@ -228,7 +227,6 @@ export type PreloadApi = {
   agentStatus: AgentStatusApi
   mobile: MobileApi
   speech: SpeechApi
-  shield?: ShieldApi
   networkMonitor?: NetworkMonitorApi
   claudeGuard?: ClaudeGuardApi
 }

@@ -31,9 +31,9 @@ import type { AcpStructuredTurnsDeps } from '../turns/acp-turn-dispatch-contract
 import { createStructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import {
   assertAcpSpawnedPid,
-  connectShieldedAcpLaunch,
+  connectAcpLaunch,
   createAcpAcquireLane
-} from './acp-structured-acquire-shield'
+} from './acp-structured-acquire-launch'
 
 const MAX_EARLY_FRAMES = 2_048
 
@@ -98,14 +98,11 @@ export async function acquireAcpStructuredSession(input: {
     }
   }
   let sharedTools: SharedToolProcessSession | null = null
-  const { shield, runtimeCwd, connection } = await connectShieldedAcpLaunch({
+  const connection = await connectAcpLaunch({
     deps,
     launch,
     closedBeforeSpawn,
-    logger,
-    agentName,
-    sessionId,
-    handlers: (activeShield) => ({
+    handlers: {
       clientInfo: acpClientInfo(spec),
       clientCapabilities: withAcpUrlElicitation(spec.dialect.clientCapabilities),
       retryBusyPrompts: spec.agent === 'omp',
@@ -135,12 +132,11 @@ export async function acquireAcpStructuredSession(input: {
         input.onConnectionLost(session, error)
       },
       onExit: () => {
-        void activeShield.dispose()
         sharedTools?.end()
         session?.historyCatchUp?.abort()
         input.onExit(session)
       }
-    })
+    }
   })
   // Until the process exits, only its session's tools can name the chat.
   sharedTools = SharedToolProcessSession.forLaunch(spec, launch.env, launch.version)
@@ -222,8 +218,7 @@ export async function acquireAcpStructuredSession(input: {
     sessionId,
     agent: spec.agent,
     command: launch.command,
-    shieldEnabled: shield.enabled,
-    runtimeCwd,
+    cwd: launch.cwd,
     createError: (message) => new AgentSessionPreSpawnError(new Error(message))
   })
   await identity.onSpawned(pid)
@@ -254,7 +249,6 @@ export async function acquireAcpStructuredSession(input: {
         deps,
         generation,
         launch,
-        mapPath: shield.mapPath,
         connection,
         options,
         prompts,

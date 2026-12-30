@@ -6,15 +6,8 @@ import { CAPTURE_CHANNELS, type CaptureChannel } from './capture-channels'
 import {
   closeManagedProxyServers,
   openManagedProxyListeners,
-  withAccountListener,
   type ListenerOptions
 } from './network-listeners'
-import { withShieldLaunch, type ShieldRequest } from '../../security/shield/shield-launch'
-import {
-  connectServiceConnection,
-  resolveServiceConnectionRoute,
-  type NetworkServiceConnectionsDeps
-} from './network-service-connections'
 import type {
   ManagedNetworkStatus,
   ManagedNetworkSettings
@@ -167,26 +160,4 @@ export async function openNetworkService(input: {
     await input.onOpenFailed()
     throw error
   }
-}
-
-export function runShieldSessionWithListener<T>(input: {
-  request: ShieldRequest
-  start: () => Promise<void>
-  listenerOptions: ListenerOptions
-  connectionsDeps: NetworkServiceConnectionsDeps
-  run: () => Promise<T>
-}): Promise<T> {
-  return withShieldLaunch(
-    input.request,
-    async (upstream, onStarted) => {
-      await input.start()
-      return withAccountListener(
-        input.listenerOptions,
-        (c) => connectServiceConnection(input.connectionsDeps, c, upstream),
-        onStarted,
-        (c) => resolveServiceConnectionRoute(input.connectionsDeps, c, upstream)
-      )
-    },
-    input.run
-  )
 }

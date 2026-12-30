@@ -190,6 +190,8 @@ export type PinProxyNodeRequest = {
   groupName?: string
 }
 
+export type NetworkLeakResult = { dnsLeak: boolean; ipv6Leak: boolean }
+
 export type NetworkMonitorApi = {
   getNetworkMonitorSnapshot: () => Promise<NetworkMonitorSnapshot>
   refreshNetworkEgress: () => Promise<NetworkMonitorSnapshot>
@@ -198,4 +200,5 @@ export type NetworkMonitorApi = {
   onNetworkMonitorLiveEvent?: (cb: (event: NetworkMonitorLiveEvent) => void) => () => void
   getProxyControllerState?: () => Promise<ProxyControllerState>
   pinProxyNode?: (request?: PinProxyNodeRequest) => Promise<ProxyControllerState>
+  checkNetworkLeaks?: (options?: { forceRefresh?: boolean }) => Promise<NetworkLeakResult>
 }

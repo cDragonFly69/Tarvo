@@ -154,8 +154,6 @@ export class StructuredAgentSessionHost {
   readModelCatalog = this.reads.readModelCatalog
   childAccountHome = this.reads.childAccountHome
   releaseOffAccount = (...a: [string, () => boolean]) => this.conversationDelivery.offAccount(...a)
-  releaseOffShieldMode = (id: string, ok: () => boolean) =>
-    this.conversationDelivery.offShieldMode(id, ok)
   launchChanges = () => this.conversationDelivery.launchChanges
 
   handleAdapterEvent = (e: Parameters<EventRecovery['handle']>[0]) => this.eventRecovery.handle(e)

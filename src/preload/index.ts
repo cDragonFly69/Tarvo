@@ -107,7 +107,6 @@ import { ccSwitchApi } from './api/cc-switch/cc-switch-bridge'
 import { tavroToolsApi } from './api/tavro-tools-bridge'
 import { nativeChatTranslationApi } from './api/native-chat-translation-bridge'
 import { codeServerApi } from './api/code-workbench/code-server-bridge'
-import { shieldApi } from './api/security/shield-bridge'
 import { claudeGuardApi } from './api/security/claude-guard-bridge'
 import { networkMonitorApi } from './api/security/network-monitor-bridge'
 
@@ -238,7 +237,6 @@ const api = {
   mobile: mobileApi,
   agentStatus: agentStatusApi,
   speech: speechApi,
-  shield: shieldApi,
   networkMonitor: networkMonitorApi,
   claudeGuard: claudeGuardApi
 } satisfies PreloadApi

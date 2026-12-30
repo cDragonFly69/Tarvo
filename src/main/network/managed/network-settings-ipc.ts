@@ -1,8 +1,6 @@
 import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent } from 'electron'
 import { resetIpStability } from '../../muyu/environment-check/ip-stability'
-import { broadcastShieldSnapshot } from '../../ipc/shield'
 import { isTrustedUIRenderer } from '../../ipc/ui'
-import { getShieldSettingsStore } from '../../security/shield/shield-settings-store'
 import { ensureElectronProxyFromEnvironment } from '../proxy-settings'
 import {
   getManagedNetwork,
@@ -64,13 +62,6 @@ export function registerManagedNetworkSettingsHandlers(): void {
     const status = await getManagedNetwork().saveSettings(settings)
     syncMainProcessNetworkCapture()
     void ensureElectronProxyFromEnvironment({ force: true }).catch(() => {})
-    const shieldStore = getShieldSettingsStore()
-    if (shieldStore) {
-      void shieldStore
-        .getSnapshot()
-        .then((snapshot) => broadcastShieldSnapshot(snapshot))
-        .catch(() => undefined)
-    }
     return status
   })
   ipcMain.handle(

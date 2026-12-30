@@ -8,8 +8,6 @@ import type {
   NetworkSource
 } from '../../../shared/network/managed-network'
 import { activateClaudeAccountOnNetwork, ClaudeAccountIpHistory } from './claude-account-ip-history'
-import type { ShieldRequest } from '../../security/shield/shield-launch'
-import type { ShieldAccountRoute } from '../../security/shield/shield-types'
 import { CaptureEndpointDirectory } from './capture-endpoint-directory'
 import type { CaptureChannelKey } from './capture-channels'
 import type {
@@ -35,7 +33,6 @@ import {
 import {
   closeNetworkServiceListeners,
   openNetworkService,
-  runShieldSessionWithListener,
   saveManagedNetworkServiceSettings,
   switchManagedClaudeProxyToSystem
 } from './network-service-lifecycle'
@@ -276,17 +273,8 @@ export class NetworkService {
       sockets: this.sockets as Set<NodeJS.ReadWriteStream & { destroy: () => void }>
     })
   }
-  proxyFor(source: NetworkSource, host: string, account?: ShieldAccountRoute): string | undefined {
-    return this.core.routing.proxyFor(source, host, account)
-  }
-  withShieldSession<T>(request: ShieldRequest, run: () => Promise<T>) {
-    return runShieldSessionWithListener({
-      request,
-      start: () => this.start(),
-      listenerOptions: this.core.listenerOptions,
-      connectionsDeps: this.core.connectionsDeps,
-      run
-    })
+  proxyFor(source: NetworkSource, host: string): string | undefined {
+    return this.core.routing.proxyFor(source, host)
   }
   healthCheck(controllerSecret?: string) {
     return this.core.routing.healthCheck(

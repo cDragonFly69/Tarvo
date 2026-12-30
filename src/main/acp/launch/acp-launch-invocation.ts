@@ -73,8 +73,6 @@ export async function readAcpLaunchInvocation(
     envToDelete,
     spec,
     ...(antigravityChatAuth ? { antigravityChatAuth } : {}),
-    ...(dshLaunch?.apiKeyEnv ? { dshApiKeyEnv: dshLaunch.apiKeyEnv } : {}),
-    ...(dshLaunch?.extraShieldEnvKeys ? { dshShieldEnvKeys: dshLaunch.extraShieldEnvKeys } : {}),
     ...(dshLaunch?.providerPatch ? { dshProviderPatch: dshLaunch.providerPatch } : {})
   }
 }

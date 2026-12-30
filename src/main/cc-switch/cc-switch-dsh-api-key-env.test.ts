@@ -9,9 +9,7 @@ import {
 } from '../dsh/dsh-cc-switch-launch-env'
 import { writeDshCcSwitchProviderPatch } from '../dsh/dsh-acp-patches'
 import { prepareAcpStructuredLaunch } from '../acp/launch/acp-structured-launch-preparation'
-import { prepareAcpShieldLaunch } from '../acp/session/acp-structured-acquire-shield'
 import type { AcpStructuredLaunch } from '../acp/launch/acp-structured-launch-resolution'
-import type { PreparedShieldLaunch } from '../security/shield/shield-session-launch'
 
 const identity = 'a'.repeat(64)
 
@@ -135,10 +133,6 @@ test('builds an ephemeral llm-pi-ai patch through the loopback bridge for anthro
     CC_SWITCH_DSH_KERNEX: 'bridge-token-kernex',
     [TAVRO_DSH_CC_SWITCH_API_KEY_ENV]: 'bridge-token-kernex'
   })
-  expect(launched.extraShieldEnvKeys).toEqual([
-    'CC_SWITCH_DSH_KERNEX',
-    TAVRO_DSH_CC_SWITCH_API_KEY_ENV
-  ])
   expect(launched.providerPatch).toEqual([
     {
       id: 'llm-pi-ai',
@@ -224,53 +218,12 @@ test('builds an ephemeral llm-pi-ai patch through the loopback bridge for anthro
   }
 })
 
-test('prepareAcpShieldLaunch allows TAVRO_DSH_CC_SWITCH_API_KEY for dsh while rejecting arbitrary TAVRO_* user env names', async () => {
+test('rejects TAVRO_* names as user key variables', () => {
   expect(isSafeDshApiKeyEnv(TAVRO_DSH_CC_SWITCH_API_KEY_ENV)).toBe(false)
   expect(isSafeDshApiKeyEnv('TAVRO_CUSTOM_API_KEY')).toBe(false)
   expect(parseDshSettings('nb-ds', 'NBapi', settings('TAVRO_CUSTOM_API_KEY')).ok).toBe(false)
   expect(parseDshSettings('nb-ds', 'NBapi', settings(TAVRO_DSH_CC_SWITCH_API_KEY_ENV)).ok).toBe(
     false
-  )
-
-  const stubShield: PreparedShieldLaunch = {
-    enabled: true,
-    envOverlay: {},
-    mapPath: (p) => p,
-    run: (fn) => fn(),
-    dispose: async () => undefined
-  }
-  const prepareLaunch = vi.fn(async () => stubShield)
-  const dshLaunch = {
-    spec: { agent: 'dsh' },
-    cwd: '/tmp/workspace',
-    shieldExtraEnvKeys: [
-      'CC_SWITCH_DSH_KERNEX',
-      TAVRO_DSH_CC_SWITCH_API_KEY_ENV,
-      'TAVRO_USER_API_KEY',
-      'NODE_OPTIONS'
-    ]
-  } as unknown as AcpStructuredLaunch
-
-  await prepareAcpShieldLaunch(dshLaunch, { env: {} }, prepareLaunch)
-  expect(prepareLaunch).toHaveBeenCalledWith(
-    expect.objectContaining({
-      agent: 'dsh',
-      extraAllowedEnvKeys: ['CC_SWITCH_DSH_KERNEX', TAVRO_DSH_CC_SWITCH_API_KEY_ENV]
-    })
-  )
-
-  prepareLaunch.mockClear()
-  const otherLaunch = {
-    spec: { agent: 'claude' },
-    cwd: '/tmp/workspace',
-    shieldExtraEnvKeys: [TAVRO_DSH_CC_SWITCH_API_KEY_ENV, 'TAVRO_USER_API_KEY']
-  } as unknown as AcpStructuredLaunch
-
-  await prepareAcpShieldLaunch(otherLaunch, { env: {} }, prepareLaunch)
-  expect(prepareLaunch).toHaveBeenCalledWith(
-    expect.not.objectContaining({
-      extraAllowedEnvKeys: expect.anything()
-    })
   )
 })
 

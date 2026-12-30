@@ -4,7 +4,6 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { resolveAcpMcpServerCommands } from '../acp/launch/acp-mcp-server'
 import { syncSystemCodexResourcesIntoManagedHome } from '../codex/configuration/homes/codex-managed-home-resources'
-import { scrubShieldEnvironment } from '../security/shield/shield-environment-scrubber'
 import {
   isBareCuaDriverCommand,
   resolveCuaDriverCommand,
@@ -81,31 +80,6 @@ describe('cua-driver & computer-use plugin fixes', () => {
     expect(env.HTTPS_PROXY).toBe('http://127.0.0.1:7890')
     expect(env.NO_PROXY).toBe('internal.local,127.0.0.1,localhost,::1')
     expect(env.no_proxy).toBe('internal.local,127.0.0.1,localhost,::1')
-  })
-
-  it('preserves GUI display vars and Codex SKY_CUA_SERVICE_PATH under Shield scrubbing', () => {
-    const clean = scrubShieldEnvironment(
-      {
-        PATH: '/usr/bin:/bin',
-        DISPLAY: ':0',
-        WAYLAND_DISPLAY: 'wayland-0',
-        XAUTHORITY: '/tmp/.Xauthority',
-        XDG_RUNTIME_DIR: '/run/user/1000',
-        SKY_CUA_SERVICE_PATH: '/Users/test/.codex/computer-use/Codex Computer Use.app',
-        SECRET_TOKEN: 'must-be-scrubbed'
-      },
-      { provider: 'codex', endpoint: 'http://127.0.0.1:9999' }
-    )
-
-    expect(clean.DISPLAY).toBe(':0')
-    expect(clean.WAYLAND_DISPLAY).toBe('wayland-0')
-    expect(clean.XAUTHORITY).toBe('/tmp/.Xauthority')
-    expect(clean.XDG_RUNTIME_DIR).toBe('/run/user/1000')
-    expect(clean.SKY_CUA_SERVICE_PATH).toBe(
-      '/Users/test/.codex/computer-use/Codex Computer Use.app'
-    )
-    expect(clean.SECRET_TOKEN).toBeUndefined()
-    expect(clean.NO_PROXY).toBe('127.0.0.1,localhost,::1')
   })
 
   it('links system Codex computer-use directory into managed Codex homes', async () => {

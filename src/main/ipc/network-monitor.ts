@@ -5,6 +5,7 @@ import type {
   NetworkMonitorSnapshot,
   PinProxyNodeRequest
 } from '../../shared/security/network-monitor-types'
+import { checkProxyLeaks } from '../network/managed/proxy-leak-check'
 import { getManagedNetworkIfConfigured } from '../network/managed/network-desktop'
 import type { ManagedConnectionTrafficObserver } from '../network/managed/network-service'
 import {
@@ -126,6 +127,16 @@ export function registerNetworkMonitorHandlers(): void {
   registered = true
   ipcMain.handle('networkMonitor:getSnapshot', () => ensureMonitor().getSnapshot())
   ipcMain.handle('networkMonitor:refreshEgress', () => ensureMonitor().refreshEgress())
+  ipcMain.handle('networkMonitor:checkLeaks', (_event, options?: { forceRefresh?: boolean }) => {
+    const settings = getManagedNetworkIfConfigured()?.settingsSnapshot().settings
+    return checkProxyLeaks(
+      {
+        configured: Boolean(settings?.proxyUrl || settings?.claudeProxy.url),
+        strict: settings?.strictProxy === true
+      },
+      { forceRefresh: options?.forceRefresh === true }
+    )
+  })
   ipcMain.handle('networkMonitor:getProxyControllerState', () =>
     getProxyControllerClient().getState()
   )

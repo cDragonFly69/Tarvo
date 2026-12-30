@@ -4,8 +4,6 @@ import {
   type ManagedNetworkSettings,
   type ManagedNetworkStatus
 } from '../../../shared/network/managed-network'
-import { syncLocalProxyFromManagedNetwork } from '../../security/shield/shield-loopback-sync'
-import { getShieldSettingsStore } from '../../security/shield/shield-settings-store'
 import { invalidateSystemDnsCache } from './claude-leak-health'
 import { CLAUDE_TELEMETRY_BLOCKED_HOSTS } from './claude-telemetry-blocklist'
 import type { ManagedConnection } from './network-forwarding'
@@ -52,10 +50,6 @@ export async function saveManagedNetworkSettings(input: {
   // protectionActive still tracks Chromium's startup-immutable DNS/QUIC switches.
   input.applyActiveSettings(settings)
   invalidateSystemDnsCache()
-  const shieldStore = getShieldSettingsStore()
-  if (shieldStore) {
-    await syncLocalProxyFromManagedNetwork(shieldStore, settings, input.previous)
-  }
   const accountRoutesChanged = !isDeepStrictEqual(
     settings.claudeAccountProxies,
     input.previous.claudeAccountProxies

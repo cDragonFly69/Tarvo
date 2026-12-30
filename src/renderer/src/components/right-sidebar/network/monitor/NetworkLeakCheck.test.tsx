@@ -18,11 +18,8 @@ afterEach(() => {
 describe('NetworkLeakCheck single-line summary & network panel declutter', () => {
   it('renders a compact single-line summary by default and expands/collapses details on click', async () => {
     ;(window as { api?: unknown }).api = {
-      shield: {
-        getShieldSnapshot: vi.fn().mockResolvedValue({
-          settings: { enabled: false, isolationTier: 'off' }
-        }),
-        probeShieldHealth: vi.fn().mockResolvedValue({ dnsLeak: false, ipv6Leak: false })
+      networkMonitor: {
+        checkNetworkLeaks: vi.fn().mockResolvedValue({ dnsLeak: false, ipv6Leak: false })
       }
     }
 

@@ -121,8 +121,6 @@ export type StructuredAgentSessionProviderChild = StructuredAgentSessionProvider
   /** Antigravity login generation captured when this child launched; detects Keychain account switches
    *  even though all Antigravity accounts share the same `~/.gemini` accountHome. */
   readonly agyLoginGeneration?: number
-  /** Shield isolation generation captured when this child launched; detects host/container switches. */
-  readonly shieldIsolationGeneration?: number
   /** The launch source that may publish observations for this child. */
   readonly catalogSource?: AgentModelCatalogSource
   /** Read adapter-held sends at each decision. */

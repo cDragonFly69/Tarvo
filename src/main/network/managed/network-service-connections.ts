@@ -55,8 +55,7 @@ export type NetworkServiceConnectionsDeps = {
   claudeProxyStallGuard?: ClaudeProxyStallGuard
   onActiveConnectionsChanged?: () => void
   routeFor: (
-    entry: TrackedNetworkEntry,
-    pinnedProxy?: string
+    entry: TrackedNetworkEntry
   ) => Promise<{ proxy?: string; upstreamProxy?: string; proxyEndpoint?: string }>
 }
 
@@ -107,8 +106,7 @@ export function beginServiceConnection(
 
 export async function resolveServiceConnectionRoute(
   deps: NetworkServiceConnectionsDeps,
-  active: ManagedConnection,
-  pinnedProxy?: string
+  active: ManagedConnection
 ): Promise<ResolvedManagedConnectionRoute> {
   const { entry } = active
   const protectedClaude =
@@ -126,7 +124,7 @@ export async function resolveServiceConnectionRoute(
   let upstreamProxy: string | undefined
   let proxyEndpoint: string | undefined
   try {
-    const routed = await deps.routeFor(entry, pinnedProxy)
+    const routed = await deps.routeFor(entry)
     proxy = routed.proxy
     upstreamProxy = routed.upstreamProxy
     proxyEndpoint = routed.proxyEndpoint
@@ -177,8 +175,7 @@ export async function resolveServiceConnectionRoute(
     route,
     proxy,
     upstreamProxy,
-    proxyEndpoint,
-    pinnedProxy
+    proxyEndpoint
   }
   active.resolvedRoute = resolved
   return resolved
@@ -186,14 +183,10 @@ export async function resolveServiceConnectionRoute(
 
 export async function connectServiceConnection(
   deps: NetworkServiceConnectionsDeps,
-  active: ManagedConnection,
-  pinnedProxy?: string
+  active: ManagedConnection
 ): Promise<Duplex> {
   const { entry } = active
-  const resolved =
-    active.resolvedRoute && active.resolvedRoute.pinnedProxy === pinnedProxy
-      ? active.resolvedRoute
-      : await resolveServiceConnectionRoute(deps, active, pinnedProxy)
+  const resolved = active.resolvedRoute ?? (await resolveServiceConnectionRoute(deps, active))
   const cancelled = () => deps.isClosed() || active.abort.signal.aborted || active.client.destroyed
   if (cancelled()) {
     throw new Error('Connection cancelled.')

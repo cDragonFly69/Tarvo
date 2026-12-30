@@ -902,46 +902,6 @@
     "reason": "Never rendered: the chart shows skillStats.engineOther for this engine."
   },
   {
-    "filePath": "src/renderer/src/components/native-chat/composer/shield/TavroShieldNodeManager.tsx",
-    "kind": "jsx-text",
-    "text": "SOCKS5",
-    "dynamic": false,
-    "count": 1,
-    "reason": "Proxy protocol name; not translated."
-  },
-  {
-    "filePath": "src/renderer/src/components/native-chat/composer/shield/TavroShieldNodeManager.tsx",
-    "kind": "jsx-text",
-    "text": "HTTP",
-    "dynamic": false,
-    "count": 1,
-    "reason": "Proxy protocol name; not translated."
-  },
-  {
-    "filePath": "src/renderer/src/components/native-chat/composer/shield/TavroShieldNodeManager.tsx",
-    "kind": "jsx-text",
-    "text": "HTTPS",
-    "dynamic": false,
-    "count": 1,
-    "reason": "Proxy protocol name; not translated."
-  },
-  {
-    "filePath": "src/renderer/src/components/native-chat/composer/shield/TavroShieldNodeManager.tsx",
-    "kind": "jsx-text",
-    "text": "ms",
-    "dynamic": false,
-    "count": 1,
-    "reason": "Unit symbol for milliseconds."
-  },
-  {
-    "filePath": "src/renderer/src/components/native-chat/composer/shield/TavroShieldPopoverHeader.tsx",
-    "kind": "jsx-text",
-    "text": "Tavro Shield",
-    "dynamic": false,
-    "count": 1,
-    "reason": "Tavro feature name; keep the product spelling in every language."
-  },
-  {
     "filePath": "src/renderer/src/components/native-chat/usage/SessionUsageCapsulePopover.tsx",
     "kind": "jsx-text",
     "text": "tok/s",

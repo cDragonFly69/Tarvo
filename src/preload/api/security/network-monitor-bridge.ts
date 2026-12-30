@@ -12,6 +12,7 @@ export const networkMonitorApi: NetworkMonitorApi = {
   getProxyControllerState: () => ipcRenderer.invoke('networkMonitor:getProxyControllerState'),
   pinProxyNode: (request?: PinProxyNodeRequest) =>
     ipcRenderer.invoke('networkMonitor:pinProxyNode', request),
+  checkNetworkLeaks: (options) => ipcRenderer.invoke('networkMonitor:checkLeaks', options),
   setNetworkMonitorActive: (active) => ipcRenderer.send('networkMonitor:setActive', active),
   onNetworkMonitorUpdate: (cb) => {
     const listener = (_event: unknown, snapshot: NetworkMonitorSnapshot): void => cb(snapshot)
