@@ -2418,20 +2418,20 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
 
 ---
 
-## 四十五、侧栏左下角设置齿轮与账号弹窗分离
+## 四十五、侧栏左下角设置齿轮直达与账号菜单收口
 
-### BUG-117：左下角独立设置齿轮被合并进头像弹窗，导致账号卡片混入偏好设置等系统菜单
+### BUG-117：左下角独立设置齿轮交互与系统工具项归属反复回退
 
-2026-12-28 修复。此前左下角最右侧的独立「设置（⚙️）」齿轮按钮被移除，偏好设置、添加账号、Tavro 宠物开关、环境检测、检查更新与关于 Tavro 全部塞进点击头像/用户名打开的账号弹窗，既破坏原位设置入口，也让账号卡片混入系统工具项。
+2026-12-28 初版恢复齿轮后把整套二级菜单挂回齿轮按钮；**2026-12-30 经用户明确确认最终交互（提交 `e70fda01e`，覆盖 12-28 旧规）**：设置齿轮直接一键打开设置页，其余工具项统一收口在头像账号菜单的「管理账号」下方。
 
-- **修复方案**：
-  - 在 `src/renderer/src/components/sidebar/chrome/SidebarTavroAccountMenu.tsx` 恢复左下角最右侧独立「设置（⚙️）」齿轮按钮（`data-sidebar-settings-button=""`），保留 `SidebarUpdateIconButton` 与 `⌘,` 快捷键，点击齿轮打开独立设置菜单及更新中心。
-  - 在 `src/renderer/src/components/sidebar/chrome/SidebarAccountMenuContent.tsx` 拆分为纯粹的 `SidebarAccountMenuContent`（仅含当前头像/用户名/邮箱、`管理账号`、分隔线与 `退出登录`，未登录态仅保留登录入口）和 `SidebarSettingsMenuContent`（完整保留 `添加账号`、`偏好设置 (⌘,)`、分隔线、`隐藏/显示 Tavro 宠物`、`环境检测`、`检查更新`、`关于 Tavro`）。
+- **最终确认方案（2026-12-30）**：
+  - 在 `src/renderer/src/components/sidebar/chrome/SidebarTavroAccountMenu.tsx` 保留左下角最右侧独立「设置（⚙️）」齿轮按钮（`data-sidebar-settings-button=""`），点击**直接一键打开设置页**（`openSettingsFromAccountMenu()`，不再弹出二级菜单），保留快捷键提示（`⌘,`）与有更新时的提醒黄点。
+  - 在 `src/renderer/src/components/sidebar/chrome/SidebarAccountMenuContent.tsx` 统一由头像/用户名按钮（`data-sidebar-tavro-account-button=""`）承接账号与工具弹窗（`data-sidebar-account-menu=""`）：顶部展示当前头像/用户名/邮箱与「管理账号」（未登录态保留去登录入口），其下方统一放置「添加账号」「显示/隐藏 Tavro 宠物」「环境检测」「重启更新（仅待重启时）」「检查更新」（原地切换带右上角关闭按钮的更新中心浮层）与「关于 Tavro」，底部（已登录态）保留「退出登录」。
 - **重构注意事项**：
-  - 账号弹窗（`data-sidebar-account-menu=""`）严禁再混入偏好设置、环境检测、更新或关于等系统菜单项；设置齿轮（`data-sidebar-settings-button=""`）与 `SidebarUpdateIconButton` 保持在左下角最右侧原位。
+  - **严禁**再把二级弹窗菜单挂回设置齿轮按钮，也严禁移除左下角直达设置的独立齿轮按钮；所有用户已确认的交互修改必须直接落到源码并提交到分支，不能停留在未提交的设计稿或原型中。
   - 保持 Zustand / `useSyncExternalStore` selector 仅返回原始值或稳定引用，禁止返回每次新建的 `[]` / `{}` / 派生数组。
 - **回归测试**：
-  - `SidebarTavroAccountMenu.test.tsx`、`SidebarAccountPopoverCard.test.tsx`、`SidebarAccountSwitcher.test.tsx`、`SidebarToolbar.layout.test.tsx`、`AppBundleUpdatedBanner.test.tsx`、`workbench-render-smoke.test.tsx`（4/4 通过）及 Electron 实机点击交互截图验证。
+  - `SidebarTavroAccountMenu.test.tsx`、`SidebarAccountPopoverCard.test.tsx`、`SidebarAccountSwitcher.test.tsx`、`AppBundleUpdatedBanner.test.tsx`、`workbench-render-smoke.test.tsx`（4 套 45 项全部通过）。
 
 ---
 
