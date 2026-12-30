@@ -11,7 +11,7 @@ import { environmentCheckGuidance } from './environment-check-guidance'
 import { Activity, Copy, ChevronRight, Loader2, RefreshCw, Wrench } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { MuyuEnvironmentCheckItem } from '../../../../shared/muyu/environment-check/environment-check-types'
 import {
   guideInterpolation,
@@ -63,6 +63,7 @@ export function MuyuEnvironmentCheckPanel({
   extraFooter
 }: MuyuEnvironmentCheckPanelProps): React.JSX.Element {
   const t = useTranslate()
+  const intlLocale = useIntlLocale()
   const [copy, setCopy] = useState<'copied' | 'failed' | null>(null)
   const [confirmRestoreAll, setConfirmRestoreAll] = useState(false)
   const [revision, setRevision] = useState(0)
@@ -166,23 +167,21 @@ export function MuyuEnvironmentCheckPanel({
                     {item.id === 'ip-stability' &&
                     report?.ipStability?.recentTransitions?.length ? (
                       <ol className="mt-2 space-y-1 rounded-md bg-muted px-2 py-1.5 font-mono tabular-nums">
-                        {report.ipStability.recentTransitions.map(
-                          ({ ip, at, countryCode }, index) => (
-                            <li className="flex gap-2" key={`${at}-${index}`}>
-                              <time className="shrink-0 text-muted-foreground">
-                                {new Date(at).toLocaleString(undefined, {
-                                  month: '2-digit',
-                                  day: '2-digit',
-                                  hour: '2-digit',
-                                  minute: '2-digit',
-                                  hour12: false
-                                })}
-                              </time>
-                              <span className="min-w-0 flex-1 break-all">{ip}</span>
-                              <span>{countryCode ?? '—'}</span>
-                            </li>
-                          )
-                        )}
+                        {report.ipStability.recentTransitions.map(({ ip, at, countryCode }) => (
+                          <li className="flex gap-2" key={`${at}-${ip}`}>
+                            <time className="shrink-0 text-muted-foreground">
+                              {new Date(at).toLocaleString(intlLocale, {
+                                month: '2-digit',
+                                day: '2-digit',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                hour12: false
+                              })}
+                            </time>
+                            <span className="min-w-0 flex-1 break-all">{ip}</span>
+                            <span>{countryCode ?? '—'}</span>
+                          </li>
+                        ))}
                       </ol>
                     ) : null}
                     {noteKey ? (
