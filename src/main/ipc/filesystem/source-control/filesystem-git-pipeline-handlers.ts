@@ -1,5 +1,5 @@
 import { ipcMain } from 'electron'
-import { realpathSync } from 'node:fs'
+import { realpath } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { isAbsolute, resolve } from 'node:path'
 import type { PRInfo } from '../../../../shared/github/pull-requests/pull-request-types'
@@ -50,7 +50,7 @@ function pullRequestCard(pr: PRInfo): GitPipelinePullRequest {
   }
 }
 
-function e2eTempWorktree(worktreePath: string): string | null {
+async function e2eTempWorktree(worktreePath: string): Promise<string | null> {
   if (process.env.TAVRO_E2E_GIT_PIPELINE !== '1') {
     return null
   }
@@ -59,11 +59,11 @@ function e2eTempWorktree(worktreePath: string): string | null {
   }
   let resolved = resolve(worktreePath)
   try {
-    resolved = realpathSync(resolved)
+    resolved = await realpath(resolved)
   } catch {
     return null
   }
-  const root = realpathSync(tmpdir())
+  const root = await realpath(tmpdir())
   if (resolved !== root && !resolved.startsWith(`${root}/`)) {
     return null
   }
@@ -125,7 +125,7 @@ export function registerFilesystemGitPipelineHandlers(context: FilesystemHandler
       let worktreePath: string
       try {
         worktreePath =
-          e2eTempWorktree(args.worktreePath) ??
+          (await e2eTempWorktree(args.worktreePath)) ??
           (await resolveRegisteredWorktreePath(args.worktreePath, store))
       } catch {
         return emptyUnavailableSnapshot('not-git')

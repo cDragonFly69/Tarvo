@@ -44,7 +44,7 @@ export class NetworkTelemetry {
   private proxyAppIconDataUrl: string | undefined
   private egress: NetworkEgress | null = null
   private probeLatencyMs: number | null = null
-  private readonly stability: EgressStabilityTracker
+  private readonly stability = new EgressStabilityTracker()
   private readonly agents = new Map<NetworkMonitorAgentId, AgentState>()
   private readonly ledger = new RecentConnectionLedger()
   private readonly connectionSamples = new Map<string, ActivitySample[]>()
@@ -54,7 +54,7 @@ export class NetworkTelemetry {
   private updatedAt = 0
 
   constructor(options?: { stabilityStoragePath?: string }) {
-    this.stability = new EgressStabilityTracker(options?.stabilityStoragePath)
+    this.setStabilityStoragePath(options?.stabilityStoragePath ?? '')
   }
 
   setProxyClientName(name: string): void {
@@ -67,7 +67,9 @@ export class NetworkTelemetry {
   }
 
   setStabilityStoragePath(storagePath: string): void {
-    this.egress = this.stability.attachStoragePath(storagePath, this.egress)
+    void this.stability.attachStoragePath(storagePath, (restate) => {
+      this.egress = restate(this.egress)
+    })
   }
 
   setEgress(egress: NetworkEgress | null, options?: EgressObserveOptions): void {

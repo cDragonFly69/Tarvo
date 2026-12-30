@@ -264,7 +264,7 @@ describe('NetworkMonitorService', () => {
   })
 })
 
-describe('provider host attribution', () => {
+describe('provider host attribution', async () => {
   it.each([
     ['aicode.googleapis.com', 'antigravity'],
     ['daily-cloudcode-pa.googleapis.com', 'antigravity'],
@@ -637,7 +637,7 @@ describe('end-to-end latency, download throughput, persistent stability, and roo
     expect(t.snapshot(13_500).downloadBytesPerSec).toBe(0)
   })
 
-  it('persists ipStableSince across app restarts when exit IP stays unchanged', () => {
+  it('persists ipStableSince across app restarts when exit IP stays unchanged', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'egress-stability-'))
     try {
       const storagePath = join(dir, 'network-egress-stability.json')
@@ -649,13 +649,17 @@ describe('end-to-end latency, download throughput, persistent stability, and roo
         org: 'AIRE NETWORKS',
         hosting: true
       })!
-      const firstRun = new EgressStabilityTracker(storagePath)
+      const firstRun = new EgressStabilityTracker()
+      await firstRun.attachStoragePath(storagePath)
       const first = firstRun.observe(profile, { now: 1_000_000, probeLatencyMs: 550 })
       expect(first?.ipStableSince).toBe(1_000_000)
       expect(first?.probeLatencyMs).toBe(550)
 
+      await firstRun.settled()
+
       // Simulate restart 14 hours later with same IP
-      const restarted = new EgressStabilityTracker(storagePath)
+      const restarted = new EgressStabilityTracker()
+      await restarted.attachStoragePath(storagePath)
       const afterRestart = restarted.observe(profile, { now: 1_000_000 + 14 * 3_600_000 })
       expect(afterRestart?.ipStableSince).toBe(1_000_000)
       expect(afterRestart?.status).toBe('normal')
@@ -676,7 +680,7 @@ describe('end-to-end latency, download throughput, persistent stability, and roo
     }
   })
 
-  it('attaches stabilityStoragePath to an already-created singleton and preserves ipStableSince across restarts', () => {
+  it('attaches stabilityStoragePath to an already-created singleton and preserves ipStableSince across restarts', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'egress-singleton-stability-'))
     try {
       const storagePath = join(dir, 'network-egress-stability.json')
@@ -690,8 +694,11 @@ describe('end-to-end latency, download throughput, persistent stability, and roo
       })!
 
       // Previous run persisted ipStableSince
-      const prevRun = new EgressStabilityTracker(storagePath)
+      const prevRun = new EgressStabilityTracker()
+      await prevRun.attachStoragePath(storagePath)
       expect(prevRun.observe(profile, { now: 1_000_000 })?.ipStableSince).toBe(1_000_000)
+
+      await prevRun.settled()
 
       // Next run: traffic arrives before Network tab opens -> singleton created without storagePath
       resetNetworkMonitorTapForTests()
@@ -707,9 +714,11 @@ describe('end-to-end latency, download throughput, persistent stability, and roo
           telemetry: {
             setEgress: NetworkTelemetry['setEgress']
             snapshot: NetworkTelemetry['snapshot']
+            stability: EgressStabilityTracker
           }
         }
       ).telemetry
+      await tracker.stability.settled()
       tracker.setEgress(profile, { now: 1_000_000 + 8 * 3_600_000 })
       expect(tracker.snapshot(1_000_000 + 8 * 3_600_000).egress?.ipStableSince).toBe(1_000_000)
 
@@ -718,7 +727,9 @@ describe('end-to-end latency, download throughput, persistent stability, and roo
         { ...profile, ip: '203.0.113.55', countryCode: 'US', countryName: '美国' },
         { now: 1_000_000 + 9 * 3_600_000 }
       )
-      const nextRestart = new EgressStabilityTracker(storagePath)
+      await tracker.stability.settled()
+      const nextRestart = new EgressStabilityTracker()
+      await nextRestart.attachStoragePath(storagePath)
       expect(
         nextRestart.observe(
           { ...profile, ip: '203.0.113.55', countryCode: 'US', countryName: '美国' },

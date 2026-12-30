@@ -1,9 +1,11 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { mkdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type {
   ProviderRateLimits,
   RateLimitWindow
 } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { CoalescingFileWriter } from '../../../filesystem/coalescing-file-writer'
+import { durableWriteTempPath, writeFileDurable } from '../../../filesystem/durable-file-write'
 import { getCanonicalUserDataPath } from '../../../persistence/loading-store/user-data-path'
 
 const CACHE_FILE_NAME = 'claude-live-usage-cache.json'
@@ -55,9 +57,9 @@ function isValidWindow(value: unknown, now: number): value is RateLimitWindow {
   return true
 }
 
-function readStore(path: string): CacheStore {
+async function readStore(path: string): Promise<CacheStore> {
   try {
-    const parsed = JSON.parse(readFileSync(path, 'utf8')) as Partial<CacheStore>
+    const parsed = JSON.parse(await readFile(path, 'utf8')) as Partial<CacheStore>
     if (
       parsed?.version === 1 &&
       parsed.entries &&
@@ -72,71 +74,93 @@ function readStore(path: string): CacheStore {
   return { version: 1, entries: {} }
 }
 
-function writeStore(path: string, store: CacheStore): void {
-  try {
-    mkdirSync(dirname(path), { recursive: true })
-    const tmp = `${path}.${process.pid}.${Date.now()}.tmp`
-    writeFileSync(tmp, JSON.stringify(store), { encoding: 'utf8', mode: 0o600 })
-    renameSync(tmp, path)
-  } catch {
-    // Non-fatal: in-memory live usage remains active even if disk write fails.
-  }
-}
+/** Reads the file once; later reads and writes use memory, and saves land behind the caller. */
+export class ClaudeLiveUsageCache {
+  private readonly writer: CoalescingFileWriter<string>
 
-export function readCachedClaudeLiveUsage(
-  configDir: string | null | undefined,
-  now: number = Date.now(),
-  cachePath?: string | null
-): ProviderRateLimits | null {
-  const key = configDir?.trim()
-  const path = cachePath ?? defaultCachePath()
-  if (!key || !path) {
-    return null
+  private constructor(
+    path: string,
+    private readonly store: CacheStore
+  ) {
+    this.writer = new CoalescingFileWriter(async (text) => {
+      try {
+        await mkdir(dirname(path), { recursive: true })
+        await writeFileDurable(durableWriteTempPath(path), path, text, 0o600)
+      } catch {
+        // Non-fatal, and the next reading saves again.
+      }
+      return true
+    })
   }
-  const entry = readStore(path).entries[key]
-  if (!entry || typeof entry.updatedAt !== 'number' || now - entry.updatedAt > MAX_CACHE_AGE_MS) {
-    return null
+
+  static async load(path: string): Promise<ClaudeLiveUsageCache> {
+    return new ClaudeLiveUsageCache(path, await readStore(path))
   }
-  const session = isValidWindow(entry.session, now) ? entry.session : null
-  const weekly = isValidWindow(entry.weekly, now) ? entry.weekly : null
-  if (!session && !weekly) {
-    return null
-  }
-  return {
-    provider: 'claude',
-    session,
-    weekly,
-    ...(entry.planType ? { planType: entry.planType } : {}),
-    updatedAt: entry.updatedAt,
-    error: null,
-    status: 'ok',
-    usageMetadata: {
-      source: 'live-session',
-      lastSuccessfulSource: 'live-session',
-      ...(entry.authProvenance ? { authProvenance: entry.authProvenance } : {})
+
+  read(configDir: string | null | undefined, now: number = Date.now()): ProviderRateLimits | null {
+    const key = configDir?.trim()
+    if (!key) {
+      return null
+    }
+    const entry = this.store.entries[key]
+    if (!entry || typeof entry.updatedAt !== 'number' || now - entry.updatedAt > MAX_CACHE_AGE_MS) {
+      return null
+    }
+    const session = isValidWindow(entry.session, now) ? entry.session : null
+    const weekly = isValidWindow(entry.weekly, now) ? entry.weekly : null
+    if (!session && !weekly) {
+      return null
+    }
+    return {
+      provider: 'claude',
+      session,
+      weekly,
+      ...(entry.planType ? { planType: entry.planType } : {}),
+      updatedAt: entry.updatedAt,
+      error: null,
+      status: 'ok',
+      usageMetadata: {
+        source: 'live-session',
+        lastSuccessfulSource: 'live-session',
+        ...(entry.authProvenance ? { authProvenance: entry.authProvenance } : {})
+      }
     }
   }
+
+  write(configDir: string | null | undefined, limits: ProviderRateLimits): void {
+    const key = configDir?.trim()
+    if (!key || (!limits.session && !limits.weekly)) {
+      return
+    }
+    this.store.entries[key] = {
+      session: limits.session,
+      weekly: limits.weekly,
+      updatedAt: limits.updatedAt,
+      ...(limits.usageMetadata?.authProvenance
+        ? { authProvenance: limits.usageMetadata.authProvenance }
+        : {}),
+      ...(limits.planType ? { planType: limits.planType } : {})
+    }
+    this.writer.save(JSON.stringify(this.store))
+  }
+
+  async saved(): Promise<void> {
+    await this.writer.landed()
+  }
 }
 
-export function writeCachedClaudeLiveUsage(
-  configDir: string | null | undefined,
-  limits: ProviderRateLimits,
-  cachePath?: string | null
-): void {
-  const key = configDir?.trim()
-  const path = cachePath ?? defaultCachePath()
-  if (!key || !path || (!limits.session && !limits.weekly)) {
-    return
+const opened = new Map<string, Promise<ClaudeLiveUsageCache>>()
+
+/** One shared cache per file, so every reader sees a write before it reaches disk. */
+export async function openClaudeLiveUsageCache(): Promise<ClaudeLiveUsageCache | null> {
+  const path = defaultCachePath()
+  if (!path) {
+    return null
   }
-  const store = readStore(path)
-  store.entries[key] = {
-    session: limits.session,
-    weekly: limits.weekly,
-    updatedAt: limits.updatedAt,
-    ...(limits.usageMetadata?.authProvenance
-      ? { authProvenance: limits.usageMetadata.authProvenance }
-      : {}),
-    ...(limits.planType ? { planType: limits.planType } : {})
+  let cache = opened.get(path)
+  if (!cache) {
+    cache = ClaudeLiveUsageCache.load(path)
+    opened.set(path, cache)
   }
-  writeStore(path, store)
+  return cache
 }

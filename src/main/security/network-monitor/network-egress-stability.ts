@@ -1,9 +1,11 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdir, readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type {
   NetworkEgress,
   NetworkEgressStatus
 } from '../../../shared/security/network-monitor-types'
+import { CoalescingFileWriter } from '../../filesystem/coalescing-file-writer'
+import { durableWriteTempPath, writeFileDurable } from '../../filesystem/durable-file-write'
 
 export type EgressObserveOptions = {
   now?: number
@@ -17,9 +19,11 @@ type PersistedEgressStability = {
   stableSince: number
 }
 
-function loadPersistedStability(storagePath: string): PersistedEgressStability | null {
+async function loadPersistedStability(
+  storagePath: string
+): Promise<PersistedEgressStability | null> {
   try {
-    const raw = readFileSync(storagePath, 'utf8')
+    const raw = await readFile(storagePath, 'utf8')
     const parsed = JSON.parse(raw) as Partial<PersistedEgressStability>
     if (
       typeof parsed.ip === 'string' &&
@@ -41,13 +45,16 @@ function loadPersistedStability(storagePath: string): PersistedEgressStability |
   return null
 }
 
-function savePersistedStability(storagePath: string, data: PersistedEgressStability): void {
-  try {
-    mkdirSync(dirname(storagePath), { recursive: true })
-    writeFileSync(storagePath, JSON.stringify(data), 'utf8')
-  } catch {
-    // Best-effort persistence; never break live telemetry on FS errors.
-  }
+function stabilityWriter(storagePath: string): CoalescingFileWriter<PersistedEgressStability> {
+  return new CoalescingFileWriter(async (data) => {
+    try {
+      await mkdir(dirname(storagePath), { recursive: true })
+      await writeFileDurable(durableWriteTempPath(storagePath), storagePath, JSON.stringify(data))
+    } catch {
+      // Best-effort persistence; never break live telemetry on FS errors.
+    }
+    return true
+  })
 }
 
 /** Remembers the exit IP and the last stable region across refreshes and app restarts. */
@@ -57,22 +64,38 @@ export class EgressStabilityTracker {
   private stableCountry = ''
   private regionChanged = false
   private storagePath?: string
+  private loading: Promise<void> = Promise.resolve()
+  // Set once the saved record is read, so an early observation cannot overwrite it unread.
+  private writer: CoalescingFileWriter<PersistedEgressStability> | null = null
 
-  constructor(storagePath?: string) {
-    if (storagePath) {
-      this.attachStoragePath(storagePath)
-    }
-  }
-
+  /** `apply` gets a function that restates the current egress with the saved history. */
   attachStoragePath(
     storagePath: string,
-    currentEgress: NetworkEgress | null = null
-  ): NetworkEgress | null {
-    if (!storagePath || this.storagePath === storagePath) {
-      return currentEgress
+    apply: (restate: (egress: NetworkEgress | null) => NetworkEgress | null) => void = (restate) =>
+      void restate(null)
+  ): Promise<void> {
+    if (storagePath && this.storagePath !== storagePath) {
+      this.storagePath = storagePath
+      this.writer = null
+      this.loading = loadPersistedStability(storagePath).then((saved) => {
+        if (this.storagePath === storagePath) {
+          this.writer = stabilityWriter(storagePath)
+          apply((egress) => this.mergeSaved(saved, egress))
+        }
+      })
     }
-    this.storagePath = storagePath
-    const saved = loadPersistedStability(storagePath)
+    return this.loading
+  }
+
+  async settled(): Promise<void> {
+    await this.loading
+    await this.writer?.landed()
+  }
+
+  private mergeSaved(
+    saved: PersistedEgressStability | null,
+    currentEgress: NetworkEgress | null
+  ): NetworkEgress | null {
     if (!this.ip) {
       if (saved) {
         this.ip = saved.ip
@@ -97,7 +120,7 @@ export class EgressStabilityTracker {
       this.stableCountry = saved.countryCode
     }
     if (this.since > 0) {
-      savePersistedStability(storagePath, {
+      this.writer?.save({
         ip: this.ip,
         countryCode: this.stableCountry,
         stableSince: this.since
@@ -127,8 +150,8 @@ export class EgressStabilityTracker {
       this.stableCountry = country
       changed = true
     }
-    if (changed && this.storagePath) {
-      savePersistedStability(this.storagePath, {
+    if (changed) {
+      this.writer?.save({
         ip: this.ip,
         countryCode: this.stableCountry || country,
         stableSince: this.since

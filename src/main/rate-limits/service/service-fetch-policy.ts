@@ -26,10 +26,7 @@ import {
 } from '../providers/claude/claude-live-usage-session-reports'
 import { readUserClaudeConfigDir } from '../../claude-accounts/profiles/claude-profile-paths'
 import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
-import {
-  readCachedClaudeLiveUsage,
-  writeCachedClaudeLiveUsage
-} from '../providers/claude/claude-live-usage-cache'
+import { openClaudeLiveUsageCache } from '../providers/claude/claude-live-usage-cache'
 
 export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchTargets {
   private readonly claudeSessionReports = new ClaudeLiveUsageSessionReports()
@@ -124,11 +121,12 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
     return this.applyStalePolicy(fresh, previous)
   }
 
-  protected rememberClaudeAuthSnapshot(
+  protected async rememberClaudeAuthSnapshot(
     authPreparation: ClaudeRuntimeAuthPreparation | undefined,
     claudeGeneration: number,
     claudeTarget: NormalizedClaudeAccountSelectionTarget
-  ): void {
+  ): Promise<void> {
+    const liveUsageCache = await openClaudeLiveUsageCache()
     // A switch during resolver await invalidates attribution; never restore the outgoing configDir.
     if (
       claudeGeneration !== this.claudeFetchGeneration ||
@@ -150,12 +148,13 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
       snapshot.configDir !== this.lastClaudeAuthSnapshot?.configDir ||
       snapshot.provenance !== this.lastClaudeAuthSnapshot?.provenance
     ) {
-      this.liveClaudeUsage = readCachedClaudeLiveUsage(snapshot.configDir)
+      this.liveClaudeUsage = liveUsageCache?.read(snapshot.configDir) ?? null
     }
     this.lastClaudeAuthSnapshot = snapshot
   }
 
   async ingestLiveClaudeRateLimits(event: ClaudeStatusLineRateLimits): Promise<void> {
+    const liveUsageCache = await openClaudeLiveUsageCache()
     // Fall back to the default user configDir if a live stream-json frame arrives before the first poll.
     const defaultConfigDir = normalizeClaudeConfigDir(
       getClaudeProfileRouter()?.userConfigDir() ?? readUserClaudeConfigDir(process.env)
@@ -174,7 +173,7 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
     }
     // Hydrate disk cache before merging an early partial stream-json frame so the other cached window is preserved.
     if (!this.lastClaudeAuthSnapshot && !this.liveClaudeUsage && defaultConfigDir) {
-      this.liveClaudeUsage = readCachedClaudeLiveUsage(defaultConfigDir)
+      this.liveClaudeUsage = liveUsageCache?.read(defaultConfigDir) ?? null
     }
     // Different accounts/runtimes report their own quota; never merge them into this bar.
     if (eventConfigDir !== snapshot.configDir) {
@@ -274,7 +273,7 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
         authProvenance: snapshot.provenance
       }
     }
-    writeCachedClaudeLiveUsage(configDir, this.liveClaudeUsage)
+    liveUsageCache?.write(configDir, this.liveClaudeUsage)
     this.rememberUsageReadingAccount(
       'claude',
       this.claudeFetchTarget,

@@ -98,7 +98,10 @@ export abstract class RateLimitServiceProviderCycles extends RateLimitServiceFul
     if (signal.aborted || claudeGeneration !== this.claudeFetchGeneration) {
       return
     }
-    this.rememberClaudeAuthSnapshot(claudeAuthPreparation, claudeGeneration, claudeTarget)
+    await this.rememberClaudeAuthSnapshot(claudeAuthPreparation, claudeGeneration, claudeTarget)
+    if (signal.aborted || claudeGeneration !== this.claudeFetchGeneration) {
+      return
+    }
     // After the snapshot: statusLine posts are dropped until one names the selected account.
     if (!oauthEnabled || !this.isClaudeOAuthUsageEnabled()) {
       this.updateState({ ...this.state, claude: this.claudeUsageWithoutOAuth() })

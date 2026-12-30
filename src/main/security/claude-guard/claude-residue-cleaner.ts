@@ -1,13 +1,4 @@
-import {
-  copyFileSync,
-  cpSync,
-  lstatSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync
-} from 'node:fs'
+import { copyFile, cp, lstat, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type {
@@ -16,7 +7,7 @@ import type {
   ClaudeResidueItem,
   ClaudeResidueItemCategory
 } from '../../../shared/security/claude-guard-types'
-import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
+import { durableWriteTempPath, writeFileDurable } from '../../filesystem/durable-file-write'
 
 type ResidueDirSpec = {
   readonly id: string
@@ -92,46 +83,46 @@ function resolvePaths(options?: ClaudeResiduePathsOptions): {
   }
 }
 
-function computePathSizeBytes(targetPath: string, depth = 0): number {
+async function computePathSizeBytes(targetPath: string, depth = 0): Promise<number> {
   if (depth > 12) {
     return 0
   }
-  let stat
+  let info
   try {
-    stat = lstatSync(targetPath)
+    info = await lstat(targetPath)
   } catch {
     return 0
   }
-  if (stat.isSymbolicLink()) {
+  if (info.isSymbolicLink()) {
     return 0
   }
-  if (stat.isFile()) {
-    return stat.size
+  if (info.isFile()) {
+    return info.size
   }
-  if (!stat.isDirectory()) {
+  if (!info.isDirectory()) {
     return 0
   }
   let total = 0
   let entries: string[]
   try {
-    entries = readdirSync(targetPath)
+    entries = await readdir(targetPath)
   } catch {
     return 0
   }
   for (const name of entries) {
-    total += computePathSizeBytes(join(targetPath, name), depth + 1)
+    total += await computePathSizeBytes(join(targetPath, name), depth + 1)
   }
   return total
 }
 
-function readJsonRecordSafe(filePath: string): Record<string, unknown> | null {
+async function readJsonRecordSafe(filePath: string): Promise<Record<string, unknown> | null> {
   let raw: string
   try {
-    const stat = lstatSync(filePath)
-    if (!stat.isFile() || stat.isSymbolicLink()) {
+    const info = await lstat(filePath)
+    if (!info.isFile() || info.isSymbolicLink()) {
       return null
     }
-    raw = readFileSync(filePath, 'utf8')
+    raw = await readFile(filePath, 'utf8')
   } catch {
     return null
   }
@@ -156,26 +147,26 @@ function formatBackupTimestamp(epochMs: number): string {
   ].join('-')
 }
 
-function directoryExistsNonSymlink(dirPath: string): boolean {
+async function directoryExistsNonSymlink(dirPath: string): Promise<boolean> {
   try {
-    const stat = lstatSync(dirPath)
-    return stat.isDirectory() && !stat.isSymbolicLink()
+    const info = await lstat(dirPath)
+    return info.isDirectory() && !info.isSymbolicLink()
   } catch {
     return false
   }
 }
 
 /** Read-only inspection of local Claude telemetry directories and historical identity fields. */
-export function inspectClaudeResidue(
+export async function inspectClaudeResidue(
   options?: ClaudeResiduePathsOptions
-): ClaudeResidueInspectionResult {
+): Promise<ClaudeResidueInspectionResult> {
   const now = options?.now ?? Date.now
   const { claudeDir, claudeJsonPath } = resolvePaths(options)
   const items: ClaudeResidueItem[] = []
 
   for (const spec of RESIDUE_DIRS) {
     const targetPath = join(claudeDir, spec.dirName)
-    if (!directoryExistsNonSymlink(targetPath)) {
+    if (!(await directoryExistsNonSymlink(targetPath))) {
       continue
     }
     items.push({
@@ -183,11 +174,11 @@ export function inspectClaudeResidue(
       kind: 'directory',
       category: spec.category,
       description: spec.description,
-      sizeBytes: computePathSizeBytes(targetPath)
+      sizeBytes: await computePathSizeBytes(targetPath)
     })
   }
 
-  const config = readJsonRecordSafe(claudeJsonPath)
+  const config = await readJsonRecordSafe(claudeJsonPath)
   if (config) {
     for (const spec of RESIDUE_CONFIG_FIELDS) {
       if (!Object.hasOwn(config, spec.fieldName)) {
@@ -217,11 +208,27 @@ export function inspectClaudeResidue(
  * Safely backs up detected residue targets to `~/.claude/tavro-backup-<timestamp>/` before
  * removing telemetry directories and stripping historical association fields from `.claude.json`.
  */
-export function cleanClaudeResidue(options?: ClaudeResiduePathsOptions): ClaudeResidueCleanResult {
+export function cleanClaudeResidue(
+  options?: ClaudeResiduePathsOptions
+): Promise<ClaudeResidueCleanResult> {
+  const run = cleaning.then(() => backUpAndCleanClaudeResidue(options))
+  cleaning = run.then(
+    () => undefined,
+    () => undefined
+  )
+  return run
+}
+
+// Two overlapping cleanups could each remove what the other is still backing up.
+let cleaning: Promise<void> = Promise.resolve()
+
+async function backUpAndCleanClaudeResidue(
+  options?: ClaudeResiduePathsOptions
+): Promise<ClaudeResidueCleanResult> {
   const now = options?.now ?? Date.now
   const timestamp = now()
   const { claudeDir, claudeJsonPath } = resolvePaths(options)
-  const inspection = inspectClaudeResidue(options)
+  const inspection = await inspectClaudeResidue(options)
 
   if (inspection.itemCount === 0) {
     return {
@@ -233,7 +240,7 @@ export function cleanClaudeResidue(options?: ClaudeResiduePathsOptions): ClaudeR
   }
 
   const backupPath = join(claudeDir, `tavro-backup-${formatBackupTimestamp(timestamp)}`)
-  mkdirSync(backupPath, { recursive: true, mode: 0o700 })
+  await mkdir(backupPath, { recursive: true, mode: 0o700 })
 
   const cleanedItems: ClaudeResidueItem[] = []
 
@@ -243,25 +250,24 @@ export function cleanClaudeResidue(options?: ClaudeResiduePathsOptions): ClaudeR
       continue
     }
     const targetPath = join(claudeDir, spec.dirName)
-    if (!directoryExistsNonSymlink(targetPath)) {
+    if (!(await directoryExistsNonSymlink(targetPath))) {
       continue
     }
-    cpSync(targetPath, join(backupPath, spec.dirName), { recursive: true })
-    rmSync(targetPath, { recursive: true, force: true })
+    await cp(targetPath, join(backupPath, spec.dirName), { recursive: true })
+    await rm(targetPath, { recursive: true, force: true })
     cleanedItems.push(item)
   }
 
   const configItems = inspection.items.filter((entry) => entry.kind === 'config-field')
-  if (configItems.length > 0) {
-    const config = readJsonRecordSafe(claudeJsonPath)
+  if (configItems.length > 0 && (await readJsonRecordSafe(claudeJsonPath))) {
+    await copyFile(claudeJsonPath, join(backupPath, '.claude.json'))
+    const originalMode = await stat(claudeJsonPath).then(
+      (info) => info.mode & 0o777,
+      () => 0o600
+    )
+    // Claude writes this file too; read it last so the least time passes before it is replaced.
+    const config = await readJsonRecordSafe(claudeJsonPath)
     if (config) {
-      copyFileSync(claudeJsonPath, join(backupPath, '.claude.json'))
-      let originalMode = 0o600
-      try {
-        originalMode = statSync(claudeJsonPath).mode & 0o777
-      } catch {
-        // Fallback to user-only mode.
-      }
       const nextConfig: Record<string, unknown> = { ...config }
       for (const spec of RESIDUE_CONFIG_FIELDS) {
         const matched = configItems.find((entry) => entry.id === spec.id)
@@ -271,9 +277,12 @@ export function cleanClaudeResidue(options?: ClaudeResiduePathsOptions): ClaudeR
         delete nextConfig[spec.fieldName]
         cleanedItems.push(matched)
       }
-      writeFileAtomically(claudeJsonPath, `${JSON.stringify(nextConfig, null, 2)}\n`, {
-        mode: originalMode
-      })
+      await writeFileDurable(
+        durableWriteTempPath(claudeJsonPath),
+        claudeJsonPath,
+        `${JSON.stringify(nextConfig, null, 2)}\n`,
+        originalMode
+      )
     }
   }
 

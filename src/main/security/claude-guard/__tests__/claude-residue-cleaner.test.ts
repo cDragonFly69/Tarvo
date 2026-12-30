@@ -22,7 +22,7 @@ afterEach(() => {
 })
 
 describe('claude-residue-cleaner', () => {
-  it('inspects telemetry dirs and identity fields without leaking secret values', () => {
+  it('inspects telemetry dirs and identity fields without leaking secret values', async () => {
     const userHome = makeTempHome()
     const claudeDir = join(userHome, '.claude')
     mkdirSync(join(claudeDir, 'telemetry'), { recursive: true })
@@ -47,7 +47,7 @@ describe('claude-residue-cleaner', () => {
       )
     )
 
-    const result = inspectClaudeResidue({ userHome, now: () => 1700000000000 })
+    const result = await inspectClaudeResidue({ userHome, now: () => 1700000000000 })
     expect(result.itemCount).toBe(6)
     expect(result.totalSizeBytes).toBeGreaterThan(0)
     expect(result.items.map((item) => item.id)).toEqual([
@@ -69,7 +69,7 @@ describe('claude-residue-cleaner', () => {
     }
   })
 
-  it('backs up targets before cleaning and preserves unrelated .claude.json settings', () => {
+  it('backs up targets before cleaning and preserves unrelated .claude.json settings', async () => {
     const userHome = makeTempHome()
     const claudeDir = join(userHome, '.claude')
     mkdirSync(join(claudeDir, 'telemetry'), { recursive: true })
@@ -96,7 +96,7 @@ describe('claude-residue-cleaner', () => {
       )
     )
 
-    const cleaned = cleanClaudeResidue({
+    const cleaned = await cleanClaudeResidue({
       userHome,
       now: () => new Date('2026-12-27T02:15:30.123Z').getTime()
     })
@@ -130,17 +130,17 @@ describe('claude-residue-cleaner', () => {
     })
 
     // Second inspection reports clean
-    const after = inspectClaudeResidue({ userHome })
+    const after = await inspectClaudeResidue({ userHome })
     expect(after.itemCount).toBe(0)
     expect(after.totalSizeBytes).toBe(0)
   })
 
-  it('returns zero cleaned items and null backupPath when machine is already clean', () => {
+  it('returns zero cleaned items and null backupPath when machine is already clean', async () => {
     const userHome = makeTempHome()
     mkdirSync(join(userHome, '.claude'), { recursive: true })
     writeFileSync(join(userHome, '.claude.json'), JSON.stringify({ theme: 'light' }))
 
-    const cleaned = cleanClaudeResidue({ userHome })
+    const cleaned = await cleanClaudeResidue({ userHome })
     expect(cleaned.cleanedCount).toBe(0)
     expect(cleaned.backupPath).toBeNull()
     expect(cleaned.cleanedItems).toEqual([])

@@ -25,8 +25,8 @@ import {
   parseAntigravityUsageError
 } from './providers/antigravity/antigravity-usage-failure'
 import {
-  readCachedClaudeLiveUsage,
-  writeCachedClaudeLiveUsage
+  ClaudeLiveUsageCache,
+  openClaudeLiveUsageCache
 } from './providers/claude/claude-live-usage-cache'
 
 const grokFetchMock = vi.fn()
@@ -133,37 +133,36 @@ describe('All-agents quota & rate-limit support (main & shared)', () => {
     expect(findQuotaReserveWindow(grokLimits, now)?.resetsAt).toBe(now + 86_400_000)
   })
 
-  it('persists and restores Claude passive live usage cache without expired windows', () => {
+  it('persists and restores Claude passive live usage cache without expired windows', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'tavro-claude-cache-'))
     tempDirs.push(dir)
     const cacheFile = join(dir, 'claude-live-usage-cache.json')
     const now = 1_760_000_000_000
 
-    writeCachedClaudeLiveUsage(
-      '/Users/demo/.claude',
-      {
-        provider: 'claude',
-        session: {
-          usedPercent: 42,
-          windowMinutes: 300,
-          resetsAt: now + 7_200_000,
-          resetDescription: null
-        },
-        weekly: {
-          usedPercent: 18,
-          windowMinutes: 10_080,
-          resetsAt: now - 1_000,
-          resetDescription: null
-        },
-        updatedAt: now,
-        error: null,
-        status: 'ok',
-        usageMetadata: { source: 'live-session', authProvenance: 'system' }
+    const written = await ClaudeLiveUsageCache.load(cacheFile)
+    written.write('/Users/demo/.claude', {
+      provider: 'claude',
+      session: {
+        usedPercent: 42,
+        windowMinutes: 300,
+        resetsAt: now + 7_200_000,
+        resetDescription: null
       },
-      cacheFile
-    )
+      weekly: {
+        usedPercent: 18,
+        windowMinutes: 10_080,
+        resetsAt: now - 1_000,
+        resetDescription: null
+      },
+      updatedAt: now,
+      error: null,
+      status: 'ok',
+      usageMetadata: { source: 'live-session', authProvenance: 'system' }
+    })
 
-    const restored = readCachedClaudeLiveUsage('/Users/demo/.claude', now, cacheFile)
+    await written.saved()
+    const reopened = await ClaudeLiveUsageCache.load(cacheFile)
+    const restored = reopened.read('/Users/demo/.claude', now)
     expect(restored?.status).toBe('ok')
     expect(restored?.session?.usedPercent).toBe(42)
     expect(restored?.weekly).toBeNull()
@@ -321,35 +320,32 @@ describe('All-agents quota & rate-limit support (main & shared)', () => {
     ).toBe(true)
   })
 
-  it('rejects malformed array entries in Claude live usage cache store and recovers on write', () => {
+  it('rejects malformed array entries in Claude live usage cache store and recovers on write', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'tavro-claude-malformed-'))
     tempDirs.push(dir)
     const cacheFile = join(dir, 'claude-live-usage-cache.json')
     writeFileSync(cacheFile, JSON.stringify({ version: 1, entries: [] }), 'utf8')
 
     const now = 1_760_000_000_000
-    expect(readCachedClaudeLiveUsage('/Users/demo/.claude', now, cacheFile)).toBeNull()
+    const cache = await ClaudeLiveUsageCache.load(cacheFile)
+    expect(cache.read('/Users/demo/.claude', now)).toBeNull()
 
-    writeCachedClaudeLiveUsage(
-      '/Users/demo/.claude',
-      {
-        provider: 'claude',
-        session: {
-          usedPercent: 15,
-          windowMinutes: 300,
-          resetsAt: now + 3_600_000,
-          resetDescription: null
-        },
-        weekly: null,
-        updatedAt: now,
-        error: null,
-        status: 'ok'
+    cache.write('/Users/demo/.claude', {
+      provider: 'claude',
+      session: {
+        usedPercent: 15,
+        windowMinutes: 300,
+        resetsAt: now + 3_600_000,
+        resetDescription: null
       },
-      cacheFile
-    )
-    expect(
-      readCachedClaudeLiveUsage('/Users/demo/.claude', now, cacheFile)?.session?.usedPercent
-    ).toBe(15)
+      weekly: null,
+      updatedAt: now,
+      error: null,
+      status: 'ok'
+    })
+    await cache.saved()
+    const reopened = await ClaudeLiveUsageCache.load(cacheFile)
+    expect(reopened.read('/Users/demo/.claude', now)?.session?.usedPercent).toBe(15)
   })
 
   it('hydrates disk-cached Claude live usage before merging an early partial stream-json frame', async () => {
@@ -370,7 +366,9 @@ describe('All-agents quota & rate-limit support (main & shared)', () => {
       const weeklyReset = now + 5 * 24 * 60 * 60 * 1000
       const sessionReset = now + 2 * 60 * 60 * 1000
 
-      writeCachedClaudeLiveUsage(defaultConfigDir, {
+      const cacheFile = join(dir, 'claude-live-usage-cache.json')
+      const previousRun = await ClaudeLiveUsageCache.load(cacheFile)
+      previousRun.write(defaultConfigDir, {
         provider: 'claude',
         session: {
           usedPercent: 20,
@@ -390,6 +388,8 @@ describe('All-agents quota & rate-limit support (main & shared)', () => {
         usageMetadata: { source: 'live-session', authProvenance: 'system' }
       })
 
+      await previousRun.saved()
+
       const service = new RateLimitService()
       await service.ingestLiveClaudeRateLimits({
         configDir: defaultConfigDir,
@@ -404,7 +404,8 @@ describe('All-agents quota & rate-limit support (main & shared)', () => {
       expect(state?.session?.usedPercent).toBe(48)
       expect(state?.weekly?.usedPercent).toBe(35)
 
-      const diskAfter = readCachedClaudeLiveUsage(defaultConfigDir, Date.now())
+      await (await openClaudeLiveUsageCache())!.saved()
+      const diskAfter = (await ClaudeLiveUsageCache.load(cacheFile)).read(defaultConfigDir)
       expect(diskAfter?.session?.usedPercent).toBe(48)
       expect(diskAfter?.weekly?.usedPercent).toBe(35)
     } finally {
