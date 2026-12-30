@@ -1,0 +1,19 @@
+同一个假用户目录：~/.orca 是指向 ~/.tavro 的旧链接，旁边有一份 Orca 数据，环境里带着 ORCA_USER_DATA_PATH。
+各自运行包内的 `tavro status --json`，再模拟 Orca 写入自己的 claude-hook.sh。
+
+旧版 1.4.265-local.1798620960673.7fb63406c55d
+  status: ok=false, runtime_unavailable（连到了 Orca 的运行记录）
+  ~/.orca 链接: 仍在
+  Orca 写入后，Tavro 的 claude-hook.sh 内容: orca（被覆盖）
+
+新版 1.4.265-local.1798622006134.6251997a1ee8
+  status: ok=true, not_running
+  ~/.orca 链接: 已删除
+  Orca 写入后，Tavro 的 claude-hook.sh 内容: tavro（未受影响）
+  Orca 数据: 原样保留，不是链接
+
+安装包 1.4.265-local.1798622130715.6251997a1ee8（同一提交，补编译了辅助程序）
+  CFBundleURLSchemes: tavro
+  Tavro Computer Use.app: com.stablyai.tavro.computer-use，程序内 com.stablyai.orca 出现 0 次
+  codesign --verify --deep --strict: 通过，Team GLW4LC32UW
+  本机隐藏启动 14 秒: 存活，正常退出，真实的 ~/.orca 链接已删除，~/.tavro/agent-hooks 与 ~/.claude/settings.json 未变
