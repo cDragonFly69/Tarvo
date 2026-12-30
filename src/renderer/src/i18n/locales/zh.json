@@ -27792,14 +27792,38 @@
       "viewChangelog": "更新日志"
     },
     "startupChangelog": {
+      "aboutSubtitle": "Tavro 近期功能与体验更新",
+      "area": {
+        "agents": "智能体",
+        "appearance": "外观",
+        "chat": "会话",
+        "network": "网络",
+        "proxy": "代理",
+        "settings": "设置",
+        "sidebar": "侧栏",
+        "terminal": "终端",
+        "translation": "翻译",
+        "updates": "更新",
+        "usage": "用量",
+        "workspace": "工作区"
+      },
       "close": "关闭",
-      "dismiss": "关闭",
-      "policyAlways": "每次显示",
-      "policyLabel": "启动时显示",
-      "policyOff": "关闭自动",
-      "policyOnUpdate": "仅更新时",
+      "dialogTitle": "v{{version}} 更新日志",
+      "fullReleaseNotes": "完整发布说明",
+      "gotIt": "知道了",
+      "highlightBadge": "本次重点",
+      "policyAlways": "每次提示",
+      "policyLabel": "启动时提示",
+      "policyOff": "关闭提示",
+      "policyOnUpdate": "更新后提示",
       "remoteBadge": "最新发布",
-      "title": "更新日志"
+      "sectionAdded": "新增",
+      "sectionFixed": "修复",
+      "sectionImproved": "优化",
+      "updatedFrom": "从 v{{from}} 升级",
+      "updatedPill": "已更新至 v{{version}}",
+      "versionTabsLabel": "版本列表",
+      "whatsNew": "查看更新"
     }
   },
   "onboarding": {

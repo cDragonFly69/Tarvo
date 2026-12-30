@@ -28158,21 +28158,42 @@
       "download": "Open downloads"
     },
     "remoteUpdateBusy": "This server is already updating. Check again once it finishes.",
-    "postUpdate": {
-      "viewReleaseNotesShort": "发布说明"
-    },
     "center": {
       "viewChangelog": "Changelog"
     },
     "startupChangelog": {
+      "aboutSubtitle": "Recent improvements and fixes in Tavro",
+      "area": {
+        "agents": "Agents",
+        "appearance": "Appearance",
+        "chat": "Chat",
+        "network": "Network",
+        "proxy": "Proxy",
+        "settings": "Settings",
+        "sidebar": "Sidebar",
+        "terminal": "Terminal",
+        "translation": "Translation",
+        "updates": "Updates",
+        "usage": "Usage",
+        "workspace": "Workspace"
+      },
       "close": "Close",
-      "dismiss": "Close",
+      "dialogTitle": "What's new in v{{version}}",
+      "fullReleaseNotes": "Release notes",
+      "gotIt": "Got it",
+      "highlightBadge": "Highlight",
       "policyAlways": "Every launch",
       "policyLabel": "Show on launch",
       "policyOff": "Never",
       "policyOnUpdate": "After updates",
       "remoteBadge": "Latest release",
-      "title": "Changelog"
+      "sectionAdded": "New",
+      "sectionFixed": "Fixed",
+      "sectionImproved": "Improved",
+      "updatedFrom": "Updated from v{{from}}",
+      "updatedPill": "Updated to v{{version}}",
+      "versionTabsLabel": "Release versions",
+      "whatsNew": "What's new"
     }
   },
   "jira": {

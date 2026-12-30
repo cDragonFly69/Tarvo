@@ -1,6 +1,11 @@
 import { useSyncExternalStore } from 'react'
 
-let open = false
+type ChangelogPresentationState = {
+  dialogOpen: boolean
+  noticeOpen: boolean
+}
+
+let state: ChangelogPresentationState = { dialogOpen: false, noticeOpen: false }
 let autoPresentedThisSession = false
 const listeners = new Set<() => void>()
 
@@ -17,24 +22,42 @@ function subscribe(listener: () => void): () => void {
   }
 }
 
-function getOpenSnapshot(): boolean {
-  return open
+function getSnapshot(): ChangelogPresentationState {
+  return state
 }
 
 export function useStartupChangelogCardOpen(): boolean {
-  return useSyncExternalStore(subscribe, getOpenSnapshot, getOpenSnapshot)
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot).dialogOpen
+}
+
+export function useStartupChangelogNoticeOpen(): boolean {
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot).noticeOpen
+}
+
+export function openStartupChangelogNotice(): void {
+  if (!state.noticeOpen && !state.dialogOpen) {
+    state = { dialogOpen: false, noticeOpen: true }
+    emit()
+  }
+}
+
+export function closeStartupChangelogNotice(): void {
+  if (state.noticeOpen) {
+    state = { ...state, noticeOpen: false }
+    emit()
+  }
 }
 
 export function openStartupChangelogCard(): void {
-  if (!open) {
-    open = true
+  if (!state.dialogOpen || state.noticeOpen) {
+    state = { dialogOpen: true, noticeOpen: false }
     emit()
   }
 }
 
 export function closeStartupChangelogCard(): void {
-  if (open) {
-    open = false
+  if (state.dialogOpen || state.noticeOpen) {
+    state = { dialogOpen: false, noticeOpen: false }
     emit()
   }
 }
@@ -48,7 +71,7 @@ export function markAutoPresentedStartupChangelogThisSession(): void {
 }
 
 export function resetStartupChangelogSessionForTests(): void {
-  open = false
+  state = { dialogOpen: false, noticeOpen: false }
   autoPresentedThisSession = false
   emit()
 }

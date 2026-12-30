@@ -12,6 +12,7 @@
 @import '../../../shared/styles/scrollbar-sleek.css';
 @import '../components/stats/t3-code/usage-surfaces.css';
 @import '../components/stats/kettu-usage/kettu-usage.css';
+@import '../components/maintenance/update-card/kettu-release-notes.css';
 @import '../components/native-chat/composer/controls/native-chat-composer-mascot.css';
 
 @utility workspace-bottom-row {

@@ -18,7 +18,7 @@ import {
   writeLastSeenAppVersion
 } from './post-update-changelog-storage'
 
-const LOCAL_VERSION = '1.4.217-local.1797824303767.854651f3f545'
+const LOCAL_VERSION = '1.4.265-local.1798635508184.afa31fbdb72e'
 
 function installUpdaterApi(
   options: {
@@ -45,44 +45,38 @@ afterEach(() => {
   window.localStorage.clear()
 })
 
-describe('StartupChangelogCard', () => {
-  it('auto-opens once for a new version by default and stays closed after dismiss', async () => {
+describe('StartupChangelogCard (Kettu-style release notes flow)', () => {
+  it('shows a quiet post-update pill on a new version, opens the centered dialog on click, and persists dismiss', async () => {
     const { getVersion, getReleaseNotes } = installUpdaterApi()
     render(<StartupChangelogCard />)
 
     await waitFor(() =>
-      expect(document.querySelector('[data-startup-changelog-card]')).not.toBeNull()
+      expect(document.querySelector('[data-post-update-notice-pill]')).not.toBeNull()
     )
-    const card = document.querySelector('[data-startup-changelog-card]')!
-    expect(card.getAttribute('role')).toBe('region')
-    expect(card.className).toContain('fixed')
-    expect(card.className).toContain('bottom-4')
-    expect(card.className).toContain('left-4')
-    expect(document.querySelector('[role="dialog"]')).toBeNull()
-    expect(document.querySelector('[data-slot="dialog-overlay"]')).toBeNull()
-    expect(card.textContent).toContain('v1.4.217')
-    expect(card.textContent).toContain(LOCAL_CHANGELOG_BATCHES[0].date)
-    expect(card.textContent).not.toContain('854651f')
-    expect(card.textContent).not.toMatch(/Wave\s*\d|WAVE\s*\d|BUG-\d+/)
-    const groups = LOCAL_CHANGELOG_BATCHES.flatMap((batch) => batch.groups)
-    expect(card.querySelectorAll('[data-changelog-group]')).toHaveLength(groups.length)
-    const expectedEntries = groups.flatMap((group) => group.entries)
-    expect(card.querySelectorAll('[data-changelog-entry]')).toHaveLength(expectedEntries.length)
-    expect(
-      card
-        .querySelector('[data-startup-changelog-policy-option="on-update"]')
-        ?.getAttribute('aria-pressed')
-    ).toBe('true')
-    expect(
-      card
-        .querySelector('[data-startup-changelog-policy-option="always"]')
-        ?.getAttribute('aria-pressed')
-    ).toBe('false')
+    // Never auto-pop a giant floating card or blocking dialog on cold start.
+    expect(document.querySelector('[data-startup-changelog-dialog]')).toBeNull()
+    const pill = document.querySelector('[data-post-update-notice-pill]')!
+    expect(pill.textContent).toContain('v1.4.265')
     expect(getVersion).toHaveBeenCalled()
-    expect(getReleaseNotes).toHaveBeenCalledWith('1.4.217')
+    expect(getReleaseNotes).toHaveBeenCalledWith('1.4.265')
+
+    fireEvent.click(document.querySelector('[data-post-update-open-notes]')!)
+    await waitFor(() =>
+      expect(document.querySelector('[data-startup-changelog-dialog]')).not.toBeNull()
+    )
+    expect(document.querySelector('[data-post-update-notice-pill]')).toBeNull()
+
+    const dialog = document.querySelector('[data-startup-changelog-dialog]')!
+    expect(dialog.textContent).toContain('v1.4.265')
+    expect(dialog.textContent).toContain(LOCAL_CHANGELOG_BATCHES[0]!.date)
+    expect(dialog.textContent).not.toContain('afa31fb')
+    expect(dialog.querySelectorAll('[data-changelog-entry]').length).toBeGreaterThan(0)
+    expect(dialog.querySelectorAll('[data-release-notes-version-tab]').length).toBeGreaterThan(1)
 
     fireEvent.click(document.querySelector('[data-startup-changelog-dismiss]')!)
-    expect(document.querySelector('[data-startup-changelog-card]')).toBeNull()
+    await waitFor(() =>
+      expect(document.querySelector('[data-startup-changelog-dialog]')).toBeNull()
+    )
     expect(readLastSeenAppVersion()).toBe(LOCAL_VERSION)
 
     cleanup()
@@ -90,33 +84,36 @@ describe('StartupChangelogCard', () => {
     render(<StartupChangelogCard />)
     await waitFor(() => expect(getVersion).toHaveBeenCalledTimes(2))
     await act(async () => {})
-    expect(document.querySelector('[data-startup-changelog-card]')).toBeNull()
+    expect(document.querySelector('[data-post-update-notice-pill]')).toBeNull()
+    expect(document.querySelector('[data-startup-changelog-dialog]')).toBeNull()
   })
 
-  it('closes on Escape without blocking the rest of the app', async () => {
+  it('dismisses the quiet pill directly and marks the version seen', async () => {
     installUpdaterApi()
     render(<StartupChangelogCard />)
     await waitFor(() =>
-      expect(document.querySelector('[data-startup-changelog-card]')).not.toBeNull()
+      expect(document.querySelector('[data-post-update-notice-pill]')).not.toBeNull()
     )
 
-    fireEvent.keyDown(window, { key: 'Escape' })
-    expect(document.querySelector('[data-startup-changelog-card]')).toBeNull()
+    fireEvent.click(document.querySelector('[data-post-update-dismiss]')!)
+    expect(document.querySelector('[data-post-update-notice-pill]')).toBeNull()
+    expect(readLastSeenAppVersion()).toBe(LOCAL_VERSION)
   })
 
-  it('does not auto-open when policy is off, but can still be opened manually', async () => {
+  it('does not show the pill when policy is off, and manual open shows the centered dialog directly', async () => {
     writeChangelogDisplayPolicy('off')
     installUpdaterApi()
     render(<StartupChangelogCard />)
     await act(async () => {})
 
-    expect(document.querySelector('[data-startup-changelog-card]')).toBeNull()
+    expect(document.querySelector('[data-post-update-notice-pill]')).toBeNull()
+    expect(document.querySelector('[data-startup-changelog-dialog]')).toBeNull()
 
     act(() => {
       openStartupChangelogCard()
     })
     await waitFor(() =>
-      expect(document.querySelector('[data-startup-changelog-card]')).not.toBeNull()
+      expect(document.querySelector('[data-startup-changelog-dialog]')).not.toBeNull()
     )
     expect(
       document
@@ -125,83 +122,69 @@ describe('StartupChangelogCard', () => {
     ).toBe('true')
   })
 
-  it('only auto-opens on a newer version when policy is on-update', async () => {
-    writeChangelogDisplayPolicy('on-update')
-    writeLastSeenAppVersion(LOCAL_VERSION)
+  it('switches between release version tabs and persists display policy changes', async () => {
     installUpdaterApi()
     render(<StartupChangelogCard />)
-    await act(async () => {})
-
-    expect(document.querySelector('[data-startup-changelog-card]')).toBeNull()
-    cleanup()
-    resetStartupChangelogSessionForTests()
-
-    writeChangelogDisplayPolicy('on-update')
-    writeLastSeenAppVersion('1.4.217-local.1797818688563.60af26189dfe')
-    render(<StartupChangelogCard />)
+    act(() => {
+      openStartupChangelogCard()
+    })
     await waitFor(() =>
-      expect(document.querySelector('[data-startup-changelog-card]')).not.toBeNull()
+      expect(document.querySelector('[data-startup-changelog-dialog]')).not.toBeNull()
     )
-  })
 
-  it('persists policy switches from the footer segmented control', async () => {
-    installUpdaterApi()
-    render(<StartupChangelogCard />)
-    await waitFor(() =>
-      expect(document.querySelector('[data-startup-changelog-card]')).not.toBeNull()
-    )
+    const secondTab = document.querySelectorAll<HTMLButtonElement>(
+      '[data-release-notes-version-tab]'
+    )[1]!
+    fireEvent.click(secondTab)
+    expect(secondTab.getAttribute('aria-selected')).toBe('true')
+    expect(
+      document.querySelector('[data-changelog-batch]')?.getAttribute('data-changelog-batch')
+    ).toBe(LOCAL_CHANGELOG_BATCHES[1]!.id)
 
     fireEvent.click(document.querySelector('[data-startup-changelog-policy-option="always"]')!)
     expect(window.localStorage.getItem(CHANGELOG_POLICY_STORAGE_KEY)).toBe('always')
-    expect(
-      document
-        .querySelector('[data-startup-changelog-policy-option="always"]')
-        ?.getAttribute('aria-pressed')
-    ).toBe('true')
-    expect(
-      document
-        .querySelector('[data-startup-changelog-policy-option="on-update"]')
-        ?.getAttribute('aria-pressed')
-    ).toBe('false')
 
     fireEvent.click(document.querySelector('[data-startup-changelog-policy-option="off"]')!)
     expect(window.localStorage.getItem(CHANGELOG_POLICY_STORAGE_KEY)).toBe('off')
   })
 
-  it('shows remote release notes above the built-in batches when available', async () => {
-    installUpdaterApi({
-      releaseNotes: {
-        title: 'Tavro v1.4.217',
-        description: '- **DeepSeek** 状态栏修复\n- 代理登录保护',
-        releaseNotesUrl: 'https://github.com/example/releases/tag/v1.4.217'
-      }
-    })
-    render(<StartupChangelogCard />)
-    await waitFor(() =>
-      expect(document.querySelector('[data-changelog-source="remote"]')).not.toBeNull()
-    )
-    const batches = Array.from(document.querySelectorAll('[data-changelog-batch]'))
-    expect(batches[0]?.getAttribute('data-changelog-batch')).toBe('remote:1.4.217')
-    expect(batches[0]?.textContent).toContain('Tavro v1.4.217')
-    expect(batches[0]?.textContent).toContain('DeepSeek')
-    expect(batches.slice(1).map((batch) => batch.getAttribute('data-changelog-batch'))).toEqual(
-      LOCAL_CHANGELOG_BATCHES.map((batch) => batch.id)
-    )
-  })
-
-  it('uses pending post-update notes when the release API is offline', async () => {
+  it('leads with remote or pending offline release notes when available', async () => {
     savePendingPostUpdateNotes({
       version: LOCAL_VERSION,
-      title: '待显示更新',
-      description: '- **离线说明** 来自更新器缓存'
+      title: 'Tavro v1.4.265',
+      description: '- **DeepSeek** 状态栏修复\n- **用量** 新增账号与 API 渠道筛选'
     })
     installUpdaterApi({ releaseNotes: null })
     render(<StartupChangelogCard />)
+    act(() => {
+      openStartupChangelogCard()
+    })
     await waitFor(() =>
       expect(document.querySelector('[data-changelog-source="remote"]')).not.toBeNull()
     )
     expect(document.querySelector('[data-changelog-source="remote"]')?.textContent).toContain(
-      '离线说明'
+      'DeepSeek'
+    )
+    expect(document.querySelector('[data-changelog-source="remote"]')?.textContent).toContain(
+      '用量'
+    )
+  })
+
+  it('only auto-shows the quiet pill on a newer version when policy is on-update', async () => {
+    writeChangelogDisplayPolicy('on-update')
+    writeLastSeenAppVersion(LOCAL_VERSION)
+    installUpdaterApi()
+    render(<StartupChangelogCard />)
+    await act(async () => {})
+    expect(document.querySelector('[data-post-update-notice-pill]')).toBeNull()
+
+    cleanup()
+    resetStartupChangelogSessionForTests()
+    writeChangelogDisplayPolicy('on-update')
+    writeLastSeenAppVersion('1.4.264-local.1798600000000.60af26189dfe')
+    render(<StartupChangelogCard />)
+    await waitFor(() =>
+      expect(document.querySelector('[data-post-update-notice-pill]')).not.toBeNull()
     )
   })
 })

@@ -1,0 +1,463 @@
+/* Scoped Kettu-style release notes dialog and quiet post-update pill.
+   Clean-room Tavro CSS referencing Kettu (AGPL-3.0) visual hierarchy read-only. */
+
+.tavro-rn-pill {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 2rem);
+  height: 38px;
+  padding: 0 8px 0 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+  background: color-mix(in srgb, var(--popover) 94%, var(--background));
+  color: var(--foreground);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.06);
+  backdrop-filter: blur(12px);
+}
+
+.dark .tavro-rn-pill {
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.tavro-rn-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+  flex: none;
+}
+
+.tavro-rn-pill-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+.tavro-rn-pill-action {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.tavro-rn-pill-action:hover {
+  background: color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.tavro-rn-pill-close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.tavro-rn-pill-close:hover {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  color: var(--foreground);
+}
+
+.tavro-rn-shell {
+  max-height: min(82svh, 680px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: text;
+}
+
+.tavro-rn-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 12px;
+  flex: none;
+}
+
+.tavro-rn-title-wrap {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tavro-rn-seg-wrap {
+  flex: none;
+  padding: 0 24px 12px;
+}
+
+.tavro-rn-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 3px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--muted) 75%, transparent);
+}
+
+.tavro-rn-seg-btn {
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6.5px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 130ms ease,
+    color 130ms ease,
+    box-shadow 130ms ease;
+}
+
+.tavro-rn-seg-btn:hover {
+  color: var(--foreground);
+}
+
+.tavro-rn-seg-btn[data-active='true'] {
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.tavro-rn-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tavro-rn-body[data-fade-top='true'] {
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.tavro-rn-body::before,
+.tavro-rn-body::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24px;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 2;
+  transition: opacity 150ms ease;
+}
+
+.tavro-rn-body::before {
+  top: 0;
+  background: linear-gradient(var(--popover), transparent);
+}
+
+.tavro-rn-body::after {
+  bottom: 0;
+  background: linear-gradient(transparent, var(--popover));
+}
+
+.tavro-rn-body[data-fade-top='true']::before,
+.tavro-rn-body[data-fade-bottom='true']::after {
+  opacity: 1;
+}
+
+.tavro-rn-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 24px 16px;
+}
+
+.tavro-rn-scroll code {
+  background: color-mix(in srgb, var(--muted) 88%, transparent);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  border-radius: 5px;
+  padding: 1.5px 5px;
+  line-height: 1;
+}
+
+.tavro-rn-hl {
+  margin-bottom: 24px;
+  padding: 16px 18px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--primary) 5%, var(--card));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 16%, var(--border));
+}
+
+.tavro-rn-hl-kicker {
+  margin: 0 0 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--primary);
+}
+
+.tavro-rn-hl-title {
+  margin: 0 0 5px;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--foreground);
+  text-wrap: balance;
+}
+
+.tavro-rn-hl-line {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.tavro-rn-sec {
+  --rn-dot: var(--primary);
+}
+
+.tavro-rn-sec[data-kind='added'] {
+  --rn-dot: #3b82f6;
+}
+
+.tavro-rn-sec[data-kind='improved'] {
+  --rn-dot: var(--muted-foreground);
+}
+
+.tavro-rn-sec[data-kind='fixed'] {
+  --rn-dot: #10b981;
+}
+
+.tavro-rn-sec + .tavro-rn-sec {
+  margin-top: 24px;
+}
+
+.tavro-rn-sec-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--foreground);
+}
+
+.tavro-rn-sec-dot {
+  width: 7.5px;
+  height: 7.5px;
+  border-radius: 50%;
+  background: var(--rn-dot);
+  flex: none;
+}
+
+.tavro-rn-sec-h small {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  line-height: 1;
+}
+
+.tavro-rn-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tavro-rn-rows li {
+  display: grid;
+  grid-template-columns: 102px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 14px;
+  padding: 9px 0;
+  border-top: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
+}
+
+.tavro-rn-rows--en li {
+  grid-template-columns: 118px minmax(0, 1fr);
+}
+
+.tavro-rn-rows li:first-child {
+  border-top: 0;
+}
+
+@media (max-width: 520px) {
+  .tavro-rn-rows li,
+  .tavro-rn-rows--en li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+}
+
+.tavro-rn-area {
+  min-width: 0;
+  display: inline-grid;
+  grid-template-columns: 15px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+.tavro-rn-area > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tavro-rn-area svg {
+  color: var(--muted-foreground);
+  flex: none;
+}
+
+.tavro-rn-rows-list {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tavro-rn-rows li[data-multi='true'] .tavro-rn-item + .tavro-rn-item {
+  padding-top: 8px;
+  border-top: 1px dashed color-mix(in srgb, var(--border) 65%, transparent);
+}
+
+.tavro-rn-item {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+  word-break: break-word;
+}
+
+.tavro-rn-item b {
+  font-weight: 600;
+  color: var(--foreground);
+  margin-right: 6px;
+}
+
+.tavro-rn-sec[data-kind='fixed'] .tavro-rn-item {
+  color: color-mix(in srgb, var(--foreground) 88%, var(--muted-foreground));
+}
+
+.tavro-rn-inline-link {
+  color: var(--foreground);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 95%, transparent);
+  text-decoration: none;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.tavro-rn-inline-link:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.tavro-rn-footer {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 24px 16px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  background: color-mix(in srgb, var(--muted) 22%, var(--popover));
+}
+
+.tavro-rn-footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tavro-rn-policy-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+
+.tavro-rn-policy-btn {
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.tavro-rn-policy-btn:hover {
+  color: var(--foreground);
+}
+
+.tavro-rn-policy-btn[aria-pressed='true'] {
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.tavro-rn-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  transition: color 120ms ease;
+}
+
+.tavro-rn-ext-link:hover {
+  color: var(--foreground);
+}
