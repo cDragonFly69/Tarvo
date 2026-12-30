@@ -6,7 +6,13 @@ import {
   applyClaudeProcessGuardEnvironment,
   CLAUDE_PROCESS_GUARD_TELEMETRY_ENV
 } from './claude-network-environment'
-import { CLAUDE_TELEMETRY_BLOCKED_HOSTS, isClaudeTelemetryHost } from './claude-telemetry-blocklist'
+import {
+  ANTHROPIC_FIRST_PARTY_TELEMETRY_HOSTS,
+  CLAUDE_TELEMETRY_BLOCKED_HOSTS,
+  isClaudeTelemetryHost,
+  isTelemetryBlockedForSource
+} from './claude-telemetry-blocklist'
+import { classifyClaudeTelemetryCategory } from '../../../shared/network/claude-telemetry-hosts'
 import {
   forwardManagedHttp,
   tunnelManagedConnection,
@@ -145,7 +151,7 @@ describe('Claude anti-ban P0: managed proxy telemetry 403 blackhole', () => {
             source: 'claude',
             state: 'open',
             route: null,
-            startedAt: Date.now(),
+            startedAt: 1_760_000_000_000,
             bytesSent: 0,
             bytesReceived: 0
           },
@@ -214,5 +220,54 @@ describe('Claude anti-ban P0: managed proxy telemetry 403 blackhole', () => {
     expect(connect).not.toHaveBeenCalled()
     expect(writeHead).toHaveBeenCalledWith(403)
     expect(finish).toHaveBeenCalledTimes(1)
+  })
+
+  it('blocks Anthropic first-party telemetry across non-claude channels while keeping third-party telemetry claude-scoped and business hosts allowed', () => {
+    for (const host of ANTHROPIC_FIRST_PARTY_TELEMETRY_HOSTS) {
+      expect(isTelemetryBlockedForSource('executor', host)).toBe(true)
+      expect(isTelemetryBlockedForSource('claude', host)).toBe(true)
+    }
+    expect(isTelemetryBlockedForSource('claude', 'events.statsigapi.net')).toBe(true)
+    expect(isTelemetryBlockedForSource('claude', 'browser-intake-datadoghq.com')).toBe(true)
+    expect(isTelemetryBlockedForSource('claude', 'o999999.ingest.us.sentry.io')).toBe(true)
+    expect(isTelemetryBlockedForSource('executor', 'events.statsigapi.net')).toBe(false)
+    expect(isTelemetryBlockedForSource('executor', 'browser-intake-datadoghq.com')).toBe(false)
+
+    // Never block official Claude business/OAuth hosts
+    for (const allowed of [
+      'api.anthropic.com',
+      'claude.ai',
+      'claude.com',
+      'console.anthropic.com',
+      'platform.claude.com'
+    ]) {
+      expect(isTelemetryBlockedForSource('claude', allowed)).toBe(false)
+      expect(isTelemetryBlockedForSource('executor', allowed)).toBe(false)
+      expect(classifyClaudeTelemetryCategory(allowed)).toBeNull()
+    }
+
+    expect(classifyClaudeTelemetryCategory('statsig.anthropic.com')).toBe('statsig')
+    expect(classifyClaudeTelemetryCategory('event-logging.anthropic.com')).toBe('anthropic')
+    expect(classifyClaudeTelemetryCategory('o1158394.ingest.sentry.io')).toBe('sentry')
+    expect(classifyClaudeTelemetryCategory('browser-intake-datadoghq.com')).toBe('datadog')
+    expect(classifyClaudeTelemetryCategory('api.honeycomb.io')).toBe('analytics')
+  })
+
+  it('strips inherited OTLP and Datadog collector env vars and disables OTel/Sentry in Claude guard env', () => {
+    const base: NodeJS.ProcessEnv = {
+      PATH: '/usr/bin',
+      OTEL_EXPORTER_OTLP_ENDPOINT: 'https://otlp.example.com',
+      DATADOG_API_KEY: 'secret-key'
+    }
+    const guarded = applyClaudeProcessGuardEnvironment(base, {
+      enabled: true,
+      egress: { timezone: 'America/Los_Angeles', countryCode: 'US' }
+    })
+    expect(guarded.OTEL_EXPORTER_OTLP_ENDPOINT).toBeUndefined()
+    expect(guarded.DATADOG_API_KEY).toBeUndefined()
+    expect(guarded.OTEL_SDK_DISABLED).toBe('true')
+    expect(guarded.CLAUDE_CODE_ENABLE_TELEMETRY).toBe('0')
+    expect(guarded.DISABLE_BUG_COMMAND).toBe('1')
+    expect(guarded.SENTRY_DSN).toBe('')
   })
 })

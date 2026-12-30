@@ -3,10 +3,11 @@ import { Info } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { useOwnerUsageRateLimits } from '@/components/status-bar/usage/use-owner-usage-rate-limits'
+import { useResetCountdownClock } from '@/components/status-bar/usage/useResetCountdownClock'
 import { localUsageDayKey } from '../../../../../shared/agent-usage/analytics/usage-billing-time-window'
 import { SkillUsageStatsPane } from '../skill-stats/SkillUsageStatsPane'
 import { useTokenUsageBreakdownData } from '../token-usage-breakdown/use-token-usage-breakdown-data'
-import { rateLimitsToUsageLimitGroups, type UsageLimitProviderGroup } from '../t3-code/usage-limits'
+import { rateLimitsToUsageLimitGroups } from '../t3-code/usage-limits'
 import { UsageLogPane } from '../UsageLogPane'
 import { UsageTrackingControls } from '../UsageTrackingControls'
 import { useUsageOverviewData } from '../use-usage-overview-data'
@@ -77,6 +78,12 @@ export default function KettuUsagePage(): React.JSX.Element {
   const quotaGroups = useMemo(
     () => rateLimitsToUsageLimitGroups(ownerUsage.rateLimits, t),
     [ownerUsage.rateLimits, t]
+  )
+  const quotaNow = useResetCountdownClock(
+    useMemo(
+      () => quotaGroups.flatMap((group) => group.windows.map((win) => win.resetsAt)),
+      [quotaGroups]
+    )
   )
 
   // Keep store range & scope synced with page filter state so Rust scanner & overview align.
@@ -166,9 +173,7 @@ export default function KettuUsagePage(): React.JSX.Element {
     logData.refresh()
   }
 
-  const handleManageAccounts = (_providerId?: UsageLimitProviderGroup['id']) => {
-    openSettingsPage()
-  }
+  const handleManageAccounts = () => openSettingsPage()
 
   const dateSpanLabel =
     viewModel.window.startDay === viewModel.window.endDay
@@ -194,7 +199,7 @@ export default function KettuUsagePage(): React.JSX.Element {
           tab={tab}
           heroTile={viewModel.heroTile}
           quotaGroups={quotaGroups}
-          now={effectiveNow}
+          now={quotaNow}
           onSelectTab={setTab}
         />
 
@@ -215,7 +220,7 @@ export default function KettuUsagePage(): React.JSX.Element {
           {tab === 'quota' ? (
             <UsageQuotaTabView
               groups={quotaGroups}
-              now={effectiveNow}
+              now={quotaNow}
               onManageAccounts={handleManageAccounts}
               onInspectProviderUsage={(agent) => {
                 setTab('usage')

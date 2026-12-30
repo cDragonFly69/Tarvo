@@ -1,8 +1,10 @@
 import { Check, Copy } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { classifyClaudeTelemetryCategory } from '../../../../../../shared/network/claude-telemetry-hosts'
 import type { NetworkRecentConnection } from '../../../../../../shared/security/network-monitor-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { telemetryCategoryLabel } from './NetworkClaudeGuardControl'
 import {
   formatConnectionClock,
   formatConnectionMoment,
@@ -64,6 +66,8 @@ export function NetworkConnectionDetail({
   }
 
   const bytes = connection.bytesTotal ?? 0
+  const telemetryCategory =
+    connection.routeType === 'blocked' ? classifyClaudeTelemetryCategory(connection.domain) : null
   const rows: DetailRow[] = [
     {
       label: t('components.rightSidebar.network.connectionAgent', 'Agent'),
@@ -74,6 +78,19 @@ export function NetworkConnectionDetail({
       value: NETWORK_ROUTE_LABELS[connection.routeType],
       tone: ROUTE_TONE[connection.routeType]
     },
+    ...(telemetryCategory
+      ? [
+          {
+            label: t('components.rightSidebar.network.connectionBlockPolicy', 'Block policy'),
+            value: t(
+              'components.rightSidebar.network.connectionTelemetryBlackhole',
+              'Telemetry blackhole (403) · {{category}}',
+              { category: telemetryCategoryLabel(telemetryCategory, t) }
+            ),
+            tone: 'danger' as const
+          }
+        ]
+      : []),
     {
       label: t('components.rightSidebar.network.connectionRegion', 'Exit region'),
       value: formatRegionWithCode(connection.countryCode)

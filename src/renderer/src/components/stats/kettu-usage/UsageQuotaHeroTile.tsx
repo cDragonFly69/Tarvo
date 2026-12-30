@@ -2,7 +2,10 @@ import React, { useState } from 'react'
 import { ArrowRight, Gauge } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { MiniMaxIcon, OpenCodeGoIcon } from '@/components/status-bar/accounts/provider-icons'
-import { formatLocalizedResetDuration } from '@/components/status-bar/usage/usage-reset-caption'
+import {
+  formatLocalizedResetDuration,
+  formatResetsInCaption
+} from '@/components/status-bar/usage/usage-reset-caption'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { remainingPercent, type UsageLimitProviderGroup } from '../t3-code/usage-limits'
 
@@ -145,7 +148,7 @@ export function UsageQuotaHeroTile({
                 <b className="font-medium text-foreground">{remainingPercent(win)}%</b>
                 <span className="truncate text-muted-foreground">
                   {win.resetsAt != null
-                    ? formatLocalizedResetDuration(win.resetsAt, now, locale)
+                    ? (formatResetsInCaption(win.resetsAt, now, locale, t) ?? '')
                     : ''}
                 </span>
               </React.Fragment>

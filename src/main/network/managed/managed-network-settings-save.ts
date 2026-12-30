@@ -5,7 +5,7 @@ import {
   type ManagedNetworkStatus
 } from '../../../shared/network/managed-network'
 import { invalidateSystemDnsCache } from './claude-leak-health'
-import { CLAUDE_TELEMETRY_BLOCKED_HOSTS } from './claude-telemetry-blocklist'
+import { isTelemetryBlockedForSource } from './claude-telemetry-blocklist'
 import type { ManagedConnection } from './network-forwarding'
 import { ownsManagedEndpoint } from './network-listeners'
 import { hostMatches, loopbackHost, validateNetworkSettings } from './network-policy'
@@ -58,9 +58,7 @@ export async function saveManagedNetworkSettings(input: {
     const { source, host } = connection.entry
     const blocked =
       hostMatches(host, settings.blockedHosts) ||
-      (source === 'claude' &&
-        settings.claudeTelemetryBlock &&
-        hostMatches(host, CLAUDE_TELEMETRY_BLOCKED_HOSTS))
+      (settings.claudeTelemetryBlock && isTelemetryBlockedForSource(source, host))
     const strictChanged = input.previous.strictProxy !== settings.strictProxy
     const routeChanged =
       strictChanged ||

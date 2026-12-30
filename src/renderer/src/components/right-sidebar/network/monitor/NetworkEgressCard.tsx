@@ -2,6 +2,7 @@ import { Lock, Settings } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNow } from '@/lib/window-activity/use-now'
 import type { NetworkMonitorSnapshot } from '../../../../../../shared/security/network-monitor-types'
+import { isClaudeTelemetryDomain } from '../../../../../../shared/network/claude-telemetry-hosts'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { summaryResponseLatencyMs } from './network-monitor-presentation'
@@ -272,6 +273,9 @@ export function NetworkEgressCard({
             <NetworkClaudeGuardControl
               enabled={claudeGuardEnabled}
               blockedCount={snapshot.totals.blocked}
+              blockedTelemetryConnections={snapshot.recentConnections.filter(
+                (item) => item.routeType === 'blocked' && isClaudeTelemetryDomain(item.domain)
+              )}
               busy={claudeGuardBusy}
               error={claudeGuardError}
               onToggle={onToggleClaudeGuard}

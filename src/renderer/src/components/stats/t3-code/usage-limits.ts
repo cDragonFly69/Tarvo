@@ -138,6 +138,21 @@ function collectProviderWindows(limits: ProviderRateLimits, t: Translate): Usage
       resetsAt: limits.monthly.resetsAt
     })
   }
+  if (limits.buckets && limits.buckets.length > 0) {
+    for (const bucket of limits.buckets) {
+      const label = bucket.name.trim()
+      if (!label) {
+        continue
+      }
+      windows.push({
+        id: `bucket:${label}`,
+        label,
+        usedPercent: bucket.usedPercent,
+        windowDurationMins: bucket.windowMinutes > 0 ? bucket.windowMinutes : undefined,
+        resetsAt: bucket.resetsAt
+      })
+    }
+  }
   return windows
 }
 

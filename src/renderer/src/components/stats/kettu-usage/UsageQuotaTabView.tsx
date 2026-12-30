@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { ArrowRight, Settings2 } from 'lucide-react'
+import { ArrowRight, Clock, Settings2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { formatLocalizedResetDuration } from '@/components/status-bar/usage/usage-reset-caption'
+import { formatResetsInCaption } from '@/components/status-bar/usage/usage-reset-caption'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { Toggle, ToggleGroup } from '../t3-code/UsageToggleGroup'
 import {
@@ -149,12 +149,21 @@ export function UsageQuotaTabView({
         <div className="grid gap-3 md:grid-cols-2">
           {sortedGroups.map((group) => {
             const usageAgent = toUsageAgent(group.id)
+            const nextResetAt = group.windows.reduce<number | null>((soonest, win) => {
+              if (win.resetsAt == null || win.resetsAt <= now) {
+                return soonest
+              }
+              return soonest === null || win.resetsAt < soonest ? win.resetsAt : soonest
+            }, null)
+            const nextResetCaption =
+              nextResetAt != null ? formatResetsInCaption(nextResetAt, now, locale, t) : null
             return (
               <article
                 key={group.id}
+                data-kettu-quota-card={group.id}
                 className="group/qcard flex flex-col gap-3.5 rounded-[14px] border border-border/60 bg-card px-4 py-3.5 transition-colors hover:border-border"
               >
-                <div className="flex min-h-6 items-center gap-2">
+                <div className="flex min-h-6 flex-wrap items-center gap-2">
                   <QuotaProviderGlyph id={group.id} />
                   <span className="truncate text-[13.5px] font-medium text-foreground">
                     {group.label}
@@ -162,6 +171,15 @@ export function UsageQuotaTabView({
                   {group.plan ? (
                     <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                       {group.plan}
+                    </span>
+                  ) : null}
+                  {nextResetCaption ? (
+                    <span
+                      data-kettu-quota-next-reset=""
+                      className="inline-flex items-center gap-1 rounded-full bg-muted/75 px-2 py-0.5 text-[11px] text-muted-foreground tabular-nums"
+                    >
+                      <Clock className="size-3 shrink-0" aria-hidden="true" />
+                      <span>{nextResetCaption}</span>
                     </span>
                   ) : null}
                   {usageAgent ? (
@@ -176,7 +194,7 @@ export function UsageQuotaTabView({
                   ) : null}
                 </div>
 
-                <div className="grid grid-cols-[64px_minmax(0,1fr)_38px_108px] items-center gap-x-3 gap-y-2 text-xs tabular-nums">
+                <div className="grid grid-cols-[minmax(88px,148px)_minmax(0,1fr)_38px_124px] items-center gap-x-3 gap-y-2 text-xs tabular-nums">
                   {group.windows.map((win) => {
                     const leftPct = remainingPercent(win)
                     const shownPct = mode === 'left' ? leftPct : Math.max(0, 100 - leftPct)
@@ -191,11 +209,13 @@ export function UsageQuotaTabView({
                           : group.color
                     const resetText =
                       win.resetsAt != null
-                        ? formatLocalizedResetDuration(win.resetsAt, now, locale)
+                        ? (formatResetsInCaption(win.resetsAt, now, locale, t) ?? '')
                         : ''
                     return (
                       <React.Fragment key={win.id}>
-                        <span className="truncate text-muted-foreground">{win.label}</span>
+                        <span className="truncate text-muted-foreground" title={win.label}>
+                          {win.label}
+                        </span>
                         <span className="relative flex h-3 items-center">
                           <span className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                             <span
@@ -212,7 +232,11 @@ export function UsageQuotaTabView({
                           ) : null}
                         </span>
                         <b className="text-right font-medium text-foreground">{shownPct}%</b>
-                        <span className="truncate text-right text-[11px] text-muted-foreground">
+                        <span
+                          data-kettu-quota-window-reset=""
+                          className="truncate text-right text-[11px] text-muted-foreground"
+                          title={resetText || undefined}
+                        >
                           {resetText}
                         </span>
                       </React.Fragment>

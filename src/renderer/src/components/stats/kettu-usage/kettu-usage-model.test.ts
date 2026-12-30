@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { UsageLogEntry } from '../../../../../shared/agent-usage/analytics/usage-log-types'
 import { buildUsageBillingContext } from '../../../../../shared/agent-usage/analytics/usage-billing-classification'
+import type { Translate } from '@/i18n/use-translate'
+import { rateLimitsToUsageLimitGroups } from '../t3-code/usage-limits'
 import type { UsageOverviewModel } from '../usage-overview-types'
 import { buildKettuUsageViewModel } from './kettu-usage-model'
 
@@ -223,5 +225,77 @@ describe('buildKettuUsageViewModel', () => {
     expect(todayModel.trend.bars).toHaveLength(24)
     expect(todayModel.kpis.tokens).toBe(4000)
     expect(todayModel.kpis.requests).toBe(1)
+  })
+
+  it('projects per-model quota buckets with reset timestamps for countdown display', () => {
+    const resetAt = NOW + 3 * 3_600_000
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: unit test stub for Translate default-value signature.
+    const t = ((_key: string, defaultValue?: string) => defaultValue ?? _key) as Translate
+    const groups = rateLimitsToUsageLimitGroups(
+      {
+        codex: null,
+        claude: null,
+        antigravity: {
+          provider: 'antigravity',
+          session: null,
+          weekly: null,
+          buckets: [
+            {
+              name: 'Gemini 3 Pro',
+              usedPercent: 35,
+              windowMinutes: 300,
+              resetsAt: resetAt,
+              resetDescription: null
+            },
+            {
+              name: 'Claude Sonnet',
+              usedPercent: 80,
+              windowMinutes: 300,
+              resetsAt: resetAt + 1_800_000,
+              resetDescription: null
+            }
+          ],
+          updatedAt: NOW,
+          error: null,
+          status: 'ok'
+        },
+        opencodeGo: null,
+        kimi: null,
+        minimax: null,
+        grok: null,
+        cursor: null,
+        zcode: null,
+        muse: null,
+        minimaxCookieConfigured: false,
+        minimaxApiKeyConfigured: false,
+        opencodeGoApiKeyConfigured: false,
+        grokAuthConfigured: false,
+        cursorAuthConfigured: false,
+        claudeTarget: { runtime: 'host', wslDistro: null },
+        codexTarget: { runtime: 'host', wslDistro: null },
+        inactiveClaudeAccounts: [],
+        inactiveCodexAccounts: []
+      },
+      t
+    )
+
+    expect(groups).toHaveLength(1)
+    expect(groups[0]?.id).toBe('antigravity')
+    expect(groups[0]?.windows).toEqual([
+      {
+        id: 'bucket:Gemini 3 Pro',
+        label: 'Gemini 3 Pro',
+        usedPercent: 35,
+        windowDurationMins: 300,
+        resetsAt: resetAt
+      },
+      {
+        id: 'bucket:Claude Sonnet',
+        label: 'Claude Sonnet',
+        usedPercent: 80,
+        windowDurationMins: 300,
+        resetsAt: resetAt + 1_800_000
+      }
+    ])
   })
 })

@@ -18,6 +18,7 @@ import {
 } from './network-policy'
 import { connectNetworkTarget } from './network-transport'
 import { isClaudeOriginHost, isClaudeTraffic } from './network-lifecycle-guard'
+import { isTelemetryBlockedForSource } from './claude-telemetry-blocklist'
 import { connectWithEncryptedDnsFallback } from './claude-doh-resolver'
 import { TavroShieldBlockedError } from '../../security/shield/shield-types'
 import {
@@ -94,9 +95,9 @@ export function beginServiceConnection(
   active.detach = () => client.off('close', abandon)
   const isBlockedHost =
     hostMatches(entry.host, deps.blockedHosts()) ||
-    (channel.source === 'claude' &&
-      Boolean(deps.claudeTelemetryBlockedHosts) &&
-      hostMatches(entry.host, deps.claudeTelemetryBlockedHosts!()))
+    (Boolean(deps.claudeTelemetryBlockedHosts) &&
+      deps.claudeTelemetryBlockedHosts!().length > 0 &&
+      isTelemetryBlockedForSource(channel.source, entry.host))
   if (isBlockedHost) {
     entry.route = 'blocked'
     deps.monitor.finish(entry)
