@@ -51,4 +51,38 @@ describe('NetworkLeakCheck single-line summary & network panel declutter', () =>
     expect(container.querySelector('[data-testid="network-memory-reclaim"]')).toBeNull()
     expect(container.querySelector('[data-testid="network-auto-stop-vm"]')).toBeNull()
   })
+
+  it('preserves confirmed leak result when proxy drops and avoids unsolicited re-probes on status flips', async () => {
+    const checkNetworkLeaks = vi.fn().mockResolvedValue({ dnsLeak: true, ipv6Leak: false })
+    ;(window as { api?: unknown }).api = {
+      networkMonitor: { checkNetworkLeaks }
+    }
+
+    const { container, rerender } = render(<NetworkLeakCheck proxyUnavailable={false} />)
+    await waitFor(() => {
+      expect(container.querySelector('[data-network-leak-verdict]')?.textContent).toBe(
+        'Possible leak'
+      )
+    })
+    expect(checkNetworkLeaks).toHaveBeenCalledTimes(1)
+
+    // Proxy disconnects: confirmed leak verdict MUST remain visible, never reset to pending.
+    rerender(<NetworkLeakCheck proxyUnavailable={true} />)
+    expect(container.querySelector('[data-network-leak-verdict]')?.textContent).toBe(
+      'Possible leak'
+    )
+    expect(checkNetworkLeaks).toHaveBeenCalledTimes(1)
+
+    // Manual refresh runs one forced probe; subsequent proxyUnavailable flips must not re-probe.
+    const refreshBtn = container.querySelector<HTMLButtonElement>('[data-network-leak-refresh]')
+    fireEvent.click(refreshBtn!)
+    await waitFor(() => expect(checkNetworkLeaks).toHaveBeenCalledTimes(2))
+
+    rerender(<NetworkLeakCheck proxyUnavailable={false} />)
+    rerender(<NetworkLeakCheck proxyUnavailable={true} />)
+    expect(checkNetworkLeaks).toHaveBeenCalledTimes(2)
+    expect(container.querySelector('[data-network-leak-verdict]')?.textContent).toBe(
+      'Possible leak'
+    )
+  })
 })

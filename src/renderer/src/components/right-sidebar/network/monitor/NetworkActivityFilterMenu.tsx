@@ -30,6 +30,8 @@ export function NetworkActivityFilterMenu({
     }
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopImmediatePropagation()
         onClose()
       }
     }
@@ -40,10 +42,10 @@ export function NetworkActivityFilterMenu({
       }
       onClose()
     }
-    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keydown', onKeyDown, true)
     document.addEventListener('mousedown', onPointerDown)
     return () => {
-      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('mousedown', onPointerDown)
     }
   }, [open, onClose, toggleRef])

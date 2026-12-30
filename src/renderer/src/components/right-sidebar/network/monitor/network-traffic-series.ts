@@ -1,7 +1,7 @@
 export const TRAFFIC_WINDOW_MS = 30_000
 export const TRAFFIC_IDLE_THRESHOLD_MS = 3_000
 export const TRAFFIC_IDLE_FADE_MS = 300
-export const TRAFFIC_GAP_MS = 6_000
+export const TRAFFIC_GAP_MS = 12_000
 const MIN_DELTA_MS = 200
 const MAX_POINTS_PER_SERIES = 120
 const DEFAULT_NOISE_FLOOR_BPS = 256
@@ -69,6 +69,20 @@ export function formatLiveRate(bytesPerSec: number | null): string {
  */
 export class NetworkTrafficSeriesStore {
   private readonly series = new Map<string, SeriesRecord>()
+  private readonly listeners = new Set<() => void>()
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener)
+    return () => {
+      this.listeners.delete(listener)
+    }
+  }
+
+  notify(): void {
+    for (const listener of this.listeners) {
+      listener()
+    }
+  }
 
   private getOrCreate(id: string): SeriesRecord {
     let record = this.series.get(id)
@@ -259,6 +273,7 @@ export class NetworkTrafficSeriesStore {
 
   clear(): void {
     this.series.clear()
+    this.listeners.clear()
   }
 }
 

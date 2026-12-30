@@ -67,3 +67,14 @@
 
 - 真实公网多源出口经纬度探测（如真实跨国切节点后的实时地球旋转）通过单测解析与隔离样本验证，未在当前任务中改动用户本机代理配置或发起外网切换。
 - 真实系统休眠唤醒后的长断采恢复由 `network-traffic-series.test.ts` 的时间跳变用例覆盖，未在本机执行物理休眠。
+
+## 独立代码审查加固记录
+
+针对只读代码审查发现的 3 项 P1 与 3 项 P2 边界问题，已完成以下修复并补充回归单测：
+
+- **P1 泄漏结果保留与防误触发探测**（`NetworkLeakCheck.tsx`）：代理状态切换不再将已确认的泄漏或失败结果重置为待检测；自动探测仅在未探测过且代理可用时执行一次，手动刷新后状态切换不触发未请求的重复探测。
+- **P1 减少动态效果下的实时曲线即时更新**（`network-traffic-series.ts`、`NetworkLiveSparkline.tsx`、`NetworkMonitorPanel.tsx`）：新增 `store.subscribe/notify` 与 `scheduler.invalidate()`，在 `prefers-reduced-motion: reduce` 下不启动动画帧循环，但每次快照更新仍按需重绘最新采样曲线。
+- **P1 浮层 Esc 不误关活跃告警条**（`NetworkEgressSettingsDrawer.tsx`、`NetworkActivityFilterMenu.tsx`）：设置抽屉与排序筛选浮层在捕获阶段拦截 `Escape` 并调用 `preventDefault()` 与 `stopImmediatePropagation()`，仅关闭当前浮层，不穿透关闭底层活跃 Claude 拦截告警。
+- **P2 采样缺口阈值调优**（`network-traffic-series.ts`）：将 `TRAFFIC_GAP_MS` 从 `6_000` ms 调宽至 `12_000` ms，避免正常 5 秒静息探测加代理响应延迟被误判为断采。
+- **P2 隐藏 IP 瞬切防方向泄露**（`NetworkDotGlobe.tsx`）：`ipMasked` 变为 `true` 时直接瞬切回默认中性视角，不播放 600 ms 旋转过渡。
+- **P2 关闭告警横幅与保护状态解耦**（`use-claude-guard-watchdog.ts`、`NetworkMonitorPanel.tsx`）：`deriveNetworkSidebarState` 消费未隐藏的原始活跃告警 `activeAlerts`，关闭横幅仅影响提示展示，不解除受限或保护状态。

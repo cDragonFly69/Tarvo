@@ -1,5 +1,5 @@
 import { ChevronRight, RefreshCw, ShieldAlert, ShieldCheck } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
 import type {
@@ -21,45 +21,58 @@ export function NetworkLeakCheck({
   proxyUnavailable?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-  const [refresh, setRefresh] = useState(0)
   const [expanded, setExpanded] = useState(false)
   const [result, setResult] = useState<LeakResult>(proxyUnavailable ? 'pending' : 'checking')
   const seqRef = useRef(0)
+  const mountedRef = useRef(true)
+  const hasProbedRef = useRef(false)
   const probe = isPairedWebClientWindow() ? undefined : readLeakCheck()
   const systemDns = getRendererAppPlatform() === 'darwin'
 
   useEffect(() => {
-    if (!probe) {
-      return
-    }
-    if (proxyUnavailable && refresh === 0) {
-      setResult('pending')
-      return
-    }
-    let cancelled = false
-    const seq = ++seqRef.current
-    setResult('checking')
-    void probe({ forceRefresh: refresh > 0 }).then(
-      ({ dnsLeak, ipv6Leak }) => {
-        if (cancelled || seq !== seqRef.current) {
-          return
-        }
-        setResult(
-          typeof dnsLeak === 'boolean' && typeof ipv6Leak === 'boolean'
-            ? { dnsLeak, ipv6Leak }
-            : 'failed'
-        )
-      },
-      () => {
-        if (!cancelled && seq === seqRef.current) {
-          setResult('failed')
-        }
-      }
-    )
+    mountedRef.current = true
     return () => {
-      cancelled = true
+      mountedRef.current = false
     }
-  }, [probe, proxyUnavailable, refresh])
+  }, [])
+
+  const runProbe = useCallback(
+    (forceRefresh: boolean): void => {
+      if (!probe) {
+        return
+      }
+      hasProbedRef.current = true
+      const seq = ++seqRef.current
+      setResult('checking')
+      void probe({ forceRefresh }).then(
+        ({ dnsLeak, ipv6Leak }) => {
+          if (!mountedRef.current || seq !== seqRef.current) {
+            return
+          }
+          setResult(
+            typeof dnsLeak === 'boolean' && typeof ipv6Leak === 'boolean'
+              ? { dnsLeak, ipv6Leak }
+              : 'failed'
+          )
+        },
+        () => {
+          if (mountedRef.current && seq === seqRef.current) {
+            setResult('failed')
+          }
+        }
+      )
+    },
+    [probe]
+  )
+
+  // Auto-probe at most once when proxy is available and no probe has run yet.
+  // Never clear confirmed leak/failure results when proxyUnavailable toggles.
+  useEffect(() => {
+    if (!probe || proxyUnavailable || hasProbedRef.current) {
+      return
+    }
+    runProbe(false)
+  }, [probe, proxyUnavailable, runProbe])
 
   const ready = typeof result === 'object'
   const risk = ready && ((systemDns && result.dnsLeak) || result.ipv6Leak)
@@ -170,7 +183,7 @@ export function NetworkLeakCheck({
             disabled={result === 'checking'}
             onClick={(event) => {
               event.stopPropagation()
-              setRefresh((value) => value + 1)
+              runProbe(true)
             }}
             className="grid size-7 shrink-0 place-items-center rounded-[7px] text-[var(--network-text-secondary)] transition-colors duration-120 hover:bg-[var(--network-hover)] hover:text-[var(--network-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
           >

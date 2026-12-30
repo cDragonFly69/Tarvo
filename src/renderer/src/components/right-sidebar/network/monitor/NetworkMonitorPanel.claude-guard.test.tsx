@@ -395,4 +395,81 @@ describe('NetworkMonitorPanel Claude guard UI', () => {
       ;(window as { api?: unknown }).api = prevApi
     }
   })
+
+  it('closes settings drawer or sort/filter popover on Escape without dismissing active alert banner', async () => {
+    const guardApi = createFakeClaudeGuardApi({
+      initialAlerts: [{ kind: 'direct-bypass', detectedAt: 100, count: 1 }]
+    })
+    render(<NetworkMonitorPanel api={monitorApi} claudeGuardApi={guardApi} visible />)
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-claude-guard-banner]')).toBeTruthy()
+    })
+
+    // Open settings drawer and press Escape -> only settings closes; banner stays visible.
+    fireEvent.click(document.querySelector('[data-network-settings-toggle]') as HTMLButtonElement)
+    expect(document.querySelector('[data-network-settings-panel]')).toBeTruthy()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(document.querySelector('[data-network-settings-panel]')).toBeNull()
+    expect(document.querySelector('[data-claude-guard-banner]')).toBeTruthy()
+
+    // Open sort/filter popover and press Escape -> only popover closes; banner stays visible.
+    fireEvent.click(
+      document.querySelector('[data-network-activity-filter-toggle]') as HTMLButtonElement
+    )
+    expect(document.querySelector('[data-network-activity-filter-menu]')).toBeTruthy()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(document.querySelector('[data-network-activity-filter-menu]')).toBeNull()
+    expect(document.querySelector('[data-claude-guard-banner]')).toBeTruthy()
+  })
+
+  it('keeps restricted protection state intact when user dismisses a watchdog-only proxy-stalled banner', async () => {
+    const claudeSnapshot: NetworkMonitorSnapshot = {
+      ...SNAPSHOT,
+      agents: [
+        {
+          agent: 'claude',
+          bytesTotal: 12_000,
+          blockedCount: 3,
+          directCount: 0,
+          healthSegments: 0,
+          latencyMs: 240,
+          routeMode: 'proxied'
+        }
+      ]
+    }
+    const localMonitorApi: NetworkMonitorApi = {
+      getNetworkMonitorSnapshot: vi.fn(async () => claudeSnapshot),
+      refreshNetworkEgress: vi.fn(async () => claudeSnapshot),
+      setNetworkMonitorActive: vi.fn(),
+      onNetworkMonitorUpdate: vi.fn(() => vi.fn())
+    }
+    const guardApi = createFakeClaudeGuardApi({
+      initialAlerts: [{ kind: 'proxy-stalled', detectedAt: 100, count: 3 }]
+    })
+    render(<NetworkMonitorPanel api={localMonitorApi} claudeGuardApi={guardApi} visible />)
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-claude-guard-banner]')).toBeTruthy()
+      expect(
+        document
+          .querySelector('[data-network-egress-card]')
+          ?.getAttribute('data-network-connectivity')
+      ).toBe('partial-restricted')
+    })
+
+    // Dismissing the banner hides only the banner UI; protection & restricted state remain active.
+    fireEvent.click(document.querySelector('[data-claude-guard-banner-close]') as HTMLButtonElement)
+    await waitFor(() => {
+      expect(document.querySelector('[data-claude-guard-banner]')).toBeNull()
+    })
+    expect(
+      document
+        .querySelector('[data-network-egress-card]')
+        ?.getAttribute('data-network-connectivity')
+    ).toBe('partial-restricted')
+    expect(
+      document.querySelector('[data-network-agent="claude"]')?.getAttribute('data-restriction')
+    ).toBe('blocked')
+  })
 })

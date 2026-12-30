@@ -119,6 +119,7 @@ export function NetworkMonitorPanel({
         }
       }
       trafficStore.retainOnly(activeIds)
+      trafficStore.notify()
     },
     [trafficStore]
   )
@@ -265,7 +266,7 @@ export function NetworkMonitorPanel({
         strictProxyEnabled: strictProxy.enabled,
         strictProxyUrl: strictProxy.proxyUrl,
         proxyGuard: claudeGuard.proxyGuard,
-        alerts: claudeGuard.visibleAlerts
+        alerts: claudeGuard.activeAlerts
       }),
     [
       snapshot,
@@ -274,7 +275,7 @@ export function NetworkMonitorPanel({
       strictProxy.enabled,
       strictProxy.proxyUrl,
       claudeGuard.proxyGuard,
-      claudeGuard.visibleAlerts
+      claudeGuard.activeAlerts
     ]
   )
 

@@ -119,6 +119,12 @@ function createSparklineScheduler() {
         cancelAnimationFrame(rafId)
         rafId = undefined
       }
+    },
+    invalidate() {
+      if (document.visibilityState === 'hidden') {
+        return
+      }
+      drawAll(Date.now())
     }
   }
 }
@@ -147,8 +153,13 @@ export function NetworkLiveSparklineProvider({
     if (!visible) {
       return
     }
-    return scheduler.start()
-  }, [scheduler, visible])
+    const stopScheduler = scheduler.start()
+    const unsubscribeStore = store.subscribe(() => scheduler.invalidate())
+    return () => {
+      unsubscribeStore()
+      stopScheduler()
+    }
+  }, [scheduler, store, visible])
 
   return (
     <StoreCtx.Provider value={store}>

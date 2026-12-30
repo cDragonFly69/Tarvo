@@ -125,7 +125,17 @@ export function NetworkDotGlobe({
       anim.rafId = null
     }
 
-    if (!anim.hasPaintedOnce) {
+    if (ipMasked) {
+      // Snap immediately to neutral default view without rotating to avoid leaking direction hints.
+      anim.hasPaintedOnce = true
+      anim.currentCamera = targetCamera
+      anim.fromCamera = targetCamera
+      anim.toCamera = targetCamera
+      anim.lastLocationKey = null
+      anim.rotateStartAt = null
+      anim.fadeStartAt = null
+      anim.pulseStartAt = null
+    } else if (!anim.hasPaintedOnce) {
       anim.hasPaintedOnce = true
       anim.currentCamera = targetCamera
       anim.fromCamera = targetCamera
@@ -321,7 +331,7 @@ export function NetworkDotGlobe({
         anim.rafId = null
       }
     }
-  }, [height, resolved, stateKind, targetCamera, width])
+  }, [height, ipMasked, resolved, stateKind, targetCamera, width])
 
   return (
     <div

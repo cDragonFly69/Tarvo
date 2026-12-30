@@ -37,16 +37,23 @@ describe('NetworkTrafficSeriesStore', () => {
     expect(afterReset.latestRateBps).toBe(0)
     expect(afterReset.samples.at(-1)?.gapBefore).toBe(true)
 
+    // Normal 6.5s low-frequency poll interval (5s poll + >1s proxy RTT) must NOT be treated as a gap.
+    store.recordCumulativeBytes('agent:codex', 7_000, t0 + 8_500)
+    const afterNormalPoll = store.getSnapshot('agent:codex', t0 + 8_500)
+    expect(afterNormalPoll.samples.at(-1)?.gapBefore).toBeUndefined()
+    expect(afterNormalPoll.latestRateBps).toBeCloseTo(1_000, 1)
+
     // Sleep / long sampling gap (> TRAFFIC_GAP_MS): rebuilds baseline with gapBefore.
-    store.recordCumulativeBytes('agent:codex', 50_000, t0 + 2_000 + TRAFFIC_GAP_MS + 2_000)
-    const afterGap = store.getSnapshot('agent:codex', t0 + 2_000 + TRAFFIC_GAP_MS + 2_000)
+    const afterSleepAt = t0 + 8_500 + TRAFFIC_GAP_MS + 2_000
+    store.recordCumulativeBytes('agent:codex', 50_000, afterSleepAt)
+    const afterGap = store.getSnapshot('agent:codex', afterSleepAt)
     expect(afterGap.latestRateBps).toBe(0)
     expect(afterGap.samples.at(-1)?.gapBefore).toBe(true)
 
     // Polyline builder splits across gaps into separate segments.
     const { segments } = buildSparklineSegments(
       afterGap.samples,
-      t0 + 2_000 + TRAFFIC_GAP_MS + 2_000,
+      afterSleepAt,
       78,
       22,
       afterGap.yMaxBps
