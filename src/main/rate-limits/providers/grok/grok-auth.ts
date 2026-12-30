@@ -1,5 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
 import { resolveGrokHomeDir } from '../../../../shared/agent-hook-listener/providers/grok/grok-session-paths'
 
 export function getGrokHome(): string {
@@ -83,13 +84,12 @@ function isPreferredGrokAuthKey(key: string): boolean {
   return key === PREFERRED_GROK_AUTH_ISSUER || key.startsWith(`${PREFERRED_GROK_AUTH_ISSUER}::`)
 }
 
-export function readGrokAuthSession(options: GrokAuthReadOptions = {}): GrokAuthReadResult {
+export async function readGrokAuthSession(
+  options: GrokAuthReadOptions = {}
+): Promise<GrokAuthReadResult> {
   const path = options.grokHome ? join(options.grokHome, 'auth.json') : getGrokAuthPath()
-  if (!existsSync(path)) {
-    return { status: 'missing' }
-  }
   try {
-    const parsed: unknown = JSON.parse(readFileSync(path, 'utf-8'))
+    const parsed: unknown = JSON.parse(await readFile(path, 'utf-8'))
     if (typeof parsed !== 'object' || parsed === null) {
       return { status: 'error', error: 'Grok auth file is invalid' }
     }
@@ -123,6 +123,9 @@ export function readGrokAuthSession(options: GrokAuthReadOptions = {}): GrokAuth
     // A tokenless logout is missing auth, not a persistent status-bar error.
     return { status: 'missing' }
   } catch (err) {
+    if (isDefinitiveAbsence(err)) {
+      return { status: 'missing' }
+    }
     return {
       status: 'error',
       error: getGrokAuthReadError(err)

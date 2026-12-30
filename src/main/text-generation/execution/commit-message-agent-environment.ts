@@ -59,10 +59,10 @@ function readInheritedOrShellEnvVar(
   )
 }
 
-function prepareShellConfigDirEnv(
+async function prepareShellConfigDirEnv(
   agentId: string,
   base: Record<string, string> | undefined
-): { ok: true; env?: NodeJS.ProcessEnv } | null {
+): Promise<{ ok: true; env?: NodeJS.ProcessEnv } | null> {
   const configVar =
     agentId === 'opencode' || agentId === 'opencode2'
       ? 'OPENCODE_CONFIG_DIR'
@@ -75,7 +75,7 @@ function prepareShellConfigDirEnv(
     return null
   }
   if (agentId === 'grok') {
-    const activeHome = getActiveGrokAuthHome()
+    const activeHome = await getActiveGrokAuthHome()
     if (activeHome) {
       return { ok: true, env: { ...(base ?? cloneProcessEnv()), GROK_HOME: activeHome } }
     }
@@ -123,7 +123,7 @@ export async function prepareLocalCommitMessageAgentEnv(
   const hostBase = target?.runtime === 'wsl' ? undefined : await resolveHostBaseEnv(resolvers)
   // Shell-config agents short-circuit below; never put a Codex/Claude-style resolver agent on this path.
   const shellConfigEnv =
-    target?.runtime === 'wsl' ? null : prepareShellConfigDirEnv(agentId, hostBase)
+    target?.runtime === 'wsl' ? null : await prepareShellConfigDirEnv(agentId, hostBase)
   if (shellConfigEnv) {
     return shellConfigEnv
   }

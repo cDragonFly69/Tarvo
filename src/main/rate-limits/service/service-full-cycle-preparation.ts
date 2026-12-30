@@ -59,6 +59,8 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
     const miniMaxEndpoint = miniMaxConfigResult.config.endpoint
     const miniMaxApiKey = miniMaxConfigResult.config.apiKey
     const zcodePlanConfigResult = await this.resolveZcodePlanConfig()
+    // Probe auth during fetch, not hot renderer/mobile getState calls.
+    const { scope: grokScope, auth: grokAuthReadResult } = await this.readActiveGrokAccount()
     if (signal.aborted) {
       return null
     }
@@ -81,10 +83,6 @@ export abstract class RateLimitServiceFullCyclePreparation extends RateLimitServ
     const previousState = this.state
     const codexStateBeforeFetch =
       previousState.codex?.status === 'fetching' ? null : previousState.codex
-    // Probe auth during fetch, not hot renderer/mobile getState calls.
-    const grokAuthReadResult = this.readActiveGrokAuthSession()
-    this.grokAuthConfigured = grokAuthReadResult.status === 'ok'
-    const grokScope = this.captureGrokReadingScope()
     // Config changes discard old-account usage; hash credentials because only identity changes matter.
     const apiKeyFingerprint = openCodeGoApiKey
       ? createHash('sha256').update(openCodeGoApiKey).digest('hex')

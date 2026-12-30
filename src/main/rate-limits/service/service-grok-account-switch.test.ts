@@ -30,7 +30,7 @@ vi.mock('../providers/minimax/minimax-fetcher', () => ({
 }))
 vi.mock('../providers/grok/grok-fetcher', () => ({ fetchGrokRateLimits: vi.fn() }))
 vi.mock('../providers/grok/grok-auth', () => ({
-  readGrokAuthSession: () => ({
+  readGrokAuthSession: async () => ({
     status: 'ok',
     session: {
       accessToken: 'token',
@@ -89,7 +89,10 @@ it('does not publish the previous Grok account quota onto the account just selec
       })
   )
   const service = new RateLimitService()
-  service.setGrokHomeResolver(() => home)
+  service.setGrokHomeResolver(
+    async () => home,
+    () => home
+  )
 
   const first = service.refreshGrok()
   await vi.waitFor(() => expect(pending).toHaveLength(1))

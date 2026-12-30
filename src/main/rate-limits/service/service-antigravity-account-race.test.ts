@@ -10,7 +10,7 @@ import { AntigravityUsageCredentialStoreLockedError } from '../providers/antigra
 import { RateLimitService } from './rate-limit-service'
 
 vi.mock('../providers/grok/grok-auth', () => ({
-  readGrokAuthSession: () => ({ status: 'missing' })
+  readGrokAuthSession: async () => ({ status: 'missing' })
 }))
 vi.mock('../providers/antigravity/antigravity-usage-fetcher', async (importOriginal) => ({
   ...(await importOriginal<typeof AntigravityUsageFetcher>()),

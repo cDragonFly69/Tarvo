@@ -16,7 +16,7 @@ vi.mock('../providers/codex/codex-fetcher', () => ({
   consumeCodexRateLimitResetCredit: vi.fn()
 }))
 vi.mock('../providers/grok/grok-auth', () => ({
-  readGrokAuthSession: () => ({ status: 'missing' })
+  readGrokAuthSession: async () => ({ status: 'missing' })
 }))
 vi.mock('../../minimax/minimax-cookie-store', () => ({
   hasMiniMaxSessionCookie: async () => false

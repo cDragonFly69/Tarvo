@@ -35,6 +35,15 @@ export type GrokAccountStore = {
   ) => unknown
 }
 
+type GrokSignedInAccount = {
+  accountId: string
+  managedHomePath: string
+  email: string
+  userId: string | null
+  teamId: string | null
+  now?: number
+}
+
 type GrokAccountStoreOptions = {
   /** Override for tests; defaults to the app's userData path. */
   userDataPath?: string
@@ -43,10 +52,19 @@ type GrokAccountStoreOptions = {
 }
 
 export class GrokAccountStoreState {
+  // Sign-ins and removals change folders and settings together, so they run one at a time.
+  private accountChanges: Promise<unknown> = Promise.resolve()
+
   constructor(
     private readonly store: GrokAccountStore,
     private readonly options: GrokAccountStoreOptions = {}
   ) {}
+
+  private inOrder<T>(change: () => Promise<T>): Promise<T> {
+    const run = this.accountChanges.then(change)
+    this.accountChanges = run.catch(() => {})
+    return run
+  }
 
   private get userDataPath(): string | undefined {
     return this.options.userDataPath
@@ -56,21 +74,22 @@ export class GrokAccountStoreState {
     return this.options.systemHomePath ? this.options.systemHomePath() : systemGrokHomePath()
   }
 
-  listAccounts(): GrokRateLimitAccountsState {
+  async listAccounts(): Promise<GrokRateLimitAccountsState> {
     const settings = this.store.getSettings()
-    const accounts = settings.grokManagedAccounts
-      .map((account) => this.summarize(account, settings))
-      .sort((a, b) => b.updatedAt - a.updatedAt)
+    const accounts = await Promise.all(
+      settings.grokManagedAccounts.map((account) => this.summarize(account, settings))
+    )
+    accounts.sort((a, b) => b.updatedAt - a.updatedAt)
     return {
       accounts,
       activeAccountId: settings.activeGrokManagedAccountId ?? null,
-      systemDefault: this.readSystemDefault()
+      systemDefault: await this.readSystemDefault()
     }
   }
 
-  readSystemDefault(): GrokSystemDefaultIdentity {
+  async readSystemDefault(): Promise<GrokSystemDefaultIdentity> {
     const home = this.systemHome()
-    const snapshot = readGrokAuthFileIdentity(home)
+    const snapshot = await readGrokAuthFileIdentity(home)
     if (snapshot.kind !== 'ok') {
       return { hasAuth: false, email: null, userId: null, teamId: null, tokenFresh: false }
     }
@@ -83,11 +102,11 @@ export class GrokAccountStoreState {
     }
   }
 
-  private summarize(
+  private async summarize(
     account: GrokManagedAccount,
     settings: GrokAccountSettings
-  ): GrokManagedAccountSummary {
-    const snapshot = readGrokAuthFileIdentity(account.managedHomePath)
+  ): Promise<GrokManagedAccountSummary> {
+    const snapshot = await readGrokAuthFileIdentity(account.managedHomePath)
     const displayName = getManagedAccountDisplayName(
       settings.managedAccountDisplayNames,
       'grok',
@@ -139,7 +158,7 @@ export class GrokAccountStoreState {
     return account
   }
 
-  rename(accountId: string, displayName: string | null): GrokRateLimitAccountsState {
+  async rename(accountId: string, displayName: string | null): Promise<GrokRateLimitAccountsState> {
     this.requireAccount(accountId)
     const normalized = normalizeManagedAccountDisplayName(displayName)
     const settings = this.store.getSettings()
@@ -155,15 +174,19 @@ export class GrokAccountStoreState {
     return this.listAccounts()
   }
 
-  select(accountId: string | null): GrokRateLimitAccountsState {
+  /** Saves the selection before returning, so what reads it next sees the new account. */
+  select(accountId: string | null): void {
     if (accountId !== null) {
       this.requireAccount(accountId)
     }
     this.store.updateSettings({ activeGrokManagedAccountId: accountId })
-    return this.listAccounts()
   }
 
-  remove(accountId: string): GrokRateLimitAccountsState {
+  remove(accountId: string): Promise<void> {
+    return this.inOrder(() => this.removeNow(accountId))
+  }
+
+  private async removeNow(accountId: string): Promise<void> {
     this.requireAccount(accountId)
     const settings = this.store.getSettings()
     const nextAccounts = settings.grokManagedAccounts.filter((entry) => entry.id !== accountId)
@@ -181,80 +204,53 @@ export class GrokAccountStoreState {
       ...(names ? { managedAccountDisplayNames: names } : {})
     })
     try {
-      removeGrokAccountHome(accountId, this.userDataPath)
+      await removeGrokAccountHome(accountId, this.userDataPath)
     } catch (error) {
       console.warn('[grok-accounts] Could not remove account folder:', error)
     }
-    return this.listAccounts()
   }
 
   /** Writes a freshly signed-in account, replacing the same-email slot instead of duplicating. */
-  upsertFromLogin(args: {
-    accountId: string
-    managedHomePath: string
-    email: string
-    userId: string | null
-    teamId: string | null
-    now?: number
-  }): GrokManagedAccount {
+  upsertFromLogin(args: GrokSignedInAccount): Promise<GrokManagedAccount> {
+    return this.inOrder(() => this.upsertNow(args))
+  }
+
+  private async upsertNow(args: GrokSignedInAccount): Promise<GrokManagedAccount> {
     const now = args.now ?? Date.now()
-    const settings = this.store.getSettings()
-    const duplicateId = this.findDuplicate(settings.grokManagedAccounts, args.email)
-    if (duplicateId) {
-      const existing = settings.grokManagedAccounts.find((entry) => entry.id === duplicateId)!
-      // Adopt the freshly written auth folder under the existing slot's home so its login is current.
-      const home = assertOwnedGrokAccountHome(existing.id, {
-        userDataPath: this.userDataPath,
-        create: true
-      })
-      if (args.managedHomePath !== home) {
-        const source = readAuthFileText(args.managedHomePath)
-        if (source !== null) {
-          writeFileAtomicallyOwnerOnly(join(home, 'auth.json'), source)
-        }
-      }
-      const updated: GrokManagedAccount = {
-        ...existing,
-        email: args.email,
-        userId: args.userId ?? existing.userId,
-        teamId: args.teamId ?? existing.teamId,
-        managedHomePath: home,
-        updatedAt: now,
-        lastAuthenticatedAt: now
-      }
-      this.store.updateSettings({
-        grokManagedAccounts: settings.grokManagedAccounts.map((entry) =>
-          entry.id === duplicateId ? updated : entry
-        ),
-        activeGrokManagedAccountId: duplicateId
-      })
-      return updated
-    }
-    const home = assertOwnedGrokAccountHome(args.accountId, {
+    const accountId =
+      this.findDuplicate(this.store.getSettings().grokManagedAccounts, args.email) ?? args.accountId
+    // Adopt the freshly written auth folder under an existing slot's home so its login is current.
+    const home = await assertOwnedGrokAccountHome(accountId, {
       userDataPath: this.userDataPath,
       create: true
     })
     if (args.managedHomePath !== home) {
-      const source = readAuthFileText(args.managedHomePath)
+      const source = await readAuthFileText(args.managedHomePath)
       if (source !== null) {
-        writeFileAtomicallyOwnerOnly(join(home, 'auth.json'), source)
+        await writeFileAtomicallyOwnerOnly(join(home, 'auth.json'), source)
       }
     }
-    const created: GrokManagedAccount = {
-      id: args.accountId,
-      email: args.email,
-      userId: args.userId,
-      teamId: args.teamId,
-      managedHomePath: home,
+    // Read again after the file work: a rename or switch may have been saved meanwhile.
+    const accounts = this.store.getSettings().grokManagedAccounts
+    const existing = accounts.find((entry) => entry.id === accountId)
+    const saved: GrokManagedAccount = {
+      id: accountId,
       createdAt: now,
+      ...existing,
+      email: args.email,
+      userId: args.userId ?? existing?.userId ?? null,
+      teamId: args.teamId ?? existing?.teamId ?? null,
+      managedHomePath: home,
       updatedAt: now,
       lastAuthenticatedAt: now
     }
     this.store.updateSettings({
-      grokManagedAccounts: [...settings.grokManagedAccounts, created],
-      activeGrokManagedAccountId: args.accountId
+      grokManagedAccounts: existing
+        ? accounts.map((entry) => (entry.id === accountId ? saved : entry))
+        : [...accounts, saved],
+      activeGrokManagedAccountId: accountId
     })
-    return created
+    return saved
   }
 
   expectedAccountDir(accountId: string): string {
@@ -262,7 +258,7 @@ export class GrokAccountStoreState {
   }
 
   /** The home of the currently active managed account, or null when System default is active. */
-  activeManagedHome(): string | null {
+  async activeManagedHome(): Promise<string | null> {
     const activeId = this.store.getSettings().activeGrokManagedAccountId
     if (!activeId) {
       return null
@@ -275,7 +271,7 @@ export class GrokAccountStoreState {
     }
     try {
       // Re-check the saved folder on every read so a swapped symlink cannot become GROK_HOME.
-      return assertOwnedGrokAccountHome(account.id, { userDataPath: this.userDataPath })
+      return await assertOwnedGrokAccountHome(account.id, { userDataPath: this.userDataPath })
     } catch (error) {
       console.warn('[grok-accounts] Ignoring an untrusted active Grok account folder:', error)
       return null

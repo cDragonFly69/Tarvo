@@ -36,7 +36,7 @@ vi.mock('../providers/minimax/minimax-fetcher', () => ({
 }))
 vi.mock('../providers/grok/grok-fetcher', () => ({ fetchGrokRateLimits: unavailable('grok') }))
 vi.mock('../providers/grok/grok-auth', () => ({
-  readGrokAuthSession: () => ({ status: 'missing' })
+  readGrokAuthSession: async () => ({ status: 'missing' })
 }))
 vi.mock('../providers/cursor/cursor-fetcher', () => ({
   fetchCursorRateLimits: unavailable('cursor')

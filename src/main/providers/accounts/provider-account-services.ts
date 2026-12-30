@@ -169,7 +169,10 @@ export function createProviderAccountServices(
   configureAntigravityUsage(store, rateLimits)
   rateLimits.setNetworkProxySettingsResolver(() => store.getSettings())
   // Quota reads follow the active Grok account, not always the host's ~/.grok login.
-  rateLimits.setGrokHomeResolver(() => grokAccounts.activeManagedHome())
+  rateLimits.setGrokHomeResolver(
+    () => grokAccounts.activeManagedHome(),
+    () => store.getSettings().activeGrokManagedAccountId ?? ''
+  )
   rateLimits.setInactiveClaudeAccountsResolver(() => {
     const settings = store.getSettings()
     const selection = normalizeClaudeRuntimeSelection(settings)

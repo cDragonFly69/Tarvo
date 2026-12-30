@@ -1,14 +1,5 @@
 import { constants } from 'node:fs'
-import {
-  closeSync,
-  fstatSync,
-  lstatSync,
-  openSync,
-  readSync,
-  renameSync,
-  rmSync,
-  writeSync
-} from 'node:fs'
+import { lstat, open, rename, rm } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { basename, dirname, join, resolve } from 'node:path'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
@@ -24,9 +15,9 @@ const O_NOFOLLOW = constants.O_NOFOLLOW ?? 0
 const O_NONBLOCK = constants.O_NONBLOCK ?? 0
 
 /** Throws unless the existing file is a regular file (not a link) inside its account home. */
-export function assertSafeGrokAuthFile(home: string): void {
+export async function assertSafeGrokAuthFile(home: string): Promise<void> {
   try {
-    const stat = lstatSync(join(home, AUTH_FILE))
+    const stat = await lstat(join(home, AUTH_FILE))
     if (stat.isSymbolicLink() || !stat.isFile()) {
       throw new UntrustedGrokAccountPathError('Grok auth file is not a regular file')
     }
@@ -41,10 +32,10 @@ export function assertSafeGrokAuthFile(home: string): void {
 }
 
 /** Read a regular file without following a final-component symlink. Missing files return null. */
-export function readRegularFileTextNoFollow(filePath: string): string | null {
-  let stat: ReturnType<typeof lstatSync>
+export async function readRegularFileTextNoFollow(filePath: string): Promise<string | null> {
+  let stat: Awaited<ReturnType<typeof lstat>>
   try {
-    stat = lstatSync(filePath)
+    stat = await lstat(filePath)
   } catch (error) {
     if (isDefinitiveAbsence(error)) {
       return null
@@ -57,9 +48,9 @@ export function readRegularFileTextNoFollow(filePath: string): string | null {
   if (stat.size > MAX_CREDENTIAL_BYTES) {
     throw new UntrustedGrokAccountPathError('Grok credential file is too large')
   }
-  const fd = openSync(filePath, constants.O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
+  const file = await open(filePath, constants.O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
   try {
-    const opened = fstatSync(fd)
+    const opened = await file.stat()
     if (
       !opened.isFile() ||
       opened.isSymbolicLink() ||
@@ -72,23 +63,23 @@ export function readRegularFileTextNoFollow(filePath: string): string | null {
     const buffer = Buffer.alloc(opened.size)
     let offset = 0
     while (offset < opened.size) {
-      const read = readSync(fd, buffer, offset, opened.size - offset, offset)
-      if (read <= 0) {
+      const { bytesRead } = await file.read(buffer, offset, opened.size - offset, offset)
+      if (bytesRead <= 0) {
         break
       }
-      offset += read
+      offset += bytesRead
     }
     return buffer.subarray(0, offset).toString('utf8')
   } finally {
-    closeSync(fd)
+    await file.close()
   }
 }
 
 /** lstat each managed segment. Stop at the accounts root so /var → /private/var is not a refusal. */
-function assertNoManagedSymlinkSegment(targetPath: string): void {
+async function assertNoManagedSymlinkSegment(targetPath: string): Promise<void> {
   let cursor = resolve(dirname(targetPath))
   while (cursor !== dirname(cursor)) {
-    const stat = lstatSync(cursor)
+    const stat = await lstat(cursor)
     if (stat.isSymbolicLink() || !stat.isDirectory()) {
       throw new UntrustedGrokAccountPathError('Grok credential path is a symbolic link')
     }
@@ -100,11 +91,14 @@ function assertNoManagedSymlinkSegment(targetPath: string): void {
 }
 
 /** Write a credential file with 0600 and an atomic rename; links are refused first. */
-export function writeFileAtomicallyOwnerOnly(targetPath: string, contents: string): void {
-  assertNoManagedSymlinkSegment(targetPath)
+export async function writeFileAtomicallyOwnerOnly(
+  targetPath: string,
+  contents: string
+): Promise<void> {
+  await assertNoManagedSymlinkSegment(targetPath)
   const parent = dirname(targetPath)
   try {
-    const stat = lstatSync(targetPath)
+    const stat = await lstat(targetPath)
     if (stat.isSymbolicLink() || !stat.isFile()) {
       throw new UntrustedGrokAccountPathError('Grok credential path is not a regular file')
     }
@@ -114,30 +108,20 @@ export function writeFileAtomicallyOwnerOnly(targetPath: string, contents: strin
     }
   }
   const tmpPath = join(parent, `.${process.pid}.${randomUUID()}.tmp`)
-  let fd: number | null = null
   try {
-    fd = openSync(
+    const file = await open(
       tmpPath,
       constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | O_NOFOLLOW,
       0o600
     )
-    writeSync(fd, contents)
-    closeSync(fd)
-    fd = null
-    renameSync(tmpPath, targetPath)
-  } catch (error) {
-    if (fd !== null) {
-      try {
-        closeSync(fd)
-      } catch {
-        /* best effort */
-      }
-    }
     try {
-      rmSync(tmpPath, { force: true })
-    } catch {
-      /* best effort cleanup */
+      await file.writeFile(contents)
+    } finally {
+      await file.close()
     }
+    await rename(tmpPath, targetPath)
+  } catch (error) {
+    await rm(tmpPath, { force: true }).catch(() => {})
     throw error
   }
 }

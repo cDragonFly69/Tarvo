@@ -161,10 +161,11 @@ export abstract class RateLimitServiceProviderCycles extends RateLimitServiceFul
     if (signal.aborted) {
       return
     }
+    const { scope: grokScope, auth: grokAuthReadResult } = await this.readActiveGrokAccount()
+    if (signal.aborted) {
+      return
+    }
     const previousState = this.state
-    const grokScope = this.captureGrokReadingScope()
-    const grokAuthReadResult = this.readActiveGrokAuthSession()
-    this.grokAuthConfigured = grokAuthReadResult.status === 'ok'
     const previousForAccount = this.grokBoundKey === grokScope.key ? previousState.grok : null
 
     this.updateState({

@@ -5,8 +5,10 @@ import {
 } from '../rate-limits/providers/grok/grok-auth'
 import { getActiveGrokAuthHome } from './active-home'
 
-export function getGrokAccountStatus(): GrokAccountStatus {
-  const readResult = readGrokAuthSession({ grokHome: getActiveGrokAuthHome() ?? undefined })
+export async function getGrokAccountStatus(): Promise<GrokAccountStatus> {
+  const readResult = await readGrokAuthSession({
+    grokHome: (await getActiveGrokAuthHome()) ?? undefined
+  })
   if (readResult.status === 'missing') {
     return {
       signedIn: false,

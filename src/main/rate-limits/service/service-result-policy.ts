@@ -8,6 +8,7 @@ import {
   isCodexUsageWaitingForCodex
 } from '../../../shared/agent-usage/status-copy/usage-waiting-for-cli'
 import { RateLimitServiceFetchControl } from './service-fetch-control'
+import type { GrokReadingScope } from './service-state'
 import {
   LONG_STALE_THRESHOLD_MS,
   MAX_ACTIVE_FAILURE_STREAK,
@@ -116,13 +117,13 @@ export abstract class RateLimitServiceResultPolicy extends RateLimitServiceFetch
     }
   }
 
-  protected grokReadingStillCurrent(scope: { generation: number; key: string }): boolean {
-    return scope.generation === this.grokFetchGeneration && scope.key === this.grokAccountKey()
+  protected grokReadingStillCurrent(scope: GrokReadingScope): boolean {
+    return scope.generation === this.grokFetchGeneration && scope.selection === this.grokSelection()
   }
 
   /** Drop the previous account's quota as soon as the selection moves. */
-  protected noteGrokAccountChange(): void {
-    const key = this.grokAccountKey()
+  protected async noteGrokAccountChange(): Promise<void> {
+    const key = await this.grokAccountKey()
     if (this.grokBoundKey === key) {
       return
     }
@@ -146,7 +147,7 @@ export abstract class RateLimitServiceResultPolicy extends RateLimitServiceFetch
   protected applyCurrentGrokReading(
     fresh: ProviderRateLimits,
     previous: ProviderRateLimits | null,
-    scope: { generation: number; key: string }
+    scope: GrokReadingScope
   ): ProviderRateLimits | null {
     if (!this.grokReadingStillCurrent(scope)) {
       return null

@@ -117,6 +117,20 @@ function isSharedEntry(name: string): boolean {
   )
 }
 
+/** False when the file already exists, including one Claude created concurrently. */
+function publishNewState(target: string, state: object): boolean {
+  if (lstatIfPresent(target)) {
+    return false
+  }
+  const staged = `${target}.${process.pid}.${randomUUID()}.tmp`
+  try {
+    writeFileSync(staged, `${JSON.stringify(state, null, 2)}\n`, { flag: 'wx', mode: 0o600 })
+    return publishFileWithoutOverwrite(staged, target)
+  } finally {
+    rmSync(staged, { force: true })
+  }
+}
+
 async function copyState(source: string, target: string): Promise<ClaudeProfileSurfaceOutcome> {
   if (lstatIfPresent(target)?.isSymbolicLink()) {
     return 'user-owned'
@@ -129,20 +143,8 @@ async function copyState(source: string, target: string): Promise<ClaudeProfileS
     return 'absent'
   }
   const shared = selectSharedClaudeProfileState(input.value)
-  if (!lstatIfPresent(target)) {
-    const staged = `${target}.${process.pid}.${randomUUID()}.tmp`
-    try {
-      writeFileSync(staged, `${JSON.stringify(mergeClaudeProfileState({}, shared), null, 2)}\n`, {
-        flag: 'wx',
-        mode: 0o600
-      })
-      // Publish atomically without replacing a file Claude created concurrently.
-      if (publishFileWithoutOverwrite(staged, target)) {
-        return 'synced'
-      }
-    } finally {
-      rmSync(staged, { force: true })
-    }
+  if (publishNewState(target, mergeClaudeProfileState({}, shared))) {
+    return 'synced'
   }
   // Preserve keys Claude added only in this account folder.
   const outcome = await updateClaudeGlobalConfig(target, (current) => {
@@ -164,19 +166,8 @@ async function ensureCleanState(target: string): Promise<ClaudeProfileSurfaceOut
   if (lstatIfPresent(target)?.isSymbolicLink()) {
     return 'user-owned'
   }
-  if (!lstatIfPresent(target)) {
-    const staged = `${target}.${process.pid}.${randomUUID()}.tmp`
-    try {
-      writeFileSync(staged, `${JSON.stringify(CLEAN_CLAUDE_PROFILE_MINIMAL_STATE, null, 2)}\n`, {
-        flag: 'wx',
-        mode: 0o600
-      })
-      if (publishFileWithoutOverwrite(staged, target)) {
-        return 'synced'
-      }
-    } finally {
-      rmSync(staged, { force: true })
-    }
+  if (publishNewState(target, CLEAN_CLAUDE_PROFILE_MINIMAL_STATE)) {
+    return 'synced'
   }
   const outcome = await updateClaudeGlobalConfig(target, (current) => {
     const config = buildCleanClaudeProfileState(current)

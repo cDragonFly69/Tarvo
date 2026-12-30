@@ -26,7 +26,10 @@ import type { NormalizedClaudeAccountSelectionTarget } from '../../claude-accoun
 import type { InactiveClaudeAccount } from '../providers/claude/claude-managed-account-usage'
 import type { ClaudeRejectedToken } from '../providers/claude/claude-usage-fetch-options'
 import type { NetworkProxySettings } from '../../../shared/network/network-proxy'
-import { readGrokAuthSession } from '../providers/grok/grok-auth'
+import { readGrokAuthSession, type GrokAuthReadResult } from '../providers/grok/grok-auth'
+
+/** The account a Grok reading was started for: its folder, and the selection that chose it. */
+export type GrokReadingScope = { generation: number; selection: string; key: string }
 
 export abstract class RateLimitServiceState {
   protected state: InternalRateLimitState = {
@@ -41,7 +44,11 @@ export abstract class RateLimitServiceState {
     muse: null,
     antigravity: null
   }
-  protected grokAuthConfigured = readGrokAuthSession().status === 'ok'
+  protected grokAuthConfigured = false
+  /** The startup answer, which `getState` waits for so the first read already has it. */
+  protected readonly startupGrokAuthRead = readGrokAuthSession().then((read) => {
+    this.grokAuthConfigured = read.status === 'ok'
+  })
   // Async Keychain/desktop DB probing belongs in fetch cycles, never synchronous construction.
   protected cursorAuthConfigured = false
   protected antigravityAuthConfigured = false
@@ -123,28 +130,40 @@ export abstract class RateLimitServiceState {
   // Runtime policy may change between cycles.
   protected kimiHomeResolver: KimiHomeResolver | null = null
   /** GROK_HOME of the active Grok account, or null for the host's own ~/.grok login. */
-  protected grokHomeResolver: (() => string | null) | null = null
+  protected grokHomeResolver: (() => Promise<string | null>) | null = null
+  /** Which Grok account is selected now, answered from settings so an apply can check it at once. */
+  protected grokSelectionResolver: (() => string) | null = null
   /** Bumped when the selected Grok account changes so an in-flight reading cannot publish later. */
   protected grokFetchGeneration = 0
   /** Account key whose reading may be shown. Null until a switch or a successful publish binds one. */
   protected grokBoundKey: string | null = null
 
-  protected grokAccountKey(): string {
+  protected async grokAccountKey(): Promise<string> {
     try {
-      return this.grokHomeResolver?.() ?? ''
+      return (await this.grokHomeResolver?.()) ?? ''
     } catch {
       return ''
     }
   }
 
-  protected captureGrokReadingScope(): { generation: number; key: string } {
-    return { generation: this.grokFetchGeneration, key: this.grokAccountKey() }
+  protected grokSelection(): string {
+    return this.grokSelectionResolver?.() ?? ''
   }
 
   /** Reads the active Grok account's auth file (managed home when selected, else ~/.grok). */
-  protected readActiveGrokAuthSession(): ReturnType<typeof readGrokAuthSession> {
-    return readGrokAuthSession({ grokHome: this.grokHomeResolver?.() ?? undefined })
+  protected async readActiveGrokAccount(): Promise<{
+    scope: GrokReadingScope
+    auth: GrokAuthReadResult
+  }> {
+    await this.startupGrokAuthRead
+    const generation = this.grokFetchGeneration
+    const selection = this.grokSelection()
+    const key = await this.grokAccountKey()
+    const auth = await readGrokAuthSession({ grokHome: key || undefined })
+    this.grokAuthConfigured = auth.status === 'ok'
+    return { scope: { generation, selection, key }, auth }
   }
+
   protected claudeAuthPreparationResolver: ClaudeAuthPreparationResolver | null = null
   protected claudeFetchTarget: NormalizedClaudeAccountSelectionTarget = {
     runtime: 'host',

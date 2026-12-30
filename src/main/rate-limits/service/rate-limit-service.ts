@@ -76,8 +76,9 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
     this.openCodeGoApiKeyResolver = apiKeyResolver ?? null
   }
 
-  setGrokHomeResolver(resolver: () => string | null): void {
+  setGrokHomeResolver(resolver: () => Promise<string | null>, selection: () => string): void {
     this.grokHomeResolver = resolver
+    this.grokSelectionResolver = selection
   }
 
   setMiniMaxConfigResolver(
@@ -249,7 +250,12 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
 
   async getState(): Promise<RateLimitState> {
     const [minimaxCookieConfigured, minimaxApiKeyConfigured, zcodePlanApiKeyConfigured] =
-      await Promise.all([hasMiniMaxSessionCookie(), hasMiniMaxApiKey(), hasZcodePlanApiKey()])
+      await Promise.all([
+        hasMiniMaxSessionCookie(),
+        hasMiniMaxApiKey(),
+        hasZcodePlanApiKey(),
+        this.startupGrokAuthRead
+      ])
     this.pruneInactiveClaudeState()
     this.pruneInactiveCodexState()
     return {

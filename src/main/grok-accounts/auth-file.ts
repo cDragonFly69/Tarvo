@@ -46,11 +46,11 @@ export type GrokAuthFileSnapshot =
   | { kind: 'ok'; identity: GrokAuthFileIdentity }
 
 /** Reads identity fields from `home/auth.json`, preferring the default xAI issuer entry. */
-export function readGrokAuthFileIdentity(home: string): GrokAuthFileSnapshot {
+export async function readGrokAuthFileIdentity(home: string): Promise<GrokAuthFileSnapshot> {
   const path = join(home, 'auth.json')
   let text: string | null
   try {
-    text = readRegularFileTextNoFollow(path)
+    text = await readRegularFileTextNoFollow(path)
   } catch (error) {
     if (error instanceof UntrustedGrokAccountPathError) {
       return { kind: 'invalid' }

@@ -53,7 +53,7 @@ export class GrokAccountService {
     })
     // Read the saved selection live so a settings change from any path follows immediately.
     setActiveGrokAuthHomeResolver(() => this.state.activeManagedHome())
-    this.publishActiveHome()
+    void this.publishActiveHome()
   }
 
   /** The desktop supplies an opener for the browser sign-in link. */
@@ -62,20 +62,20 @@ export class GrokAccountService {
   }
 
   /** Mirrors the saved selection into the process-wide active home readers use. */
-  private publishActiveHome(): void {
+  private async publishActiveHome(): Promise<void> {
     try {
-      setActiveGrokAuthHome(this.state.activeManagedHome())
+      setActiveGrokAuthHome(await this.state.activeManagedHome())
     } catch (error) {
       console.warn('[grok-accounts] Could not resolve the active Grok account:', error)
     }
   }
 
-  listAccounts(): GrokRateLimitAccountsState {
+  listAccounts(): Promise<GrokRateLimitAccountsState> {
     return this.state.listAccounts()
   }
 
   /** The active managed account's GROK_HOME, or null when the host's own login is active. */
-  activeManagedHome(): string | null {
+  activeManagedHome(): Promise<string | null> {
     return this.state.activeManagedHome()
   }
 
@@ -114,13 +114,22 @@ export class GrokAccountService {
       this.cancelLogin()
     }
     const accountId = randomUUID()
-    const home = assertOwnedGrokAccountHome(accountId, {
-      userDataPath: this.deps.userDataPath,
-      create: true
-    })
     const pending: PendingLogin = { accountId, cancelled: false, cancelRun: null }
     this.pending = pending
     this.publishLoginState({ status: 'running', progress: 'starting', authUrl: null })
+    let home: string
+    try {
+      home = await assertOwnedGrokAccountHome(accountId, {
+        userDataPath: this.deps.userDataPath,
+        create: true
+      })
+    } catch (error) {
+      if (this.pending === pending) {
+        this.pending = null
+        this.publishLoginState({ status: 'idle' })
+      }
+      throw error
+    }
 
     try {
       const login = await runGrokLoginSession(
@@ -148,45 +157,44 @@ export class GrokAccountService {
         () => pending.cancelled
       )
       if (pending.cancelled) {
-        this.cleanupHome(accountId)
+        await this.cleanupHome(accountId)
         this.publishLoginState({ status: 'idle' })
-        return { outcome: 'cancelled', state: this.listAccounts() }
+        return { outcome: 'cancelled', state: await this.listAccounts() }
       }
+      // The login landed: a cancel from here on must not delete the folder being saved.
+      this.pending = null
       const email = login.email?.trim() || `grok-${accountId.slice(0, 8)}@account.local`
-      const existingId = this.state.findDuplicate(
-        this.deps.store.getSettings().grokManagedAccounts,
-        email
-      )
-      this.state.upsertFromLogin({
+      const saved = await this.state.upsertFromLogin({
         accountId,
         managedHomePath: home,
         email,
         userId: login.userId,
         teamId: login.teamId
       })
-      if (existingId && existingId !== accountId) {
+      if (saved.id !== accountId) {
         // The same email already had a slot; keep it and drop this attempt's folder.
-        this.cleanupHome(accountId)
+        await this.cleanupHome(accountId)
       }
-      this.pending = null
-      this.publishActiveHome()
+      await this.publishActiveHome()
       this.notifySelectionApplied()
       await this.refreshAfterMutation()
       this.publishLoginState({ status: 'idle' })
-      return { outcome: 'added', state: this.listAccounts() }
+      return { outcome: 'added', state: await this.listAccounts() }
     } catch (error) {
-      this.pending = null
+      if (this.pending === pending) {
+        this.pending = null
+      }
       const wasCancelled = pending.cancelled || error instanceof GrokLoginCancelledError
-      this.cleanupHome(accountId)
+      await this.cleanupHome(accountId)
       if (wasCancelled) {
         this.publishLoginState({ status: 'idle' })
-        return { outcome: 'cancelled', state: this.listAccounts() }
+        return { outcome: 'cancelled', state: await this.listAccounts() }
       }
       if (error instanceof GrokCliMissingError) {
         this.publishLoginState({ status: 'idle' })
         return {
           outcome: 'cliMissing',
-          state: this.listAccounts(),
+          state: await this.listAccounts(),
           installCommand: GROK_CLI_INSTALL_COMMAND,
           docsUrl: GROK_CLI_DOCS_URL
         }
@@ -194,7 +202,7 @@ export class GrokAccountService {
       const message =
         error instanceof Error ? error.message : 'Grok sign-in failed. Please try again.'
       this.publishLoginState({ status: 'failed', error: message })
-      return { outcome: 'failed', state: this.listAccounts(), error: message }
+      return { outcome: 'failed', state: await this.listAccounts(), error: message }
     }
   }
 
@@ -206,15 +214,15 @@ export class GrokAccountService {
     pending.cancelled = true
     // Reject the in-flight login before the folder goes, so the CLI cannot recreate it.
     const accepted = pending.cancelRun?.() ?? true
-    this.cleanupHome(pending.accountId)
+    void this.cleanupHome(pending.accountId)
     this.pending = null
     this.publishLoginState({ status: 'idle' })
     return accepted
   }
 
-  private cleanupHome(accountId: string): void {
+  private async cleanupHome(accountId: string): Promise<void> {
     try {
-      removeGrokAccountHome(accountId, this.deps.userDataPath)
+      await removeGrokAccountHome(accountId, this.deps.userDataPath)
     } catch (error) {
       console.warn('[grok-accounts] Could not clean up a cancelled Grok sign-in folder:', error)
     }
@@ -222,20 +230,23 @@ export class GrokAccountService {
 
   async selectAccount(accountId: string | null): Promise<GrokRateLimitAccountsState> {
     this.state.select(accountId)
-    this.publishActiveHome()
+    await this.publishActiveHome()
     this.notifySelectionApplied()
     await this.refreshAfterMutation()
     return this.listAccounts()
   }
 
-  renameAccount(accountId: string, displayName: string | null): GrokRateLimitAccountsState {
+  renameAccount(
+    accountId: string,
+    displayName: string | null
+  ): Promise<GrokRateLimitAccountsState> {
     return this.state.rename(accountId, displayName)
   }
 
   async removeAccount(accountId: string): Promise<GrokRateLimitAccountsState> {
     const wasActive = this.deps.store.getSettings().activeGrokManagedAccountId === accountId
-    this.state.remove(accountId)
-    this.publishActiveHome()
+    await this.state.remove(accountId)
+    await this.publishActiveHome()
     if (wasActive) {
       this.notifySelectionApplied()
     }

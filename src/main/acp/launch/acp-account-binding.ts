@@ -60,7 +60,7 @@ export function grokAccountBinding(): AcpAccountBinding {
   return {
     pin: { accountHomeVariable: 'GROK_HOME' },
     resolve: async ({ launchEnv }) => {
-      const active = getActiveGrokAuthHome()
+      const active = await getActiveGrokAuthHome()
       // A saved account always wins. An inherited or launch-env GROK_HOME must not point the
       // session at another login while that account is selected.
       if (active) {

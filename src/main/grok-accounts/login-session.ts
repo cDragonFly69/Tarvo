@@ -96,7 +96,7 @@ export async function runGrokLoginSession(
   if (!command) {
     throw new GrokCliMissingError()
   }
-  assertRealGrokLoginHome(homeDir)
+  await assertRealGrokLoginHome(homeDir)
   if (cancelledNow()) {
     throw new GrokLoginCancelledError()
   }
@@ -109,8 +109,11 @@ export async function runGrokLoginSession(
     throw new GrokLoginCancelledError()
   }
 
-  const initial = readGrokAuthFileIdentity(homeDir)
+  const initial = await readGrokAuthFileIdentity(homeDir)
   const initialFresh = initial.kind === 'ok' && initial.identity.tokenFresh
+  if (cancelledNow()) {
+    throw new GrokLoginCancelledError()
+  }
 
   child = deps.spawnProcess
     ? deps.spawnProcess(command, ['login'], { env })
@@ -160,12 +163,12 @@ export async function runGrokLoginSession(
     }
 
     // A CLI that keeps running after the browser step (e.g. waiting on stdin) still counts once auth lands.
-    const checkAuth = (): {
+    const checkAuth = async (): Promise<{
       email: string | null
       userId: string | null
       teamId: string | null
-    } | null => {
-      const snapshot = readGrokAuthFileIdentity(homeDir)
+    } | null> => {
+      const snapshot = await readGrokAuthFileIdentity(homeDir)
       if (snapshot.kind !== 'ok' || !snapshot.identity.tokenFresh) {
         return null
       }
@@ -184,8 +187,8 @@ export async function runGrokLoginSession(
       }
     }
 
-    const settleIfSignedIn = (): void => {
-      const auth = settled ? null : checkAuth()
+    const settleIfSignedIn = async (): Promise<void> => {
+      const auth = settled ? null : await checkAuth()
       if (auth) {
         settle(() => resolvePromise(auth))
       }
@@ -200,7 +203,7 @@ export async function runGrokLoginSession(
           callbacks.onAuthUrl?.(url)
         }
       }
-      settleIfSignedIn()
+      void settleIfSignedIn()
     }
     activeChild.stdout?.on('data', readStream)
     activeChild.stderr?.on('data', readStream)
@@ -212,10 +215,11 @@ export async function runGrokLoginSession(
     let poll: ReturnType<typeof setTimeout> | undefined
     const scheduleAuthCheck = (delayMs: number): void => {
       poll = setTimeout(() => {
-        settleIfSignedIn()
-        if (!settled) {
-          scheduleAuthCheck(Math.min(delayMs * 1.5, MAX_AUTH_CHECK_DELAY_MS))
-        }
+        void settleIfSignedIn().then(() => {
+          if (!settled) {
+            scheduleAuthCheck(Math.min(delayMs * 1.5, MAX_AUTH_CHECK_DELAY_MS))
+          }
+        })
       }, delayMs)
     }
     scheduleAuthCheck(pollIntervalMs)
@@ -230,8 +234,8 @@ export async function runGrokLoginSession(
       )
     })
 
-    activeChild.on('exit', () => {
-      const auth = checkAuth()
+    const settleAfterExit = async (): Promise<void> => {
+      const auth = await checkAuth()
       if (auth) {
         settle(() => resolvePromise(auth))
         return
@@ -243,7 +247,8 @@ export async function runGrokLoginSession(
             : new Error('Grok did not finish signing in. Please try again.')
         )
       )
-    })
+    }
+    activeChild.on('exit', () => void settleAfterExit())
 
     // Expose cancellation through the child handle marker used by the service.
     const cancel = (): boolean => {
