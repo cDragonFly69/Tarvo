@@ -2,6 +2,8 @@ import { TAVRO_PUBLISHER_SERVICES_ENABLED } from '../../shared/product/tavro-pub
 import { Menu, Tray, nativeImage, nativeTheme, type NativeImage } from 'electron'
 import menuBarIconPath from '../../../resources/tray/tavro-menu-barTemplate.png?asset&asarUnpack'
 import menuBarIconRetinaPath from '../../../resources/tray/tavro-menu-barTemplate@2x.png?asset&asarUnpack'
+import winTrayIconPath from '../../../resources/build/icon.ico?asset&asarUnpack'
+import { normalizeAppIconId } from '../../shared/app-lifecycle/identity/app-icon'
 import { deferAppKitSceneMutation } from '../window/desktop-integration/appkit-scene-mutation'
 import { createAppIconImage } from '../window/desktop-integration/app-icon'
 import { translateMain } from '../i18n/main-i18n'
@@ -232,10 +234,16 @@ export function createSystemTray(opts: SystemTrayOptions): Tray | null {
       baseTrayImage = stampMacDevBadge(baseTrayImage)
     }
   } else {
-    baseTrayImage = createAppIconImage(opts.appIcon).resize({
-      width: TRAY_ICON_SIZE,
-      height: TRAY_ICON_SIZE
-    })
+    const useDefaultIco =
+      process.platform === 'win32' && normalizeAppIconId(opts.appIcon) === 'classic'
+    const icoImage = useDefaultIco ? nativeImage.createFromPath(winTrayIconPath) : null
+    baseTrayImage =
+      icoImage && !icoImage.isEmpty()
+        ? icoImage
+        : createAppIconImage(opts.appIcon).resize({
+            width: TRAY_ICON_SIZE,
+            height: TRAY_ICON_SIZE
+          })
   }
 
   tray = new Tray(baseTrayImage)

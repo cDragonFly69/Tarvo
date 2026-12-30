@@ -3,7 +3,7 @@ import type { NetworkMonitorAgentId } from '../../../../../../shared/security/ne
 import type { TerminalAgent } from '../../../../../../shared/agent-status/identity/terminal-agent'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import deepseekUrl from '@/assets/connector-brands/deepseek-color.svg?url'
-import tavroBrandIcon from '@/assets/tavro-brand-icon.png'
+import tavroNavIcon from '@/assets/tavro-nav.svg'
 
 export function GitHubMark({ size = 16 }: { size?: number }): React.JSX.Element {
   return (
@@ -25,18 +25,9 @@ export function NetworkAgentGlyph({
 }): React.JSX.Element {
   if (agent === 'tavro') {
     const iconClass =
-      size >= 16
-        ? 'size-5 shrink-0 rounded-[5px] object-contain'
-        : 'size-2.5 shrink-0 rounded-[3px] object-contain'
+      size >= 16 ? 'size-5 shrink-0 object-contain' : 'size-2.5 shrink-0 object-contain'
     return (
-      <img
-        src={tavroBrandIcon}
-        width={size}
-        height={size}
-        alt=""
-        aria-hidden
-        className={iconClass}
-      />
+      <img src={tavroNavIcon} width={size} height={size} alt="" aria-hidden className={iconClass} />
     )
   }
   if (agent === 'deepseek') {

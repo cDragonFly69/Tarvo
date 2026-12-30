@@ -8,6 +8,7 @@ import type { MainWindowFocusLifecycle } from './main-window-focus-lifecycle'
 import type { MainWindowStateLifecycle } from './main-window-state-lifecycle'
 import { syncTrafficLightPosition } from './main-window-visual-lifecycle'
 import { consumeUserQuitWindowClose } from './user-quit-window-close'
+import { safelyRevealWindow } from '../activation/focus-existing-window'
 import {
   getWindowCloseInFlight,
   settleRendererPreparationBeforeClose,
@@ -228,6 +229,10 @@ export function installMainWindowCloseLifecycle(args: {
   ipcMain.on(trafficLightChannel, onSyncTrafficLights)
 
   // Custom Windows/Linux controls replace hidden native titlebar buttons.
+  const focusMainChannel = 'window:focus-main'
+  const onFocusMain = (): void => {
+    safelyRevealWindow(mainWindow)
+  }
   const minimizeChannel = 'window:minimize'
   const onMinimize = (): void => {
     if (!mainWindow.isDestroyed()) {
@@ -291,6 +296,7 @@ export function installMainWindowCloseLifecycle(args: {
   const onIsMaximized = (): boolean => {
     return !mainWindow.isDestroyed() && mainWindow.isMaximized()
   }
+  ipcMain.on(focusMainChannel, onFocusMain)
   ipcMain.on(minimizeChannel, onMinimize)
   ipcMain.on(maximizeChannel, onMaximize)
   ipcMain.on(requestCloseChannel, onRequestClose)
@@ -304,6 +310,7 @@ export function installMainWindowCloseLifecycle(args: {
   const dispose = (): void => {
     clearQuitRendererAckTimer()
     ipcMain.removeListener(trafficLightChannel, onSyncTrafficLights)
+    ipcMain.removeListener(focusMainChannel, onFocusMain)
     ipcMain.removeListener(minimizeChannel, onMinimize)
     ipcMain.removeListener(maximizeChannel, onMaximize)
     ipcMain.removeListener(requestCloseChannel, onRequestClose)

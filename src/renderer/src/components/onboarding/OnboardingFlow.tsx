@@ -141,7 +141,7 @@ export default function OnboardingFlow({
                   src={tavroBrandIcon}
                   alt=""
                   aria-hidden="true"
-                  className="size-7 shrink-0 rounded-lg object-contain"
+                  className="size-7 shrink-0 object-contain"
                 />
                 <span>{t('auto.components.onboarding.OnboardingFlow.a249f81538', 'Tavro')}</span>
               </div>

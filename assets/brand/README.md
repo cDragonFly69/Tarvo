@@ -1,8 +1,8 @@
 # Tavro 品牌资产
 
-当前产品统一使用 Tavro 名称和单色 T 字标。T 的斜切横梁用于小尺寸识别，界面标志跟随明暗主题；应用图标采用中性深色底，保持现有界面的克制风格。
+当前产品统一使用 Tavro 名称和向右倾斜的 T 字标：主图为石墨黑底、暖白字形和亮橙色右侧切角，导航栏专用版（`tavro-nav.svg`）略微放宽斜缝以适配小尺寸显示。
 
-当前源文件为 `tavro-mark.svg`、`tavro-app-icon.svg`；`png/tavro-app-icon@2x.png`、`tavro-app-icon.icns` 和 `tavro-app-icon.ico` 是对应导出。macOS 菜单栏 22×14 和 Retina 44×28 模板图从 Tavro T 标志裁切导出，使用 `pnpm build:menubar-icon` 重新生成，再运行 `pnpm build:icons` 同步到桌面构建入口。移动端沿用相同标志。
+当前源文件为 `tavro-app-icon.svg`、`tavro-nav.svg`、`tavro-mark.svg` 与 `tavro-menu-bar-template.svg`；`png/tavro-app-icon@2x.png`（1024×1024 透明圆角）、`tavro-app-icon.icns`（macOS 应用与 Dock）和 `tavro-app-icon.ico`（Windows 9 尺寸多帧容器）为对应平台产物。macOS 菜单栏采用 `png/tavro-menu-bar-template.png`（18×18）与 `@2x`（36×36）单色模板图（由系统自动适配深浅色），同步保留 `png/tavro-menu-bar-color.png` / `@2x` 彩色备选。运行 `pnpm build:icons` 同步到桌面构建入口，移动端沿用相同斜切 T 字标。
 
 以下 Dravion 资产保留为历史设计和旧报告证据，不再用于当前应用。第三方模型提供商图标和许可保持原有归属。
 

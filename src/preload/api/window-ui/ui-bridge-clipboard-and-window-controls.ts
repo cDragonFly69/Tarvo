@@ -210,6 +210,9 @@ export const uiClipboardAndWindowControlsApi = {
   maximize: (): void => {
     ipcRenderer.send('window:maximize')
   },
+  focusMainWindow: (): void => {
+    ipcRenderer.send('window:focus-main')
+  },
   isMaximized: (): Promise<boolean> => ipcRenderer.invoke('window:isMaximized'),
   onMaximizeChanged: (callback: (isMaximized: boolean) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, isMaximized: boolean) =>

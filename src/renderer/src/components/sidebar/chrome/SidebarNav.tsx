@@ -56,7 +56,7 @@ const SidebarNav = React.memo(function SidebarNav({ onOpenBot }: { onOpenBot?: (
   }, [filterRepoIds, openModal])
   const newSessionLabel = t('sidebar.nav.newChat', 'New chat')
   const searchAriaLabel = botsEnabled
-    ? t('bots.palette.sidebarSearchLabel', 'Search bots, workspaces, and browser tabs')
+    ? t('bots.palette.sidebarSearchLabel', 'Search Tbots, workspaces, and browser tabs')
     : t('auto.components.sidebar.SidebarNav.0c3395fd32', 'Search worktrees and browser tabs')
   const searchLabel = t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')
   const searchShortcutLabel = useShortcutLabel('worktree.palette')

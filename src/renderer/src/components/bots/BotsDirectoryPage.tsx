@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Bot as BotIcon, Plus, Search, Users, X } from 'lucide-react'
+import { Plus, Search, Users, X } from 'lucide-react'
+import { TbotsIcon } from '@/components/icons/TbotsIcon'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -105,12 +106,12 @@ export default function BotsDirectoryPage(): React.JSX.Element {
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 space-y-1">
             <h1 className="text-xl font-semibold tracking-tight text-foreground">
-              {t('bots.directory.title', 'All bots')}
+              {t('bots.directory.title', 'All Tbots')}
             </h1>
             <p className="text-sm text-muted-foreground">
               {t(
                 'bots.directory.subtitle',
-                'Open a bot to chat directly, or create a new one for a recurring task.'
+                'Open a Tbot to chat directly, or create a new one for a recurring task.'
               )}
             </p>
           </div>
@@ -122,7 +123,7 @@ export default function BotsDirectoryPage(): React.JSX.Element {
             className="gap-1.5 rounded-lg"
           >
             <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
-            {t('bots.section.newBot', 'New bot')}
+            {t('bots.section.newBot', 'New Tbot')}
           </Button>
         </header>
 
@@ -138,8 +139,8 @@ export default function BotsDirectoryPage(): React.JSX.Element {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               data-bots-directory-search=""
-              placeholder={t('bots.directory.searchPlaceholder', 'Search bots…')}
-              aria-label={t('bots.directory.searchPlaceholder', 'Search bots…')}
+              placeholder={t('bots.directory.searchPlaceholder', 'Search Tbots…')}
+              aria-label={t('bots.directory.searchPlaceholder', 'Search Tbots…')}
               className="h-9 w-full rounded-lg border border-border/80 bg-muted/35 pl-9 pr-8 text-sm text-foreground placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             />
             {query ? (
@@ -160,17 +161,15 @@ export default function BotsDirectoryPage(): React.JSX.Element {
             data-bots-directory-empty=""
             className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border/80 px-6 py-12 text-center"
           >
-            <span className="grid size-10 place-items-center rounded-xl bg-muted text-muted-foreground">
-              <BotIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
-            </span>
+            <TbotsIcon className="size-10" aria-hidden="true" />
             <div className="space-y-1">
               <p className="text-sm font-medium text-foreground">
-                {t('bots.directory.emptyTitle', 'No bots yet')}
+                {t('bots.directory.emptyTitle', 'No Tbots yet')}
               </p>
               <p className="max-w-sm text-xs text-muted-foreground">
                 {t(
                   'bots.directory.emptyDescription',
-                  'Create a bot to handle ongoing chats, scheduled follow-ups, or team handoffs.'
+                  'Create a Tbot to handle ongoing chats, scheduled follow-ups, or team handoffs.'
                 )}
               </p>
             </div>
@@ -182,17 +181,17 @@ export default function BotsDirectoryPage(): React.JSX.Element {
               className="mt-1 gap-1.5 rounded-lg"
             >
               <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
-              {t('bots.section.newBot', 'New bot')}
+              {t('bots.section.newBot', 'New Tbot')}
             </Button>
           </div>
         ) : filteredFacts.length === 0 && filteredGroups.length === 0 ? (
           <div className="rounded-xl border border-border/70 px-6 py-10 text-center text-sm text-muted-foreground">
-            {t('bots.directory.noMatches', 'No bots match your search.')}
+            {t('bots.directory.noMatches', 'No Tbots match your search.')}
           </div>
         ) : (
           <div className="flex flex-col gap-6">
             {filteredFacts.length > 0 ? (
-              <section aria-label={t('bots.section.title', 'Bots')} className="space-y-2.5">
+              <section aria-label={t('bots.section.title', 'Tbots')} className="space-y-2.5">
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {filteredFacts.map((fact) => {
                     const { bot } = fact
@@ -239,11 +238,11 @@ export default function BotsDirectoryPage(): React.JSX.Element {
 
             {filteredGroups.length > 0 ? (
               <section
-                aria-label={t('bots.directory.groups', 'Bot groups')}
+                aria-label={t('bots.directory.groups', 'Tbot groups')}
                 className="space-y-2.5"
               >
                 <h2 className="text-xs font-medium tracking-wide text-muted-foreground">
-                  {t('bots.directory.groups', 'Bot groups')}
+                  {t('bots.directory.groups', 'Tbot groups')}
                 </h2>
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {filteredGroups.map((group) => (
@@ -262,9 +261,9 @@ export default function BotsDirectoryPage(): React.JSX.Element {
                           {group.name}
                         </span>
                         <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                          {t('bots.directory.groupMembers', '{{count}} bots', {
+                          {t('bots.directory.groupMembers', '{{count}} Tbots', {
                             count: group.members.length,
-                            defaultValue_one: '{{count}} bot'
+                            defaultValue_one: '{{count}} Tbot'
                           })}
                         </span>
                       </div>

@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
-  <defs>
-    <linearGradient id="surface" x1="200" y1="80" x2="800" y2="940" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#303238"/>
-      <stop offset="1" stop-color="#111215"/>
-    </linearGradient>
-    <linearGradient id="edge" x1="200" y1="80" x2="820" y2="940" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#fff" stop-opacity=".25"/>
-      <stop offset="1" stop-color="#fff" stop-opacity=".04"/>
-    </linearGradient>
-  </defs>
-  <rect x="64" y="64" width="896" height="896" rx="204" fill="url(#surface)"/>
-  <rect x="65" y="65" width="894" height="894" rx="203" stroke="url(#edge)" stroke-width="2"/>
-  <path fill="#fff" d="M232 260h560l-56 168H596v364H428V428H232V260Z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1254 1254" role="img" aria-label="Tavro"><title>Tavro</title><g transform="translate(0 0) scale(1)"><defs><linearGradient id="obsidian" x1="0%" y1="0%" x2="24%" y2="100%"><stop stop-color="#19191f"/><stop offset="0.6" stop-color="#0c0c12"/><stop offset="1" stop-color="#08080e"/></linearGradient></defs><path d="M351 10 H903 C1007 10 1058 16 1118 48 C1154 68 1186 100 1206 136 C1238 196 1244 247 1244 351 V903 C1244 1007 1238 1058 1206 1118 C1186 1154 1154 1186 1118 1206 C1058 1238 1007 1244 903 1244 H351 C247 1244 196 1238 136 1206 C100 1186 68 1154 48 1118 C16 1058 10 1007 10 903 V351 C10 247 16 196 48 136 C68 100 100 68 136 48 C196 16 247 10 351 10 Z" fill="url(#obsidian)" stroke="#39393e" stroke-width="7"/><g transform="scale(1)"><path fill="#f8f6f3" d="M108 486 C131 384 207 309 307 309 H788 C700 505 616 779 532 1001 Q530 1008 519 1009 L345 1027 Q322 1030 329 1008 L473 549 C484 516 462 485 430 485 Z"/><path fill="#ff551e" d="M824 309 H1124 L1045 485 H748 Z"/></g></g></svg>

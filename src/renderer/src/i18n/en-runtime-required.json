@@ -1651,8 +1651,8 @@
     "directory": {
       "activeTasks_one": "{{count}} active task",
       "activeTasks_other": "{{count}} active tasks",
-      "groupMembers_one": "{{count}} bot",
-      "groupMembers_other": "{{count}} bots"
+      "groupMembers_one": "{{count}} Tbot",
+      "groupMembers_other": "{{count}} Tbots"
     },
     "dispatches": {
       "closed": {
@@ -1863,8 +1863,20 @@
       "activeFilters_other": "Bot options ({{count}} filters active)"
     },
     "palette": {
-      "scopedStatus_one": "Showing only bots. {{count}} result found.",
-      "scopedStatus_other": "Showing only bots. {{count}} results found.",
+      "chip": "Tbots",
+      "chipLabel": "Tbots, show everything",
+      "description": "Search Tbots, chats, terminals, workspaces, tasks, settings, and actions",
+      "filtersPaused": "Filters apply to workspaces, not Tbots",
+      "footerBots": "Tbots",
+      "noBotsYet": "No Tbots yet",
+      "noMatch": "No Tbots match \"{{text}}\"",
+      "placeholder": "Search Tbots, chats, terminals, workspaces, tasks, settings, and actions...",
+      "scopeHint": "Type @ to show only Tbots",
+      "scopedLabel": "Search Tbots",
+      "scopedPlaceholder": "Search Tbots...",
+      "scopedStatus_one": "Showing only Tbots. {{count}} result found.",
+      "scopedStatus_other": "Showing only Tbots. {{count}} results found.",
+      "section": "Tbots",
       "upNext_one": "{{count}} new suggestion",
       "upNext_other": "{{count}} new suggestions"
     },
@@ -1892,11 +1904,20 @@
       "pausedMatches_one": "{{count}} paused match",
       "pausedMatches_other": "{{count}} paused matches"
     },
+    "section": {
+      "collapseAll": "Collapse all Tbots",
+      "expandAll": "Expand all Tbots",
+      "newBot": "New Tbot",
+      "summary": "{{action}}, {{total}} Tbots, {{attention}} need you, {{unread}} unread, {{working}} working"
+    },
     "settingsView": {
       "memoryFiles_one": "{{count}} file",
       "memoryFiles_other": "{{count}} files",
       "youAndOthers_one": "You and {{count}} other",
       "youAndOthers_other": "You and {{count}} others"
+    },
+    "sidebar": {
+      "botWorking": "Tbot is working"
     },
     "slack": {
       "postAs": {
@@ -3684,6 +3705,7 @@
       "connectorRequests": "{{count}} requests",
       "connectorRequests_one": "{{count}} request",
       "connectorRequests_other": "{{count}} requests",
+      "enable": "Enable Tbots",
       "memoryHistory": {
         "aChat": "A chat",
         "added": "Added: {{fact}}",
@@ -3704,10 +3726,12 @@
         "tidyUp": "Tidy-up · Undo puts back all of its MEMORY.md changes",
         "undo": "Undo"
       },
+      "pageTitle": "Tbots > {{name}}",
       "skills": {
         "count_one": "{{count}} skill",
         "count_other": "{{count}} skills"
-      }
+      },
+      "title": "Tbots"
     },
     "diagnostics": {
       "errors": {
@@ -3740,8 +3764,8 @@
           "title": "Appearance & notifications"
         },
         "bots": {
-          "description": "Bots, automations, and scheduled agent work.",
-          "title": "Bots & automation"
+          "description": "Tbots, automations, and scheduled agent work.",
+          "title": "Tbots & automation"
         },
         "chat": {
           "description": "How chats look, behave, and accept input.",

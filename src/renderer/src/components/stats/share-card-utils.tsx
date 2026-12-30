@@ -142,7 +142,7 @@ export function TavroLogo(): React.JSX.Element {
       src={tavroBrandIcon}
       width={26}
       height={26}
-      style={{ borderRadius: 6, objectFit: 'contain', verticalAlign: 'middle' }}
+      style={{ objectFit: 'contain', verticalAlign: 'middle' }}
       alt=""
       aria-hidden
     />

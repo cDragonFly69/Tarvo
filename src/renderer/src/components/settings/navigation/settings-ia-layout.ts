@@ -126,9 +126,9 @@ export const SETTINGS_IA_ENTRIES: readonly SettingsIaEntryDefinition[] = [
     id: 'bots',
     group: 'agents',
     titleKey: 'settings.ia.entries.bots.title',
-    titleDefault: 'Bots & automation',
+    titleDefault: 'Tbots & automation',
     descriptionKey: 'settings.ia.entries.bots.description',
-    descriptionDefault: 'Bots, automations, and scheduled agent work.',
+    descriptionDefault: 'Tbots, automations, and scheduled agent work.',
     childIds: ['bots', 'automations']
   },
   {

@@ -1732,7 +1732,7 @@
         "tabNavigation": "标签页导航",
         "tabs": "标签页",
         "terminalPanes": "终端窗格",
-        "bots": "Bots"
+        "bots": "Tbots"
       }
     },
     "network": {
@@ -1796,7 +1796,7 @@
       "placeholder": "npx --no-install prettier --stdin-filepath \"${file}\""
     },
     "sharedLinks": {
-      "bots": "Bots",
+      "bots": "Tbots",
       "skills": "技能",
       "title": "分享链接",
       "description": "你已发布的链接",
@@ -2179,14 +2179,14 @@
       "connectorsDescription": "人们可以通过这些渠道联系你的 bots",
       "noSlackWorkspaces": "还没有 Slack 工作区",
       "comingSoon": "即将推出",
-      "pageTitle": "Bots > {{name}}",
+      "pageTitle": "Tbots > {{name}}",
       "fileSaveFailed": "无法保存文件",
-      "title": "Bots",
+      "title": "Tbots",
       "description": "你的 AI 队友，拥有名字、记忆和自动化",
       "slackConnected": "已连接",
       "permissionSameAsChats": "与聊天相同",
       "permissionSameAsChatsDescription": "像任何新聊天一样，按你的聊天权限设置开始",
-      "enable": "启用 bots",
+      "enable": "启用 Tbots",
       "enableDescription": "在此电脑上显示 bots（包括你服务器上的 bots），并允许此电脑上的 bots 接收消息和运行自动化。关闭后会隐藏它们；它们的文件夹、记忆和聊天仍保留在原处",
       "slackStatus": {
         "unknown": "无法检查",
@@ -2592,8 +2592,8 @@
           "description": "智能体可用的 MCP 服务器与已安装的 Tavro 插件。"
         },
         "bots": {
-          "title": "Bots 与自动化",
-          "description": "Bots、自动化与定时智能体任务。"
+          "title": "Tbots 与自动化",
+          "description": "Tbots、自动化与定时智能体任务。"
         },
         "network-proxy": {
           "title": "网络与代理",
@@ -21966,13 +21966,13 @@
         "imageUnavailable": "预览不可用",
         "agents": "智能体",
         "recent": "最近",
-        "bots": "Bots",
+        "bots": "Tbots",
         "files": "文件",
         "skillPillLabel": "技能：{{name}}",
         "filePillLabel": "文件：{{name}}",
         "agentPillLabel": "智能体：{{name}}",
         "workerMentionPillLabel": "提及的工作者：{{name}}",
-        "backToBots": "返回 bots 列表",
+        "backToBots": "返回 Tbots 列表",
         "botChats": "聊天",
         "botChatsCount": "{{name}} 的聊天，共 {{chatCount}} 个",
         "changeChat": "更换聊天",
@@ -28146,7 +28146,7 @@
       "45347db2a3": "标签页导航",
       "aab2837fa5": "快捷命令",
       "3492a954c8": "终端窗格",
-      "bots": "Bots"
+      "bots": "Tbots"
     },
     "searchKeyword": {
       "worktreePaletteFormerTitle": "切换工作树",
@@ -29488,23 +29488,23 @@
       "chip": "Bots",
       "chipLabel": "Bots，显示全部",
       "searchEverything": "在全部内容中搜索“{{text}}”",
-      "noMatch": "没有与“{{text}}”匹配的 bots",
-      "noBotsYet": "还没有 bots",
-      "filtersPaused": "筛选仅适用于工作区，不适用于 bots",
+      "noMatch": "没有与“{{text}}”匹配的 Tbots",
+      "noBotsYet": "还没有 Tbots",
+      "filtersPaused": "筛选仅适用于工作区，不适用于 Tbots",
       "showEverything": "显示全部",
-      "footerBots": "Bots",
+      "footerBots": "Tbots",
       "matchesPurpose": "与用途匹配",
-      "scopedStatus_other": "仅显示 bots。找到 {{count}} 个结果",
-      "sidebarSearchLabel": "搜索 bots、工作区和浏览器标签页",
-      "section": "Bots",
+      "scopedStatus_other": "仅显示 Tbots。找到 {{count}} 个结果",
+      "sidebarSearchLabel": "搜索 Tbots、工作区和浏览器标签页",
+      "section": "Tbots",
       "upNext_one": "{{count}} 条新建议",
       "upNext_other": "{{count}} 条新建议",
-      "scopedStatus_one": "仅显示 bots。找到 {{count}} 个结果"
+      "scopedStatus_one": "仅显示 Tbots。找到 {{count}} 个结果"
     },
     "templates": {
       "browse": "浏览模板",
-      "title": "Bot 模板",
-      "blank": "空白 bot",
+      "title": "Tbot 模板",
+      "blank": "空白 Tbot",
       "close": "关闭",
       "comesWith": "包含内容",
       "comesWithHelp": "关于模板的计划和设置",
@@ -31383,14 +31383,14 @@
       "name": "名称",
       "cancel": "取消",
       "saving": "正在保存…",
-      "allBots": "所有 bots",
+      "allBots": "所有 Tbots",
       "onlyWhenMentioned": "仅在被提及时",
       "stopValue": "停止 {{value0}}",
       "replyToValue": "回复 {{value0}}",
       "manageMembersMenu": "管理成员…",
       "removingDefault": "移除 {{name}} 后，“回复”将改为“仅在被提及时”",
       "unavailableBot": "不可用的 bot",
-      "allBotsCount": "所有 bots · {{count}}",
+      "allBotsCount": "所有 Tbots · {{count}}",
       "mentionedCount": "已提及 {{count}} 个",
       "correctMention": "请修正提及",
       "memberRemoved": "成员已移除",
@@ -32047,32 +32047,32 @@
     "section": {
       "scrollLeft": "向左滚动 · 隐藏 {{amount}} 个",
       "scrollRight": "向右滚动 · 隐藏 {{amount}} 个",
-      "title": "机器人",
-      "newBot": "新建机器人",
+      "title": "Tbots",
+      "newBot": "新建 Tbot",
       "startFromScratch": "从空白开始",
       "emptyCardTitle": "你的 AI 队友",
       "emptyTemplates": "模板",
-      "expand": "展开 Bots",
-      "collapse": "折叠 Bots",
-      "summary": "{{action}}，{{total}} 个 bot，{{attention}} 项需要你处理，{{unread}} 个未读，{{working}} 个工作中",
-      "new": "新建 bot 或群组",
-      "expandAll": "展开所有 bots",
-      "collapseAll": "折叠所有 bots"
+      "expand": "展开 Tbots",
+      "collapse": "折叠 Tbots",
+      "summary": "{{action}}，{{total}} 个 Tbot，{{attention}} 项需要你处理，{{unread}} 个未读，{{working}} 个工作中",
+      "new": "新建 Tbot 或群组",
+      "expandAll": "展开所有 Tbots",
+      "collapseAll": "折叠所有 Tbots"
     },
     "directory": {
-      "title": "全部智能体",
-      "subtitle": "点击任意智能体直接打开对话，或新建一个智能体处理日常任务。",
-      "searchPlaceholder": "搜索智能体…",
+      "title": "全部 Tbots",
+      "subtitle": "点击任意 Tbot 直接打开对话，或新建一个 Tbot 处理日常任务。",
+      "searchPlaceholder": "搜索 Tbots…",
       "clearSearch": "清除搜索",
-      "emptyTitle": "暂无智能体",
-      "emptyDescription": "创建一个智能体来处理持续对话、定时跟进或团队协作。",
-      "noMatches": "没有找到匹配的智能体。",
+      "emptyTitle": "暂无 Tbots",
+      "emptyDescription": "创建一个 Tbot 来处理持续对话、定时跟进或团队协作。",
+      "noMatches": "没有找到匹配的 Tbots。",
       "paused": "已暂停",
-      "groups": "智能体群组",
+      "groups": "Tbots 群组",
       "activeTasks_one": "{{count}} 个进行中的任务",
       "activeTasks_other": "{{count}} 个进行中的任务",
-      "groupMembers_one": "{{count}} 个机器人",
-      "groupMembers_other": "{{count}} 个机器人"
+      "groupMembers_one": "{{count}} 个 Tbot",
+      "groupMembers_other": "{{count}} 个 Tbot"
     },
     "agentSwitch": {
       "title": "将 {{name}} 切换到 {{agent}}？",
@@ -32733,12 +32733,12 @@
     },
     "sidebar": {
       "activeWorkers": "{{count}} 个工作对话运行中",
-      "botWorking": "Bot 正在工作中"
+      "botWorking": "Tbot 正在工作中"
     },
     "switcher": {
-      "title": "切换机器人",
+      "title": "切换 Tbot",
       "search": "切换到…",
-      "none": "没有叫这个名字的机器人",
+      "none": "没有叫这个名字的 Tbot",
       "manage": "管理全部",
       "to": "切换到 {{name}}"
     }

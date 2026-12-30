@@ -2,6 +2,7 @@ import { Search } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { SidebarBrandTitle } from './SidebarBrandTitle'
+import { TavroNavBrandButton } from './TavroNavBrandButton'
 import { useAppStore } from '../../store/index'
 import type { TitlebarLeftControlsLayout } from './TitlebarLeftControls'
 
@@ -21,7 +22,8 @@ export function WindowsTitlebarBrandControls({
       data-windows-brand-bar=""
       className="flex h-full w-full min-w-0 items-center justify-between gap-2"
     >
-      <div className="flex min-w-0 items-center gap-[9px]">
+      <div className="flex min-w-0 items-center gap-1.5">
+        <TavroNavBrandButton compact />
         {layout.showTitlebarAppName ? <SidebarBrandTitle variant="sidebar" /> : null}
       </div>
       {showSearch ? (

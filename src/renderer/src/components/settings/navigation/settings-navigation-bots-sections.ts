@@ -1,4 +1,4 @@
-import { Bot as BotIcon } from 'lucide-react'
+import { TbotsIcon } from '@/components/icons/TbotsIcon'
 import { translate } from '@/i18n/i18n'
 import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
 import { botAgentLabel } from '@/components/bots/bot-presentation'
@@ -22,15 +22,15 @@ export function buildBotsPageSettingsSections({
   return [
     {
       id: BOTS_SETTINGS_SECTION_ID,
-      title: translate('settings.bots.title', 'Bots'),
+      title: translate('settings.bots.title', 'Tbots'),
       description: translate(
         'settings.bots.description',
         'Your AI teammate with a name, memory and automations.'
       ),
-      icon: BotIcon,
+      icon: TbotsIcon,
       searchEntries: [
         {
-          title: translate('settings.bots.title', 'Bots'),
+          title: translate('settings.bots.title', 'Tbots'),
           keywords: [translate('settings.bots.connectors', 'Connectors')]
         }
       ],
@@ -52,7 +52,7 @@ export function buildBotSettingsSections({
     id: botSettingsSectionId(bot.id),
     title: bot.name,
     description: botAgentLabel(bot.agent),
-    icon: BotIcon,
+    icon: TbotsIcon,
     searchEntries: [
       {
         title: bot.name,

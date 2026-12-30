@@ -2354,8 +2354,8 @@
           "description": "智慧代理可用的 MCP 伺服器與已安裝的 Tavro 外掛。"
         },
         "bots": {
-          "title": "Bots 與自動化",
-          "description": "Bots、自動化與排程智慧代理工作。"
+          "title": "Tbots 與自動化",
+          "description": "Tbots、自動化與排程智慧代理工作。"
         },
         "network-proxy": {
           "title": "網路與代理",
@@ -27785,7 +27785,7 @@
     "section": {
       "scrollLeft": "向左捲動 · 隱藏 {{amount}} 個",
       "scrollRight": "向右捲動 · 隱藏 {{amount}} 個",
-      "title": "Bots",
+      "title": "Tbots",
       "startFromScratch": "從頭開始"
     },
     "errors": {

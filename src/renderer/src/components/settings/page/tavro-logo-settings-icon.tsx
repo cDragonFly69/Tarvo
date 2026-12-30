@@ -1,13 +1,13 @@
 import { createElement } from 'react'
 import type { SettingsNavIconProps } from '@/components/settings/navigation/settings-navigation-types'
-import tavroBrandIcon from '@/assets/tavro-brand-icon.png'
+import tavroNavIcon from '@/assets/tavro-nav.svg'
 import { cn } from '@/lib/class-names'
 
 export function TavroLogoSettingsIcon({ className }: SettingsNavIconProps): React.JSX.Element {
   return createElement('img', {
-    src: tavroBrandIcon,
+    src: tavroNavIcon,
     alt: '',
     'aria-hidden': true,
-    className: cn('rounded-[4px] object-contain', className)
+    className: cn('object-contain', className)
   })
 }

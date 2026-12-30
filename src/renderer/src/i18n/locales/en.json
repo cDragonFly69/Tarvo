@@ -2812,14 +2812,14 @@
       "connectorsDescription": "Where people can reach your bots.",
       "noSlackWorkspaces": "No Slack workspaces yet",
       "comingSoon": "Coming soon",
-      "pageTitle": "Bots > {{name}}",
+      "pageTitle": "Tbots > {{name}}",
       "fileSaveFailed": "Couldn't save the file",
-      "title": "Bots",
+      "title": "Tbots",
       "description": "Your AI teammate with a name, memory and automations.",
       "slackConnected": "Connected",
       "permissionSameAsChats": "Same as chats",
       "permissionSameAsChatsDescription": "Starts like any new chat, from your chat permission setting.",
-      "enable": "Enable bots",
+      "enable": "Enable Tbots",
       "enableDescription": "Shows bots on this computer, including bots on your servers, and lets this computer’s bots take messages and run automations. Turning this off hides them; their folders, memory and chats stay where they are.",
       "slackStatus": {
         "unknown": "Can’t check",
@@ -3466,8 +3466,8 @@
           "description": "MCP servers your agents can use, plus installed Tavro plugins."
         },
         "bots": {
-          "title": "Bots & automation",
-          "description": "Bots, automations, and scheduled agent work."
+          "title": "Tbots & automation",
+          "description": "Tbots, automations, and scheduled agent work."
         },
         "network-proxy": {
           "title": "Network & proxy",
@@ -29981,32 +29981,32 @@
     "section": {
       "scrollLeft": "Scroll left · {{amount}} hidden",
       "scrollRight": "Scroll right · {{amount}} hidden",
-      "title": "Bots",
-      "newBot": "New bot",
+      "title": "Tbots",
+      "newBot": "New Tbot",
       "startFromScratch": "Start from scratch",
       "emptyCardTitle": "Your AI teammate",
       "emptyTemplates": "Templates",
-      "expand": "Expand Bots",
-      "collapse": "Collapse Bots",
-      "summary": "{{action}}, {{total}} bots, {{attention}} need you, {{unread}} unread, {{working}} working",
-      "new": "New bot or group",
-      "expandAll": "Expand all bots",
-      "collapseAll": "Collapse all bots"
+      "expand": "Expand Tbots",
+      "collapse": "Collapse Tbots",
+      "summary": "{{action}}, {{total}} Tbots, {{attention}} need you, {{unread}} unread, {{working}} working",
+      "new": "New Tbot or group",
+      "expandAll": "Expand all Tbots",
+      "collapseAll": "Collapse all Tbots"
     },
     "directory": {
-      "title": "All bots",
-      "subtitle": "Open a bot to chat directly, or create a new one for a recurring task.",
-      "searchPlaceholder": "Search bots…",
+      "title": "All Tbots",
+      "subtitle": "Open a Tbot to chat directly, or create a new one for a recurring task.",
+      "searchPlaceholder": "Search Tbots…",
       "clearSearch": "Clear search",
-      "emptyTitle": "No bots yet",
-      "emptyDescription": "Create a bot to handle ongoing chats, scheduled follow-ups, or team handoffs.",
-      "noMatches": "No bots match your search.",
+      "emptyTitle": "No Tbots yet",
+      "emptyDescription": "Create a Tbot to handle ongoing chats, scheduled follow-ups, or team handoffs.",
+      "noMatches": "No Tbots match your search.",
       "paused": "Paused",
       "activeTasks_other": "{{count}} active tasks",
-      "groups": "Bot groups",
-      "groupMembers_other": "{{count}} bots",
+      "groups": "Tbot groups",
+      "groupMembers_other": "{{count}} Tbots",
       "activeTasks_one": "{{count}} active task",
-      "groupMembers_one": "{{count}} bot"
+      "groupMembers_one": "{{count}} Tbot"
     },
     "errors": {
       "nameTaken": "Another bot already has that name.",
@@ -32424,26 +32424,26 @@
       "menu": "Hand to bot…"
     },
     "palette": {
-      "section": "Bots",
+      "section": "Tbots",
       "upNext_one": "{{count}} new suggestion",
       "upNext_other": "{{count}} new suggestions",
-      "placeholder": "Search bots, chats, terminals, workspaces, tasks, settings, and actions...",
-      "description": "Search bots, chats, terminals, workspaces, tasks, settings, and actions",
-      "scopedPlaceholder": "Search bots...",
-      "scopedLabel": "Search bots",
-      "scopeHint": "Type @ to show only bots",
-      "chip": "Bots",
-      "chipLabel": "Bots, show everything",
+      "placeholder": "Search Tbots, chats, terminals, workspaces, tasks, settings, and actions...",
+      "description": "Search Tbots, chats, terminals, workspaces, tasks, settings, and actions",
+      "scopedPlaceholder": "Search Tbots...",
+      "scopedLabel": "Search Tbots",
+      "scopeHint": "Type @ to show only Tbots",
+      "chip": "Tbots",
+      "chipLabel": "Tbots, show everything",
       "searchEverything": "Search everything for \"{{text}}\"",
-      "noMatch": "No bots match \"{{text}}\"",
-      "noBotsYet": "No bots yet",
-      "filtersPaused": "Filters apply to workspaces, not bots",
+      "noMatch": "No Tbots match \"{{text}}\"",
+      "noBotsYet": "No Tbots yet",
+      "filtersPaused": "Filters apply to workspaces, not Tbots",
       "showEverything": "Show everything",
-      "footerBots": "Bots",
+      "footerBots": "Tbots",
       "matchesPurpose": "Matches purpose.",
-      "scopedStatus_one": "Showing only bots. {{count}} result found.",
-      "scopedStatus_other": "Showing only bots. {{count}} results found.",
-      "sidebarSearchLabel": "Search bots, workspaces, and browser tabs"
+      "scopedStatus_one": "Showing only Tbots. {{count}} result found.",
+      "scopedStatus_other": "Showing only Tbots. {{count}} results found.",
+      "sidebarSearchLabel": "Search Tbots, workspaces, and browser tabs"
     },
     "settingsPage": {
       "paused": "Paused",
@@ -33171,12 +33171,12 @@
     },
     "sidebar": {
       "activeWorkers": "Active worker chats: {{count}}",
-      "botWorking": "Bot is working"
+      "botWorking": "Tbot is working"
     },
     "switcher": {
-      "title": "Switch bot",
+      "title": "Switch Tbot",
       "search": "Switch to…",
-      "none": "No bot with that name",
+      "none": "No Tbot with that name",
       "manage": "Manage all",
       "to": "Switch to {{name}}"
     }

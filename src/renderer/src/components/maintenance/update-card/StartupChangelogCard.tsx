@@ -239,7 +239,7 @@ export function StartupChangelogCard(): JSX.Element | null {
             alt=""
             aria-hidden="true"
             data-startup-changelog-logo=""
-            className="size-8 shrink-0 rounded-lg object-contain shadow-xs"
+            className="size-8 shrink-0 object-contain"
           />
           <h2 className="truncate text-sm font-semibold tracking-tight text-foreground">
             {t('updates.startupChangelog.title', 'Changelog')}

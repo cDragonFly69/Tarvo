@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { Bot as BotIcon, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
+import { TbotsIcon } from '@/components/icons/TbotsIcon'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
@@ -27,8 +28,8 @@ export function SidebarBotsNavEntry({ onOpenBot }: { onOpenBot?: () => void }): 
   const isBotsViewActive = useAppStore((s) => s.activeView === 'bots')
   const active = onBotPage || isBotsViewActive
   const needsYou = facts.some((fact) => fact.attention)
-  const label = t('bots.section.title', 'Bots')
-  const newBotLabel = t('bots.section.newBot', 'New bot')
+  const label = t('bots.section.title', 'Tbots')
+  const newBotLabel = t('bots.section.newBot', 'New Tbot')
 
   const open = async (): Promise<void> => {
     const bot = pickBotToReturnTo(facts.map((fact) => fact.bot))
@@ -56,11 +57,7 @@ export function SidebarBotsNavEntry({ onOpenBot }: { onOpenBot?: () => void }): 
             : 'text-worktree-sidebar-foreground/85 hover:bg-worktree-sidebar-foreground/[0.06] hover:text-worktree-sidebar-foreground'
         )}
       >
-        <BotIcon
-          className="size-4 shrink-0 text-worktree-sidebar-foreground/70"
-          strokeWidth={1.75}
-          aria-hidden="true"
-        />
+        <TbotsIcon className="size-4 shrink-0" aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate">{facts.length > 0 ? label : newBotLabel}</span>
         {needsYou ? (
           <span

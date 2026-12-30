@@ -64,7 +64,7 @@ function DravionAboutSection(): React.JSX.Element {
           src={tavroBrandIcon}
           alt=""
           aria-hidden="true"
-          className="size-9 shrink-0 rounded-lg object-contain"
+          className="size-9 shrink-0 object-contain"
         />
         <p className="text-sm">
           {t('dravion.product.version', 'Tavro {{version}}', { version: version ?? '…' })}

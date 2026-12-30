@@ -48,7 +48,7 @@ export function AboutTavroDialog({
               alt=""
               aria-hidden="true"
               data-about-tavro-logo=""
-              className="size-12 shrink-0 rounded-xl object-contain shadow-xs"
+              className="size-12 shrink-0 object-contain"
             />
             <div className="min-w-0 space-y-1 text-left">
               <DialogTitle>{t('sidebar.accountMenu.aboutTitle', 'About Tavro')}</DialogTitle>

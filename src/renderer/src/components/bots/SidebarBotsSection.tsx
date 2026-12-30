@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { callBotRpc } from '@/lib/bot-hosts'
-import { Bot as BotIcon, Download, LayoutTemplate, Link2, Plus, Users } from 'lucide-react'
+import { Download, LayoutTemplate, Link2, Plus, Users } from 'lucide-react'
+import { TbotsIcon } from '@/components/icons/TbotsIcon'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -172,8 +173,8 @@ export function SidebarBotsSection({
   })
   const listShown = !collapsed && entries.length > 0
   const reveal = useBotsSidebarReveal(listRef, listShown, savedEntries, search.endForReveal)
-  const newBotLabel = t('bots.section.newBot', 'New bot')
-  const newLabel = t('bots.section.new', 'New bot or group')
+  const newBotLabel = t('bots.section.newBot', 'New Tbot')
+  const newLabel = t('bots.section.new', 'New Tbot or group')
 
   const toggleBots = (): void => {
     if (!search.endForFold()) {
@@ -181,8 +182,8 @@ export function SidebarBotsSection({
     }
   }
   const collapseLabel = collapsed
-    ? t('bots.section.expand', 'Expand Bots')
-    : t('bots.section.collapse', 'Collapse Bots')
+    ? t('bots.section.expand', 'Expand Tbots')
+    : t('bots.section.collapse', 'Collapse Tbots')
 
   return (
     // The sidebar's SidebarBotsSplit owns this section's height cap.
@@ -190,7 +191,7 @@ export function SidebarBotsSection({
     <div className={cn('flex min-h-0 flex-col', searchOpen && 'grow')}>
       {/* Each folded face is a button of its own above the shared fold button. */}
       <SidebarSectionHeader
-        title={t('bots.section.title', 'Bots')}
+        title={t('bots.section.title', 'Tbots')}
         sectionId="bots"
         reorderable={reorderable}
         fold={{
@@ -261,7 +262,7 @@ export function SidebarBotsSection({
                       }}
                     >
                       <span className={BOT_MENU_ROW}>
-                        <BotIcon className="size-3.5" />
+                        <TbotsIcon className="size-4" />
                         {newBotLabel}
                       </span>
                     </DropdownMenuSubTrigger>

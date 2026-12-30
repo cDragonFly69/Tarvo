@@ -14,6 +14,7 @@ import {
   UserCog,
   Wrench
 } from 'lucide-react'
+import { TbotsIcon } from '@/components/icons/TbotsIcon'
 import type { Translate } from '@/i18n/use-translate'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { SettingsSearchEntry } from '../search/settings-search'
@@ -45,7 +46,7 @@ const IA_ENTRY_ICONS: Record<SettingsIaEntryId, SettingsNavSection['icon']> = {
   agents: BotIcon,
   accounts: UserCog,
   'mcp-servers': Plug,
-  bots: BotIcon,
+  bots: TbotsIcon,
   'network-proxy': Network,
   git: GitBranch,
   terminal: SquareTerminal,

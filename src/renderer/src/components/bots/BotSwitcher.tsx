@@ -66,7 +66,7 @@ export function BotSwitcher({ bot }: { bot: Bot }): React.JSX.Element {
   const others = facts.filter((fact) => !isSameBot(fact.bot, bot))
   const wanted = query.trim().toLowerCase()
   const matches = facts.filter((fact) => fact.bot.name.toLowerCase().includes(wanted))
-  const label = t('bots.switcher.title', 'Switch bot')
+  const label = t('bots.switcher.title', 'Switch Tbot')
   const pick = (next: Bot): void => {
     setOpen(false)
     if (!isSameBot(next, bot)) {
@@ -134,7 +134,7 @@ export function BotSwitcher({ bot }: { bot: Bot }): React.JSX.Element {
             ))}
             {matches.length === 0 ? (
               <p className="px-2.5 py-3 text-xs text-muted-foreground">
-                {t('bots.switcher.none', 'No bot with that name')}
+                {t('bots.switcher.none', 'No Tbot with that name')}
               </p>
             ) : null}
           </div>
@@ -149,7 +149,7 @@ export function BotSwitcher({ bot }: { bot: Bot }): React.JSX.Element {
               }}
             >
               <Plus aria-hidden />
-              {t('bots.section.newBot', 'New bot')}
+              {t('bots.section.newBot', 'New Tbot')}
             </Button>
             <Button
               type="button"
