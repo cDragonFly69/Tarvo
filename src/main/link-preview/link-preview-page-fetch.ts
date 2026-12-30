@@ -1,7 +1,12 @@
 import http from 'node:http'
 import https from 'node:https'
 import type { LookupFunction } from 'node:net'
-import { guardedLookup, linkPreviewTarget } from './link-preview-address-guard'
+import { protectedTunnelAgent } from '../network/managed/protected-tunnel-agent'
+import {
+  guardedLookup,
+  linkPreviewTarget,
+  proxiedPublicAddress
+} from './link-preview-address-guard'
 
 const MAX_REDIRECTS = 4
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
@@ -29,7 +34,7 @@ type Hop =
   | { kind: 'redirect'; location: string }
   | { kind: 'resource'; resource: LinkPreviewResource }
 
-/** GET without cookies or proxy (the guard must see the real peer), re-guarding every redirect hop. */
+/** GET without cookies, re-guarding every redirect hop; strict protection dials the guarded address through its proxy. */
 export async function fetchLinkPreviewResource(
   target: string,
   request: LinkPreviewResourceRequest
@@ -58,7 +63,7 @@ function requestOnce(url: URL, request: LinkPreviewResourceRequest): Promise<Hop
     const outgoing = client.get(
       url,
       {
-        agent: false,
+        agent: protectedTunnelAgent(url, proxiedPublicAddress) ?? false,
         lookup: request.lookup ?? guardedLookup,
         signal: request.signal,
         headers: {

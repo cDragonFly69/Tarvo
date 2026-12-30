@@ -25,7 +25,7 @@ const PROVIDERS = [
 const MAX_CACHE = 256
 const MAX_TTL_SECONDS = 60
 const QUERY_TIMEOUT_MS = 2000
-type Answer = { address: string; expires: number }
+type Answer = { addresses: string[]; expires: number }
 
 function readAnswer(data: unknown): Answer | null {
   if (
@@ -38,23 +38,24 @@ function readAnswer(data: unknown): Answer | null {
   ) {
     return null
   }
+  const addresses: string[] = []
+  let ttl = MAX_TTL_SECONDS
   for (const answer of data.Answer) {
-    const ip = answer?.data
-    if (
-      answer?.type !== 1 ||
-      typeof ip !== 'string' ||
-      !isIPv4(ip) ||
-      localListenerHost(ip) ||
-      privateLanHost(ip) ||
-      Number(ip.split('.')[0]) >= 224 ||
-      ip.startsWith('0.')
-    ) {
-      continue
+    if (answer?.type === 1 && typeof answer.data === 'string' && isIPv4(answer.data)) {
+      addresses.push(answer.data)
+      ttl = Math.min(ttl, Number.isFinite(answer.TTL) ? Math.max(0, answer.TTL) : 0)
     }
-    const ttl = Number.isFinite(answer.TTL) ? Math.max(0, Math.min(answer.TTL, MAX_TTL_SECONDS)) : 0
-    return { address: ip, expires: Date.now() + ttl * 1000 }
   }
-  return null
+  return addresses.length > 0 ? { addresses, expires: Date.now() + ttl * 1000 } : null
+}
+
+function publicAddress(ip: string): boolean {
+  return !(
+    localListenerHost(ip) ||
+    privateLanHost(ip) ||
+    Number(ip.split('.')[0]) >= 224 ||
+    ip.startsWith('0.')
+  )
 }
 
 export class ClaudeDohResolver {
@@ -64,19 +65,33 @@ export class ClaudeDohResolver {
     this.cache.clear()
   }
 
+  /** The first public IPv4 address, or null. */
   async resolve(
     host: string,
     proxy: string,
     upstreamProxy?: string,
     signal?: AbortSignal
   ): Promise<string | null> {
+    const usable = (addresses: string[]) => addresses.some(publicAddress)
+    const addresses = await this.resolveAll(host, proxy, upstreamProxy, signal, usable)
+    return addresses.find(publicAddress) ?? null
+  }
+
+  /** Every IPv4 address, internal ones included, so a caller can refuse a name that has any. */
+  async resolveAll(
+    host: string,
+    proxy: string,
+    upstreamProxy?: string,
+    signal?: AbortSignal,
+    usable: (addresses: string[]) => boolean = () => true
+  ): Promise<string[]> {
     if (!proxy.trim()) {
       throw new Error('加密域名解析需要可用的代理。')
     }
     const key = JSON.stringify([proxy, upstreamProxy, host])
     const cached = this.cache.get(key)
-    if (cached && cached.expires > Date.now()) {
-      return cached.address
+    if (cached && cached.expires > Date.now() && usable(cached.addresses)) {
+      return cached.addresses
     }
     this.cache.delete(key)
     for (const [endpoint, ip] of PROVIDERS) {
@@ -104,7 +119,7 @@ export class ClaudeDohResolver {
           continue
         }
         const answer = readAnswer(await response.json())
-        if (!answer) {
+        if (!answer || !usable(answer.addresses)) {
           continue
         }
         if (answer.expires > Date.now()) {
@@ -113,12 +128,12 @@ export class ClaudeDohResolver {
           }
           this.cache.set(key, answer)
         }
-        return answer.address
+        return answer.addresses
       } catch {
         signal?.throwIfAborted()
       }
     }
-    return null
+    return []
   }
 }
 

@@ -1,5 +1,7 @@
 import { lookup, type LookupAddress } from 'node:dns'
 import { BlockList, isIP, type LookupFunction } from 'node:net'
+import { claudeDohResolver } from '../network/managed/claude-doh-resolver'
+import type { TunnelAddressResolver } from '../network/managed/protected-tunnel-agent'
 
 const BLOCKED_ADDRESSES = new BlockList()
 for (const [network, prefix] of [
@@ -102,6 +104,23 @@ export function linkPreviewTarget(raw: string, base?: URL): URL | null {
   return http && !url.username && !url.password && !isBlockedHost(url.hostname) ? url : null
 }
 
+function blockedAddressError(hostname: string): NodeJS.ErrnoException {
+  return Object.assign(new Error(`Link preview refused internal host ${hostname}`), {
+    code: 'ERR_LINK_PREVIEW_BLOCKED_ADDRESS'
+  })
+}
+
+/** The guarded address for a proxied request, looked up inside the proxy so system DNS never sees the name. */
+export const proxiedPublicAddress: TunnelAddressResolver = async (host, endpoint, signal) => {
+  const addresses = isIP(host)
+    ? [host]
+    : await claudeDohResolver.resolveAll(host, endpoint, undefined, signal)
+  if (isBlockedHost(host) || addresses.length === 0 || addresses.some(isBlockedAddress)) {
+    throw blockedAddressError(host)
+  }
+  return addresses[0]
+}
+
 /** Refuses the connection when any resolved address is internal, so DNS rebinding cannot pick one. */
 export const guardedLookup: LookupFunction = (hostname, options, callback) => {
   lookup(hostname, { ...options, all: true }, (error, addresses: LookupAddress[]) => {
@@ -114,12 +133,7 @@ export const guardedLookup: LookupFunction = (hostname, options, callback) => {
       addresses.length === 0 ||
       addresses.some(({ address }) => isBlockedAddress(address))
     ) {
-      callback(
-        Object.assign(new Error(`Link preview refused internal host ${hostname}`), {
-          code: 'ERR_LINK_PREVIEW_BLOCKED_ADDRESS'
-        }),
-        ''
-      )
+      callback(blockedAddressError(hostname), '')
       return
     }
     if (options.all) {

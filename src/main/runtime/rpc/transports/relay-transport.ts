@@ -1,4 +1,5 @@
 import WebSocket, { type RawData } from 'ws'
+import { protectedTunnelAgent } from '../../../network/managed/protected-tunnel-agent'
 import { forEachWithConcurrency } from '../../../../shared/concurrency/map-with-concurrency'
 import type { RpcTransport } from '../transport'
 import { relayWebSocketOrigin } from './relay-websocket-origin'
@@ -65,7 +66,11 @@ export class CloudRelayTransport implements RpcTransport, MobileSocketTransport 
     this.createSocket =
       options.createSocket ??
       ((url) =>
-        new WebSocket(url, { perMessageDeflate: false, maxPayload: MAX_RELAY_MESSAGE_BYTES }))
+        new WebSocket(url, {
+          agent: protectedTunnelAgent(new URL(url)),
+          perMessageDeflate: false,
+          maxPayload: MAX_RELAY_MESSAGE_BYTES
+        }))
   }
 
   onMessage(handler: Parameters<MobileSocketTransport['onMessage']>[0]): void {

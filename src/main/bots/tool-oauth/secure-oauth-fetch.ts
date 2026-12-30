@@ -8,7 +8,7 @@ import {
 import {
   hostAddresses,
   isPublicAddress,
-  systemAddressLookup,
+  defaultAddressLookup,
   type AddressLookup
 } from './oauth-endpoint-address'
 
@@ -56,7 +56,7 @@ export type SecureOAuthFetchOptions = {
 }
 
 export function secureOAuthFetch(options: SecureOAuthFetchOptions): OAuthFetch {
-  const resolve = options.lookup ?? systemAddressLookup
+  const resolve = options.lookup ?? defaultAddressLookup
   const send = options.fetch ?? ((url, init) => getMainHttpClient().fetch(String(url), init))
   let resourcePublic: Promise<boolean> | null = null
   const checkAddress = async (url: URL): Promise<void> => {

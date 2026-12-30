@@ -1,0 +1,36 @@
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { homedir, tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { once } from 'node:events'
+import dns from 'node:dns'
+import dnsp from 'node:dns/promises'
+import net from 'node:net'
+import WebSocket from 'ws'
+import { fetchLinkPreviewResource } from '<repo>/src/main/link-preview/link-preview-page-fetch'
+import { defaultAddressLookup } from '<repo>/src/main/bots/tool-oauth/oauth-endpoint-address'
+import { defaultFetchExitSignals, defaultProbeExitLatencyMs } from '<repo>/src/main/security/network-monitor/network-egress-probe'
+import { configureManagedNetworkDesktop, getManagedNetwork } from '<repo>/src/main/network/managed/network-desktop'
+import { protectedTunnelAgent } from '<repo>/src/main/network/managed/protected-tunnel-agent'
+const local = (h?: string) => !h || /^(127\.|localhost$|::1$)/.test(h)
+const blockedDns: string[] = [], blockedDial: string[] = []
+const l = dns.lookup
+;(dns as any).lookup = (n: string, ...a: any[]) => { if (local(n)) return (l as any)(n, ...a); blockedDns.push(n); a.at(-1)(new Error('blocked dns')) }
+for (const k of ['lookup','reverse','resolve4','resolve'] as const) (dnsp as any)[k] = async (n: string) => { blockedDns.push(k + ':' + n); throw new Error('blocked dns') }
+const c = net.Socket.prototype.connect
+net.Socket.prototype.connect = function (this: net.Socket, ...a: any[]) { const o = Array.isArray(a[0]) ? a[0][0] : a[0]; if (o && typeof o === 'object' && !o.path && !local(o.host)) { blockedDial.push(o.host); process.nextTick(() => this.destroy(new Error('blocked direct dial'))); return this } return (c as any).apply(this, a) } as any
+async function main() {
+  const proxyUrl = JSON.parse(await readFile(join(homedir(), 'Library/Application Support/Tavro/managed-network-settings.json'), 'utf8')).settings.proxyUrl
+  const dir = await mkdtemp(join(tmpdir(), 'live-'))
+  configureManagedNetworkDesktop({ commandLine: { appendSwitch() {} }, on() {}, once() {}, isReady: () => false } as any, dir)
+  await getManagedNetwork().start()
+  await getManagedNetwork().saveSettings({ revision: 0, settings: { strictProxy: true, proxyUrl, blockedHosts: [], claudeProxy: { mode: 'proxy', url: proxyUrl } } } as any)
+  const t = (ms: number) => new Promise<string>((r) => setTimeout(() => r('timeout'), ms))
+  const page = async () => { const p = await fetchLinkPreviewResource('https://example.com/', { kind: 'page', mimeTypes: new Set(['text/html']), maxBytes: 65536, signal: AbortSignal.timeout(12000) }); return p ? /<title>(.*?)<\/title>/.exec(p.body.toString())?.[1] : null }
+  const wss = async () => { const u = 'wss://ws.postman-echo.com/raw'; const ws = new WebSocket(u, { agent: protectedTunnelAgent(new URL(u)) }); const r = await Promise.race([once(ws, 'open').then(async () => { ws.send('ping'); const [m] = await once(ws, 'message'); await t(16000); return 'echo ' + m + ', still open after 16s: ' + (ws.readyState === 1) }), once(ws, 'unexpected-response').then(([, r]) => 'http ' + r.statusCode), t(30000)]); ws.terminate(); return r }
+  const cand = [{ protocol: 'http', host: '127.0.0.1', port: Number(new URL(proxyUrl).port), source: 'env' }] as any
+  const safe = (p: Promise<any>) => p.catch((e) => 'ERR ' + e.message)
+  const [preview, lookup, socket, exit, latency] = await Promise.all([safe(page()), safe(defaultAddressLookup('example.com').then((a) => a.length + ' addresses')), safe(wss()), safe(defaultFetchExitSignals(cand, { strictProxy: true }).then((s) => ({ found: Boolean(s?.ip), hostname: s?.hostname ? 'present' : 'absent' }))), safe(defaultProbeExitLatencyMs(cand, { strictProxy: true }))])
+  console.log(JSON.stringify({ node: process.version, electron: process.versions.electron, bun: (process.versions as any).bun ?? null, proxyIsLocal: local(new URL(proxyUrl).hostname), preview, lookup, socket, exit, latencyOk: typeof latency === 'number', blockedDns, blockedDial }, null, 1))
+  await getManagedNetwork().close(); await rm(dir, { recursive: true, force: true }); process.exit(0)
+}
+void main().catch((e) => { console.error('FATAL', e); process.exit(1) })

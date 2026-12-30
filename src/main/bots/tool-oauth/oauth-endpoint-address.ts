@@ -2,12 +2,29 @@
 // can't point Tavro's token requests into the user's own network.
 import { lookup } from 'node:dns/promises'
 import { BlockList, isIP } from 'node:net'
+import { claudeDohResolver } from '../../network/managed/claude-doh-resolver'
+import { protectedProxyEndpoint } from '../../network/managed/network-desktop'
+import { loopbackHost, privateLanHost } from '../../network/managed/network-policy'
 
 /** Every address a host name resolves to; tests inject their own. */
 export type AddressLookup = (hostname: string) => Promise<readonly string[]>
 
-export const systemAddressLookup: AddressLookup = async (hostname) =>
-  (await lookup(hostname, { all: true, verbatim: true })).map((answer) => answer.address)
+/** Under strict protection names are looked up inside the proxy; system DNS would leave outside it. */
+export const defaultAddressLookup: AddressLookup = async (hostname) => {
+  const endpoint = protectedProxyEndpoint('app')
+  if (!endpoint) {
+    return (await lookup(hostname, { all: true, verbatim: true })).map((answer) => answer.address)
+  }
+  // No public address exists for a private-use name, so none is asked for.
+  if (loopbackHost(hostname) || privateLanHost(hostname)) {
+    return []
+  }
+  const addresses = await claudeDohResolver.resolveAll(hostname, endpoint)
+  if (addresses.length === 0) {
+    throw new Error(`No address for ${hostname} through the protected proxy.`)
+  }
+  return addresses
+}
 
 // IANA special-purpose ranges (RFC 6890 and its updates) a public service never answers from.
 const NOT_PUBLIC = new BlockList()

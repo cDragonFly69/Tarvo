@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { hostBypassesNoProxy } from '../node-proxy-bypass-rules'
+import * as nodeProxyFetchModule from '../node-proxy-fetch'
 import { hostMatchesBypassRules } from './capture-route'
 import { managedProxyEnvironment, proxyEndpointEnvironment } from './proxy-environment'
 import { NetworkService } from './network-service'
@@ -105,5 +106,18 @@ describe('proxy anti-leak hardening', () => {
     expect(signals).toBeNull()
     expect(latency).toBeNull()
     expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it('never probes directly while a proxy is configured, even without strictProxy', async () => {
+    const probe = vi
+      .spyOn(nodeProxyFetchModule, 'nodeProxyFetch')
+      .mockRejectedValue(new Error('proxy down'))
+    const configured = { protocol: 'http', host: '127.0.0.1', port: 1, source: 'scutil' } as const
+    expect(await defaultFetchExitSignals([configured])).toBeNull()
+    expect(await defaultProbeExitLatencyMs([configured])).toBeNull()
+    expect(probe.mock.calls.length).toBeGreaterThan(0)
+    expect(probe.mock.calls.every(([, , env]) => env.HTTPS_PROXY === 'http://127.0.0.1:1')).toBe(
+      true
+    )
   })
 })

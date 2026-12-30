@@ -1,4 +1,3 @@
-import { reverse as dnsReverse } from 'node:dns/promises'
 import { nodeProxyFetch, type NodeProxyFetchOptions } from '../../network/node-proxy-fetch'
 import type { LocalProxyCandidate } from '../shield/shield-auto-detect'
 import type { EgressSignals } from './network-egress-grade'
@@ -19,7 +18,6 @@ export { mergeMultiSourceEgressSignals, mergeSupplementalRegistrySignals, parseE
 const EXIT_PROBE_TIMEOUT_MS = 3500
 const REGISTRY_SUPPLEMENT_TIMEOUT_MS = 2500
 const LATENCY_PROBE_TIMEOUT_MS = 3000
-const REVERSE_DNS_TIMEOUT_MS = 400
 export const DEFAULT_EGRESS_PROBE_FAMILY = 4 as const
 const IPAPI_IS_URL = 'https://api.ipapi.is/'
 const LATENCY_PROBE_URLS = [
@@ -44,29 +42,6 @@ function proxyEnvFor(proxyUrl: string): Record<string, string> {
     all_proxy: proxyUrl,
     NO_PROXY: '',
     no_proxy: ''
-  }
-}
-
-async function resolveReverseHostname(ip: string): Promise<string | null> {
-  let timer: ReturnType<typeof setTimeout> | null = null
-  try {
-    const hosts = await Promise.race([
-      dnsReverse(ip),
-      new Promise<null>((resolve) => {
-        timer = setTimeout(() => resolve(null), REVERSE_DNS_TIMEOUT_MS)
-        timer.unref?.()
-      })
-    ])
-    if (Array.isArray(hosts) && typeof hosts[0] === 'string' && hosts[0].trim()) {
-      return hosts[0].trim()
-    }
-    return null
-  } catch {
-    return null
-  } finally {
-    if (timer) {
-      clearTimeout(timer)
-    }
   }
 }
 
@@ -152,18 +127,13 @@ async function probeOnce(
     !parsed.registeredCountryCode &&
     !parsed.asnCountryCode &&
     !parsed.companyCountryCode
-  const [hostname, supplement] = await Promise.all([
-    tunnel || parsed.hostname || !parsed.ip
-      ? Promise.resolve(parsed.hostname)
-      : resolveReverseHostname(parsed.ip),
+  const supplement =
     needsRegistrySupplement && !tunnel
-      ? probeRegistrySupplement(parsed.ip, proxyUrl, family)
-      : Promise.resolve(null)
-  ])
+      ? await probeRegistrySupplement(parsed.ip, proxyUrl, family)
+      : null
   const merged = mergeSupplementalRegistrySignals(parsed, supplement)
   return {
     ...merged,
-    ...(hostname !== undefined ? { hostname } : {}),
     ...(Number.isFinite(latencyMs) ? { latencyMs } : {})
   }
 }
@@ -195,18 +165,7 @@ async function probeMultiSourceConcurrent(
   if (valid.length === 0) {
     return null
   }
-  const merged = mergeMultiSourceEgressSignals(valid)
-  if (!merged) {
-    return null
-  }
-  if (!tunnel && !merged.hostname && merged.ip) {
-    const resolvedHost = await resolveReverseHostname(merged.ip)
-    return {
-      ...merged,
-      hostname: resolvedHost
-    }
-  }
-  return merged
+  return mergeMultiSourceEgressSignals(valid)
 }
 
 export type EgressProbeOptions = {
@@ -227,7 +186,8 @@ function sortProxyUrls(
     return rank(a) - rank(b)
   })
   const proxies: (string | null)[] = ordered.map((candidate) => candidateProxyUrl(candidate))
-  if (!strictProxy) {
+  // With a proxy configured, a direct probe would show this machine's own address to the lookup sites.
+  if (!strictProxy && candidates.every((candidate) => candidate.source === 'port-scan')) {
     proxies.push(null)
   }
   return proxies
