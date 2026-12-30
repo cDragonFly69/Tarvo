@@ -21,8 +21,6 @@ import {
 import { SidebarAccountMenuContent } from './SidebarAccountMenuContent'
 import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
 import { SidebarRestartConfirm } from './SidebarRestartConfirm'
-import { SidebarUpdateBar } from './SidebarUpdateBar'
-import { useSidebarAppUpdate } from './use-sidebar-app-update'
 import { useAppBundleRestartPrompt } from './use-app-bundle-restart-prompt'
 
 export function SidebarTavroAccountMenu(): React.JSX.Element {
@@ -37,8 +35,13 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
   const [signingOut, setSigningOut] = useState(false)
   const [pinnedQuotaSlot, setPinnedQuotaSlot] = useState<HTMLDivElement | null>(null)
   const restartPrompt = useAppBundleRestartPrompt()
-  const update = useSidebarAppUpdate(restartPrompt)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const hasPendingUpdate = useAppStore(
+    (state) =>
+      restartPrompt.pending ||
+      state.updateStatus.state === 'available' ||
+      state.updateStatus.state === 'downloaded'
+  )
 
   const cloud = useAppStore((state) =>
     state.tavroProfileAuthStatus?.state === 'connected'
@@ -74,7 +77,6 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
 
   return (
     <>
-      {update ? <SidebarUpdateBar update={update} /> : null}
       <div ref={setPinnedQuotaSlot} data-sidebar-pinned-quota-slot="" />
       <Popover open={restartPrompt.open} onOpenChange={restartPrompt.setOpen}>
         <PopoverAnchor className="block h-0 w-full" />
@@ -206,7 +208,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
                 className="relative grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-worktree-sidebar-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Settings aria-hidden className="size-4" strokeWidth={1.75} />
-                {update ? (
+                {hasPendingUpdate ? (
                   <span
                     aria-hidden
                     data-sidebar-update-dot=""

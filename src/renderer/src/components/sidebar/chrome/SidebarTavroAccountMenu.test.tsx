@@ -212,6 +212,50 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     expect(account.textContent).toContain('检查更新')
     expect(account.textContent).toContain('关于 Tavro')
   })
+
+  it('auto-opens the restart/later card without rendering a yellow update bar when a new bundle is installed', async () => {
+    const prevApp = window.api?.app
+    let notifyUpdated: (() => void) | null = null
+    window.api = {
+      ...window.api,
+      app: {
+        ...prevApp,
+        onAppBundleUpdated: (cb: () => void) => {
+          notifyUpdated = cb
+          return () => {
+            notifyUpdated = null
+          }
+        },
+        getAppBundleUpdatedState: async () => false
+      }
+    } as typeof window.api
+
+    try {
+      const { trigger } = renderMenu()
+      expect(document.querySelector('[data-sidebar-update-bar]')).toBeNull()
+      expect(document.querySelector('[data-sidebar-restart-confirm]')).toBeNull()
+
+      await act(async () => {
+        notifyUpdated?.()
+      })
+
+      expect(document.querySelector('[data-sidebar-update-bar]')).toBeNull()
+      const card = document.querySelector('[data-sidebar-restart-confirm]')
+      expect(card).not.toBeNull()
+      expect(card?.textContent).toContain('Restart')
+      expect(card?.textContent).toContain('Later')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Later' }))
+      expect(document.querySelector('[data-sidebar-restart-confirm]')).toBeNull()
+
+      fireEvent.click(trigger)
+      expect(document.querySelector('[data-account-menu-item="restart-to-update"]')).not.toBeNull()
+    } finally {
+      if (window.api) {
+        window.api = { ...window.api, app: prevApp } as typeof window.api
+      }
+    }
+  })
 })
 
 describe('sidebar menu copy parity', () => {

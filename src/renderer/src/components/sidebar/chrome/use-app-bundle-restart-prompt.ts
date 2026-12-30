@@ -7,7 +7,7 @@ export type AppBundleRestartPrompt = {
   setOpen: (open: boolean) => void
 }
 
-/** The sidebar's update bar announces it; the prompt opens only when the user asks to restart. */
+/** Main repeats the notice on every window focus, so only the first one opens the prompt. */
 export function useAppBundleRestartPrompt(): AppBundleRestartPrompt {
   const [prompt, setPrompt] = useState({ pending: false, open: false })
 
@@ -19,7 +19,7 @@ export function useAppBundleRestartPrompt(): AppBundleRestartPrompt {
     let active = true
     const announce = (): void => {
       if (active) {
-        setPrompt((current) => ({ ...current, pending: true }))
+        setPrompt((current) => (current.pending ? current : { pending: true, open: true }))
       }
     }
     const unsubscribe = appApi.onAppBundleUpdated(announce)
