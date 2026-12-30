@@ -21,7 +21,7 @@ export function BotsSettingsPane({
   const enabled = !blocked && settings.botsEnabled !== false
   const enableRow = (
     <SettingsSwitchRow
-      label={t('settings.bots.enable', 'Enable bots')}
+      label={t('settings.bots.enable', 'Enable Tbots')}
       description={
         blocked
           ? t('settings.bots.teamDisabled', 'Bots are turned off by your team.')

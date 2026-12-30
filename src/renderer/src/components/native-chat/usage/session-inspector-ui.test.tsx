@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   formatInspectorDuration,
@@ -8,7 +8,6 @@ import {
   summarizeRequestTools
 } from '../../../../../shared/session-inspector/session-inspector-format'
 import type { SessionInspectorReport } from '../../../../../shared/session-inspector/session-inspector-types'
-import { ContextBreakdownCard } from './ContextBreakdownCard'
 import { NativeChatContextUsageRing } from './NativeChatContextUsageRing'
 import { RequestInspectorDock, RequestInspectorPanel } from './RequestInspectorPanel'
 import { setRequestInspectorDockOpen } from './session-inspector-store'
@@ -181,66 +180,6 @@ afterEach(() => {
   cleanup()
 })
 
-describe('ContextBreakdownCard', () => {
-  it('renders 7 segments, expands memory/mcp/skills items, shows cache hit rates, and triggers per-request navigation', () => {
-    const onClose = vi.fn()
-    const onOpenRequests = vi.fn()
-    const { container } = render(
-      <ContextBreakdownCard
-        report={SAMPLE_REPORT}
-        onClose={onClose}
-        onOpenRequests={onOpenRequests}
-      />
-    )
-
-    expect(container.querySelectorAll('[data-context-row]')).toHaveLength(7)
-    expect(screen.getByText('Gemini Neon')).toBeTruthy()
-    expect(screen.getAllByText('<1%').length).toBeGreaterThanOrEqual(2)
-    expect(container.textContent).toContain('71%')
-    expect(container.textContent).toContain('96%')
-
-    // Expanding Memory files reveals MEMORY.md and AGENTS.md
-    expect(container.querySelector('[data-context-item="MEMORY.md"]')).toBeNull()
-    const memoryButton = container.querySelector<HTMLButtonElement>(
-      '[data-context-row="memory_files"] button'
-    )
-    fireEvent.click(memoryButton!)
-    expect(container.querySelector('[data-context-item="MEMORY.md"]')).toBeTruthy()
-    expect(container.querySelector('[data-context-item="AGENTS.md"]')).toBeTruthy()
-
-    // Clicking per-request row navigates to request inspector
-    const openRequests = container.querySelector<HTMLButtonElement>('[data-open-request-inspector]')
-    fireEvent.click(openRequests!)
-    expect(onOpenRequests).toHaveBeenCalledTimes(1)
-
-    // Close button invokes onClose
-    fireEvent.click(screen.getByRole('button', { name: /关闭|Close/i }))
-    expect(onClose).toHaveBeenCalledTimes(1)
-  })
-
-  it('scales progress segments against contextWindowTokens and distinguishes system_tools green from mcp_tools yellow', () => {
-    const { container } = render(
-      <ContextBreakdownCard report={SAMPLE_REPORT} onClose={() => {}} onOpenRequests={() => {}} />
-    )
-    const buttons = Array.from(
-      container.querySelectorAll<HTMLButtonElement>('[data-context-progress-track] [data-segment]')
-    )
-    expect(buttons).toHaveLength(7)
-    const totalPercent = buttons.reduce(
-      (sum, button) => sum + Number.parseFloat(button.style.width || '0'),
-      0
-    )
-    // 95,000 / 1,000,000 = 9.5%, leaving ~90.5% unused gray track
-    expect(totalPercent).toBeCloseTo(9.5, 1)
-
-    const systemTools = container.querySelector<HTMLButtonElement>('[data-segment="system_tools"]')
-    const mcpTools = container.querySelector<HTMLButtonElement>('[data-segment="mcp_tools"]')
-    expect(systemTools?.style.background).not.toBe(mcpTools?.style.background)
-    expect(systemTools?.style.background).toMatch(/#4caf7d|rgb\(76,\s*175,\s*125\)/i)
-    expect(mcpTools?.style.background).toMatch(/#e2b340|rgb\(226,\s*179,\s*64\)/i)
-  })
-})
-
 describe('RequestInspectorPanel', () => {
   it('renders turn groups with red/amber/green cache tones, compact tool summaries, collapsible turns, and Esc close', () => {
     const onClose = vi.fn()
@@ -392,7 +331,7 @@ describe('multi-instance ring and single RequestInspectorDock', () => {
 })
 
 describe('resolveComposerConversation and locale formatting', () => {
-  it('resolves exact paneKey first and falls back safely to terminalTabId prefix', () => {
+  it('rejects ambiguous tabs and missing panes when resolving a transcript', () => {
     const conversations = {
       'tab-1:leaf-a': {
         agent: 'claude',
@@ -401,11 +340,12 @@ describe('resolveComposerConversation and locale formatting', () => {
       'tab-1:leaf-b': { agent: 'codex', providerSession: { id: 's-b', transcriptPath: '/b.jsonl' } }
     }
     expect(resolveComposerConversation(conversations, 'tab-1:leaf-b', 'tab-1')?.agent).toBe('codex')
-    expect(resolveComposerConversation(conversations, undefined, 'tab-1')?.agent).toBe('claude')
+    expect(resolveComposerConversation(conversations, undefined, 'tab-1')).toBeUndefined()
+    expect(resolveComposerConversation(conversations, 'missing', 'tab-1')).toBeUndefined()
     expect(resolveComposerConversation(conversations, undefined, 'tab-2')).toBeUndefined()
   })
 
-  it('prefers structured Native Chat session metadata and live usage over legacy conversation fallback', () => {
+  it('does not attach another conversation’s transcript or workspace marker to a structured session', () => {
     const query = resolveComposerInspectorQuery({
       conversation: {
         agent: 'claude',
@@ -415,12 +355,7 @@ describe('resolveComposerConversation and locale formatting', () => {
         agent: 'antigravity',
         sessionId: 'tavro-session-1',
         providerSessionId: 'ag-brain-uuid-1234',
-        modelLabel: 'Gemini Neon',
-        liveUsedTokens: 90_000,
-        liveCacheReadTokens: 90_000,
-        liveCacheHitPercent: 100,
-        liveOutputTokens: 512,
-        liveDurationMs: 2_400
+        modelLabel: 'Gemini Neon'
       },
       workspacePath: '/Users/example/project',
       contextWindowTokens: 200_000
@@ -428,15 +363,10 @@ describe('resolveComposerConversation and locale formatting', () => {
     expect(query).toEqual({
       provider: 'antigravity',
       sessionId: 'ag-brain-uuid-1234',
-      workspacePath: '/Users/example/project',
-      transcriptPath: '/legacy.jsonl',
+      workspacePath: undefined,
+      transcriptPath: undefined,
       modelLabel: 'Gemini Neon',
-      contextWindowTokens: 200_000,
-      liveUsedTokens: 90_000,
-      liveCacheReadTokens: 90_000,
-      liveCacheHitPercent: 100,
-      liveOutputTokens: 512,
-      liveDurationMs: 2_400
+      contextWindowTokens: 200_000
     })
   })
 

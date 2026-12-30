@@ -97,14 +97,15 @@ export function GitPipelineTrigger({
         data-git-pipeline-trigger=""
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="inline-flex h-6 min-w-0 max-w-64 shrink items-center gap-1 rounded-md px-1 font-mono text-chat-foreground-faint hover:bg-accent/60 hover:text-chat-foreground"
+        title={branch}
+        className="inline-flex h-6 min-w-0 max-w-64 shrink items-center gap-1 rounded-md px-1 text-xs text-chat-foreground-faint tabular-nums hover:bg-accent/60 hover:text-chat-foreground"
         onClick={() => {
           setOpen((value) => !value)
           void reload()
         }}
       >
         <GitBranch className="size-3 shrink-0" aria-hidden="true" />
-        <span className={branch === branchName ? 'sr-only' : 'min-w-0 truncate'}>{branch}</span>
+        <span className={branchName ? 'sr-only' : 'min-w-0 truncate'}>{branch}</span>
         {ahead !== undefined && ahead > 0 ? <span className="shrink-0">↑{ahead}</span> : null}
         {behind !== undefined && behind > 0 ? <span className="shrink-0">↓{behind}</span> : null}
       </button>

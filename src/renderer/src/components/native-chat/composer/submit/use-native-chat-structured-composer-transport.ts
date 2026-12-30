@@ -23,7 +23,7 @@ import type { Translate } from '@/i18n/use-translate'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { useAppStore } from '@/store'
 import { nativeChatShowsPromptSuggestions } from '../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
-import { selectLatestTurnTelemetry } from '@/components/native-chat/usage/native-chat-turn-telemetry'
+import { composerSessionUsage } from '../../usage/composer-session-usage'
 
 function nativeChatSessionAttachmentNotReadyNotice(
   agent: AgentType,
@@ -144,19 +144,6 @@ export function useNativeChatStructuredComposerTransport(args: {
   return useMemo((): NativeChatStructuredComposerTransport => {
     const threadGoal = controller.threadGoal
     const mcpPanel = managesMcp ? mcpTray : undefined
-    const modelOption = controller.optionSnapshot.find(
-      (option) =>
-        (option.category === 'model' || option.id === 'model') && option.kind.type === 'select'
-    )
-    let modelLabel: string | undefined
-    if (modelOption && modelOption.kind.type === 'select') {
-      const value =
-        modelOption.activeValue ?? modelOption.kind.currentValue ?? modelOption.kind.reportedValue
-      if (value) {
-        const matched = modelOption.kind.choices.find((choice) => choice.value === value)
-        modelLabel = matched?.label ?? value
-      }
-    }
     // A held host takes no turn; pausing or clearing a goal starts none.
     const changeThreadGoal = threadGoal?.hostChanges
       ? (change: AgentSessionThreadGoalChange) =>
@@ -252,9 +239,7 @@ export function useNativeChatStructuredComposerTransport(args: {
       setCommandsMenuOpen: controller.setCommandsMenuOpen,
       commandsChecking: controller.commandsChecking,
       acceptsImages,
-      contextUsage: controller.contextUsage,
-      turnTelemetry: selectLatestTurnTelemetry(controller.journalItems),
-      journalItems: controller.journalItems,
+      ...composerSessionUsage(controller, props.agent, props.sessionId),
       promptSuggestion: showsPromptSuggestions ? controller.promptSuggestion : null,
       worktreeId,
       onError,
@@ -263,13 +248,6 @@ export function useNativeChatStructuredComposerTransport(args: {
       runtime: props.target.kind === 'local' ? 'local' : 'remote',
       agent: props.agent,
       sessionId: props.sessionId,
-      ...(controller.providerSession?.id
-        ? { providerSessionId: controller.providerSession.id }
-        : {}),
-      ...(controller.providerSession?.transcriptPath
-        ? { transcriptPath: controller.providerSession.transcriptPath }
-        : {}),
-      ...(modelLabel ? { modelLabel } : {}),
       runtimeEnvironmentId:
         props.target.kind === 'local' ? null : (props.target.environmentId ?? null),
       isVisible: props.isVisible,

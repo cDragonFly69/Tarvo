@@ -8,7 +8,7 @@ import {
   ShieldAlert,
   X
 } from 'lucide-react'
-import type { ClaudeProxyGuardState } from '../../../../shared/network/managed-network'
+import { useClaudeProxyGuard, type ClaudeProxyGuardBridge } from './use-claude-proxy-guard'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
 import { Button } from '../ui/button'
 import { cn } from '@/lib/class-names'
@@ -22,20 +22,7 @@ import {
   resolveBlockedDisplayCount
 } from './claude-proxy-guard-copy'
 
-export type ClaudeProxyBlockNoticeApi = {
-  getClaudeProxyGuardState?: () => Promise<ClaudeProxyGuardState>
-  recheckClaudeProxyGuard?: () => Promise<ClaudeProxyGuardState>
-  trustClaudeProxyEgress?: () => Promise<ClaudeProxyGuardState>
-  switchClaudeProxyToSystem?: (suggestedUrl?: string) => Promise<ClaudeProxyGuardState>
-  clearClaudeProxyBlockedLog?: () => Promise<ClaudeProxyGuardState>
-  onClaudeProxyGuardChange?: (callback: (state: ClaudeProxyGuardState) => void) => () => void
-}
-
-function resolveBridge(
-  explicitApi?: ClaudeProxyBlockNoticeApi
-): ClaudeProxyBlockNoticeApi | undefined {
-  return explicitApi ?? window.api?.settings?.managedNetwork
-}
+export type { ClaudeProxyGuardBridge as ClaudeProxyBlockNoticeApi } from './use-claude-proxy-guard'
 
 /**
  * Floating notice shown when Claude requests are locally blocked because the upstream proxy
@@ -44,43 +31,25 @@ function resolveBridge(
 export function ClaudeProxyBlockNoticeCard({
   api: explicitApi
 }: {
-  api?: ClaudeProxyBlockNoticeApi
+  api?: ClaudeProxyGuardBridge
 } = {}): React.JSX.Element | null {
   const t = useTranslate()
-  const api = resolveBridge(explicitApi)
+  const api = explicitApi ?? window.api?.settings?.managedNetwork
   const cardRef = useRef<HTMLDivElement>(null)
-  const [guardState, setGuardState] = useState<ClaudeProxyGuardState | null>(null)
+  const {
+    proxyGuard: guardState,
+    recheckingProxyGuard: rechecking,
+    clearingBlockedLog: clearing,
+    trustingEgress,
+    switchingSystemProxy,
+    recheckProxyGuard: handleRecheck,
+    clearBlockedLog: handleClear,
+    trustEgress: handleTrustEgress,
+    switchToSystemProxy: handleSwitchSystemProxy,
+    guardError
+  } = useClaudeProxyGuard(api)
   const [dismissedBlockedAt, setDismissedBlockedAt] = useState<number | null>(null)
-  const [rechecking, setRechecking] = useState(false)
-  const [clearing, setClearing] = useState(false)
-  const [trustingEgress, setTrustingEgress] = useState(false)
-  const [switchingSystemProxy, setSwitchingSystemProxy] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
-
-  useEffect(() => {
-    if (!api?.getClaudeProxyGuardState && !api?.onClaudeProxyGuardChange) {
-      return
-    }
-    let disposed = false
-    const apply = (next: ClaudeProxyGuardState | undefined): void => {
-      if (disposed || !next) {
-        return
-      }
-      setGuardState(next)
-      if (!next.blocked) {
-        setDismissedBlockedAt(null)
-      }
-    }
-    const unsubscribe = api.onClaudeProxyGuardChange?.(apply)
-    void api
-      .getClaudeProxyGuardState?.()
-      .then(apply)
-      .catch(() => {})
-    return () => {
-      disposed = true
-      unsubscribe?.()
-    }
-  }, [api])
 
   const blockedAt = guardState?.blocked ? (guardState.blockedAt ?? 1) : null
   const visible = Boolean(guardState?.blocked && blockedAt !== dismissedBlockedAt)
@@ -116,87 +85,6 @@ export function ClaudeProxyBlockNoticeCard({
 
   if (!visible && !detailsOpen) {
     return null
-  }
-
-  const handleRecheck = (): void => {
-    if (!api?.recheckClaudeProxyGuard || rechecking) {
-      return
-    }
-    setRechecking(true)
-    void api
-      .recheckClaudeProxyGuard()
-      .then((next) => {
-        if (next) {
-          setGuardState(next)
-          if (!next.blocked) {
-            setDismissedBlockedAt(null)
-          }
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        setRechecking(false)
-      })
-  }
-
-  const handleClear = (): void => {
-    if (!api?.clearClaudeProxyBlockedLog || clearing) {
-      return
-    }
-    setClearing(true)
-    void api
-      .clearClaudeProxyBlockedLog()
-      .then((next) => {
-        if (next) {
-          setGuardState(next)
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        setClearing(false)
-      })
-  }
-
-  const handleTrustEgress = (): void => {
-    if (!api?.trustClaudeProxyEgress || trustingEgress) {
-      return
-    }
-    setTrustingEgress(true)
-    void api
-      .trustClaudeProxyEgress()
-      .then((next) => {
-        if (next) {
-          setGuardState(next)
-          if (!next.blocked) {
-            setDismissedBlockedAt(null)
-          }
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        setTrustingEgress(false)
-      })
-  }
-
-  const handleSwitchSystemProxy = (): void => {
-    if (!api?.switchClaudeProxyToSystem || switchingSystemProxy) {
-      return
-    }
-    setSwitchingSystemProxy(true)
-    void api
-      .switchClaudeProxyToSystem(guardState?.suggestedSystemProxyUrl ?? undefined)
-      .then((next) => {
-        if (next) {
-          setGuardState(next)
-          if (!next.blocked) {
-            setDismissedBlockedAt(null)
-          }
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        setSwitchingSystemProxy(false)
-      })
   }
 
   const showTrustEgress = Boolean(api?.trustClaudeProxyEgress && canTrustEgressState(guardState))
@@ -260,6 +148,14 @@ export function ClaudeProxyBlockNoticeCard({
                 <X className="size-3.5" aria-hidden />
               </Button>
             </div>
+            {guardError && (
+              <p role="status" className="text-xs text-status-warning-text">
+                {t(
+                  'components.rightSidebar.network.guardUnavailable',
+                  'Could not update Claude protection status. Retry the check.'
+                )}
+              </p>
+            )}
           </CardHeader>
           <CardContent className="space-y-2.5 pt-0">
             <CardDescription className="text-xs leading-5 text-foreground/85">

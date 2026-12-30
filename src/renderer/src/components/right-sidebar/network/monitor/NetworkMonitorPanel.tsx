@@ -21,8 +21,6 @@ import {
   deriveNetworkSidebarState,
   loadNetworkSidebarPreferences,
   saveNetworkSidebarPreferences,
-  type NetworkActivityFilter,
-  type NetworkActivitySort,
   type NetworkSidebarPreferences
 } from './network-monitor-state'
 import { NetworkTrafficSeriesStore } from './network-traffic-series'
@@ -65,9 +63,14 @@ export function NetworkMonitorPanel({
     loadNetworkSidebarPreferences()
   )
 
-  const strictProxy = useNetworkStrictProxy(visible, managedNetworkApi)
   const monitorRef = useRef(resolveMonitorBridge())
   const claudeGuard = useClaudeGuardWatchdog(visible, claudeGuardApi)
+  const strictProxy = useNetworkStrictProxy(
+    visible,
+    managedNetworkApi,
+    claudeGuard.proxyGuard?.reason
+  )
+  const { refreshSettings } = strictProxy
   const requestSeqRef = useRef(0)
   const [trafficStore] = useState(() => new NetworkTrafficSeriesStore())
 
@@ -227,7 +230,10 @@ export function NetworkMonitorPanel({
     }
   }, [visible, api, applySnapshot, refreshProxyController])
 
+  const { refreshProxyGuard } = claudeGuard
   const handleRefresh = useCallback(() => {
+    refreshProxyGuard()
+    refreshSettings()
     const monitor = api ?? monitorRef.current
     if (!monitor) {
       return
@@ -252,7 +258,7 @@ export function NetworkMonitorPanel({
           setRefreshing(false)
         }
       })
-  }, [api, applySnapshot, refreshProxyController])
+  }, [api, applySnapshot, refreshProxyController, refreshProxyGuard, refreshSettings])
 
   const derived = useMemo(
     () =>
@@ -305,17 +311,14 @@ export function NetworkMonitorPanel({
     ]
   )
 
-  const handleSortChange = useCallback(
-    (sortBy: NetworkActivitySort) => updatePrefs({ sortBy }),
-    [updatePrefs]
-  )
-  const handleFilterChange = useCallback(
-    (filterBy: NetworkActivityFilter) => updatePrefs({ filterBy }),
-    [updatePrefs]
-  )
+  const handleAfterDeepOptimize = useCallback(() => {
+    strictProxy.refreshSettings()
+    handleRefresh()
+  }, [strictProxy, handleRefresh])
 
   const alertBanner = (
     <NetworkClaudeGuardBanner
+      onRetryStatus={claudeGuard.guardError ? refreshProxyGuard : undefined}
       alerts={claudeGuard.visibleAlerts}
       proxyGuard={claudeGuard.proxyGuard}
       recheckingProxyGuard={claudeGuard.recheckingProxyGuard}
@@ -378,21 +381,17 @@ export function NetworkMonitorPanel({
         />
 
         {visible && (
-          <NetworkLeakCheck
-            key={derived.effectiveEgress?.ip ?? 'no-egress'}
-            proxyUnavailable={derived.connectivity === 'unavailable'}
-          />
-        )}
-
-        {visible && (
-          <NetworkDeepAuditCard
-            api={api}
-            proxyUnavailable={derived.connectivity === 'unavailable'}
-            onAfterOptimize={() => {
-              strictProxy.refresh()
-              handleRefresh()
-            }}
-          />
+          <>
+            <NetworkLeakCheck
+              key={derived.effectiveEgress?.ip ?? 'no-egress'}
+              proxyUnavailable={derived.connectivity === 'unavailable'}
+            />
+            <NetworkDeepAuditCard
+              api={api}
+              proxyUnavailable={derived.connectivity === 'unavailable'}
+              onAfterOptimize={handleAfterDeepOptimize}
+            />
+          </>
         )}
 
         <NetworkLiveSparklineProvider store={trafficStore} visible={visible}>
@@ -402,8 +401,8 @@ export function NetworkMonitorPanel({
             disconnected={derived.connectivity === 'unavailable'}
             sortBy={prefs.sortBy}
             filterBy={prefs.filterBy}
-            onSortChange={handleSortChange}
-            onFilterChange={handleFilterChange}
+            onSortChange={(sortBy) => updatePrefs({ sortBy })}
+            onFilterChange={(filterBy) => updatePrefs({ filterBy })}
             loadError={loadError}
             onRetry={handleRefresh}
           />

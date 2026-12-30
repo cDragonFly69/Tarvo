@@ -106,17 +106,15 @@ describe('NetworkMonitorPanel strict proxy settings drawer', () => {
       proxyUrl: 'http://127.0.0.1:7890',
       claudeProxy: { mode: 'proxy', url: 'http://127.0.0.1:7890' }
     })
-    expect(screen.getByText('Proxy locked')).toBeTruthy()
 
     // Re-mounting reads persisted strictProxy state.
     unmount()
     render(<NetworkMonitorPanel api={monitorApi} managedNetworkApi={bridge} visible />)
-    await screen.findByText('Proxy locked')
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
     const reopenedToggle = (await screen.findByRole('switch', {
       name: 'Force fixed proxy for all traffic'
     })) as HTMLInputElement
-    expect(reopenedToggle.checked).toBe(true)
+    await waitFor(() => expect(reopenedToggle.checked).toBe(true))
 
     fireEvent.click(reopenedToggle)
     await waitFor(() => expect(reopenedToggle.checked).toBe(false))

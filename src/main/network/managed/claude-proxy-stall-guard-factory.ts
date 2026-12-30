@@ -5,6 +5,7 @@ import type {
 } from '../../../shared/network/managed-network'
 import type { CaptureChannel } from './capture-channels'
 import type { CaptureEndpointDirectory } from './capture-endpoint-directory'
+import { blockedContextFromConnection } from './claude-proxy-blocked-log'
 import { ClaudeEgressGuard, probeClaudeEgressWithDeps } from './claude-egress-guard'
 import { createDefaultSuggestedSystemProxyDetector } from './claude-proxy-guard-helpers'
 import {
@@ -53,6 +54,7 @@ export function createNetworkServiceClaudeStallGuard(input: {
   getRouting: () => ManagedNetworkRouting
   getEndpoints?: () => Iterable<string>
   isStrictProxyMissing: () => boolean
+  hasRecentTraffic?: (withinMs: number) => boolean
   onTrip: (state: ClaudeProxyGuardState) => void
 }): ClaudeProxyStallGuard {
   const firstHop = (url: string) => {
@@ -93,6 +95,7 @@ export function createNetworkServiceClaudeStallGuard(input: {
     probeProxy,
     detectSuggestedSystemProxy,
     isStrictProxyMissing: input.isStrictProxyMissing,
+    hasRecentTraffic: input.hasRecentTraffic,
     isProtectionEnabled: () =>
       input.isStrictProxyMissing() || isClaudeProxyProtectionEnabled(input.getSettings()),
     resolveProxyEndpoint: async () => {
@@ -120,9 +123,9 @@ export function countProtectedClaudeConnections(
   connections: Iterable<ManagedConnection>
 ): number {
   let count = 0
-  for (const connection of connections) {
-    if (isProtectedClaudeHost(settings, connection.entry.source, connection.entry.host)) {
-      count += 1
+  for (const { entry } of connections) {
+    if (isProtectedClaudeHost(settings, entry.source, entry.host)) {
+      count++
     }
   }
   return count
@@ -132,26 +135,24 @@ export function createClaudeStallForwardingHooks(input: {
   getSettings: () => ManagedNetworkSettings
   getGuard: () => ClaudeProxyStallGuard
 }) {
+  const protectedConnection = ({ entry }: ManagedConnection) =>
+    isProtectedClaudeHost(input.getSettings(), entry.source, entry.host)
   return {
     firstByteStallTimeoutMs: (connection: ManagedConnection) =>
-      isProtectedClaudeHost(input.getSettings(), connection.entry.source, connection.entry.host)
-        ? input.getGuard().firstByteStallTimeoutMs
-        : undefined,
+      protectedConnection(connection) ? input.getGuard().firstByteStallTimeoutMs : undefined,
     verifyProxyResponsiveOnHttpStall: (connection: ManagedConnection) =>
       input.getGuard().probeCurrentProxyResponsive(connection.resolvedRoute?.proxy ?? null),
     onFirstByteStall: (connection: ManagedConnection) => {
-      if (
-        isProtectedClaudeHost(input.getSettings(), connection.entry.source, connection.entry.host)
-      ) {
-        connection.entry.route = 'blocked'
-        const port = Number(connection.entry.port)
-        input.getGuard().reportFirstByteStall(connection.resolvedRoute?.proxy ?? null, {
-          host: connection.entry.host,
-          port: Number.isFinite(port) && port > 0 ? port : undefined,
-          kind: 'tunnel_cut',
-          method: connection.method,
-          proxyUrl: connection.resolvedRoute?.proxy ?? null
-        })
+      if (protectedConnection(connection)) {
+        const paused = input
+          .getGuard()
+          .reportFirstByteStall(connection.resolvedRoute?.proxy ?? null, {
+            ...blockedContextFromConnection(connection),
+            kind: 'tunnel_cut'
+          })
+        if (paused) {
+          connection.entry.route = 'blocked'
+        }
       }
     }
   }
@@ -186,7 +187,8 @@ export function buildNetworkServiceConnectionsDeps(input: {
       input.getSettings().claudeTelemetryBlock ? CLAUDE_TELEMETRY_BLOCKED_HOSTS : [],
     isClosed: input.isClosed,
     waitUntilResumed: (signal: AbortSignal) => input.lifecycleGate.waitUntilResumed(signal),
-    isProtectedClaude: (host: string) => isProtectedClaudeHost(input.getSettings(), 'claude', host),
+    isProtectedClaude: ({ source, host }) =>
+      isProtectedClaudeHost(input.getSettings(), source, host),
     claudeProxyStallGuard: input.claudeStallGuard,
     onActiveConnectionsChanged: () =>
       input.claudeStallGuard.setActiveClaudeConnections(
@@ -223,16 +225,20 @@ export function createNetworkServiceCore(input: {
     getRouting: () => routing,
     getEndpoints: () => input.directory.endpoints.values(),
     isStrictProxyMissing: input.isStrictProxyMissing,
+    hasRecentTraffic: (withinMs) => {
+      const settings = routing.effectiveSettings()
+      const since = Date.now() - withinMs
+      return [...input.active.values()].some(
+        ({ entry, lastResponseAt = 0 }) =>
+          lastResponseAt >= since && isProtectedClaudeHost(settings, entry.source, entry.host)
+      )
+    },
     onTrip: (trippedState) => {
       input.httpKeepAlivePool.clear()
       lifecycleGate.disconnectClaude('CLAUDE_PROXY_STALLED', {
         onDisconnect: (connection) => {
-          const port = Number(connection.entry.port)
           claudeStallGuard.recordTunnelCut({
-            host: connection.entry.host,
-            port: Number.isFinite(port) && port > 0 ? port : undefined,
-            method: connection.method,
-            proxyUrl: connection.resolvedRoute?.proxy ?? trippedState.proxyEndpoint,
+            ...blockedContextFromConnection(connection),
             reasonCode: trippedState.reason ?? 'proxy-stalled'
           })
         }

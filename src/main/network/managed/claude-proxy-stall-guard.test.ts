@@ -22,6 +22,7 @@ type MockProxyMode = 'normal' | 'blackhole-connect' | 'blackhole-tunnel'
 class ControllableMockProxy {
   mode: MockProxyMode = 'normal'
   connectRequests: string[] = []
+  probeRequests = 0
   private tcpServer: ReturnType<typeof createTcpServer> | null = null
   private sockets = new Set<Socket>()
   private port = 0
@@ -59,6 +60,7 @@ class ControllableMockProxy {
         const firstLine = headerText.split('\r\n')[0] ?? ''
         const [method, target] = firstLine.split(' ')
         if (method === 'OPTIONS') {
+          this.probeRequests++
           clientSocket.end('HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n')
           return
         }
@@ -171,26 +173,45 @@ function withTimeout<T>(promise: Promise<T>, label: string, ms = 2_000): Promise
   ])
 }
 
-async function waitForCondition(
-  predicate: () => boolean,
-  timeoutMs = 2_000,
-  stepMs = 20
-): Promise<void> {
-  const deadline = Date.now() + timeoutMs
-  while (Date.now() < deadline) {
-    if (predicate()) {
-      return
-    }
-    await new Promise((r) => setTimeout(r, stepMs))
-  }
-  throw new Error(`Condition not met within ${timeoutMs}ms`)
-}
-
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
+  it('checks a local CONNECT-only proxy without sending credentials, then rejects a failed tunnel', async () => {
+    const requests: string[] = []
+    let accept = true
+    const server = createTcpServer((socket) => {
+      socket.once('data', (bytes) => {
+        const request = bytes.toString('latin1')
+        requests.push(request)
+        if (request.startsWith('OPTIONS')) {
+          socket.end()
+        } else {
+          socket.end(accept ? 'HTTP/1.1 200 OK\r\n\r\n' : 'HTTP/1.1 502 Bad Gateway\r\n\r\n')
+        }
+      })
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    try {
+      const address = server.address()
+      if (!address || typeof address === 'string') {
+        throw new Error('Expected TCP proxy address')
+      }
+      const endpoint = `http://user:example@127.0.0.1:${address.port}`
+      expect((await probeProxyProtocolResponsive(endpoint)).responsive).toBe(true)
+      expect(requests.map((line) => line.split('\r\n')[0])).toEqual([
+        'OPTIONS * HTTP/1.1',
+        'CONNECT 127.0.0.1:0 HTTP/1.1'
+      ])
+      expect(requests.join('')).not.toMatch(/authorization|example/i)
+      accept = false
+      expect((await probeProxyProtocolResponsive(endpoint)).responsive).toBe(false)
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()))
+    }
+  })
+
   it('verifies local proxy protocol liveness distinguishes responsive, blackholed, and stopped proxies', async () => {
     const echoServer = createTcpServer((s) => s.pipe(s))
     await new Promise<void>((r) => echoServer.listen(0, '127.0.0.1', r))
@@ -261,9 +282,9 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
       const claudeEndpoint = network.channelProxyUrl('claude')
       expect(claudeEndpoint).toBeTruthy()
 
-      // 1. Normal pass-through: CONNECT with unresolvable hostname (proves remote DNS via proxy).
+      // 1. The upstream receives the hostname, not a locally resolved address.
       const conn1 = await withTimeout(
-        openConnectThroughLocalProxy(claudeEndpoint!, 'api.anthropic.invalid:443'),
+        openConnectThroughLocalProxy(claudeEndpoint!, 'api.anthropic.com:443'),
         'conn1 connect'
       )
       expect(conn1.statusCode).toBe(200)
@@ -276,11 +297,12 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
         'reply1'
       )
       expect(reply1).toBe('echo:hello-claude')
-      expect(mockProxy.connectRequests).toContain('api.anthropic.invalid:443')
+      expect(mockProxy.connectRequests).toContain('api.anthropic.com:443')
       expect(network.claudeProxyGuardState().blocked).toBe(false)
 
-      // Post-first-byte slow pause (300ms > 200ms firstByteStallTimeoutMs) must NOT falsely kill live tunnel!
-      await new Promise((r) => setTimeout(r, 300))
+      // Three liveness probes span the first-byte deadline of the already-live tunnel.
+      const before = mockProxy.probeRequests
+      await vi.waitFor(() => expect(mockProxy.probeRequests - before).toBeGreaterThanOrEqual(3))
       expect(conn1.socket.destroyed).toBe(false)
       expect(network.claudeProxyGuardState().blocked).toBe(false)
 
@@ -291,7 +313,7 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
         conn1.socket.once('close', () => resolve())
       )
       const conn2 = await withTimeout(
-        openConnectThroughLocalProxy(claudeEndpoint!, 'api.anthropic.invalid:443'),
+        openConnectThroughLocalProxy(claudeEndpoint!, 'api.anthropic.com:443'),
         'conn2 connect'
       )
       expect(conn2.statusCode).toBe(200)
@@ -301,7 +323,7 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
       )
       conn2.socket.write('client-hello-into-blackhole')
 
-      await waitForCondition(() => network.claudeProxyGuardState().blocked)
+      await vi.waitFor(() => expect(network.claudeProxyGuardState().blocked).toBe(true))
       expect(network.claudeProxyGuardState().reason).toBe('proxy-stalled')
       // Both the stalled tunnel AND existing active Claude tunnel must be cut immediately.
       await withTimeout(Promise.all([conn1Closed, conn2Closed]), 'conn1+conn2 closed')
@@ -309,41 +331,47 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
       // 3. While blocked, new Claude requests are rejected immediately locally (503) without dialing proxy!
       const requestsBeforeBlock = mockProxy.connectRequests.length
       const blockedAttempt = await withTimeout(
-        openConnectThroughLocalProxy(claudeEndpoint!, 'api.anthropic.invalid:443'),
+        openConnectThroughLocalProxy(claudeEndpoint!, 'api.anthropic.com:443'),
         'blockedAttempt'
       )
       expect(blockedAttempt.statusCode).toBe(503)
       blockedAttempt.socket.destroy()
+      for (const channel of ['executor', 'app', 'browser'] as const) {
+        const denied = await openConnectThroughLocalProxy(
+          network.channelProxyUrl(channel)!,
+          'api.anthropic.com:443'
+        )
+        denied.socket.destroy()
+        expect(denied.statusCode).toBe(503)
+      }
       expect(mockProxy.connectRequests.length).toBe(requestsBeforeBlock)
 
       // 4. Stop proxy completely (port closed) -> stays blocked and never recovers while down.
       await withTimeout(mockProxy.stop(), 'mockProxy.stop')
-      await new Promise((r) => setTimeout(r, 250))
+      await network.recheckClaudeProxyGuard()
       expect(network.claudeProxyGuardState().blocked).toBe(true)
 
       const blockedWhileDown = await withTimeout(
-        openConnectThroughLocalProxy(claudeEndpoint!, 'api.anthropic.invalid:443'),
+        openConnectThroughLocalProxy(claudeEndpoint!, 'api.anthropic.com:443'),
         'blockedWhileDown'
       )
       expect(blockedWhileDown.statusCode).toBe(503)
       blockedWhileDown.socket.destroy()
 
       // 5. Anti-DNS-leak & zero-direct-fallback assertion:
-      // Every entry recorded for api.anthropic.invalid must be either 'proxy' or 'blocked', NEVER 'direct'.
-      const claudeEntries = network
-        .snapshot()
-        .entries.filter((e) => e.host === 'api.anthropic.invalid')
+      // Every entry recorded for api.anthropic.com must be either 'proxy' or 'blocked', NEVER 'direct'.
+      const claudeEntries = network.snapshot().entries.filter((e) => e.host === 'api.anthropic.com')
       expect(claudeEntries.length).toBeGreaterThan(0)
       expect(claudeEntries.every((e) => e.route === 'proxy' || e.route === 'blocked')).toBe(true)
 
       // 6. Restart proxy in normal mode on same port -> guard auto-recovers and traffic resumes!
       mockProxy.mode = 'normal'
       await withTimeout(mockProxy.start(proxyPort), 'mockProxy.restart')
-      await waitForCondition(() => !network.claudeProxyGuardState().blocked, 2_000)
+      await vi.waitFor(() => expect(network.claudeProxyGuardState().blocked).toBe(false))
       expect(network.claudeProxyGuardState().recoveredAt).not.toBeNull()
 
       const conn3 = await withTimeout(
-        openConnectThroughLocalProxy(claudeEndpoint!, 'api.anthropic.invalid:443'),
+        openConnectThroughLocalProxy(claudeEndpoint!, 'api.anthropic.com:443'),
         'conn3 connect'
       )
       expect(conn3.statusCode).toBe(200)
@@ -366,7 +394,7 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
       await new Promise<void>((r) => echoServer.close(() => r()))
       await rm(dir, { recursive: true, force: true })
     }
-  }, 8_000)
+  })
 
   it.each(['proxy-unreachable', 'frequent-ip-change', 'country-jump'])(
     'cuts the active tunnel on %s',
@@ -412,7 +440,7 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
         })
 
         const claudeEndpoint = network.channelProxyUrl('claude')!
-        const conn = await openConnectThroughLocalProxy(claudeEndpoint, 'api.anthropic.invalid:443')
+        const conn = await openConnectThroughLocalProxy(claudeEndpoint, 'api.anthropic.com:443')
         expect(conn.statusCode).toBe(200)
         const closed = new Promise<void>((resolve) => conn.socket.once('close', () => resolve()))
 
@@ -423,7 +451,7 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
             ip = '192.0.2.2'
             const second = await openConnectThroughLocalProxy(
               claudeEndpoint,
-              'api.anthropic.invalid:443'
+              'api.anthropic.com:443'
             )
             expect(second.statusCode).toBe(200)
             second.socket.destroy()
@@ -432,16 +460,13 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
           }
           ip = '192.0.2.3'
         }
-        await waitForCondition(() => network.claudeProxyGuardState().blocked, 1_500)
+        await vi.waitFor(() => expect(network.claudeProxyGuardState().blocked).toBe(true))
         expect(network.claudeProxyGuardState().reason).toBe(reason)
         if (reason !== 'proxy-unreachable') {
           expect(network.claudeProxyGuardState().recentBlockedRequests).toContainEqual(
             expect.objectContaining({ kind: 'tunnel_cut', reasonCode: reason })
           )
-          const denied = await openConnectThroughLocalProxy(
-            claudeEndpoint,
-            'api.anthropic.invalid:443'
-          )
+          const denied = await openConnectThroughLocalProxy(claudeEndpoint, 'api.anthropic.com:443')
           denied.socket.destroy()
           expect(denied.statusCode).toBe(503)
           expect(network.claudeProxyGuardState().recentBlockedRequests[0]).toMatchObject({
@@ -464,10 +489,14 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
     const settingsPath = join(dir, 'managed-network-settings.json')
     const httpSockets = new Set<Socket>()
     let delayMs = 300
+    const secondRequest = Promise.withResolvers<void>()
     const slowHttpOrigin = createTcpServer((socket) => {
       httpSockets.add(socket)
       socket.once('close', () => httpSockets.delete(socket))
       socket.once('data', () => {
+        if (delayMs === 2_000) {
+          secondRequest.resolve()
+        }
         const timer = setTimeout(() => {
           if (!socket.destroyed) {
             socket.end(
@@ -548,7 +577,7 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
       // 1. Slow upstream HTTP response (300ms > 120ms firstByteStallTimeoutMs) with healthy local proxy:
       // Must NOT falsely trip stall guard and must return the complete 200 response!
       const slowResult = await withTimeout(
-        sendPlainHttpThroughLocalProxy(claudeEndpoint, 'http://api.anthropic.invalid/v1/messages'),
+        sendPlainHttpThroughLocalProxy(claudeEndpoint, 'http://api.anthropic.com/v1/messages'),
         'slow plain HTTP response',
         3_000
       )
@@ -561,17 +590,17 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
       delayMs = 2_000
       const pendingRequest = sendPlainHttpThroughLocalProxy(
         claudeEndpoint,
-        'http://api.anthropic.invalid/v1/messages'
+        'http://api.anthropic.com/v1/messages'
       )
-      await new Promise((r) => setTimeout(r, 40))
+      await withTimeout(secondRequest.promise, 'origin received second request')
       mockProxy.mode = 'blackhole-connect'
       const stalledResult = await withTimeout(pendingRequest, 'stalled plain HTTP 503', 3_000)
       expect(stalledResult.statusCode).toBe(503)
-      await waitForCondition(() => network.claudeProxyGuardState().blocked, 1_500)
+      await vi.waitFor(() => expect(network.claudeProxyGuardState().blocked).toBe(true))
       expect(network.claudeProxyGuardState().reason).toBe('proxy-stalled')
       const stateAfterStall = network.claudeProxyGuardState()
       expect(stateAfterStall.blockedCount).toBeGreaterThanOrEqual(1)
-      expect(stateAfterStall.recentBlockedRequests[0]?.host).toBe('api.anthropic.invalid')
+      expect(stateAfterStall.recentBlockedRequests[0]?.host).toBe('api.anthropic.com')
       expect(stateAfterStall.recentBlockedRequests[0]?.kind).toBe('tunnel_cut')
     } finally {
       await network.close()
@@ -656,6 +685,39 @@ describe('ClaudeProxyStallGuard & fail-closed Claude proxy integration', () => {
     expect(subscriber.mock.calls[0]?.[0].recentBlockedRequests).toEqual([])
 
     guard.dispose()
+  })
+
+  it('keeps the guard closed when only the previous proxy passed the recovery probe', async () => {
+    const previous = 'http://127.0.0.1:7890'
+    const current = 'http://127.0.0.1:7891'
+    let proxy = previous
+    const started = Promise.withResolvers<void>()
+    const result = Promise.withResolvers<{ responsive: boolean }>()
+    const guard = new ClaudeProxyStallGuard({
+      resolveProxyEndpoint: async () => proxy,
+      isProtectionEnabled: () => true,
+      onTrip: () => {},
+      probeProxy: async (endpoint) => {
+        if (endpoint === previous) {
+          started.resolve()
+          return result.promise
+        }
+        return { responsive: false }
+      }
+    })
+    try {
+      guard.trip('proxy-unreachable', previous)
+      const recovery = guard.checkRecoveryNow()
+      await started.promise
+      proxy = current
+      guard.onProxyConfigChanged()
+      result.resolve({ responsive: true })
+      expect((await recovery).blocked).toBe(true)
+      expect((await guard.checkRecoveryNow()).blocked).toBe(true)
+      expect(() => guard.assertAllowed()).toThrow()
+    } finally {
+      guard.dispose()
+    }
   })
 
   it('switches recovery polling from 2s to 60s when transitioning from connectivity block to egress jump block, and back to 2s if proxy drops again', async () => {

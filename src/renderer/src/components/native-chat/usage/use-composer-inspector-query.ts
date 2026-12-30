@@ -19,7 +19,7 @@ export function resolveComposerConversation<T extends ConversationLike>(
     return undefined
   }
   const normalizedPaneKey = paneKey?.trim()
-  if (normalizedPaneKey && conversations[normalizedPaneKey]) {
+  if (normalizedPaneKey) {
     return conversations[normalizedPaneKey]
   }
   const normalizedTabId = terminalTabId?.trim()
@@ -30,25 +30,17 @@ export function resolveComposerConversation<T extends ConversationLike>(
     return conversations[normalizedTabId]
   }
   const prefix = `${normalizedTabId}:`
-  for (const [key, value] of Object.entries(conversations)) {
-    if (key.startsWith(prefix)) {
-      return value
-    }
-  }
-  return undefined
+  const matching = Object.keys(conversations).filter((key) => key.startsWith(prefix))
+  return matching.length === 1 ? conversations[matching[0]] : undefined
 }
 
 export type ComposerInspectorSessionContext = {
-  agent?: string
-  sessionId?: string
+  agent: string
+  sessionId: string
+  memberName?: string
   providerSessionId?: string
   transcriptPath?: string
   modelLabel?: string
-  liveUsedTokens?: number
-  liveCacheReadTokens?: number
-  liveCacheHitPercent?: number | null
-  liveOutputTokens?: number
-  liveDurationMs?: number | null
 }
 
 export function resolveComposerInspectorQuery(input: {
@@ -57,52 +49,24 @@ export function resolveComposerInspectorQuery(input: {
   workspacePath?: string
   contextWindowTokens?: number
 }): SessionInspectorQuery {
-  const provider =
-    input.structured?.agent?.trim() || input.conversation?.agent?.trim() || 'workspace'
+  // Select one owner before resolving any identifiers, including the transcript.
+  const { structured, conversation } = input
+  const providerSession = structured ? undefined : conversation?.providerSession
   const sessionId =
-    input.structured?.providerSessionId?.trim() ||
-    input.structured?.sessionId?.trim() ||
-    input.conversation?.providerSession?.id?.trim() ||
+    structured?.providerSessionId?.trim() ||
+    structured?.sessionId.trim() ||
+    providerSession?.id?.trim() ||
     undefined
   const transcriptPath =
-    input.structured?.transcriptPath?.trim() ||
-    input.conversation?.providerSession?.transcriptPath?.trim() ||
-    undefined
-  const modelLabel = input.structured?.modelLabel?.trim() || undefined
-  const liveUsedTokens =
-    typeof input.structured?.liveUsedTokens === 'number' && input.structured.liveUsedTokens > 0
-      ? Math.round(input.structured.liveUsedTokens)
-      : undefined
-  const liveCacheReadTokens =
-    typeof input.structured?.liveCacheReadTokens === 'number' &&
-    input.structured.liveCacheReadTokens > 0
-      ? Math.round(input.structured.liveCacheReadTokens)
-      : undefined
-  const liveCacheHitPercent =
-    typeof input.structured?.liveCacheHitPercent === 'number' &&
-    Number.isFinite(input.structured.liveCacheHitPercent)
-      ? Math.max(0, Math.min(100, Math.round(input.structured.liveCacheHitPercent)))
-      : undefined
-  const liveOutputTokens =
-    typeof input.structured?.liveOutputTokens === 'number' && input.structured.liveOutputTokens > 0
-      ? Math.round(input.structured.liveOutputTokens)
-      : undefined
-  const liveDurationMs =
-    typeof input.structured?.liveDurationMs === 'number' && input.structured.liveDurationMs > 0
-      ? Math.round(input.structured.liveDurationMs)
-      : undefined
+    structured?.transcriptPath?.trim() || providerSession?.transcriptPath?.trim() || undefined
   return {
-    provider,
+    provider: (structured ?? conversation)?.agent?.trim() || 'workspace',
     sessionId,
-    workspacePath: input.workspacePath?.trim() || undefined,
+    // A workspace-wide marker file is not a session-specific recording.
+    workspacePath: transcriptPath ? input.workspacePath?.trim() || undefined : undefined,
     transcriptPath,
-    modelLabel,
-    contextWindowTokens: input.contextWindowTokens,
-    liveUsedTokens,
-    liveCacheReadTokens,
-    liveCacheHitPercent,
-    liveOutputTokens,
-    liveDurationMs
+    modelLabel: structured?.modelLabel?.trim() || undefined,
+    contextWindowTokens: input.contextWindowTokens
   }
 }
 
@@ -111,78 +75,32 @@ export function useComposerInspectorQuery(
   terminalTabId: string,
   workspacePath: string | undefined,
   contextWindowTokens: number | undefined,
-  structured?: ComposerInspectorSessionContext
-): SessionInspectorQuery {
-  const fallbackTranscriptPath = useAppStore(
-    (state) =>
-      resolveComposerConversation(state.agentConversationsByPaneKey, paneKey, terminalTabId)
-        ?.providerSession?.transcriptPath ?? ''
+  structured?: ComposerInspectorSessionContext | null
+): SessionInspectorQuery | undefined {
+  const conversation = useAppStore((state) =>
+    structured === undefined
+      ? resolveComposerConversation(state.agentConversationsByPaneKey, paneKey, terminalTabId)
+      : undefined
   )
-  const fallbackProvider = useAppStore(
-    (state) =>
-      resolveComposerConversation(state.agentConversationsByPaneKey, paneKey, terminalTabId)
-        ?.agent ?? ''
-  )
-  const fallbackSessionId = useAppStore(
-    (state) =>
-      resolveComposerConversation(state.agentConversationsByPaneKey, paneKey, terminalTabId)
-        ?.providerSession?.id ?? ''
-  )
-  const agent = structured?.agent
-  const structuredSessionId = structured?.sessionId
-  const providerSessionId = structured?.providerSessionId
-  const structuredTranscriptPath = structured?.transcriptPath
-  const modelLabel = structured?.modelLabel
-  const liveUsedTokens = structured?.liveUsedTokens
-  const liveCacheReadTokens = structured?.liveCacheReadTokens
-  const liveCacheHitPercent = structured?.liveCacheHitPercent
-  const liveOutputTokens = structured?.liveOutputTokens
-  const liveDurationMs = structured?.liveDurationMs
-
+  const query = resolveComposerInspectorQuery({
+    conversation,
+    structured: structured ?? undefined,
+    workspacePath,
+    contextWindowTokens
+  })
+  const { provider, sessionId, transcriptPath, modelLabel, workspacePath: root } = query
   return useMemo(
     () =>
-      resolveComposerInspectorQuery({
-        conversation: {
-          agent: fallbackProvider || undefined,
-          providerSession:
-            fallbackSessionId || fallbackTranscriptPath
-              ? {
-                  id: fallbackSessionId || undefined,
-                  transcriptPath: fallbackTranscriptPath || undefined
-                }
-              : null
-        },
-        structured: {
-          agent,
-          sessionId: structuredSessionId,
-          providerSessionId,
-          transcriptPath: structuredTranscriptPath,
-          modelLabel,
-          liveUsedTokens,
-          liveCacheReadTokens,
-          liveCacheHitPercent,
-          liveOutputTokens,
-          liveDurationMs
-        },
-        workspacePath,
-        contextWindowTokens
-      }),
-    [
-      fallbackProvider,
-      fallbackSessionId,
-      fallbackTranscriptPath,
-      agent,
-      structuredSessionId,
-      providerSessionId,
-      structuredTranscriptPath,
-      modelLabel,
-      liveUsedTokens,
-      liveCacheReadTokens,
-      liveCacheHitPercent,
-      liveOutputTokens,
-      liveDurationMs,
-      workspacePath,
-      contextWindowTokens
-    ]
+      sessionId || transcriptPath
+        ? {
+            provider,
+            sessionId,
+            transcriptPath,
+            modelLabel,
+            workspacePath: root,
+            contextWindowTokens
+          }
+        : undefined,
+    [provider, sessionId, transcriptPath, modelLabel, root, contextWindowTokens]
   )
 }

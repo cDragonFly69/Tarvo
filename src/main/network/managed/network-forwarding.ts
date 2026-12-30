@@ -37,6 +37,8 @@ export type ManagedConnection = {
   resolvedRoute?: ResolvedManagedConnectionRoute
   /** Epoch ms when the remote endpoint returned its first byte or HTTP response headers. */
   firstResponseAt?: number
+  /** Epoch ms of the newest bytes from the remote endpoint. */
+  lastResponseAt?: number
   countBytes?: () => void
   detach?: () => void
 }
@@ -103,7 +105,8 @@ export function wireBidirectionalStream(
   })
   upstream.on('data', (chunk) => {
     firstByte.clear()
-    connection.firstResponseAt ??= Date.now()
+    connection.lastResponseAt = Date.now()
+    connection.firstResponseAt ??= connection.lastResponseAt
     entry.bytesReceived += chunk.length
     if (notifyDownload) {
       owner.onDownload?.()
@@ -274,6 +277,7 @@ export async function forwardManagedHttp(
         answer.on('data', owner.onDownload)
       }
       answer.on('data', () => {
+        connection.lastResponseAt = Date.now()
         connection.countBytes?.()
         owner.onTraffic?.(connection)
       })

@@ -3,17 +3,10 @@ import type {
   ClaudeProxyBlockReason,
   ClaudeProxyGuardState
 } from '../../../shared/network/managed-network'
-import { TavroShieldBlockedError } from '../../security/shield/shield-types'
-import {
-  applyTripToGuardState,
-  CLAUDE_BLOCKED_USER_MESSAGE,
-  plainBlockReasonMessage,
-  type ClaudeBlockedRequestContext
-} from './claude-proxy-blocked-log'
+import { applyTripToGuardState, type ClaudeBlockedRequestContext } from './claude-proxy-blocked-log'
 import {
   canTrustEgressBlockReason,
   isEgressBlockReason,
-  isProxyConnectivityBlockReason,
   runEgressAllowanceCheck,
   runGuardRecoveryProbe,
   runSingleProxyLivenessProbe,
@@ -27,25 +20,6 @@ export * from './claude-proxy-liveness-probe'
 
 /** Fail-closed circuit breaker & stall watchdog for protected Claude proxy traffic. */
 export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
-  assertAllowed(context?: ClaudeBlockedRequestContext): void {
-    this.enforceStrictProxy()
-    if (!this.state.blocked && !this.systemSuspending) {
-      return
-    }
-    const reason = this.systemSuspending
-      ? 'system-suspending'
-      : (this.state.reason ?? 'proxy-unreachable')
-    this.state = { ...this.state, blockedRequestCount: this.state.blockedRequestCount + 1 }
-    if (context) {
-      this.appendBlockedEntry(reason, context)
-    }
-    this.emit()
-    const msg = isProxyConnectivityBlockReason(reason)
-      ? CLAUDE_BLOCKED_USER_MESSAGE
-      : plainBlockReasonMessage(reason, this.state.egressDetail)
-    throw new TavroShieldBlockedError('SHIELD_PROXY_UNREACHABLE', msg)
-  }
-
   async assertEgressAllowed(
     proxyEndpoint: string | null,
     context?: ClaudeBlockedRequestContext
@@ -134,6 +108,7 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
       return
     }
     this.suspendEpoch += 1
+    this.proxyRevision += 1
     this.systemSuspending = true
     this.cfg.egressGuard?.interruptObservation()
     this.cfg.egressGuard?.invalidateCache()
@@ -145,11 +120,12 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
 
   async handleSystemResume(): Promise<ClaudeProxyGuardState> {
     const epoch = this.suspendEpoch
+    const revision = this.proxyRevision
     await runSystemResumeProbe({
       egressGuard: this.cfg.egressGuard,
       getEgressPolicy: this.options.getEgressPolicy,
       isDisposed: () => this.disposed,
-      isStale: () => this.suspendEpoch !== epoch,
+      isStale: () => this.suspendEpoch !== epoch || revision !== this.proxyRevision,
       isProtectionEnabled: this.options.isProtectionEnabled,
       resolveProxyEndpoint: this.options.resolveProxyEndpoint,
       runProbe: (ep) => this.runProbe(ep),
@@ -159,6 +135,9 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
       clearBlock: (ep) => this.clearBlockState(ep, () => this.startActiveTimer()),
       trip: (r, ep, extra) => this.trip(r, ep, undefined, extra)
     })
+    if (!this.disposed && this.suspendEpoch === epoch && revision !== this.proxyRevision) {
+      return this.handleSystemResume()
+    }
     return this.snapshot()
   }
 
@@ -200,6 +179,7 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
   }
 
   onProxyConfigChanged(): void {
+    this.proxyRevision += 1
     this.cooldownUntil = 0
     this.cfg.egressGuard?.invalidateCache()
     if (this.enforceStrictProxy()) {
@@ -244,6 +224,7 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
       return this.snapshot()
     }
     this.probeInFlight = true
+    const revision = this.proxyRevision
     const run = (async (): Promise<ClaudeProxyGuardState> => {
       try {
         await runGuardRecoveryProbe({
@@ -253,7 +234,11 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
           getEgressPolicy: this.options.getEgressPolicy,
           confirmStable,
           currentReason: this.state.reason,
-          isStillBlocked: () => !this.disposed && !this.systemSuspending && this.state.blocked,
+          isStillBlocked: () =>
+            revision === this.proxyRevision &&
+            !this.disposed &&
+            !this.systemSuspending &&
+            this.state.blocked,
           onNeedsSuggestedProxy: (f) => {
             this.cfg.egressGuard?.interruptObservation()
             const detail = this.state.egressDetail
@@ -273,11 +258,12 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
           },
           onRecovered: (ep) => this.clearBlockState(ep, () => this.startActiveTimer())
         })
-        return this.snapshot()
       } finally {
         this.probeInFlight = false
         this.recoveryInFlight = null
       }
+      // Every waiter must see the new route's check. A trust confirmation belongs to the old route.
+      return revision === this.proxyRevision ? this.snapshot() : this.checkRecoveryNow(true)
     })()
     this.recoveryInFlight = run
     return run
@@ -293,12 +279,13 @@ export class ClaudeProxyStallGuard extends ClaudeProxyGuardStateBase {
       return
     }
     this.probeInFlight = true
+    const revision = this.proxyRevision
     const run = runSingleProxyLivenessProbe({
       resolveProxyEndpoint: this.options.resolveProxyEndpoint,
       runProbe: (ep) => this.runProbe(ep),
       egressGuard: this.cfg.egressGuard,
       getEgressPolicy: this.options.getEgressPolicy,
-      isStillOpen: () => !this.disposed && !this.state.blocked,
+      isStillOpen: () => revision === this.proxyRevision && !this.disposed && !this.state.blocked,
       trip: (r, ep, egressDetail) => this.trip(r, ep, undefined, { egressDetail })
     }).finally(() => {
       this.probeInFlight = false

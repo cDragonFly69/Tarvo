@@ -40,11 +40,11 @@ export function WorktreeJumpPaletteSurface({
   const { scoped, botsEnabled } = controller.botScope
   const scopeHintId = 'worktree-jump-palette-bot-scope-hint'
   const placeholder = scoped
-    ? t('bots.palette.scopedPlaceholder', 'Search bots...')
+    ? t('bots.palette.scopedPlaceholder', 'Search Tbots...')
     : botsEnabled
       ? t(
           'bots.palette.placeholder',
-          'Search bots, chats, terminals, workspaces, tasks, settings, and actions...'
+          'Search Tbots, chats, terminals, workspaces, tasks, settings, and actions...'
         )
       : t(
           'auto.components.WorktreeJumpPalette.27f10cca63',
@@ -62,7 +62,7 @@ export function WorktreeJumpPaletteSurface({
         botsEnabled
           ? t(
               'bots.palette.description',
-              'Search bots, chats, terminals, workspaces, tasks, settings, and actions'
+              'Search Tbots, chats, terminals, workspaces, tasks, settings, and actions'
             )
           : t(
               'auto.components.WorktreeJumpPalette.2770f02910',
@@ -105,7 +105,7 @@ export function WorktreeJumpPaletteSurface({
         ref={controller.inputRef}
         placeholder={placeholder}
         truncatePlaceholder
-        aria-label={scoped ? t('bots.palette.scopedLabel', 'Search bots') : placeholder}
+        aria-label={scoped ? t('bots.palette.scopedLabel', 'Search Tbots') : placeholder}
         aria-describedby={botsEnabled && !scoped ? scopeHintId : undefined}
         value={controller.query}
         onValueChange={controller.emojiInput.handleValueChange}
@@ -121,12 +121,12 @@ export function WorktreeJumpPaletteSurface({
               type="button"
               // Backspace is the keyboard path; Tab doesn't stop here.
               tabIndex={-1}
-              aria-label={t('bots.palette.chipLabel', 'Bots, show everything')}
+              aria-label={t('bots.palette.chipLabel', 'Tbots, show everything')}
               className="mr-2 inline-flex shrink-0 items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-[12px] font-medium text-foreground hover:bg-accent/80"
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => controller.botScope.leaveBotScope('')}
             >
-              {t('bots.palette.chip', 'Bots')}
+              {t('bots.palette.chip', 'Tbots')}
               <X className="size-3 text-muted-foreground" aria-hidden="true" />
             </button>
           ) : null
@@ -141,7 +141,7 @@ export function WorktreeJumpPaletteSurface({
               portalContainer={controller.dialogElement}
               pausedReason={
                 scoped
-                  ? t('bots.palette.filtersPaused', 'Filters apply to workspaces, not bots')
+                  ? t('bots.palette.filtersPaused', 'Filters apply to workspaces, not Tbots')
                   : null
               }
             />
@@ -163,7 +163,7 @@ export function WorktreeJumpPaletteSurface({
       />
       {botsEnabled && !scoped ? (
         <span id={scopeHintId} className="sr-only">
-          {t('bots.palette.scopeHint', 'Type @ to show only bots')}
+          {t('bots.palette.scopeHint', 'Type @ to show only Tbots')}
         </span>
       ) : null}
       {/* Paused while showing only bots, so nothing here can edit a filter that isn't applied. */}
@@ -246,7 +246,7 @@ export function WorktreeJumpPaletteSurface({
               {botsEnabled ? (
                 <>
                   <FooterKey>@</FooterKey>
-                  <span>{t('bots.palette.footerBots', 'Bots')}</span>
+                  <span>{t('bots.palette.footerBots', 'Tbots')}</span>
                 </>
               ) : null}
             </>
@@ -255,9 +255,9 @@ export function WorktreeJumpPaletteSurface({
       </div>
       <div aria-live="polite" className="sr-only">
         {scoped
-          ? t('bots.palette.scopedStatus', 'Showing only bots. {{count}} results found.', {
+          ? t('bots.palette.scopedStatus', 'Showing only Tbots. {{count}} results found.', {
               count: controller.selectableItems.filter((item) => item.type === 'extra').length,
-              defaultValue_one: 'Showing only bots. {{count}} result found.'
+              defaultValue_one: 'Showing only Tbots. {{count}} result found.'
             })
           : null}
         {!scoped && controller.filterActive

@@ -198,7 +198,7 @@ export function SidebarBotsSection({
           collapsed,
           label: t(
             'bots.section.summary',
-            '{{action}}, {{total}} bots, {{attention}} need you, {{unread}} unread, {{working}} working',
+            '{{action}}, {{total}} Tbots, {{attention}} need you, {{unread}} unread, {{working}} working',
             {
               action: collapseLabel,
               total: preview.total,

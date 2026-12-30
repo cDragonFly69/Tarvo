@@ -15,7 +15,7 @@ import type {
   AgentSessionSlashCommand
 } from '../../../../../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentContextUsage } from '../../../../../../shared/agent-session/conversation-context/structured-agent-session-context-usage'
-import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telemetry'
+import type { ComposerInspectorSessionContext } from '../../usage/use-composer-inspector-query'
 import type { AgentJournalRenderItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { NativeChatComposerErrorDetail } from '../controls/native-chat-composer-error-detail'
 import type { NativeChatSideChat } from '../../messages/actions/use-native-chat-side-chat'
@@ -54,8 +54,8 @@ export type NativeChatStructuredComposerTransport = {
   acceptsImages?: boolean
   /** The session's context usage; null until the journal can state it. */
   contextUsage?: StructuredAgentContextUsage | null
-  /** Latest root turn cache read & output throughput for the composer footer. */
-  turnTelemetry?: NativeChatTurnTelemetry | null
+  /** A group upload can belong to another session. Null means there is no single recipient. */
+  usageSession?: ComposerInspectorSessionContext | null
   /** Root session journal items used to aggregate multi-model session usage in the footer popover. */
   journalItems?: readonly AgentJournalRenderItem[]
   /** The agent's guess at the next prompt, absent while a queued message will be sent next. */
@@ -83,12 +83,6 @@ export type NativeChatStructuredComposerTransport = {
   agent?: string
   /** The session behind this composer; a real user send relinquishes orchestration ownership. */
   sessionId: string
-  /** Provider-native conversation/session id (e.g. Antigravity brain UUID). */
-  providerSessionId?: string
-  /** Provider transcript file path when reported by the host. */
-  transcriptPath?: string
-  /** Active model display label for the session. */
-  modelLabel?: string
   attachmentStagingScope?: string
   /** Owning runtime for that report; null is the local runtime. */
   runtimeEnvironmentId: string | null

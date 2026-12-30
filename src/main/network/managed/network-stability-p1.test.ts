@@ -12,7 +12,8 @@ import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_EGRESS_PROBE_FAMILY } from '../../security/network-monitor/network-egress-probe'
 import { ManagedHttpKeepAlivePool } from './network-http-keepalive-pool'
-import { installNetworkLifecycleGuard, isClaudeOriginHost } from './network-lifecycle-guard'
+import { isClaudeOriginHost } from './claude-origin-host'
+import { installNetworkLifecycleGuard } from './network-lifecycle-guard'
 import { NetworkService } from './network-service'
 import {
   connectNetworkTarget,
@@ -88,19 +89,22 @@ describe('Claude network stability P1: IPv4-only, lifecycle guard, and switch te
   it('disconnects external connections on suspend, re-verifies egress on resume, and cleans up listeners', async () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'tavro-net-guard-'))
     cleanupTasks.push(() => rmSync(dir, { recursive: true, force: true }))
-    const service = new NetworkService(path.join(dir, 'settings.json'))
+    const service = new NetworkService(path.join(dir, 'settings.json'), {
+      claudeProxyStallGuard: { probeProxy: async () => ({ responsive: true }) }
+    })
     cleanupTasks.push(() => service.close())
+    const current = service.settingsSnapshot()
+    await service.saveSettings({
+      revision: current.revision,
+      settings: {
+        ...current.settings,
+        claudeProxy: { mode: 'proxy', url: 'http://127.0.0.1:7890' }
+      }
+    })
 
     const emitter = new EventEmitter()
-    let releaseReverify: (() => void) | undefined
-    const reverifyCalls: number[] = []
-    const reverifyEgress = vi.fn(
-      () =>
-        new Promise<void>((resolve) => {
-          reverifyCalls.push(Date.now())
-          releaseReverify = resolve
-        })
-    )
+    const reverify = Promise.withResolvers<void>()
+    const reverifyEgress = vi.fn(() => reverify.promise)
 
     const dispose = installNetworkLifecycleGuard({
       network: service,
@@ -117,7 +121,7 @@ describe('Claude network stability P1: IPv4-only, lifecycle guard, and switch te
     // Still holding suspended gate until re-verification finishes.
     expect(service.isSuspended).toBe(true)
 
-    releaseReverify?.()
+    reverify.resolve()
     await vi.waitFor(() => {
       expect(service.isSuspended).toBe(false)
     })

@@ -1,18 +1,24 @@
 import { expect, test, vi } from 'vitest'
 import { CAPTURE_PROXY_NO_PROXY } from '../../../shared/network/network-proxy'
 
-const state = vi.hoisted(() => ({
-  endpoints: new Map<string, string>(),
-  protectedExecutor: undefined as (() => string | undefined) | undefined
+const state = vi.hoisted<{
+  endpoints: Map<string, string>
+  protectedClaude?: string
+  protectedExecutor?: () => string | undefined
+}>(() => ({
+  endpoints: new Map<string, string>()
 }))
 
 vi.mock('./network-desktop', () => ({
   captureProxyEndpoint: (channel: string) => state.endpoints.get(channel),
   protectedProxyEndpoint: () => state.protectedExecutor?.(),
+  managedClaudeProxy: () =>
+    state.protectedClaude ? { endpoint: state.protectedClaude, strict: true } : undefined,
   getManagedNetworkIfConfigured: () => undefined
 }))
 
 import { structuredAgentLaunchEnv } from '../../runtime/agent-session/environment/structured-agent-launch-env'
+import { createProviderSpawnSpec } from '../../provider-process/provider-process-supervisor'
 import {
   applyCaptureProxyToLaunch,
   captureProxyEnvironmentForChannel
@@ -112,6 +118,31 @@ test('explicit launch and account proxy overrides are preserved instead of being
     expect(captured.HTTPS_PROXY).toBe(CODEX_CAPTURE_URL)
   } finally {
     state.endpoints.clear()
+  }
+})
+
+test('the SDK child keeps Claude protection even with a generic runtime and inherited proxy aliases', () => {
+  const claude = 'http://127.0.0.1:43001'
+  const executor = 'http://127.0.0.1:43002'
+  state.protectedClaude = claude
+  state.protectedExecutor = () => executor
+  try {
+    const { env } = createProviderSpawnSpec(
+      { command: 'node', args: ['cli.js'], captureChannel: 'claude', envToDelete: ['HTTP_PROXY'] },
+      { HTTPS_PROXY: claude, https_proxy: executor, HtTpS_PrOxY: executor, NO_PROXY: '*' },
+      'win32'
+    )
+    expect(env).toMatchObject({
+      HTTPS_PROXY: claude,
+      https_proxy: claude,
+      HTTP_PROXY: claude,
+      ALL_PROXY: claude
+    })
+    expect(env.NO_PROXY).not.toContain('*')
+    expect(env.HtTpS_PrOxY).toBeUndefined()
+  } finally {
+    state.protectedClaude = undefined
+    state.protectedExecutor = undefined
   }
 })
 

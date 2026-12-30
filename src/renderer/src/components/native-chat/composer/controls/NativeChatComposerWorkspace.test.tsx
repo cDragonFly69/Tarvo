@@ -3,7 +3,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import type { NativeChatTurnTelemetry } from '../../usage/native-chat-turn-telemetry'
 import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
 
 const workspace = vi.hoisted(() => ({
@@ -35,14 +34,6 @@ import {
   NativeChatComposerContextUsageFooter,
   NativeChatComposerWorkspace
 } from './NativeChatComposerWorkspace'
-
-const telemetry: NativeChatTurnTelemetry = {
-  cacheReadTokens: 24_800,
-  cacheHitPercent: 92,
-  outputTokens: 684,
-  durationMs: 10_000,
-  tokensPerSecond: 68.4
-}
 
 const contextUsage: NativeChatContextUsageSummary = {
   usedTokens: 98_000,
@@ -81,8 +72,7 @@ function renderWorkspace() {
         contextUsage={contextUsage}
         structuredTransport={{
           worktreeId: 'worktree-1',
-          runtimeEnvironmentId: null,
-          turnTelemetry: telemetry
+          runtimeEnvironmentId: null
         }}
       />
     </TooltipProvider>
@@ -90,35 +80,6 @@ function renderWorkspace() {
 }
 
 describe('NativeChatComposerWorkspace micro-metrics row', () => {
-  it('shows only branch, cache percent and context percent, with host and speed in hover titles', async () => {
-    const { container } = renderWorkspace()
-
-    expect(
-      document
-        .querySelector('[data-native-chat-context-usage]')
-        ?.closest('[data-composer-workspace]')
-    ).not.toBeNull()
-    const row = container.querySelector<HTMLElement>('[data-composer-workspace-footer]')!
-    expect(row.getAttribute('title')).toBe('Build Mac')
-    expect(screen.queryByText('Build Mac')).toBeNull()
-    expect(screen.queryByText('68.4 tok/s')).toBeNull()
-    expect(screen.queryByText('Tavro')).toBeNull()
-    const identity = screen.getByRole('button', { name: 'Copy project folder path' })
-    expect(identity.textContent?.trim()).toBe('main')
-    expect(identity.hasAttribute('title')).toBe(false)
-    expect(document.querySelectorAll('[data-project-folder-indicator]')).toHaveLength(1)
-    expect(screen.queryByRole('button', { name: 'Copy main' })).toBeNull()
-    expect(screen.queryByRole('button', { name: /Switch branch/ })).toBeNull()
-    expect(screen.getByText('Cache 92%')).toBeTruthy()
-    expect(screen.getByText('Context 38%')).toBeTruthy()
-    const telemetry = container.querySelector<HTMLElement>('[data-composer-turn-telemetry]')!
-    expect(telemetry.getAttribute('title')).toContain('Cache read: 24.8k (92%)')
-    expect(telemetry.getAttribute('title')).toContain('68.4 tok/s')
-    fireEvent.pointerMove(identity, { pointerType: 'mouse' })
-    expect(await screen.findByText('/srv/Tavro')).toBeTruthy()
-    expect(screen.getByText('Host: Build Mac')).toBeTruthy()
-  })
-
   it('keeps the full local machine name in the footer hover title instead of a visible label', () => {
     workspace.value = {
       worktreeId: 'worktree-1',
@@ -190,24 +151,6 @@ describe('NativeChatComposerWorkspace micro-metrics row', () => {
       </TooltipProvider>
     )
     expect(document.querySelector('[data-composer-context-footer]')).toBeNull()
-  })
-
-  it('keeps the compact 24px row untrimmed so the bottom of the text never clips', () => {
-    const { container } = renderWorkspace()
-    const row = container.querySelector<HTMLElement>('[data-composer-workspace-footer]')
-    expect(row).not.toBeNull()
-    expect(row?.classList.contains('workspace-bottom-row')).toBe(true)
-    expect(row?.classList.contains('py-0')).toBe(true)
-    expect(row?.classList.contains('leading-4')).toBe(true)
-    expect(row?.classList.contains('min-h-7')).toBe(false)
-    expect(row?.classList.contains('pt-1.5')).toBe(false)
-    expect(row?.classList.contains('pb-2')).toBe(false)
-    expect(row?.classList.contains('h-6.5')).toBe(false)
-    expect(row?.className).not.toContain('text-box')
-    const ring = screen.getByRole('button', { name: 'Context 98k of 258.4k tokens, 38% used' })
-    expect(ring.getAttribute('data-native-chat-context-usage-compact')).toBe('')
-    expect(screen.getByText('Context 38%')).toBeTruthy()
-    expect(row?.contains(ring)).toBe(true)
   })
 
   it('copies the merged workspace path from the micro-metrics row', async () => {

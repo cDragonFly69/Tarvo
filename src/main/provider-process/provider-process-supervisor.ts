@@ -291,7 +291,7 @@ export function createProviderSpawnSpec(
     ? launch
     : applyCaptureProxyToLaunch(
         launch,
-        captureChannelForAgent(undefined, launch.command, launch.args),
+        launch.captureChannel ?? captureChannelForAgent(undefined, launch.command, launch.args),
         baseEnv
       )
   return {

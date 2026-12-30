@@ -22,6 +22,7 @@ export function NetworkClaudeGuardBanner({
   switchingSystemProxy = false,
   externalDetailsOpen = false,
   onExternalDetailsOpenChange,
+  onRetryStatus,
   onRecheckProxyGuard,
   onClearBlockedLog,
   onTrustEgress,
@@ -36,6 +37,7 @@ export function NetworkClaudeGuardBanner({
   switchingSystemProxy?: boolean
   externalDetailsOpen?: boolean
   onExternalDetailsOpenChange?: (open: boolean) => void
+  onRetryStatus?: () => void
   onRecheckProxyGuard?: () => void
   onClearBlockedLog?: () => void
   onTrustEgress?: () => void
@@ -65,7 +67,7 @@ export function NetworkClaudeGuardBanner({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [alerts.length, detailsOpen, onDismiss])
 
-  if (alerts.length === 0 && !detailsOpen) {
+  if (alerts.length === 0 && !detailsOpen && !onRetryStatus) {
     return null
   }
 
@@ -81,25 +83,14 @@ export function NetworkClaudeGuardBanner({
 
   const blockReason = proxyGuard?.blocked ? getPlainBlockReasonLabel(t, proxyGuard.reason) : null
   const primaryCompactLabel = hasProxyStalledAlert
-    ? blockReason
-      ? [
-          blockReason,
-          blockedCount > 0
-            ? t('components.rightSidebar.network.blockedTimes', 'Blocked: {{count}}', {
-                count: blockedCount,
-                defaultValue_one: 'Blocked: {{count}}'
-              })
-            : null
-        ]
-          .filter(Boolean)
-          .join(' · ')
-      : blockedCount > 0
+    ? (blockReason ??
+      (blockedCount > 0
         ? t(
             'components.rightSidebar.network.blockedCompactCount',
             'Blocked {{count}} Claude requests',
             { count: blockedCount }
           )
-        : t('components.rightSidebar.network.blockedCompactGeneric', 'Claude requests blocked')
+        : t('components.rightSidebar.network.blockedCompactGeneric', 'Claude requests blocked')))
     : alerts[0]?.kind === 'direct-bypass'
       ? t(
           'components.rightSidebar.network.claudeGuardDirectBypass',
@@ -115,6 +106,18 @@ export function NetworkClaudeGuardBanner({
 
   return (
     <>
+      {onRetryStatus && (
+        <button
+          type="button"
+          onClick={onRetryStatus}
+          className="py-2 text-left text-xs text-status-warning-text hover:underline"
+        >
+          {t(
+            'components.rightSidebar.network.guardUnavailable',
+            'Could not update Claude protection status. Retry the check.'
+          )}
+        </button>
+      )}
       {alerts.length > 0 && (
         <div
           role="status"
@@ -135,7 +138,17 @@ export function NetworkClaudeGuardBanner({
               className="flex min-h-[34px] min-w-0 flex-1 items-center gap-1.5 rounded-[8px] bg-[var(--network-warn-bg)] px-2.5 py-1.5 text-left text-[12px] font-medium leading-4 text-[var(--network-warn-text)] transition-opacity duration-120 hover:opacity-90 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ShieldAlert size={14} className="shrink-0" aria-hidden />
-              <span className="min-w-0 flex-1 truncate tabular-nums">{primaryCompactLabel}</span>
+              <span className="min-w-0 flex-1 break-words tabular-nums">
+                {primaryCompactLabel}
+                {blockReason && blockedCount > 0 && (
+                  <span className="block text-2xs font-normal">
+                    {t('components.rightSidebar.network.blockedTimes', 'Blocked: {{count}}', {
+                      count: blockedCount,
+                      defaultValue_one: 'Blocked: {{count}}'
+                    })}
+                  </span>
+                )}
+              </span>
               <ChevronRight size={13} className="shrink-0 opacity-75" aria-hidden />
             </button>
 

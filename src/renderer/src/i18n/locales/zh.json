@@ -21482,7 +21482,7 @@
         "strictProxyLockOnHint": "已锁定 {{endpoint}}，代理断开时直接拦截，绝不切回本机直连露真实 IP",
         "strictProxyLockOffHint": "开启后所有智能体与内置请求只走固定代理，断线直接拦截，防止直连露真实 IP",
         "strictProxySaving": "正在保存代理锁定设置…",
-        "strictProxyBadge": "已锁定代理",
+        "strictProxyBadge": "严格代理",
         "strictProxyAddressLabel": "固定代理地址",
         "strictProxyAddressPlaceholder": "例如 http://127.0.0.1:7890",
         "strictProxySaveAddress": "应用",
@@ -21679,7 +21679,8 @@
         "domainCopied": "已复制域名",
         "copyDomain": "复制域名",
         "copied": "已复制",
-        "statusClaudePaused": "Claude 已暂停",
+        "statusClaudePaused": "Claude 请求暂停",
+        "guardUnavailable": "无法更新 Claude 防护状态，点击重试",
         "blockedTimes_one": "已拦 {{count}} 次",
         "blockedTimes_other": "已拦 {{count}} 次"
       }
@@ -22732,13 +22733,18 @@
         "folderUnavailable": "这台计算机无法打开文件夹 {{value0}}"
       },
       "contextUsage": {
+        "noReading": "上下文 —",
+        "unavailable": "暂未收到上下文占用数据。",
+        "estimate": "根据上次请求估算，实际占用可能有变化。",
+        "current": "当前上下文窗口的占用量。",
+        "deferred": "（延迟加载，未计入）",
+        "segmentEstimate": "根据请求记录估算的分项",
+        "failed": "无法读取请求明细。",
         "label": "上下文 {{used}}/{{window}} token，已用 {{percent}}%",
         "metricLabel": "上下文 {{percent}}%",
         "inspector": {
           "title": "上下文",
           "close": "关闭",
-          "session": "本会话",
-          "lastRequest": "上次请求",
           "tokens": "tokens",
           "input": "输入",
           "output": "输出",
@@ -22757,8 +22763,7 @@
           "cacheRead": "缓存读取",
           "cacheWrite": "缓存写入",
           "reply": "回复",
-          "currentAgent": "当前智能体",
-          "currentModel": "当前模型"
+          "currentAgent": "当前智能体"
         }
       },
       "dismissDeliveryNotice": "关闭",
@@ -23127,14 +23132,17 @@
         "detachedCommit": "提交 {{head}}（非分支）",
         "mainCheckout": "主工作树",
         "worktree": "工作树",
-        "cacheShort": "缓存 {{tokens}}",
-        "cacheHitShort": "缓存 {{percent}}%",
-        "hostTitle": "主机：{{host}}",
-        "cacheTooltip": "缓存命中：{{tokens}}",
-        "cacheTooltipWithPercent": "缓存命中：{{tokens}}（{{percent}}%）",
-        "speedTooltip": "输出：{{output}} tok / {{seconds}}s（{{speed}} tok/s）"
+        "hostTitle": "主机：{{host}}"
       },
       "sessionUsage": {
+        "metricLabel": "用量 {{tokens}}",
+        "chooseBot": "选择一位 Bot 后可查看它的用量和上下文。",
+        "scope": "仅统计已加载且上报完整用量的轮次",
+        "empty": "暂未收到整轮用量数据。",
+        "lastRequestOnly": "上次请求用了 {{tokens}} 个 token，未计入合计。",
+        "uncached": "普通输入",
+        "latestSpeed": "最近一轮输出速度",
+        "averageSpeed": "平均输出速度",
         "openDetails": "本会话用量明细",
         "title": "本会话用量",
         "turnCount": "{{count}} 轮",
@@ -23143,16 +23151,12 @@
         "estimatedCost": "估算费用",
         "partial": "（部分未定价）",
         "unpricedSet": "未定价 · 设置单价",
-        "outputSpeed": "输出速率",
-        "avgSpeed": "（均 {{speed}}）",
-        "inTok": "输入 {{tokens}}",
-        "cacheTok": "缓存 {{tokens}}",
-        "outTok": "输出 {{tokens}}",
         "byModel": "按模型拆分",
         "customBadge": "自定义",
         "unpriced": "未定价",
         "customPricing": "自定义模型单价",
-        "globalBreakdown": "查看全局消耗明细"
+        "globalBreakdown": "查看全局消耗明细",
+        "rate": "{{speed}} tok/s"
       },
       "explicitChatWindows": "此智能体的聊天暂不支持 Windows。请改为在终端中打开。",
       "fork": {
@@ -26081,11 +26085,6 @@
       "restartNow": "重启",
       "later": "稍后",
       "barInstalled": "新版本已装好",
-      "barAvailable": "有新版本",
-      "barDownloading": "正在下载更新 {{percent}}%",
-      "barReady": "新版本已就绪",
-      "barFailed": "更新失败",
-      "barUpdate": "更新",
       "barDismiss": "收起提醒"
     },
     "approvals": {

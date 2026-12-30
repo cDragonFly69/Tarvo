@@ -66,6 +66,7 @@ export function createClaudeCodeProcessSpawn(
       managed = spawnManagedProviderProcess(
         {
           command: options.command,
+          captureChannel: 'claude',
           args,
           ...(options.cwd === undefined ? {} : { cwd: options.cwd })
         },

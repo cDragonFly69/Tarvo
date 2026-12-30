@@ -139,6 +139,7 @@ export function BotGroupChat({
     (group) => apply({ kind: 'group', group: botGroupRoom(group, threadId) })
   )
   const chosenId = group?.members.find((member) => member.botId === recipientId)?.sessionId
+  const recipient = bots.find((bot) => bot.id === recipientId && bot.hostId === group?.hostId)
   const chosen = chosenId ? sessions.get(chosenId) : undefined
   const composerRef = useRef<NativeChatComposerHandle>(null)
   const working =
@@ -257,6 +258,10 @@ export function BotGroupChat({
     threadId,
     group,
     chosen,
+    recipient:
+      recipient && chosenId
+        ? { agent: recipient.agent, name: recipient.name, sessionId: chosenId }
+        : undefined,
     isVisible,
     onSent,
     onError: setError

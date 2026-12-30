@@ -39,6 +39,8 @@ export type ClaudeProxyStallGuardOptions = {
   isProtectionEnabled: () => boolean
   /** Claude requires strict proxy and it is off. */
   isStrictProxyMissing?: () => boolean
+  /** Whether any protected connection received bytes this recently, so the proxy still carries data. */
+  hasRecentTraffic?: (withinMs: number) => boolean
   onTrip: (state: ClaudeProxyGuardState) => void
   probeProxy?: (proxyUrl: string, timeoutMs: number) => Promise<ProxyLivenessResult>
   egressGuard?: ClaudeEgressGuard

@@ -9,6 +9,7 @@ import { checkNetworkServiceClaudeHealth } from './claude-leak-health'
 import { sanitizeProxyUrl } from './claude-proxy-blocked-log'
 import type { ResolvedHttpRoute, NetworkCaptureController } from './network-capture-controller'
 import type { TrackedNetworkEntry } from './network-monitor'
+import { isProtectedClaudeHost } from './claude-proxy-liveness-probe'
 import { loopbackHost, normalizeHost, privateLanHost } from './network-policy'
 import { ownsManagedEndpoint } from './network-listeners'
 import { resolveClaudeAutoProxy } from './system-proxy-probe'
@@ -75,8 +76,11 @@ export class ManagedNetworkRouting {
     entry: TrackedNetworkEntry,
     capture: NetworkCaptureController
   ): Promise<{ proxy?: string; upstreamProxy?: string; proxyEndpoint?: string }> {
-    if (this.isStrictSource(entry.source)) {
-      if (entry.source === 'claude') {
+    const source = isProtectedClaudeHost(this.effectiveSettings(), entry.source, entry.host)
+      ? 'claude'
+      : entry.source
+    if (this.isStrictSource(source)) {
+      if (source === 'claude') {
         await this.prepareClaudeAutoRoute(entry.host)
         const accountRoute = this.claudeRouteFor(entry.host)
         const effective = accountRoute.proxy
@@ -85,7 +89,7 @@ export class ManagedNetworkRouting {
           ...(effective ? { proxyEndpoint: sanitizeProxyUrl(effective) ?? undefined } : {})
         }
       }
-      const proxy = this.proxyFor(entry.source, entry.host)
+      const proxy = this.proxyFor(source, entry.host)
       return proxy ? { proxy, proxyEndpoint: sanitizeProxyUrl(proxy) ?? new URL(proxy).origin } : {}
     }
     const route = await capture.route(

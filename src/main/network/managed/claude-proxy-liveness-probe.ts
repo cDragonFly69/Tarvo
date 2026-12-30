@@ -6,6 +6,7 @@ import type {
   NetworkSource
 } from '../../../shared/network/managed-network'
 import { TavroShieldBlockedError } from '../../security/shield/shield-types'
+import { isClaudeTraffic } from './claude-origin-host'
 import { loopbackHost, normalizeHost, privateLanHost } from './network-policy'
 
 export function isClaudeProxyProtectionEnabled(settings: ManagedNetworkSettings): boolean {
@@ -16,12 +17,14 @@ export function isClaudeProxyProtectionEnabled(settings: ManagedNetworkSettings)
   )
 }
 
+/** Everything a Claude process sends, and any request to Claude, whoever sends it: a `claude`
+ *  typed in a shell uses the shell's own channel. */
 export function isProtectedClaudeHost(
   settings: ManagedNetworkSettings,
   source: NetworkSource,
   host: string
 ): boolean {
-  if (source !== 'claude' || loopbackHost(host)) {
+  if (!isClaudeTraffic({ source, host })) {
     return false
   }
   if (settings.strictProxy || settings.claudeProxy.mode === 'proxy') {
@@ -52,13 +55,13 @@ function defaultPortForProtocol(protocol: string): number {
   return 80
 }
 
-/**
- * Local-only protocol liveness check against the configured proxy endpoint.
- * Never resolves external hostnames and never sends external traffic:
- * - SOCKS5/SOCKS5h: sends greeting and requires a valid 0x05 method selection reply.
- * - HTTP/HTTPS: sends OPTIONS * and requires an HTTP/1.x status line from the proxy.
- */
-export function probeProxyProtocolResponsive(
+// Some local mixed-port clients close OPTIONS without replying. CONNECT to loopback port zero
+// tests the same HTTP protocol without a DNS lookup, a real destination or Claude credentials.
+const LOCAL_CONNECT = 'CONNECT 127.0.0.1:0 HTTP/1.1\r\nHost: 127.0.0.1:0\r\n\r\n'
+const HTTP_STATUS_PREFIX_BYTES = 'HTTP/1.1 200 '.length
+const HTTP_OPTIONS = 'OPTIONS * HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n'
+
+export async function probeProxyProtocolResponsive(
   proxyUrl: string,
   timeoutMs = DEFAULT_CLAUDE_PROXY_PROBE_TIMEOUT_MS
 ): Promise<ProxyLivenessResult> {
@@ -66,86 +69,111 @@ export function probeProxyProtocolResponsive(
   try {
     url = new URL(proxyUrl)
   } catch {
-    return Promise.resolve({ responsive: false, error: 'INVALID_PROXY_URL' })
+    return { responsive: false, error: 'INVALID_PROXY_URL' }
   }
   const host = normalizeHost(url.hostname)
   const port = Number(url.port || defaultPortForProtocol(url.protocol))
   if (!host || !Number.isInteger(port) || port < 1 || port > 65535) {
-    return Promise.resolve({ responsive: false, error: 'INVALID_PROXY_ENDPOINT' })
+    return { responsive: false, error: 'INVALID_PROXY_ENDPOINT' }
   }
   const dialHost = loopbackHost(host) && !isIP(host) ? '127.0.0.1' : host
-  const isSocks =
-    url.protocol === 'socks:' || url.protocol === 'socks5:' || url.protocol === 'socks5h:'
+  const isSocks = ['socks:', 'socks5:', 'socks5h:'].includes(url.protocol)
   const isHttps = url.protocol === 'https:'
   if (!isSocks && !isHttps && url.protocol !== 'http:') {
-    return Promise.resolve({ responsive: false, error: 'UNSUPPORTED_PROXY_PROTOCOL' })
+    return { responsive: false, error: 'UNSUPPORTED_PROXY_PROTOCOL' }
   }
-
-  return new Promise((resolve) => {
-    const socket: Socket = isHttps
-      ? tlsConnect({
-          host: dialHost,
-          port,
-          servername: isIP(host) ? undefined : host,
-          rejectUnauthorized: true
-        })
-      : connect({ host: dialHost, port })
-    let settled = false
-    let received = Buffer.alloc(0)
-    const finish = (result: ProxyLivenessResult): void => {
-      if (settled) {
-        return
+  const deadline = Date.now() + timeoutMs
+  const attempt = (request: string): Promise<ProxyLivenessResult> =>
+    new Promise((resolve) => {
+      const socket: Socket = isHttps
+        ? tlsConnect({
+            host: dialHost,
+            port,
+            servername: isIP(host) ? undefined : host,
+            rejectUnauthorized: true
+          })
+        : connect({ host: dialHost, port })
+      let settled = false
+      let received = Buffer.alloc(0)
+      const finish = (result: ProxyLivenessResult): void => {
+        if (settled) {
+          return
+        }
+        settled = true
+        clearTimeout(timer)
+        socket.destroy()
+        resolve(result)
       }
-      settled = true
-      clearTimeout(timer)
-      socket.destroy()
-      resolve(result)
-    }
-    const timer = setTimeout(() => finish({ responsive: false, error: 'ETIMEDOUT' }), timeoutMs)
-    timer.unref?.()
+      const timer = setTimeout(
+        () => finish({ responsive: false, error: 'ETIMEDOUT' }),
+        Math.max(0, deadline - Date.now())
+      )
+      timer.unref?.()
 
-    socket.once('error', (error: NodeJS.ErrnoException) => {
-      finish({ responsive: false, error: error.code || error.message })
-    })
-    socket.once('close', () => {
-      finish({ responsive: false, error: 'CLOSED_BEFORE_REPLY' })
-    })
+      socket.once('error', (error: NodeJS.ErrnoException) => {
+        finish({ responsive: false, error: error.code || error.message })
+      })
+      socket.once('close', () => {
+        finish({ responsive: false, error: 'CLOSED_BEFORE_REPLY' })
+      })
 
-    const sendProbe = (): void => {
-      if (isSocks) {
-        const hasAuth = Boolean(url.username || url.password)
-        socket.write(
-          hasAuth ? Buffer.from([0x05, 0x02, 0x00, 0x02]) : Buffer.from([0x05, 0x01, 0x00])
-        )
-        return
+      const sendProbe = (): void => {
+        if (isSocks) {
+          const hasAuth = Boolean(url.username || url.password)
+          socket.write(
+            hasAuth ? Buffer.from([0x05, 0x02, 0x00, 0x02]) : Buffer.from([0x05, 0x01, 0x00])
+          )
+          return
+        }
+        socket.write(request)
       }
-      socket.write('OPTIONS * HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n')
-    }
 
-    socket.on('data', (chunk: Buffer) => {
-      received = Buffer.concat([received, chunk])
-      if (isSocks) {
-        if (received.length >= 2) {
+      socket.on('data', (chunk: Buffer) => {
+        received = Buffer.concat([received, chunk.subarray(0, HTTP_STATUS_PREFIX_BYTES)])
+        if (isSocks) {
+          if (received.length >= 2) {
+            finish(
+              received[0] === 0x05 &&
+                (received[1] === 0 || (received[1] === 2 && Boolean(url.username || url.password)))
+                ? { responsive: true }
+                : { responsive: false, error: 'INVALID_SOCKS5_REPLY' }
+            )
+          }
+          return
+        }
+        if (received.length >= HTTP_STATUS_PREFIX_BYTES) {
+          const prefix = received.subarray(0, HTTP_STATUS_PREFIX_BYTES).toString('latin1')
+          const status = /^HTTP\/1\.[01] ([1-5]\d{2})[ \r]/.exec(prefix)?.[1]
           finish(
-            received[0] === 0x05
+            status && (request !== LOCAL_CONNECT || status === '200')
               ? { responsive: true }
-              : { responsive: false, error: 'INVALID_SOCKS5_REPLY' }
+              : { responsive: false, error: 'INVALID_HTTP_PROXY_REPLY' }
           )
         }
-        return
-      }
-      if (received.length >= 7) {
-        const prefix = received.subarray(0, 7).toString('ascii')
-        finish(
-          prefix.startsWith('HTTP/1.')
-            ? { responsive: true }
-            : { responsive: false, error: 'INVALID_HTTP_PROXY_REPLY' }
-        )
-      }
-    })
+      })
 
-    socket.once(isHttps ? 'secureConnect' : 'connect', sendProbe)
-  })
+      socket.once(isHttps ? 'secureConnect' : 'connect', sendProbe)
+    })
+  const result = await attempt(HTTP_OPTIONS)
+  if (
+    url.protocol === 'http:' &&
+    loopbackHost(host) &&
+    result.error === 'CLOSED_BEFORE_REPLY' &&
+    Date.now() < deadline
+  ) {
+    return attempt(LOCAL_CONNECT)
+  }
+  return result
+}
+
+/** Tavro could not reach or choose the proxy at all, whatever site was asked for. */
+export function isProxyDialFault(error: unknown): boolean {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : ''
+  return (
+    error instanceof TavroShieldBlockedError ||
+    ['ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH'].includes(code)
+  )
 }
 
 export function classifyProxyDialError(error: unknown): ClaudeProxyBlockReason | null {

@@ -191,7 +191,7 @@ export function useBotPaletteSource({
     () => ({
       id: BOT_PALETTE_SOURCE_ID,
       catalogSize: catalog.length,
-      sectionLabel: (t) => t('bots.palette.section', 'Bots'),
+      sectionLabel: (t) => t('bots.palette.section', 'Tbots'),
       emptyQueryCap: BOT_PALETTE_EMPTY_QUERY_CAP,
       emptyQueryPlacement: 'first',
       // Bot names are few and deliberate, so they win ties and sit above Workspaces.

@@ -10,9 +10,11 @@ import {
 
 export function useNetworkStrictProxy(
   visible: boolean,
-  managedNetworkApi?: ManagedNetworkBridge
+  managedNetworkApi?: ManagedNetworkBridge,
+  guardReason?: string | null
 ): {
   enabled: boolean
+  refreshSettings: () => void
   proxyUrl: string
   busy: boolean
   error: string | null
@@ -22,26 +24,23 @@ export function useNetworkStrictProxy(
   claudeGuardBusy: boolean
   claudeGuardError: string | null
   toggleClaudeGuard: (enabled: boolean) => void
-  refresh: () => void
 } {
   const t = useTranslate()
   const [enabled, setEnabled] = useState(false)
   const [proxyUrl, setProxyUrl] = useState('')
   const [busy, setBusy] = useState(false)
+  const [readFailed, setReadFailed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [claudeGuardEnabled, setClaudeGuardEnabled] = useState(true)
   const [claudeGuardBusy, setClaudeGuardBusy] = useState(false)
   const [claudeGuardError, setClaudeGuardError] = useState<string | null>(null)
-  const [reloadSeq, setReloadSeq] = useState(0)
+  const [refresh, setRefresh] = useState(0)
+  const refreshSettings = useCallback(() => setRefresh((value) => value + 1), [])
   const generation = useRef(0)
   const guardGeneration = useRef(0)
 
-  const refresh = useCallback(() => {
-    setReloadSeq((seq) => seq + 1)
-  }, [])
-
   useEffect(() => {
-    if (!visible) {
+    if (!visible || busy || claudeGuardBusy) {
       return
     }
     const managedNetwork = managedNetworkApi ?? readManagedNetworkBridge()
@@ -57,6 +56,7 @@ export function useNetworkStrictProxy(
         if (cancelled) {
           return
         }
+        setReadFailed(false)
         if (generation.current === currentGen) {
           setEnabled(status.settings.strictProxy)
           setProxyUrl(status.settings.proxyUrl || status.settings.claudeProxy.url || '')
@@ -68,11 +68,18 @@ export function useNetworkStrictProxy(
           )
         }
       })
-      .catch(() => {})
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          console.warn('Could not read proxy settings', error)
+          setReadFailed(true)
+        }
+      })
+    window.addEventListener('focus', refreshSettings)
     return () => {
       cancelled = true
+      window.removeEventListener('focus', refreshSettings)
     }
-  }, [managedNetworkApi, visible, reloadSeq])
+  }, [managedNetworkApi, visible, guardReason, refresh, refreshSettings, busy, claudeGuardBusy])
 
   const toggle = useCallback(
     (nextEnabled: boolean) => {
@@ -83,7 +90,6 @@ export function useNetworkStrictProxy(
       generation.current += 1
       setBusy(true)
       setError(null)
-      setEnabled(nextEnabled)
       void writeStrictProxyEnabled(managedNetwork, nextEnabled, proxyUrl)
         .then((result) => {
           if (result.ok) {
@@ -94,7 +100,9 @@ export function useNetworkStrictProxy(
             setError(null)
             return
           }
-          setEnabled(result.status?.settings.strictProxy ?? !nextEnabled)
+          if (result.status) {
+            setEnabled(result.status.settings.strictProxy)
+          }
           setError(
             result.reason === 'no-proxy'
               ? t(
@@ -108,7 +116,6 @@ export function useNetworkStrictProxy(
           )
         })
         .catch(() => {
-          setEnabled(!nextEnabled)
           setError(
             t(
               'components.rightSidebar.network.strictProxySaveError',
@@ -174,7 +181,6 @@ export function useNetworkStrictProxy(
       guardGeneration.current += 1
       setClaudeGuardBusy(true)
       setClaudeGuardError(null)
-      setClaudeGuardEnabled(nextEnabled)
       void writeClaudeGuardEnabled(managedNetwork, nextEnabled)
         .then((result) => {
           if (result.ok) {
@@ -185,11 +191,12 @@ export function useNetworkStrictProxy(
             setClaudeGuardError(null)
             return
           }
-          const fallback = result.status
-            ? result.status.settings.claudeProcessGuard !== false &&
-              result.status.settings.claudeTelemetryBlock !== false
-            : !nextEnabled
-          setClaudeGuardEnabled(fallback)
+          if (result.status) {
+            setClaudeGuardEnabled(
+              result.status.settings.claudeProcessGuard !== false &&
+                result.status.settings.claudeTelemetryBlock !== false
+            )
+          }
           setClaudeGuardError(
             t(
               'components.rightSidebar.network.claudeGuardSaveError',
@@ -198,7 +205,6 @@ export function useNetworkStrictProxy(
           )
         })
         .catch(() => {
-          setClaudeGuardEnabled(!nextEnabled)
           setClaudeGuardError(
             t(
               'components.rightSidebar.network.claudeGuardSaveError',
@@ -212,16 +218,21 @@ export function useNetworkStrictProxy(
   )
 
   return {
+    refreshSettings,
     enabled,
     proxyUrl,
     busy,
-    error,
+    error: readFailed
+      ? t(
+          'components.rightSidebar.network.guardUnavailable',
+          'Could not update Claude protection status. Retry the check.'
+        )
+      : error,
     toggle,
     saveUrl,
     claudeGuardEnabled,
     claudeGuardBusy,
     claudeGuardError,
-    toggleClaudeGuard,
-    refresh
+    toggleClaudeGuard
   }
 }
