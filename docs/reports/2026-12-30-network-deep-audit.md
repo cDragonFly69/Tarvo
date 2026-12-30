@@ -23,3 +23,12 @@
 | 深色主题：深度网络体检 7 项实测结果  | [01-dark-deep-audit.png](assets/2026-12-30-network-deep-audit/01-dark-deep-audit.png)         |
 | 深色主题：一键修复优化回执与复检结果 | [02-dark-after-optimize.png](assets/2026-12-30-network-deep-audit/02-dark-after-optimize.png) |
 | 浅色主题：深度网络体检与复检结果     | [03-light-deep-audit.png](assets/2026-12-30-network-deep-audit/03-light-deep-audit.png)       |
+
+## 合并推送与签名热部署验收
+
+功能分支已合入最新集成提交 `b4dbefc26`（合并提交 `d78d5435a`），并完成 `arm64` 桌面版构建、Apple Development 签名、打包产物隐藏窗口冒烟验证与 `/Applications/Tavro.app` 原子热部署。
+
+- **分支与构建标识**：合并提交 `d78d5435a` 同步至 `cDragonFly69/rust-all-fixes-and-perf-integration` 并推送至 `tarvo/cDragonFly69/feat-network-deep-audit-optimize`；安装版本 `1.4.265-local.1798647671965.d78d5435a51b`，内置 `tavro --version` 输出一致。
+- **代码签名与校验和**：`codesign --verify --deep --strict /Applications/Tavro.app` 通过（`Identifier=com.stablyai.tavro`、`Authority=Apple Development: 8615085084938 (AMS33SRKPH)`、`TeamIdentifier=GLW4LC32UW`）；`app.asar` SHA-256 为 `608604569cab1873b23e9cefd0a3f7f6d3d4a0be2465be0a788eba7f20a3bcbd`，`Contents/MacOS/Tavro` SHA-256 为 `fa87c92cadc8bc64bd4aa563d6d0e142ffbbe4d9c26b83626b460f4e944853b8`。
+- **打包后隐藏窗口冒烟**：以打包产物直接启动隔离 `--user-data-dir` 实例并打开右侧「网络」面板触发「深度网络体检」，实测返回 `items: 7`、`collapsedCount: 7`、`pageErrors: []`、`hasErrorBoundary: false`。
+- **回滚备份与临时清理**：原子替换已将旧版本备份至 `/Applications/.Tavro.app.old`；构建临时目录及工作树临时 `.dravion/`、`out/`、`dist/` 已在退出清理中回收。
