@@ -1,12 +1,12 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { once } from 'node:events'
 import { createServer, type Server } from 'node:http'
-import { connect, type AddressInfo } from 'node:net'
+import { connect } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type * as NodeDns from 'node:dns'
 import type * as NodeDnsPromises from 'node:dns/promises'
-import type { App } from 'electron'
+import { app } from 'electron'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import WebSocket, { WebSocketServer } from 'ws'
 import { defaultAddressLookup } from '../../bots/tool-oauth/oauth-endpoint-address'
@@ -15,7 +15,10 @@ import { claudeDohResolver } from './claude-doh-resolver'
 import { configureManagedNetworkDesktop, getManagedNetwork } from './network-desktop'
 import { protectedTunnelAgent } from './protected-tunnel-agent'
 
-const systemDns = vi.hoisted(() => ({ names: [] as string[] }))
+const systemDns = vi.hoisted((): { names: string[] } => ({ names: [] }))
+vi.mock('electron', () => ({
+  app: { commandLine: { appendSwitch() {} }, on() {}, once() {}, isReady: () => false }
+}))
 vi.mock('node:dns', async (importOriginal) => ({
   ...(await importOriginal<typeof NodeDns>()),
   lookup: (name: string, _options: unknown, callback: (error: Error) => void) => {
@@ -31,7 +34,13 @@ vi.mock('node:dns/promises', async (importOriginal) => ({
   }
 }))
 
-const port = (server: Server): number => (server.address() as AddressInfo).port
+function port(server: Server): number {
+  const address = server.address()
+  if (!address || typeof address === 'string') {
+    throw new Error('Missing loopback port')
+  }
+  return address.port
+}
 let directory: string
 let origin: Server
 let sockets: WebSocketServer
@@ -61,8 +70,7 @@ beforeEach(async () => {
   await Promise.all(
     [origin, upstream].map((server) => once(server.listen(0, '127.0.0.1'), 'listening'))
   )
-  const app = { commandLine: { appendSwitch() {} }, on() {}, once() {}, isReady: () => false }
-  configureManagedNetworkDesktop(app as unknown as App, directory)
+  configureManagedNetworkDesktop(app, directory)
   const proxyUrl = `http://127.0.0.1:${port(upstream)}`
   await getManagedNetwork().start()
   await getManagedNetwork().saveSettings({
