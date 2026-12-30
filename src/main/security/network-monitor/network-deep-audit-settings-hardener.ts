@@ -76,26 +76,20 @@ export function buildHardenedManagedSettings(
 
   if (next.claudeProcessGuard === false) {
     next.claudeProcessGuard = true
-    actions.push({
-      action: 'enable-claude-guard',
-      detail: '已开启 Claude 进程环境防护（时区/语言对齐）'
-    })
+    actions.push({ action: 'enable-claude-guard', detail: 'Claude 环境防护已开启' })
   }
   if (next.claudeTelemetryBlock === false) {
     next.claudeTelemetryBlock = true
-    actions.push({ action: 'enable-telemetry-block', detail: '已开启 Claude 遥测与埋点域名拦截' })
+    actions.push({ action: 'enable-telemetry-block', detail: '遥测拦截已开启' })
   }
   if (!next.claudeEncryptedDnsFallback || next.claudeDnsConsistencyGuard === false) {
     next.claudeEncryptedDnsFallback = true
     next.claudeDnsConsistencyGuard = true
-    actions.push({
-      action: 'enable-encrypted-dns',
-      detail: '已开启代理内加密 DNS 与出口国家一致性守卫'
-    })
+    actions.push({ action: 'enable-encrypted-dns', detail: '加密 DNS 防护已开启' })
   }
   if (next.claudeIpLockPolicy === 'off') {
     next.claudeIpLockPolicy = 'strict-ip'
-    actions.push({ action: 'trust-egress-baseline', detail: '已开启 Claude 出口 IP 漂移锁定策略' })
+    actions.push({ action: 'trust-egress-baseline', detail: 'IP 漂移锁定已开启' })
   }
   const resolvedClaudeUrl =
     (keepPrevClaudeUrl ? normalizeStrictLocalProxyOrigin(next.claudeProxy.url) : null) ??
@@ -104,10 +98,7 @@ export function buildHardenedManagedSettings(
     next.claudeProxy = resolvedClaudeUrl
       ? { mode: 'proxy', url: resolvedClaudeUrl }
       : { mode: 'auto', url: '' }
-    actions.push({
-      action: 'enable-claude-guard',
-      detail: '已将 Claude 路由切换为托管代理保护模式'
-    })
+    actions.push({ action: 'enable-claude-guard', detail: 'Claude 托管代理已开启' })
   }
   let skippedStrict = false
   if (
@@ -122,7 +113,7 @@ export function buildHardenedManagedSettings(
       }
       actions.push({
         action: 'enable-strict-proxy',
-        detail: `已开启严格代理并锁定 ${verifiedOrigin}（拦截直连回退与非代理 UDP）`
+        detail: `严格代理 · ${verifiedOrigin.replace(/^https?:\/\//, '')}`
       })
     } else {
       skippedStrict = true

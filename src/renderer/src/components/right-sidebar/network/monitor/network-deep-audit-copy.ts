@@ -11,7 +11,7 @@ type TranslateFn = ReturnType<typeof useTranslate>
 export function tcpOsLabel(os: NetworkDeepAuditTcpOs, t: TranslateFn): string {
   switch (os) {
     case 'linux':
-      return t('components.rightSidebar.network.deepAuditOsLinux', 'Linux / Android')
+      return t('components.rightSidebar.network.deepAuditOsLinux', 'Linux')
     case 'windows':
       return 'Windows'
     case 'macos':
@@ -21,28 +21,12 @@ export function tcpOsLabel(os: NetworkDeepAuditTcpOs, t: TranslateFn): string {
   }
 }
 
-export function platformLabel(
-  platform: NetworkDeepAuditReport['localPlatform'],
-  t: TranslateFn
-): string {
-  switch (platform) {
-    case 'darwin':
-      return 'macOS'
-    case 'win32':
-      return 'Windows'
-    case 'linux':
-      return 'Linux'
-    case 'other':
-      return t('components.rightSidebar.network.detailUnknown', 'Unknown')
-  }
-}
-
 export function deepAuditCheckTitle(id: NetworkDeepAuditCheckId, t: TranslateFn): string {
   switch (id) {
     case 'multi-endpoint':
-      return t('components.rightSidebar.network.deepAuditTitleMultiEndpoint', 'Multi-endpoint exit')
+      return t('components.rightSidebar.network.deepAuditTitleMultiEndpoint', 'Endpoints')
     case 'ipv6-egress':
-      return t('components.rightSidebar.network.deepAuditTitleIpv6', 'IPv6 exit')
+      return t('components.rightSidebar.network.deepAuditTitleIpv6', 'IPv6')
     case 'proxy-headers':
       return t('components.rightSidebar.network.deepAuditTitleProxyHeaders', 'Proxy headers')
     case 'tcp-stack':
@@ -50,9 +34,9 @@ export function deepAuditCheckTitle(id: NetworkDeepAuditCheckId, t: TranslateFn)
     case 'latency-gap':
       return t('components.rightSidebar.network.deepAuditTitleLatencyGap', 'Latency gap')
     case 'ai-platforms':
-      return t('components.rightSidebar.network.deepAuditTitleAiPlatforms', 'AI platform exits')
+      return t('components.rightSidebar.network.deepAuditTitleAiPlatforms', 'AI platforms')
     case 'quic-udp':
-      return t('components.rightSidebar.network.deepAuditTitleQuicUdp', 'QUIC (UDP) exit')
+      return t('components.rightSidebar.network.deepAuditTitleQuicUdp', 'QUIC / UDP')
   }
 }
 
@@ -65,85 +49,55 @@ export function deepAuditCheckSummary(
     case 'multi-endpoint': {
       const okCount = report.endpoints.filter((e) => Boolean(e.ip)).length
       if (okCount === 0) {
-        return t('components.rightSidebar.network.deepAuditMultiNone', 'No endpoint reachable')
+        return t('components.rightSidebar.network.deepAuditMultiNone', 'Unreachable')
       }
       if (!report.endpointsConsistent) {
-        return t('components.rightSidebar.network.deepAuditMultiMismatch', 'Endpoints disagree')
+        return t('components.rightSidebar.network.deepAuditMultiMismatch', 'Mismatch')
       }
       return report.proxyAutoSwitchActive
-        ? t(
-            'components.rightSidebar.network.deepAuditMultiAutoSwitch',
-            '{{count}} matched (auto-switch active)',
-            { count: okCount }
-          )
-        : t(
-            'components.rightSidebar.network.deepAuditMultiConsistent',
-            '{{count}} endpoints consistent',
-            { count: okCount }
-          )
+        ? t('components.rightSidebar.network.deepAuditMultiAutoSwitch', 'Auto-switch')
+        : t('components.rightSidebar.network.deepAuditMultiConsistent', '{{count}}/3 match', {
+            count: okCount
+          })
     }
     case 'ipv6-egress': {
       if (report.ipv6.bypassDetected) {
-        return t('components.rightSidebar.network.deepAuditIpv6Bypass', 'IPv6 bypass detected')
+        return t('components.rightSidebar.network.deepAuditIpv6Bypass', 'Bypass')
       }
       if (report.ipv6.localPublicAddresses.length > 0 && item.status === 'warn') {
-        return t(
-          'components.rightSidebar.network.deepAuditIpv6LocalPresent',
-          'Public IPv6 NIC present'
-        )
+        return t('components.rightSidebar.network.deepAuditIpv6LocalPresent', 'Public NIC')
       }
-      return t('components.rightSidebar.network.deepAuditIpv6Clean', 'No IPv6 bypass')
+      return t('components.rightSidebar.network.deepAuditIpv6Clean', 'No bypass')
     }
     case 'proxy-headers': {
       if (!report.proxyHeaders.available) {
-        return t('components.rightSidebar.network.deepAuditUnavailable', 'Unavailable')
+        return t('components.rightSidebar.network.deepAuditUnavailable', 'N/A')
       }
       return report.proxyHeaders.leaked
-        ? t('components.rightSidebar.network.deepAuditHeadersLeaked', 'Proxy headers detected')
-        : t('components.rightSidebar.network.deepAuditHeadersClean', 'No Via or Forwarded headers')
+        ? t('components.rightSidebar.network.deepAuditHeadersLeaked', 'Leaked')
+        : t('components.rightSidebar.network.deepAuditHeadersClean', 'Clean')
     }
     case 'tcp-stack': {
       if (!report.tcpStack.available) {
-        return t('components.rightSidebar.network.deepAuditUnavailable', 'Unavailable')
+        return t('components.rightSidebar.network.deepAuditUnavailable', 'N/A')
       }
       const osText = tcpOsLabel(report.tcpStack.synOs, t)
       const ttlText = report.tcpStack.ttl !== null ? `TTL ${report.tcpStack.ttl}` : ''
-      if (report.tcpStack.isWindowsRelay) {
-        return t(
-          'components.rightSidebar.network.deepAuditTcpWindowsRelay',
-          'Windows relay ({{ttl}})',
-          {
-            ttl: ttlText || 'TTL 128'
-          }
-        )
-      }
       if (report.tcpStack.lowMss && report.tcpStack.mss !== null) {
-        return t('components.rightSidebar.network.deepAuditTcpLowMss', 'Low MSS ({{mss}})', {
+        return t('components.rightSidebar.network.deepAuditTcpLowMss', 'MSS {{mss}}', {
           mss: report.tcpStack.mss
         })
       }
-      return `${osText}${ttlText ? ` · ${ttlText}` : ''}`
+      return ttlText ? `${osText} · ${ttlText}` : osText
     }
     case 'latency-gap': {
       if (!report.latencyGap.available) {
-        return t('components.rightSidebar.network.deepAuditUnavailable', 'Unavailable')
+        return t('components.rightSidebar.network.deepAuditUnavailable', 'N/A')
       }
       if (report.latencyGap.gapMs !== null) {
-        return t(
-          'components.rightSidebar.network.deepAuditLatencySummary',
-          'Gap {{gap}} ms ({{client}} vs {{observer}} ms)',
-          {
-            gap: report.latencyGap.gapMs,
-            client: report.latencyGap.clientRttMs ?? '—',
-            observer: report.latencyGap.observerRttMs ?? '—'
-          }
-        )
+        return `+${report.latencyGap.gapMs} ms`
       }
-      return report.latencyGap.clientRttMs !== null
-        ? t('components.rightSidebar.network.milliseconds', '{{value}} ms', {
-            value: report.latencyGap.clientRttMs
-          })
-        : '—'
+      return report.latencyGap.clientRttMs !== null ? `${report.latencyGap.clientRttMs} ms` : '—'
     }
     case 'ai-platforms': {
       const restricted = report.aiPlatforms.filter((p) => p.restrictedRegion).length
@@ -152,28 +106,21 @@ export function deepAuditCheckSummary(
       ).length
       const reachable = report.aiPlatforms.filter((p) => p.reachable).length
       if (restricted > 0) {
-        return t(
-          'components.rightSidebar.network.deepAuditAiRestricted',
-          '{{count}} platform in restricted region',
-          { count: restricted }
-        )
+        return t('components.rightSidebar.network.deepAuditAiRestricted', '{{count}} restricted', {
+          count: restricted
+        })
       }
       if (mismatch > 0) {
-        return t(
-          'components.rightSidebar.network.deepAuditAiMismatch',
-          '{{count}} platform exit differs',
-          { count: mismatch }
-        )
+        return t('components.rightSidebar.network.deepAuditAiMismatch', '{{count}} split', {
+          count: mismatch
+        })
       }
       if (reachable === 0) {
-        return t(
-          'components.rightSidebar.network.deepAuditAiUnreachable',
-          'AI platforms unreachable'
-        )
+        return t('components.rightSidebar.network.deepAuditAiUnreachable', 'Unreachable')
       }
       return t(
         'components.rightSidebar.network.deepAuditAiConsistent',
-        '{{reachable}}/{{total}} consistent',
+        '{{reachable}}/{{total}} match',
         {
           reachable,
           total: report.aiPlatforms.length
@@ -182,17 +129,14 @@ export function deepAuditCheckSummary(
     }
     case 'quic-udp': {
       if (report.quicUdp.udpBypassLeak) {
-        return t('components.rightSidebar.network.deepAuditQuicBypass', 'UDP/QUIC bypass leak')
+        return t('components.rightSidebar.network.deepAuditQuicBypass', 'UDP leak')
       }
       if (!report.quicUdp.quicDisabledInApp || !report.quicUdp.webrtcNonProxiedUdpDisabled) {
-        return t(
-          'components.rightSidebar.network.deepAuditQuicGuardOff',
-          'App QUIC/UDP guard inactive'
-        )
+        return t('components.rightSidebar.network.deepAuditQuicGuardOff', 'Guard off')
       }
       return report.quicUdp.udpReachable && report.quicUdp.udpSourceIp
-        ? t('components.rightSidebar.network.deepAuditQuicSameExit', 'No HTTP/3 · UDP same exit')
-        : t('components.rightSidebar.network.deepAuditQuicBlocked', 'No HTTP/3 · UDP isolated')
+        ? t('components.rightSidebar.network.deepAuditQuicSameExit', 'Same exit')
+        : t('components.rightSidebar.network.deepAuditQuicBlocked', 'Isolated')
     }
   }
 }

@@ -148,10 +148,10 @@ export function NetworkDeepAuditCard({
         : !report
           ? proxyUnavailable
             ? t('components.rightSidebar.network.pendingCheck', 'Waiting for a check')
-            : t('components.rightSidebar.network.deepAuditIdle', 'Run check')
+            : t('components.rightSidebar.network.deepAuditIdle', 'Check')
           : issueCount === 0
             ? t('components.rightSidebar.network.deepAuditAllGood', 'All clear')
-            : t('components.rightSidebar.network.deepAuditIssuesCount', '{{count}} attention', {
+            : t('components.rightSidebar.network.deepAuditIssuesCount', '{{count}} notes', {
                 count: issueCount
               })
 
@@ -200,7 +200,7 @@ export function NetworkDeepAuditCard({
               />
             )}
             <span className="truncate text-[13.5px] font-medium text-[var(--network-text-primary)]">
-              {t('components.rightSidebar.network.deepAuditTitle', 'Deep exit audit')}
+              {t('components.rightSidebar.network.deepAuditTitle', 'Deep audit')}
             </span>
           </span>
 
@@ -274,16 +274,11 @@ export function NetworkDeepAuditCard({
       >
         <div className="overflow-hidden">
           {expanded && (
-            <div className="space-y-2.5" data-network-deep-audit-panel="">
+            <div className="space-y-2" data-network-deep-audit-panel="">
               {running && !report && (
-                <div className="flex items-center gap-2 rounded-[8px] bg-[var(--network-hover)] px-3 py-2.5 text-[12px] text-[var(--network-text-secondary)]">
-                  <Loader2 size={14} className="shrink-0 animate-spin" aria-hidden />
-                  <span>
-                    {t(
-                      'components.rightSidebar.network.deepAuditRunningDetail',
-                      'Checking multi-endpoint exit, TCP stack, latency gap, AI routes, IPv6 & UDP…'
-                    )}
-                  </span>
+                <div className="flex items-center gap-2 rounded-[8px] bg-[var(--network-hover)] px-3 py-2 text-[11.5px] text-[var(--network-text-secondary)]">
+                  <Loader2 size={13} className="shrink-0 animate-spin" aria-hidden />
+                  <span>{t('components.rightSidebar.network.deepAuditRunning', 'Scanning…')}</span>
                 </div>
               )}
 
@@ -298,51 +293,29 @@ export function NetworkDeepAuditCard({
 
               {report && (
                 <>
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] bg-[var(--network-hover)] px-3 py-2">
-                    <div className="min-w-0">
-                      <div className="text-[11.5px] font-medium text-[var(--network-text-primary)]">
-                        {issueCount === 0
-                          ? t(
-                              'components.rightSidebar.network.deepAuditBannerOk',
-                              '7 checks passed'
-                            )
-                          : t(
-                              'components.rightSidebar.network.deepAuditBannerIssues',
-                              '{{count}} of 7 checks need attention',
-                              { count: issueCount }
-                            )}
-                      </div>
-                      <div className="text-[10.5px] text-[var(--network-text-secondary)]">
-                        {autoFixableCount > 0
-                          ? t(
-                              'components.rightSidebar.network.deepAuditBannerFixable',
-                              '{{count}} can be auto-hardened by Tavro',
-                              { count: autoFixableCount }
-                            )
-                          : issueCount > 0
-                            ? t(
-                                'components.rightSidebar.network.deepAuditBannerManualOnly',
-                                'Proxy settings already hardened; remaining items are Layer-3/OS level'
-                              )
-                            : t(
-                                'components.rightSidebar.network.deepAuditBannerStable',
-                                'Exit routes, AI endpoints, and leak guards are aligned'
-                              )}
-                      </div>
-                    </div>
+                  <div className="flex items-center justify-between gap-2 px-0.5">
+                    <span className="text-[11.5px] text-[var(--network-text-secondary)]">
+                      {issueCount === 0
+                        ? t('components.rightSidebar.network.deepAuditBannerOk', '7/7 passed')
+                        : t(
+                            'components.rightSidebar.network.deepAuditBannerIssues',
+                            '{{passed}}/7 passed',
+                            { passed: Math.max(0, report.items.length - issueCount) }
+                          )}
+                    </span>
 
-                    {canOptimize && (autoFixableCount > 0 || report.proxyControllerAvailable) && (
+                    {canOptimize && (autoFixableCount > 0 || report.proxyControllerAvailable) ? (
                       <button
                         type="button"
                         data-network-deep-audit-optimize=""
                         disabled={optimizing || running}
                         onClick={() => void handleOptimize()}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-foreground px-2.5 py-1.5 text-[11px] font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md bg-foreground px-2.5 py-1 text-[11px] font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                       >
                         {optimizing ? (
-                          <Loader2 size={12} className="animate-spin" aria-hidden />
+                          <Loader2 size={11.5} className="animate-spin" aria-hidden />
                         ) : (
-                          <Sparkles size={12} aria-hidden />
+                          <Sparkles size={11.5} aria-hidden />
                         )}
                         <span>
                           {optimizing
@@ -350,30 +323,35 @@ export function NetworkDeepAuditCard({
                                 'components.rightSidebar.network.deepAuditOptimizing',
                                 'Optimizing…'
                               )
-                            : t(
-                                'components.rightSidebar.network.deepAuditOptimizeBtn',
-                                'One-click fix'
-                              )}
+                            : t('components.rightSidebar.network.deepAuditOptimizeBtn', 'Optimize')}
                         </span>
                       </button>
+                    ) : (
+                      issueCount > 0 && (
+                        <span className="text-[11px] text-[var(--network-text-muted)]">
+                          {t(
+                            'components.rightSidebar.network.deepAuditBannerManualOnly',
+                            'Proxy optimal'
+                          )}
+                        </span>
+                      )
                     )}
                   </div>
 
                   {optimizeResult && <NetworkDeepAuditOptimizeNotice result={optimizeResult} />}
 
-                  <div className="divide-y divide-border/50 rounded-[8px] bg-[var(--network-hover)]">
+                  <div className="divide-y divide-border/40 rounded-[8px] bg-[var(--network-hover)]">
                     {report.items.map((item) => {
                       const title = deepAuditCheckTitle(item.id, t)
                       const summary = deepAuditCheckSummary(item, report, t)
                       return (
                         <details
                           key={item.id}
-                          open={item.status === 'error' || item.status === 'warn'}
                           data-deep-audit-item={item.id}
                           data-deep-audit-item-status={item.status}
-                          className="group px-3 py-2"
+                          className="group px-3 py-1.5"
                         >
-                          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[11.5px]">
+                          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-0.5 text-[11.5px]">
                             <span className="flex min-w-0 items-center gap-1.5">
                               <span
                                 aria-hidden
@@ -389,14 +367,14 @@ export function NetworkDeepAuditCard({
                             <span className="flex shrink-0 items-center gap-1">
                               <span
                                 className={cn(
-                                  'max-w-[160px] truncate text-[11px]',
+                                  'max-w-[140px] truncate font-mono text-[11px] tabular-nums',
                                   severityTextClass(item.status)
                                 )}
                               >
                                 {summary}
                               </span>
                               <ChevronRight
-                                size={12}
+                                size={11.5}
                                 className="shrink-0 text-[var(--network-text-secondary)] transition-transform group-open:rotate-90"
                                 aria-hidden
                               />

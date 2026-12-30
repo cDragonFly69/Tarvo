@@ -226,6 +226,8 @@ describe('NetworkDeepAuditCard', () => {
       expect(container.querySelectorAll('[data-deep-audit-item]').length).toBe(7)
     })
     expect(runNetworkDeepAudit).toHaveBeenCalledTimes(1)
+    // Rows default to collapsed so the sidebar stays clean and scannable.
+    expect(container.querySelectorAll('[data-deep-audit-item][open]').length).toBe(0)
     expect(container.textContent).toContain('42340_2-4-8-1-3_1460_12')
     expect(container.textContent).toContain('1460 / 1500')
     expect(container.textContent).toContain('447 ms')

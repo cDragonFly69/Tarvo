@@ -144,7 +144,7 @@ export async function optimizeNetworkFromDeepAudit(
           applied.push({
             action: 'select-fastest-node',
             ok: true,
-            detail: `已优选并固定节点 ${cand.bestNode}（测速 ${cand.bestLatencyMs} ms）`
+            detail: `优选节点 · ${cand.bestNode} (${cand.bestLatencyMs} ms)`
           })
           nodeHandled = true
         } catch (error) {
@@ -176,7 +176,7 @@ export async function optimizeNetworkFromDeepAudit(
         applied.push({
           action: 'pin-current-node',
           ok: true,
-          detail: `已固定当前节点 ${pinned}`.trim()
+          detail: `固定节点 · ${pinned}`.trim()
         })
       } catch (error) {
         applied.push({

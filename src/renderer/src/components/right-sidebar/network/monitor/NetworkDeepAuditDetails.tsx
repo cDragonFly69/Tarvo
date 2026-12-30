@@ -7,7 +7,7 @@ import type {
 } from '../../../../../../shared/security/network-deep-audit-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { platformLabel, tcpOsLabel } from './network-deep-audit-copy'
+import { tcpOsLabel } from './network-deep-audit-copy'
 
 function CopyCommandChip({ command }: { command: string }): React.JSX.Element {
   const t = useTranslate()
@@ -48,35 +48,32 @@ export function NetworkDeepAuditOptimizeNotice({
   return (
     <div
       data-network-deep-audit-optimize-result=""
-      className="space-y-1.5 rounded-[8px] border border-border/70 bg-background/60 px-3 py-2 text-[11px]"
+      className="space-y-1 rounded-[8px] border border-border/60 bg-background/50 px-2.5 py-2 text-[11px]"
     >
       {result.applied.length > 0 ? (
         <ul className="space-y-1">
           {result.applied.map((step) => (
             <li
               key={`${step.action}-${step.detail}`}
-              className="flex items-start gap-1.5 text-foreground"
+              className="flex items-center gap-1.5 text-foreground"
             >
               <CheckCircle2
-                size={12}
+                size={11.5}
                 className={cn(
-                  'mt-0.5 shrink-0',
+                  'shrink-0',
                   step.ok ? 'text-[var(--network-status-ok-text)]' : 'text-destructive'
                 )}
                 aria-hidden
               />
-              <span className="min-w-0 leading-4">{step.detail}</span>
+              <span className="min-w-0 truncate leading-4">{step.detail}</span>
             </li>
           ))}
         </ul>
       ) : (
-        <div className="flex items-start gap-1.5 text-muted-foreground">
-          <Info size={12} className="mt-0.5 shrink-0" aria-hidden />
-          <span>
-            {t(
-              'components.rightSidebar.network.deepAuditNoAutoChanges',
-              'All auto-configurable protections and node locks are already optimal.'
-            )}
+        <div className="flex items-center gap-1.5 text-muted-foreground">
+          <Info size={11.5} className="shrink-0" aria-hidden />
+          <span className="truncate">
+            {t('components.rightSidebar.network.deepAuditNoAutoChanges', 'Already optimal')}
           </span>
         </div>
       )}
@@ -84,7 +81,7 @@ export function NetworkDeepAuditOptimizeNotice({
         <p className="text-[10.5px] leading-4 text-[var(--network-warn-text)]">
           {t(
             'components.rightSidebar.network.deepAuditRestartQuicHint',
-            'Strict proxy is now active. Restart Tavro once to apply low-level Chromium QUIC disable flags.'
+            'Restart once to disable QUIC'
           )}
         </p>
       )}
@@ -107,14 +104,12 @@ export function NetworkDeepAuditItemBody({
 
   if (item.id === 'multi-endpoint') {
     return (
-      <div className="space-y-1.5 pt-1.5 text-[11px]" data-deep-audit-body="multi-endpoint">
+      <div className="space-y-1 pt-1.5 text-[11px]" data-deep-audit-body="multi-endpoint">
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
           {report.endpoints.map((ep) => {
             const meta = [
-              ep.ip ||
-                t('components.rightSidebar.network.deepAuditUnreachableShort', 'Unreachable'),
-              ep.countryName || ep.countryCode,
-              ep.colo
+              ep.ip || t('components.rightSidebar.network.deepAuditUnreachableShort', 'Offline'),
+              ep.colo || ep.countryCode
             ]
               .filter(Boolean)
               .join(' · ')
@@ -129,7 +124,7 @@ export function NetworkDeepAuditItemBody({
           })}
         </dl>
         {report.primaryAsn && (
-          <p className="text-[10.5px] text-muted-foreground">
+          <p className="truncate text-[10.5px] text-muted-foreground">
             {report.primaryAsn}
             {report.primaryOrg ? ` · ${report.primaryOrg}` : ''}
           </p>
@@ -143,15 +138,15 @@ export function NetworkDeepAuditItemBody({
       <div className="space-y-1 pt-1.5 text-[11px]" data-deep-audit-body="ipv6-egress">
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
           <dt className="shrink-0 text-muted-foreground">
-            {t('components.rightSidebar.network.deepAuditIpv6EchoLabel', 'IPv6 echo')}
+            {t('components.rightSidebar.network.deepAuditIpv6EchoLabel', 'Echo')}
           </dt>
           <dd className="min-w-0 break-all text-right font-mono text-foreground">
             {report.ipv6.reachable
               ? report.ipv6.ip || t('components.rightSidebar.network.deepAuditIpv6Fallback', 'IPv6')
-              : t('components.rightSidebar.network.deepAuditIpv6NotReached', 'Unreachable (safe)')}
+              : t('components.rightSidebar.network.deepAuditIpv6NotReached', 'Blocked')}
           </dd>
           <dt className="shrink-0 text-muted-foreground">
-            {t('components.rightSidebar.network.deepAuditIpv6NicLabel', 'Local public IPv6')}
+            {t('components.rightSidebar.network.deepAuditIpv6NicLabel', 'Local NIC')}
           </dt>
           <dd className="min-w-0 truncate text-right font-mono text-foreground">
             {report.ipv6.localPublicAddresses[0] ??
@@ -209,7 +204,7 @@ export function NetworkDeepAuditItemBody({
       <div className="space-y-1.5 pt-1.5 text-[11px]" data-deep-audit-body="tcp-stack">
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
           <dt className="shrink-0 text-muted-foreground">
-            {t('components.rightSidebar.network.deepAuditTcpSynOs', 'SYN OS')}
+            {t('components.rightSidebar.network.deepAuditTcpSynOs', 'SYN')}
           </dt>
           <dd className="min-w-0 text-right font-mono text-foreground">
             {tcpOsLabel(tcpStack.synOs, t)}
@@ -234,22 +229,18 @@ export function NetworkDeepAuditItemBody({
           </dd>
         </dl>
         {tcpStack.isWindowsRelay && (
-          <p className="rounded bg-background/70 px-2 py-1.5 text-[10.5px] leading-4 text-[var(--network-warn-text)]">
+          <p className="text-[10.5px] leading-4 text-[var(--network-warn-text)]">
             {t(
               'components.rightSidebar.network.deepAuditTcpWindowsAdvice',
-              'Windows TTL (128) often indicates a shared residential relay host that drops mid-session. Optimize to switch to a stable node or use a Layer-3 VPN.'
+              'Shared relay host · switch node or L3 VPN'
             )}
           </p>
         )}
         {!tcpStack.isWindowsRelay && tcpStack.osMismatch && (
-          <p className="rounded bg-background/70 px-2 py-1.5 text-[10.5px] leading-4 text-muted-foreground">
+          <p className="text-[10.5px] leading-4 text-muted-foreground">
             {t(
               'components.rightSidebar.network.deepAuditTcpProxyAdvice',
-              'TCP stack is {{synOs}} while this device is {{localOs}}. This is inherent to SOCKS5/HTTP/VLESS/Trojan proxies (including TUN). To preserve your native TCP stack, switch to a Layer-3 VPN such as WireGuard or OpenVPN.',
-              {
-                synOs: tcpOsLabel(tcpStack.synOs, t),
-                localOs: platformLabel(report.localPlatform, t)
-              }
+              'Proxy trait · use WireGuard / Tailscale to match OS'
             )}
           </p>
         )}
@@ -260,32 +251,32 @@ export function NetworkDeepAuditItemBody({
   if (item.id === 'latency-gap') {
     const { latencyGap } = report
     return (
-      <div className="space-y-1.5 pt-1.5 text-[11px]" data-deep-audit-body="latency-gap">
+      <div className="space-y-1 pt-1.5 text-[11px]" data-deep-audit-body="latency-gap">
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
           <dt className="shrink-0 text-muted-foreground">
-            {t('components.rightSidebar.network.deepAuditClientRtt', 'Client RTT')}
+            {t('components.rightSidebar.network.deepAuditClientRtt', 'Client')}
           </dt>
           <dd className="min-w-0 text-right font-mono tabular-nums text-foreground">
             {formatMs(latencyGap.clientRttMs)}
           </dd>
           <dt className="shrink-0 text-muted-foreground">
-            {t('components.rightSidebar.network.deepAuditObserverRtt', 'Observer RTT')}
+            {t('components.rightSidebar.network.deepAuditObserverRtt', 'Observer')}
           </dt>
           <dd className="min-w-0 text-right font-mono tabular-nums text-foreground">
             {formatMs(latencyGap.observerRttMs)}
           </dd>
           <dt className="shrink-0 text-muted-foreground">
-            {t('components.rightSidebar.network.deepAuditRelayGap', 'Relay overhead')}
+            {t('components.rightSidebar.network.deepAuditRelayGap', 'Gap')}
           </dt>
           <dd className="min-w-0 text-right font-mono tabular-nums text-foreground">
             {formatMs(latencyGap.gapMs)}
           </dd>
         </dl>
         {latencyGap.highRelayOverhead && (
-          <p className="rounded bg-background/70 px-2 py-1.5 text-[10.5px] leading-4 text-[var(--network-warn-text)]">
+          <p className="text-[10.5px] leading-4 text-[var(--network-warn-text)]">
             {t(
               'components.rightSidebar.network.deepAuditLatencyHighAdvice',
-              'High relay overhead suggests extra hops or a congested transit node. One-click optimize can benchmark and pin a faster node when a proxy controller is connected.'
+              'High relay hops · try closer transit'
             )}
           </p>
         )}
@@ -301,10 +292,8 @@ export function NetworkDeepAuditItemBody({
       >
         {report.aiPlatforms.map((platform) => {
           const val = platform.reachable
-            ? [platform.ip, platform.countryName || platform.countryCode, platform.colo]
-                .filter(Boolean)
-                .join(' · ')
-            : t('components.rightSidebar.network.deepAuditUnreachableShort', 'Unreachable')
+            ? [platform.ip, platform.colo || platform.countryCode].filter(Boolean).join(' · ')
+            : t('components.rightSidebar.network.deepAuditUnreachableShort', 'Offline')
           const bad =
             platform.restrictedRegion || (platform.reachable && !platform.consistentWithPrimary)
           return (
@@ -338,23 +327,23 @@ export function NetworkDeepAuditItemBody({
       data-deep-audit-body="quic-udp"
     >
       <dt className="shrink-0 text-muted-foreground">
-        {t('components.rightSidebar.network.deepAuditQuicHttp3', 'HTTP/3 (QUIC)')}
+        {t('components.rightSidebar.network.deepAuditQuicHttp3', 'HTTP/3')}
       </dt>
       <dd className="min-w-0 text-right text-foreground">
         {quicUdp.http3Observed
           ? t('components.rightSidebar.network.deepAuditQuicObserved', 'Used')
-          : t('components.rightSidebar.network.deepAuditQuicNotUsed', 'Not used')}
+          : t('components.rightSidebar.network.deepAuditQuicNotUsed', 'Off')}
       </dd>
       <dt className="shrink-0 text-muted-foreground">
-        {t('components.rightSidebar.network.deepAuditQuicAppGuard', 'App QUIC/UDP lock')}
+        {t('components.rightSidebar.network.deepAuditQuicAppGuard', 'App lock')}
       </dt>
       <dd className="min-w-0 text-right text-foreground">
         {quicUdp.quicDisabledInApp && quicUdp.webrtcNonProxiedUdpDisabled
           ? t('components.rightSidebar.network.statusNormal', 'Normal')
-          : t('components.rightSidebar.network.deepAuditInactive', 'Inactive')}
+          : t('components.rightSidebar.network.deepAuditInactive', 'Off')}
       </dd>
       <dt className="shrink-0 text-muted-foreground">
-        {t('components.rightSidebar.network.deepAuditUdpSource', 'UDP source')}
+        {t('components.rightSidebar.network.deepAuditUdpSource', 'UDP')}
       </dt>
       <dd
         className={cn(
@@ -365,7 +354,7 @@ export function NetworkDeepAuditItemBody({
         {quicUdp.udpSourceIp ?? '—'}
       </dd>
       <dt className="shrink-0 text-muted-foreground">
-        {t('components.rightSidebar.network.deepAuditTcpSource', 'TCP source')}
+        {t('components.rightSidebar.network.deepAuditTcpSource', 'TCP')}
       </dt>
       <dd className="min-w-0 truncate text-right font-mono tabular-nums text-foreground">
         {quicUdp.tcpSourceIp ?? '—'}
