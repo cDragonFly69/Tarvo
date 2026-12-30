@@ -5,8 +5,8 @@ import { isNoiseMessage } from '../messages/native-chat-noise'
 import { isNativeChatProviderTurnStart } from './native-chat-provider-turn-start'
 import { shouldShowNativeChatWorking } from '../streaming/native-chat-working-suppression'
 
-/** shown prompts have a card in this pane; unshown prompts require input in the agent’s terminal. */
-export type NativeChatAwaitingInput = 'shown' | 'unshown'
+/** shown prompts have a card in this pane, named by kind when known; unshown prompts require input in the agent’s terminal. */
+export type NativeChatAwaitingInput = 'approval' | 'question' | 'shown' | 'unshown'
 
 export type NativeChatTerminalTurn = {
   /** The agent is generating: drives Stop-vs-Send and the streaming preview. */

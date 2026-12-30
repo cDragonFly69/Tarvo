@@ -50,7 +50,6 @@ export function claudeCircleLoaderActivity({
     case 'background':
       return 'delegate'
     case 'idle':
-      return 'service'
     case 'waiting':
       return 'wait'
     case 'compacting':

@@ -4,7 +4,6 @@ import { setWithLRU } from '@/components/editor/model-lifetime/retention/editor-
 import { NativeChatDisclosureContext } from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatTranscriptScrollContext } from '../../viewport/scroll/native-chat-transcript-scroll-context'
 import { NativeChatToolRunWindowContext } from './native-chat-tool-run-window-context'
-import { observeNativeChatToolRunOffset } from './observe-native-chat-tool-run-offset'
 import type { NativeChatToolRunRow } from './native-chat-tool-run-rows'
 import { useNativeChatToolRunPins } from './use-native-chat-tool-run-pins'
 import {
@@ -59,14 +58,12 @@ export function NativeChatToolRunMembers({
   rows,
   renderRow,
   measurementKey,
-  revealRowKey,
-  classic = false
+  revealRowKey
 }: {
   rows: readonly NativeChatToolRunRow[]
   renderRow: (row: NativeChatToolRunRow) => React.ReactNode
   measurementKey?: string
   revealRowKey?: string
-  classic?: boolean
 }): React.JSX.Element {
   const membersRef = useRef<HTMLDivElement | null>(null)
   const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
@@ -97,17 +94,7 @@ export function NativeChatToolRunMembers({
     rows,
     // The transcript DOM is already available when a run opens on the same commit.
     getScrollElement: () =>
-      membersRef.current?.closest<HTMLDivElement>(
-        classic ? '[data-native-chat-scroll]' : '.work-log-scroll-fade'
-      ) ?? null,
-    transcript:
-      classic && transcriptScroll
-        ? {
-            ...transcriptScroll,
-            observeOffset: (instance, onOffset) =>
-              observeNativeChatToolRunOffset(membersRef.current, instance, onOffset)
-          }
-        : undefined,
+      membersRef.current?.closest<HTMLDivElement>('.work-log-scroll-fade') ?? null,
     initialMeasurementsCache,
     isVisible,
     drawsEveryRow,
@@ -130,9 +117,7 @@ export function NativeChatToolRunMembers({
   return (
     <div
       ref={membersRef}
-      className={
-        classic ? 'relative ml-1.75 mt-0.5 border-l border-chat-code-border pl-3.25' : 'relative'
-      }
+      className="relative"
       data-native-chat-tool-run-members
       onClickCapture={retainInteractedRow}
       onKeyDownCapture={retainInteractedRow}

@@ -4,7 +4,6 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   agentRuntimeId,
-  agentRuntimeIds,
   type AgentRuntimeId
 } from '../../../../../../shared/native-chat/agent-runtime'
 import type { NativeChatBlock } from '../../../../../../shared/native-chat/native-chat-types'
@@ -14,45 +13,6 @@ import { NativeChatToolRun } from './NativeChatToolRun'
 afterEach(cleanup)
 
 describe('P3 mixed-session isolation, legacy history compatibility, and streaming stability', () => {
-  it('renders all 12 runtimes simultaneously in one tree with zero cross-contamination', () => {
-    const blocks: NativeChatBlock[] = [
-      {
-        type: 'tool-call',
-        callId: 't1',
-        name: 'bash',
-        input: { command: 'echo ok' },
-        state: 'completed'
-      },
-      { type: 'tool-result', callId: 't1', output: 'ok' }
-    ]
-
-    const { container } = render(
-      <div>
-        {agentRuntimeIds.map((runtimeId) => (
-          <section key={runtimeId} data-mixed-slot={runtimeId}>
-            <NativeChatAgentContext value={runtimeId}>
-              <NativeChatToolRun
-                blocks={blocks}
-                activeTurnIsWorking={false}
-                trailing={false}
-                expandSignal={true}
-                disclosureId={`mixed:${runtimeId}`}
-              />
-            </NativeChatAgentContext>
-          </section>
-        ))}
-      </div>
-    )
-
-    for (const runtimeId of agentRuntimeIds) {
-      const slot = container.querySelector(`[data-mixed-slot="${runtimeId}"]`)
-      expect(slot?.querySelector(`[data-agent-runtime="${runtimeId}"]`)).not.toBeNull()
-      const classicAntigravity = runtimeId === 'antigravity'
-      expect(Boolean(slot?.querySelector('[data-work-log]'))).toBe(!classicAntigravity)
-      expect(Boolean(slot?.querySelector('[data-antigravity-tool-run]'))).toBe(classicAntigravity)
-    }
-  })
-
   it('handles legacy/missing/alias historical sessions without crashing or reviving running calls', () => {
     const legacyCases: readonly [string | undefined, AgentRuntimeId][] = [
       [undefined, 'generic'],
@@ -97,6 +57,22 @@ describe('P3 mixed-session isolation, legacy history compatibility, and streamin
     }
   })
 
+  it('settles an earlier run on its own time while a later one is still working', () => {
+    const { container } = render(
+      <NativeChatToolRun
+        blocks={[{ type: 'tool-call', callId: 'stale', name: 'Read', input: {}, state: 'running' }]}
+        activeTurnIsWorking
+        trailing={false}
+        expandSignal={false}
+        segmentStartedAt={1000}
+        segmentCompletedAt={4000}
+      />
+    )
+    const header = container.querySelector('[data-native-chat-tool-run-header]')
+    expect(header?.getAttribute('data-native-chat-tool-run-state')).toBe('settled')
+    expect(header?.textContent).toContain('Worked for 3s')
+  })
+
   it('survives 40 rapid streaming rerenders across native runtimes without React #185 loops', () => {
     const runtimes = ['codex', 'claude-code', 'deepseek-harness', 'antigravity'] as const
     for (const runtime of runtimes) {
@@ -133,7 +109,7 @@ describe('P3 mixed-session isolation, legacy history compatibility, and streamin
   })
 })
 
-it('groups 52 thoughts by turn without changing classic sessions or losing mixed calls', () => {
+it('groups 52 thoughts by turn without losing mixed calls', () => {
   const messages = Array.from({ length: 52 }, (_, i) => ({
     id: String(i),
     role: 'reasoning' as const,
@@ -154,12 +130,11 @@ it('groups 52 thoughts by turn without changing classic sessions or losing mixed
     isWorking: false,
     lifecycleWorking: false
   }
-  const sizes = (groupThoughts: boolean) =>
-    buildNativeChatTranscriptSlots({ ...input, groupThoughts }).map((s) =>
+  expect(
+    buildNativeChatTranscriptSlots(input).map((s) =>
       s.kind === 'message' ? s.workRun?.length : undefined
     )
-  expect(sizes(true)).toEqual([50, 2])
-  expect(sizes(false)).toHaveLength(52)
+  ).toEqual([50, 2])
   const mixed = buildNativeChatTranscriptSlots({
     ...input,
     messages: messages.map((message, i) =>

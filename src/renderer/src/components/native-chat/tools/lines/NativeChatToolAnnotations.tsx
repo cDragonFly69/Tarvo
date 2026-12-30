@@ -1,10 +1,7 @@
-import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/class-names'
 import type { NativeChatToolCallBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import { useNativeChatLinkClick } from '../../links/actions/native-chat-link-click-context'
 import {
   type NativeChatMcpIdentity,
-  formatToolDuration,
   mcpToolIdentity,
   toolWebSearchResults
 } from '../../../../../../shared/native-chat/tools/native-chat-tool-identity'
@@ -25,33 +22,6 @@ export function NativeChatToolName({
     </span>
   ) : (
     <>{name}</>
-  )
-}
-
-export function NativeChatCommandMetadata({
-  block
-}: {
-  block: NativeChatToolCallBlock
-}): React.JSX.Element | null {
-  const t = useTranslate()
-  const duration = formatToolDuration(block.durationMs, (value0) =>
-    t('components.native-chat.tool.milliseconds', '{{value0}}ms', { value0 })
-  )
-  const exitCode = Number.isSafeInteger(block.exitCode) ? block.exitCode : undefined
-  if (exitCode === undefined && duration === null) {
-    return null
-  }
-  return (
-    <span className="ml-auto flex shrink-0 gap-1.5 font-sans text-xs tabular-nums text-chat-foreground-faint">
-      {exitCode !== undefined ? (
-        <span className={cn(exitCode !== 0 && 'text-destructive')}>
-          {t('components.native-chat.tool.exitCode', 'exit {{value0}}', {
-            value0: exitCode
-          })}
-        </span>
-      ) : null}
-      {duration ? <span>{duration}</span> : null}
-    </span>
   )
 }
 

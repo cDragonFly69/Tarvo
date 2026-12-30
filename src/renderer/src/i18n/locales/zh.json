@@ -21611,28 +21611,6 @@
         "expand": "展开详情",
         "summary": "已完成 {{count}} 项后台协作更新"
       },
-      "deepSeek": {
-        "analysis": "已完成分析",
-        "completed": "已完成",
-        "completedFor": "已完成，用时 {{duration}}",
-        "elapsed": "{{title}}，用时 {{duration}}",
-        "thinking": "正在深入思考"
-      },
-      "grok": {
-        "result": "思考结果",
-        "thoughtFor": "思考了 {{duration}}",
-        "worked": "用时 {{duration}}",
-        "finished": "已完成",
-        "read": "读取",
-        "edit": "编辑",
-        "create": "创建",
-        "run": "运行",
-        "searchedFiles": "已搜索“{{query}}”的文件",
-        "searchingFiles": "正在搜索“{{query}}”的文件",
-        "runningNow": "进行中",
-        "done": "完成",
-        "failed": "未完成"
-      },
       "install": {
         "checking": "正在检查 {{agent}} 是否已在此主机上就绪…",
         "cliInstall": "安装",
@@ -21640,7 +21618,6 @@
         "openAgentSettings": "打开设置",
         "cliRecheckFailed": "无法检查此主机上已安装的智能体，请重试"
       },
-      "reasoning": "思考过程",
       "contextMenu": {
         "copyTavroSessionId": "复制 Tavro 会话 ID",
         "tavroSessionIdCopied": "已复制 Tavro 会话 ID",
@@ -22098,10 +22075,6 @@
         "result": "结果",
         "exitCode": "退出码 {{value0}}",
         "milliseconds": "{{value0}} 毫秒",
-        "failedCount": "{{value0}} 次失败",
-        "failedCallsLabel": "失败的工具调用：{{value0}}",
-        "interruptedCount": "{{value0}} 次中断",
-        "interruptedCallsLabel": "已中断的工具调用：{{value0}}",
         "showFullOutput": "显示完整输出",
         "fullOutputFailed": "无法加载完整输出",
         "fullOutputPartial": "已显示 {{shown}} / {{total}}",
@@ -22166,7 +22139,10 @@
         "runLiveAgent_other": "正在运行 {{count}} 个智能体",
         "runLivePlan_other": "正在更新计划（{{count}} 次）",
         "runLiveTool_other": "正在使用 {{count}} 个工具",
-        "expandPassed": "展开 {{count}} 个已通过的步骤"
+        "earlierSteps_one": "前面 {{count}} 步",
+        "earlierSteps_other": "前面 {{count}} 步",
+        "stepInterrupted": "已中断",
+        "stepFailed": "失败"
       },
       "status": {
         "responding": "正在回复…",
@@ -22177,19 +22153,12 @@
         "thinking": "思考中…",
         "timelineWorking": "思考中",
         "worked": "已完成",
-        "reasoning": "思考中…",
-        "reasoned": "思考过程",
-        "reasonedFor": "已思考 {{duration}}",
         "workingFor": "已思考 {{value0}}",
         "workedFor": "用时 {{value0}}",
         "workedForSummary": "已用时 {{value0}}",
         "interruptedAfter": "{{value0}} 后中断",
         "failedAfter": "{{value0}} 后失败",
         "toggleDetails": "展开或收起本轮详情",
-        "antigravityThinking": "思考中…",
-        "antigravityDeepThinking": "正在深入思考…",
-        "antigravityRunningTool": "正在执行操作…",
-        "antigravityWaiting": "思考中…",
         "activity": {
           "draftingResponse": "正在回复…",
           "updatingPlan": "正在更新计划",
@@ -22211,7 +22180,26 @@
           "idle": "空闲",
           "waiting": "正在等待…",
           "waitingFor": "正在等待 {{value0}}"
-        }
+        },
+        "reconnecting": "正在重连 {{agent}}",
+        "attemptOf": "第 {{attempt}}/{{max}} 次",
+        "attempt": "第 {{attempt}} 次",
+        "usingTool": "正在使用工具",
+        "replying": "正在回复",
+        "waitingForAgent": "等待 {{agent}} 回应",
+        "agent": "智能体",
+        "noOutputFor": "已经 {{duration}} 没有新输出",
+        "noContentFor": "已经 {{duration}} 没有新内容",
+        "stop": "停止",
+        "youStopped": "你停止了",
+        "replaced": "被新消息打断",
+        "didNotFinish": "没有完成",
+        "endedAfter": "{{words}} · 用时 {{duration}}",
+        "continue": "继续",
+        "awaitingApproval": "等你批准",
+        "awaitingAnswer": "等你回答",
+        "awaitingYou": "等你处理",
+        "stillRunning": "仍在运行"
       },
       "jumpToLatest": "滚动到底部",
       "find": {
@@ -22745,8 +22733,6 @@
       },
       "historyThinking": "思考过程",
       "thoughtCount": "{{count}} 段",
-      "thought": "思考过程",
-      "thoughtForDuration": "已思考 {{duration}}",
       "structuredSessionHostDeclined": "已在终端中打开 {{value0}}",
       "structuredSessionHostDeclinedDescription": "此服务器无法在此工作区中运行 {{value0}} 聊天",
       "structuredSessionHostUnreachable": "无法连接到 {{value0}}",

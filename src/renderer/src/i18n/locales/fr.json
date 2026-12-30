@@ -20311,13 +20311,6 @@
   },
   "components": {
     "native-chat": {
-      "deepSeek": {
-        "analysis": "Analyse terminée",
-        "completed": "Terminé",
-        "completedFor": "Terminé en {{duration}}",
-        "elapsed": "{{title}} · {{duration}} écoulées",
-        "thinking": "Réflexion approfondie"
-      },
       "imagePreview": {
         "fileActions": "Actions sur le fichier",
         "linkActions": "Actions sur le lien"
@@ -20340,7 +20333,6 @@
         "openAgentSettings": "Ouvrir les réglages",
         "cliRecheckFailed": "Impossible de vérifier les agents installés sur cet hôte. Réessayez."
       },
-      "reasoning": "Raisonnement",
       "contextMenu": {
         "copyTavroSessionId": "Copier l'ID de session Tavro",
         "tavroSessionIdCopied": "ID de session Tavro copié",
@@ -20724,14 +20716,9 @@
         "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
-        "expandPassed": "Afficher les {{count}} étapes réussies",
         "result": "Résultat",
         "exitCode": "quitter {{value0}}",
         "milliseconds": "{{value0}}ms",
-        "failedCount": "{{value0}} a échoué",
-        "failedCallsLabel": "Appels d'outil ayant échoué : {{value0}}",
-        "interruptedCount": "{{value0}} interrompu(s)",
-        "interruptedCallsLabel": "Appels d'outil interrompus : {{value0}}",
         "showFullOutput": "Afficher la sortie complète",
         "fullOutputFailed": "Impossible de charger la sortie complète.",
         "fullOutputPartial": "Affichage de {{shown}} sur {{total}}.",
@@ -21348,8 +21335,6 @@
       },
       "historyThinking": "Réflexion",
       "thoughtCount": "{{count}}",
-      "thought": "A réfléchi",
-      "thoughtForDuration": "A réfléchi pendant {{duration}}",
       "structuredSessionHostDeclined": "{{value0}} ouvert dans un terminal",
       "structuredSessionHostDeclinedDescription": "Ce serveur ne peut pas exécuter de discussion {{value0}} dans cet espace de travail.",
       "structuredSessionHostUnreachable": "Impossible de joindre {{value0}}",

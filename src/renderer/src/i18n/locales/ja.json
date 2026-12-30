@@ -20235,13 +20235,6 @@
       }
     },
     "native-chat": {
-      "deepSeek": {
-        "analysis": "分析完了",
-        "completed": "完了",
-        "completedFor": "{{duration}} で完了",
-        "elapsed": "{{title}}、{{duration}} 経過",
-        "thinking": "深く思考中"
-      },
       "install": {
         "checking": "このホストで {{agent}} の準備ができているか確認しています…",
         "cliInstall": "インストール",
@@ -20249,7 +20242,6 @@
         "openAgentSettings": "設定を開く",
         "cliRecheckFailed": "このホストにインストールされている Agent を確認できませんでした。もう一度お試しください。"
       },
-      "reasoning": "推論",
       "contextMenu": {
         "noSessionContext": "利用できるチャットのコンテキストがありません。",
         "copyTavroSessionId": "Tavro セッション ID をコピー",
@@ -20629,14 +20621,9 @@
         "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
-        "expandPassed": "成功した {{count}} ステップを表示",
         "result": "結果",
         "exitCode": "{{value0}} を出る",
         "milliseconds": "{{value0}}ms",
-        "failedCount": "{{value0}} 件失敗",
-        "failedCallsLabel": "失敗したツール呼び出し: {{value0}}",
-        "interruptedCount": "{{value0}} 件中断",
-        "interruptedCallsLabel": "中断されたツール呼び出し: {{value0}}",
         "showFullOutput": "出力をすべて表示",
         "fullOutputFailed": "出力全体を読み込めませんでした。",
         "fullOutputPartial": "{{total}} のうち {{shown}} を表示しています。",
@@ -21152,8 +21139,6 @@
       },
       "historyThinking": "思考過程",
       "thoughtCount": "{{count}} 件",
-      "thought": "考えました",
-      "thoughtForDuration": "{{duration}} 考えました",
       "structuredSessionHostDeclined": "{{value0}} をターミナルで開きました",
       "structuredSessionHostDeclinedDescription": "このサーバーはこのワークスペースで {{value0}} チャットを実行できません。",
       "structuredSessionHostUnreachable": "{{value0}} に接続できませんでした",

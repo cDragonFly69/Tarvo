@@ -1,5 +1,3 @@
-import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
-import { NativeChatReasoningBody } from '../../messages/reasoning/NativeChatReasoningDisclosure'
 import { NativeChatReasoningRow } from '../../messages/reasoning/NativeChatReasoningRow'
 import { createContext, isValidElement, useContext, useMemo } from 'react'
 import type { NativeChatToolRunRow } from './native-chat-tool-run-rows'
@@ -46,9 +44,6 @@ function NativeChatWorkRunThought({
 }): React.JSX.Element | null {
   const current = useContext(NativeChatWorkRunStreamedContext)?.get(message.id) ?? message
   const markdown = deriveNativeChatRowContent(current.blocks).markdown
-  if (!useIsAntigravityNativeChat()) {
-    return markdown.trim() ? <NativeChatReasoningBody markdown={markdown} /> : null
-  }
   return (
     <NativeChatReasoningRow
       message={current}

@@ -21053,13 +21053,6 @@
       "useKnownId": "使用已知的使用者 ID「{{value0}}」"
     },
     "native-chat": {
-      "deepSeek": {
-        "analysis": "已完成分析",
-        "completed": "已完成",
-        "completedFor": "已完成，耗時 {{duration}}",
-        "elapsed": "{{title}}，耗時 {{duration}}",
-        "thinking": "深度求索中"
-      },
       "install": {
         "checking": "正在檢查 {{agent}} 是否已在此主機上準備就緒…",
         "cliInstall": "安裝",
@@ -21067,7 +21060,6 @@
         "openAgentSettings": "開啟設定",
         "cliRecheckFailed": "無法檢查此主機上已安裝的代理程式。請再試一次。"
       },
-      "reasoning": "推理",
       "failureWords": {
         "forkOriginalMissing": "{{agent}} 在原始聊天中找不到此回覆。請開啟該聊天，並從那裡建立分支。",
         "forkOriginalUnavailable": "{{agent}} 無法在原始聊天中從此回覆建立分支。請開啟該聊天，並從那裡建立分支。",
@@ -21504,14 +21496,9 @@
         "dshPurgeDesktopOnly": "只在桌面端可用。"
       },
       "tool": {
-        "expandPassed": "展開 {{count}} 個已通過的步驟",
         "exitCode": "結束碼 {{value0}}",
         "milliseconds": "{{value0}} ms",
         "result": "結果",
-        "failedCount": "{{value0}} 失敗",
-        "failedCallsLabel": "工具呼叫失敗：{{value0}}",
-        "interruptedCount": "{{value0}} 已中斷",
-        "interruptedCallsLabel": "已中斷的工具呼叫：{{value0}}",
         "showFullOutput": "顯示完整輸出",
         "fullOutputFailed": "無法載入完整輸出。",
         "fullOutputPartial": "已顯示 {{shown}}，共 {{total}}。",
@@ -22032,8 +22019,6 @@
       },
       "historyThinking": "思考過程",
       "thoughtCount": "{{count}} 段",
-      "thought": "已思考",
-      "thoughtForDuration": "思考了 {{duration}}",
       "explicitChatWsl": "無法在 WSL 中使用聊天功能。請改在終端機中開啟代理程式。",
       "explicitChatWslAddHost": "無法在從 Windows 開啟的 WSL 資料夾中使用聊天。請將該發行版新增為 WSL 主機（新增專案 → 新增遠端主機 → 新增 WSL 發行版）以便在那裡聊天，或在終端機中開啟代理程式。",
       "explicitChatWslMoveToHost": "無法在從 Windows 開啟的 WSL 資料夾中使用聊天。請在 WSL 主機上執行此專案以便在那裡聊天，或在終端機中開啟代理程式。",

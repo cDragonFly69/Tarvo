@@ -20812,13 +20812,6 @@
       "useKnownId": "Использовать известный ID пользователя «{{value0}}»"
     },
     "native-chat": {
-      "deepSeek": {
-        "analysis": "Анализ завершён",
-        "completed": "Завершено",
-        "completedFor": "Завершено за {{duration}}",
-        "elapsed": "{{title}} · прошло {{duration}}",
-        "thinking": "Глубокий анализ"
-      },
       "install": {
         "checking": "Проверяем готовность {{agent}} на этом сервере…",
         "cliInstall": "Установить",
@@ -20826,7 +20819,6 @@
         "openAgentSettings": "Открыть настройки",
         "cliRecheckFailed": "Не удалось проверить установленных агентов на этом сервере. Повторите попытку."
       },
-      "reasoning": "Рассуждения",
       "failureWords": {
         "forkOriginalMissing": "{{agent}} не удалось найти этот ответ в исходном чате. Откройте его и создайте ответвление оттуда.",
         "forkOriginalUnavailable": "{{agent}} не может создать ответвление от этого ответа в исходном чате. Откройте его и создайте ответвление оттуда.",
@@ -21275,14 +21267,9 @@
         "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
-        "expandPassed": "Показать успешные шаги ({{count}})",
         "exitCode": "код {{value0}}",
         "milliseconds": "{{value0}} мс",
         "result": "Результат",
-        "failedCount": "С ошибками: {{value0}}",
-        "failedCallsLabel": "Вызовов с ошибками: {{value0}}",
-        "interruptedCount": "Прервано: {{value0}}",
-        "interruptedCallsLabel": "Прерванных вызовов: {{value0}}",
         "showFullOutput": "Показать весь вывод",
         "fullOutputFailed": "Не удалось загрузить весь вывод.",
         "fullOutputPartial": "Показано {{shown}} из {{total}}.",
@@ -21913,8 +21900,6 @@
       },
       "historyThinking": "Размышления",
       "thoughtCount": "{{count}}",
-      "thought": "Размышлял",
-      "thoughtForDuration": "Размышлял {{duration}}",
       "explicitChatWsl": "Чат недоступен в WSL. Откройте агента в терминале.",
       "explicitChatWslAddHost": "Чат недоступен в папке WSL, открытой из Windows. Добавьте дистрибутив как сервер WSL («Добавить проект» → «Добавить удалённый сервер» → «Добавить дистрибутив WSL»), чтобы вести там чат, или откройте агента в терминале.",
       "explicitChatWslMoveToHost": "Чат недоступен в папке WSL, открытой из Windows. Запустите проект на сервере WSL, чтобы вести там чат, или откройте агента в терминале.",

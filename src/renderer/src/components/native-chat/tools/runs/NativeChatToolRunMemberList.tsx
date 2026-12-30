@@ -1,6 +1,5 @@
-import { useCallback, useContext, useMemo, useState } from 'react'
-import { ChevronRight } from 'lucide-react'
-import { useTranslate } from '@/i18n/use-translate'
+import { useCallback, useContext, useMemo } from 'react'
+import { cn } from '@/lib/class-names'
 import type {
   NativeChatBlock,
   NativeChatToolCallBlock
@@ -13,16 +12,16 @@ import type { NativeChatDiffReveal } from '../../../../../../shared/native-chat/
 import type { NativeChatToolRunAsides } from './NativeChatToolRun'
 import { buildNativeChatToolRunRows, type NativeChatToolRunRow } from './native-chat-tool-run-rows'
 import { NativeChatToolRunMembers } from './NativeChatToolRunMembers'
+import {
+  MIN_FOLDED_STEPS,
+  NativeChatEarlierStepsToggle,
+  RECENT_STEP_COUNT
+} from './NativeChatEarlierStepsToggle'
+import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { mergeSettledThoughts } from './use-native-chat-work-run'
 
-const MIN_PASSED_ROWS_TO_COLLAPSE = 4
-
-function isFailedLineRow(row: NativeChatToolRunRow): boolean {
-  return row.kind === 'line' && row.result?.isError === true
-}
-
-function isPassedLineRow(row: NativeChatToolRunRow): boolean {
-  return row.kind === 'line' && row.result !== undefined && !row.result.isError
+function isCallRow(row: NativeChatToolRunRow, call: NativeChatToolCallBlock): boolean {
+  return (row.kind === 'line' && row.block === call) || (row.kind === 'edit' && row.call === call)
 }
 
 /** Mount only while expanded so collapsed runs avoid member pairing and diff work. */
@@ -35,7 +34,8 @@ export function NativeChatToolRunMemberList({
   onRevealDiff,
   disclosureId,
   asides,
-  classic = false
+  runningCall = null,
+  foldsEarlier = false
 }: {
   /** Every tool block of the run; `headerBlocks` is those minus its asks. */
   blocks: NativeChatBlock[]
@@ -47,10 +47,11 @@ export function NativeChatToolRunMemberList({
   revealedDiff?: NativeChatDiffReveal
   onRevealDiff?: (element: HTMLElement) => void
   disclosureId?: string
-  classic?: boolean
+  /** Named by the turn's status line, so it takes no row here until it ends. */
+  runningCall?: NativeChatToolCallBlock | null
+  /** Keep only the newest steps in view, with the earlier ones one click away. */
+  foldsEarlier?: boolean
 }): React.JSX.Element {
-  const t = useTranslate()
-  const [showPassedRows, setShowPassedRows] = useState(false)
   const taskListInSummary = useContext(NativeChatTurnTaskSummaryContext)
   // One flat keyed row list with or without asides, so a row gaining its first never remounts a line.
   const rows = useMemo(
@@ -66,22 +67,21 @@ export function NativeChatToolRunMemberList({
     [asides, blocks, headerBlocks, taskListInSummary, previousTodoWrite, previousUpdatePlan]
   )
 
-  const { visibleRows, collapsedPassedCount } = useMemo(() => {
-    if (!classic || showPassedRows || revealedDiff) {
-      return { visibleRows: rows, collapsedPassedCount: 0 }
-    }
-    const failedRows = rows.filter(isFailedLineRow)
-    const passedRows = rows.filter(isPassedLineRow)
-    if (failedRows.length === 0 || passedRows.length < MIN_PASSED_ROWS_TO_COLLAPSE) {
-      return { visibleRows: rows, collapsedPassedCount: 0 }
-    }
-    const otherRows = rows.filter((row) => !isFailedLineRow(row) && !isPassedLineRow(row))
-    return {
-      visibleRows: [...failedRows, ...otherRows],
-      collapsedPassedCount: passedRows.length
-    }
-  }, [classic, revealedDiff, rows, showPassedRows])
-  const groupedRows = useMemo(() => mergeSettledThoughts(visibleRows), [visibleRows])
+  const steps = useMemo(
+    () =>
+      mergeSettledThoughts(runningCall ? rows.filter((row) => !isCallRow(row, runningCall)) : rows),
+    [rows, runningCall]
+  )
+  const earlier = useNativeChatDisclosure(
+    disclosureId === undefined ? undefined : `earlier-steps:${disclosureId}`,
+    false
+  )
+  const earlierCount = foldsEarlier ? steps.length - RECENT_STEP_COUNT : 0
+  const folds = earlierCount >= MIN_FOLDED_STEPS && !revealedDiff
+  const shownSteps = useMemo(
+    () => (folds && !earlier.open ? steps.slice(earlierCount) : steps),
+    [earlier.open, earlierCount, folds, steps]
+  )
 
   const renderRow = useCallback(
     (row: NativeChatToolRunRow): React.ReactNode => {
@@ -132,28 +132,24 @@ export function NativeChatToolRunMemberList({
 
   return (
     <>
-      <NativeChatToolRunMembers
-        rows={groupedRows}
-        renderRow={renderRow}
-        measurementKey={disclosureId}
-        revealRowKey={revealedDiff ? `edit:${revealedDiff.editKey}` : undefined}
-        classic={classic}
-      />
-      {collapsedPassedCount > 0 ? (
-        <button
-          type="button"
-          onClick={() => setShowPassedRows(true)}
-          data-native-chat-tool-run-expand-passed=""
-          className="ml-5 mt-1 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-chat-foreground-faint transition-colors hover:bg-accent/25 hover:text-chat-foreground"
-        >
-          <ChevronRight className="size-3 shrink-0" aria-hidden />
-          <span>
-            {t('components.native-chat.tool.expandPassed', 'Show {{count}} passed steps', {
-              count: collapsedPassedCount
-            })}
-          </span>
-        </button>
+      {folds ? (
+        <NativeChatEarlierStepsToggle
+          count={earlierCount}
+          open={earlier.open}
+          onToggle={() => earlier.setOpen(!earlier.open)}
+        />
       ) : null}
+      <div
+        // Folded steps are few and stay whole; an opened list scrolls within itself.
+        className={cn((!foldsEarlier || earlier.open) && 'work-log-scroll-fade scrollbar-sleek')}
+      >
+        <NativeChatToolRunMembers
+          rows={shownSteps}
+          renderRow={renderRow}
+          measurementKey={disclosureId}
+          revealRowKey={revealedDiff ? `edit:${revealedDiff.editKey}` : undefined}
+        />
+      </div>
     </>
   )
 }

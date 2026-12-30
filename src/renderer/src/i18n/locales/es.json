@@ -20623,13 +20623,6 @@
   },
   "components": {
     "native-chat": {
-      "deepSeek": {
-        "analysis": "Análisis finalizado",
-        "completed": "Finalizado",
-        "completedFor": "Finalizado en {{duration}}",
-        "elapsed": "{{title}} · {{duration}} transcurridos",
-        "thinking": "Razonamiento profundo"
-      },
       "imagePreview": {
         "fileActions": "Acciones de archivo",
         "linkActions": "Acciones de enlace"
@@ -20652,7 +20645,6 @@
         "openAgentSettings": "Abrir ajustes",
         "cliRecheckFailed": "No se pudieron comprobar los agentes instalados en este host. Inténtalo de nuevo."
       },
-      "reasoning": "Razonamiento",
       "contextMenu": {
         "copyTavroSessionId": "Copiar ID de sesión de Tavro",
         "tavroSessionIdCopied": "ID de sesión de Tavro copiado",
@@ -21036,14 +21028,9 @@
         "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
-        "expandPassed": "Mostrar los {{count}} pasos completados correctamente",
         "result": "Resultado",
         "exitCode": "salida {{value0}}",
         "milliseconds": "{{value0}}ms",
-        "failedCount": "{{value0}} fallidas",
-        "failedCallsLabel": "Llamadas a herramientas fallidas: {{value0}}",
-        "interruptedCount": "{{value0}} interrumpidas",
-        "interruptedCallsLabel": "Llamadas a herramientas interrumpidas: {{value0}}",
         "showFullOutput": "Mostrar salida completa",
         "fullOutputFailed": "No se pudo cargar la salida completa.",
         "fullOutputPartial": "Se muestran {{shown}} de {{total}}.",
@@ -21423,8 +21410,6 @@
       },
       "historyThinking": "Razonamiento",
       "thoughtCount": "{{count}}",
-      "thought": "Pensó",
-      "thoughtForDuration": "Pensó durante {{duration}}",
       "receipt": {
         "cancelled": "Cancelado",
         "unavailable": "Respuesta seleccionada no disponible",

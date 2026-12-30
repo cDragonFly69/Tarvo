@@ -1,4 +1,4 @@
-import { ThinkingVisibleContext } from './messages/reasoning/NativeChatThinkingMotion'
+import { ThinkingVisibleContext } from './messages/reasoning/NativeChatThinkingGlyph'
 import { rowsBesideStreamedText } from '../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import type { BotChatIdentity } from '../bots/use-bot-chat-identity'
 import { nativeChatTranscriptOuterClass } from './appearance/native-chat-appearance-style'
@@ -17,10 +17,8 @@ import { useNativeChatTranscriptProjection } from './conversation/projection/use
 import { useNativeChatQuestionReceipts } from './conversation/projection/use-native-chat-question-receipts'
 import { useNativeChatTaskListPredecessors } from './tools/use-native-chat-task-list-predecessors'
 import { useNativeChatTurnStatus } from './conversation/turns/use-native-chat-turn-status'
-import { NativeChatAwaitingInputRow } from './prompts/NativeChatAwaitingInputRow'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import type { NativeChatTurnActivity } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-activity'
-import { NativeChatTurnActivityLine } from './messages/reasoning/NativeChatTurnActivityLine'
 import {
   NativeChatTranscriptItems,
   NativeChatWaitingTranscriptItems
@@ -71,6 +69,7 @@ import { useRereadWorkersOnNewRows } from './native-chat-workers-context'
 import type { NativeChatAwaitingInput } from '../../../../shared/native-chat/transcript/turns/native-chat-terminal-turn'
 import { NativeChatBotHomeScope } from './NativeChatBotHomeScope'
 import type { NativeChatBotKickoffView } from './native-chat-bot-kickoff-view'
+import { NativeChatTranscriptTail } from './messages/reasoning/live-status/NativeChatTranscriptTail'
 
 const NO_SLOTS: readonly NativeChatTranscriptSlot[] = []
 
@@ -411,11 +410,12 @@ export function NativeChatMessageList({
                     window={transcriptWindow}
                     newRowsMarker={newRows.marker}
                   />
-                  {liveLine ? (
-                    <NativeChatTurnActivityLine line={liveLine} context={rowContext} />
-                  ) : tailRow === 'awaiting-input' ? (
-                    <NativeChatAwaitingInputRow subject={null} pending />
-                  ) : null}
+                  <NativeChatTranscriptTail
+                    line={liveLine}
+                    row={tailRow}
+                    awaitingInput={awaitingInput}
+                    context={rowContext}
+                  />
                   <NativeChatWaitingTranscriptItems slots={waitingSlots} context={rowContext} />
                 </ThinkingVisibleContext>
               </NativeChatTranscriptColumn>

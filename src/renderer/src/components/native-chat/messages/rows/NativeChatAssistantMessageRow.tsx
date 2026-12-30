@@ -224,9 +224,6 @@ function toolRunProps(
     disclosureId: props.message.id,
     asides: run?.asides,
     runtimeContext: props.runtimeContext,
-    turnStartedAt: props.turnStartedAt,
-    turnWorkedSeconds: props.turnWorkedSeconds,
-    turnEndedAt: props.turnEndedAt,
     segmentStartedAt: run ? run.startedAt : props.message.timestamp,
     segmentCompletedAt: run ? run.completedAt : props.message.completedAt
   }

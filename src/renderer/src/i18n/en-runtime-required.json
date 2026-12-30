@@ -2943,10 +2943,6 @@
         "settingsUnconfirmed": "Codex did not confirm the selected model and effort. This goal change was not sent. Check the chat and try again.",
         "stopUnconfirmed": "Codex could not confirm Stop. Check the chat before continuing."
       },
-      "grok": {
-        "searchedFiles": "Searched files for “{{query}}”",
-        "searchingFiles": "Searching files for “{{query}}”"
-      },
       "mcp": {
         "status": {
           "tools_one": "{{count}} tool",
@@ -3130,11 +3126,9 @@
       "tool": {
         "callCount_one": "{{count}} tool call",
         "callCount_other": "{{count}} tool calls",
-        "failedCallsLabel": "Failed tool calls: {{value0}}",
-        "failedCount": "{{value0}} failed",
+        "earlierSteps_one": "{{count}} earlier step",
+        "earlierSteps_other": "{{count}} earlier steps",
         "fullOutputPartial": "Showing {{shown}} of {{total}}.",
-        "interruptedCallsLabel": "Interrupted tool calls: {{value0}}",
-        "interruptedCount": "{{value0}} interrupted",
         "result": "Result",
         "runAgent_one": "Ran {{count}} agent",
         "runAgent_other": "Ran {{count}} agents",

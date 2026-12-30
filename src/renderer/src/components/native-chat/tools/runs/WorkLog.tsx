@@ -8,10 +8,17 @@ export function useInWorkLogList(): boolean {
   return use(GroupedRows)
 }
 
-export function WorkLogList({ children }: { children: ReactNode }) {
+export function WorkLogList({
+  children,
+  indented = true
+}: {
+  children: ReactNode
+  /** Under a summary line; a list with none above it starts at the text edge. */
+  indented?: boolean
+}) {
   return (
     <GroupedRows value>
-      <div className="flex min-w-0 flex-col ps-4">{children}</div>
+      <div className={cn('flex min-w-0 flex-col', indented ? 'ps-4' : '-ms-1.5')}>{children}</div>
     </GroupedRows>
   )
 }

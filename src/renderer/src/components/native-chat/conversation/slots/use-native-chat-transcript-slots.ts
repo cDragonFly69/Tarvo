@@ -1,4 +1,3 @@
-import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 import { NativeChatVisualOwnerContext } from '../../media/visuals/native-chat-visual-owner'
 import {
   nativeChatMarkdownImageSources,
@@ -15,6 +14,7 @@ import { isNativeChatCompactCommandMessage } from '../../../../../../shared/nati
 import type { NativeChatTranscriptSlot } from './native-chat-transcript-slots'
 import type { NativeChatSideChatForkPoint } from '../../messages/actions/native-chat-side-chat-fork-point'
 import type { NativeChatTranscriptSlotsInput } from './native-chat-transcript-input'
+import type { transcriptTailRow } from './native-chat-transcript-tail-row'
 import { createNativeChatStreamedTranscript } from './native-chat-transcript-streamed-slots'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { useNativeChatWorkers } from '../../native-chat-workers-context'
@@ -22,7 +22,6 @@ import {
   NO_LEAVING_TURNS,
   useNativeChatQuietTurnLeave
 } from '../turns/use-native-chat-quiet-turn-leave'
-import { nativeChatTranscriptHidesLiveLine } from '../../tools/runs/native-chat-transcript-work-runs'
 
 /** Choose slots/activity together so reasoning shown by the activity line never also gets a transcript row. */
 
@@ -36,7 +35,7 @@ export function useNativeChatTranscriptSlots({
   structureMessages?: readonly NativeChatMessage[]
   line: {
     /** The row drawn under the transcript, if any. */
-    tailRow: 'awaiting-input' | 'activity' | null
+    tailRow: ReturnType<typeof transcriptTailRow>
     thinking: boolean
     stopping?: boolean
     activityText?: string | null
@@ -127,9 +126,8 @@ export function useNativeChatTranscriptSlots({
       working
     ]
   )
-  const isAntigravity = useIsAntigravityNativeChat()
-  const groupThoughts = !isAntigravity
   const liveReasoningId = liveLine?.reasoning?.message.id ?? null
+  const liveRetryId = liveLine?.stage?.kind === 'retrying' ? liveLine.stage.rowId : null
   const [leavingTurnKeys, setLeavingTurnKeys] = useState(NO_LEAVING_TURNS)
   // Built from the saved rows, so a live window that only grows a reply rebuilds no structure.
   const saved = structureRows
@@ -148,9 +146,8 @@ export function useNativeChatTranscriptSlots({
       isWorking,
       lifecycleWorking,
       subagentHeads,
-      foldSettledTurns: isAntigravity,
-      groupThoughts,
       liveReasoningId,
+      liveRetryId,
       forkOffer,
       workers,
       leavingTurnKeys
@@ -161,11 +158,10 @@ export function useNativeChatTranscriptSlots({
       expandedTurnKeys,
       imageSources,
       forkOffer,
-      isAntigravity,
       isWorking,
       lifecycleWorking,
-      groupThoughts,
       liveReasoningId,
+      liveRetryId,
       liveTurnKey,
       openedPullRequests,
       receipts,
@@ -189,7 +185,5 @@ export function useNativeChatTranscriptSlots({
     leaving: leavingTurnKeys,
     setLeaving: setLeavingTurnKeys
   })
-  // A live work run's merged summary already speaks for the activity line.
-  const hideLiveLine = nativeChatTranscriptHidesLiveLine(liveLine, slots, isAntigravity)
-  return { slots, forkPoint, liveLine: hideLiveLine ? null : liveLine }
+  return { slots, forkPoint, liveLine }
 }

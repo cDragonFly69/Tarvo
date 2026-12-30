@@ -1,7 +1,7 @@
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import { isNativeChatCompactCommandMessage } from '../../../../shared/native-chat/transcript/turns/native-chat-compact-turn'
 import { PROVIDER_COMPACTING_ACTIVITY } from '../../../../shared/agent-session/conversation-context/agent-session-compaction'
-import { ThinkingVisibleContext } from '../native-chat/messages/reasoning/NativeChatThinkingMotion'
+import { ThinkingVisibleContext } from '../native-chat/messages/reasoning/NativeChatThinkingGlyph'
 import { NativeChatAgentContext } from '../native-chat/native-chat-agent-context'
 import { NativeChatTurnActivityLine } from '../native-chat/messages/reasoning/NativeChatTurnActivityLine'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'

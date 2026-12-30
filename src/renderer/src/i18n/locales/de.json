@@ -21164,13 +21164,6 @@
       "useKnownId": "Bekannte Benutzer-ID „{{value0}}“ verwenden"
     },
     "native-chat": {
-      "deepSeek": {
-        "analysis": "Analyse abgeschlossen",
-        "completed": "Abgeschlossen",
-        "completedFor": "In {{duration}} abgeschlossen",
-        "elapsed": "{{title}} · {{duration}} vergangen",
-        "thinking": "Vertieftes Nachdenken"
-      },
       "install": {
         "checking": "Es wird geprüft, ob {{agent}} auf diesem Host bereit ist…",
         "cliInstall": "Installieren",
@@ -21178,7 +21171,6 @@
         "openAgentSettings": "Einstellungen öffnen",
         "cliRecheckFailed": "Die installierten Agenten auf diesem Host konnten nicht geprüft werden. Erneut versuchen."
       },
-      "reasoning": "Denkprozess",
       "failureWords": {
         "forkOriginalMissing": "{{agent}} konnte diese Antwort im ursprünglichen Chat nicht finden. Den Chat öffnen und von dort abzweigen.",
         "forkOriginalUnavailable": "{{agent}} kann diese Antwort im ursprünglichen Chat nicht abzweigen. Den Chat öffnen und von dort abzweigen.",
@@ -21619,14 +21611,9 @@
         "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
-        "expandPassed": "{{count}} erfolgreiche Schritte anzeigen",
         "exitCode": "Rückgabecode {{value0}}",
         "milliseconds": "{{value0}}ms",
         "result": "Ergebnis",
-        "failedCount": "{{value0}} fehlgeschlagen",
-        "failedCallsLabel": "Fehlgeschlagene Werkzeugaufrufe: {{value0}}",
-        "interruptedCount": "{{value0}} unterbrochen",
-        "interruptedCallsLabel": "Unterbrochene Werkzeugaufrufe: {{value0}}",
         "showFullOutput": "Vollständige Ausgabe anzeigen",
         "fullOutputFailed": "Die vollständige Ausgabe konnte nicht geladen werden.",
         "fullOutputPartial": "{{shown}} von {{total}} werden angezeigt.",
@@ -22159,8 +22146,6 @@
       },
       "historyThinking": "Gedanken",
       "thoughtCount": "{{count}}",
-      "thought": "Gedanke",
-      "thoughtForDuration": "{{duration}} nachgedacht",
       "explicitChatWsl": "Chat ist in WSL nicht verfügbar. Den Agenten stattdessen in einem Terminal öffnen.",
       "explicitChatWslAddHost": "Chat ist in einem unter Windows geöffneten WSL-Ordner nicht verfügbar. Die Distribution als WSL-Host hinzufügen (Projekt hinzufügen → Remote-Host hinzufügen → WSL-Distribution hinzufügen), um dort zu chatten, oder den Agenten in einem Terminal öffnen.",
       "explicitChatWslMoveToHost": "Chat ist in einem unter Windows geöffneten WSL-Ordner nicht verfügbar. Das Projekt auf einem WSL-Host ausführen, um dort zu chatten, oder den Agenten in einem Terminal öffnen.",

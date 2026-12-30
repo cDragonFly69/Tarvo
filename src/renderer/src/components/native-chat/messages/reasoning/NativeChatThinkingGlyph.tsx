@@ -5,15 +5,19 @@ import './thinking-orbit.css'
 
 import { AgentCompactingGlyph } from './AgentCompactingGlyph'
 import { ClaudeCircleLoader } from './ClaudeCircleLoader'
-import { useClaudeCircleLoader } from './claude-circle-loader-rotation'
+import { useLiveFigure } from './live-figure-rotation'
 import {
+  CLAUDE_CIRCLE_LOADERS_BY_ACTIVITY,
   claudeCircleLoaderActivity,
-  type ClaudeCircleLoaderActivity
+  type ClaudeCircleLoaderActivity,
+  type ClaudeCircleLoaderId
 } from './claude-circle-loaders'
 import { NativeChatSparkleGlyph } from './NativeChatSparkleGlyph'
 import { ThinkingOrb } from './ThinkingOrb'
+import { codexOrbFigures } from './codex-orb-figures'
 import type {
   NativeChatActivityAction,
+  NativeChatActivityOrbLook,
   NativeChatActivityPhase
 } from './native-chat-activity-phase'
 import type { NativeChatThinkingStyle } from './native-chat-thinking-style'
@@ -68,7 +72,8 @@ function ClaudeCircleGlyph({
 }): React.JSX.Element {
   const windowVisible = useWindowVisible()
   const paused = !visible || !windowVisible
-  const loader = useClaudeCircleLoader(activity, paused)
+  const figures: readonly ClaudeCircleLoaderId[] = CLAUDE_CIRCLE_LOADERS_BY_ACTIVITY[activity]
+  const loader = useLiveFigure(figures, paused)
   return (
     <span
       key={loader}
@@ -86,27 +91,27 @@ function ClaudeCircleGlyph({
 
 function CodexOrb({
   visible,
-  phase,
-  variant
+  look
 }: {
   visible: boolean
-  phase: NativeChatActivityPhase
-  variant?: ThinkingOrbVariant
+  look: NativeChatActivityOrbLook
 }): React.JSX.Element {
   const windowVisible = useWindowVisible()
+  const paused = !visible || !windowVisible
+  const orb = useLiveFigure(codexOrbFigures(look), paused)
   return (
     <span
-      className="inline-flex size-5 shrink-0 items-center justify-center text-chat-foreground"
+      key={`${orb.state}:${orb.variant}`}
+      className="inline-flex size-5 shrink-0 animate-in items-center justify-center text-chat-foreground fade-in duration-300 motion-reduce:animate-none"
       data-thinking-orb=""
-      data-thinking-orb-phase={phase}
-      data-thinking-orb-variant={variant ?? 'default'}
+      data-thinking-orb-phase={orb.state}
+      data-thinking-orb-variant={orb.variant}
     >
       <ThinkingOrb
-        state={phase}
-        variant={variant}
+        state={orb.state}
+        variant={orb.variant}
         size={20}
-        dotSize={1}
-        paused={!visible || !windowVisible}
+        paused={paused}
         className="size-5 shrink-0 text-chat-foreground"
       />
     </span>
@@ -139,7 +144,7 @@ export function ThinkingIcon({
   }
   if (agentStyle === 'gpt') {
     return live ? (
-      <CodexOrb visible={visible} phase={phase} variant={variant} />
+      <CodexOrb visible={visible} look={{ phase, variant, action }} />
     ) : (
       <StillThinkingIcon style={agentStyle} />
     )
