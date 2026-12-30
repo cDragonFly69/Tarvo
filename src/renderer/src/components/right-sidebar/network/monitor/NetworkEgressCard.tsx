@@ -1,29 +1,16 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react'
+import { Lock, Settings } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNow } from '@/lib/window-activity/use-now'
-import type {
-  NetworkEgressStatus,
-  NetworkMonitorSnapshot
-} from '../../../../../../shared/security/network-monitor-types'
+import type { NetworkMonitorSnapshot } from '../../../../../../shared/security/network-monitor-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { formatDownloadRate, maskIpAddress } from './network-monitor-format'
-import {
-  egressStatusOf,
-  stableDuration,
-  summaryResponseLatencyMs,
-  type StableDuration
-} from './network-monitor-presentation'
+import { summaryResponseLatencyMs } from './network-monitor-presentation'
+import { deriveNetworkSidebarState, type DerivedNetworkSidebarState } from './network-monitor-state'
 import { NetworkClaudeGuardControl } from './NetworkClaudeGuardControl'
 import { NetworkEgressSeenCard } from './NetworkEgressSeenCard'
 import { ProxyClientGlyph, SignalBars } from './NetworkEgressStatusGlyphs'
 import { NetworkEgressSettingsDrawer } from './NetworkEgressSettingsDrawer'
-
-const STATUS_TITLE: Record<NetworkEgressStatus, string> = {
-  'region-changed': 'text-amber-600 dark:text-amber-400',
-  normal: 'text-status-success',
-  direct: 'text-foreground',
-  offline: 'text-foreground'
-}
+import { NetworkMetricsStrip } from './NetworkMetricsStrip'
 
 const SAFE_PNG_DATA_URL_PREFIX = 'data:image/png;base64,'
 const MAX_PNG_DATA_URL_LENGTH = 200_000
@@ -40,55 +27,16 @@ function isSafeProxyAppIconDataUrl(value: string | undefined): value is string {
   )
 }
 
-function DurationText({
-  duration,
-  t
-}: {
-  duration: StableDuration
-  t: ReturnType<typeof useTranslate>
-}): React.JSX.Element {
-  if (duration.kind === 'just-now') {
-    return <>{t('components.rightSidebar.network.stableJustNow', 'Just now')}</>
-  }
-  if (duration.kind === 'minutes') {
-    return (
-      <>
-        {t('components.rightSidebar.network.stableMinutes', '{{count}} min', {
-          count: duration.count
-        })}
-      </>
-    )
-  }
-  if (duration.kind === 'hours') {
-    return (
-      <>
-        {duration.minutes > 0
-          ? t('components.rightSidebar.network.stableHours', '{{hours}} h {{minutes}} m', {
-              hours: duration.hours,
-              minutes: duration.minutes
-            })
-          : t('components.rightSidebar.network.stableHoursOnly', '{{hours}} h', {
-              hours: duration.hours
-            })}
-      </>
-    )
-  }
-  if (duration.kind === 'days') {
-    return (
-      <>
-        {t('components.rightSidebar.network.stableDays', '{{days}} d {{hours}} h', {
-          days: duration.days,
-          hours: duration.hours
-        })}
-      </>
-    )
-  }
-  return <>{t('components.rightSidebar.network.pendingCheck', 'Waiting for a check')}</>
-}
-
 export function NetworkEgressCard({
   snapshot,
+  derived: explicitDerived,
   refreshing,
+  showFullIp = true,
+  onToggleShowFullIp,
+  showLiveCurves = true,
+  onToggleShowLiveCurves,
+  onOpenBlockedHistory,
+  alertBanner,
   strictProxyEnabled,
   strictProxyUrl,
   strictProxyBusy,
@@ -104,7 +52,14 @@ export function NetworkEgressCard({
   onToggleClaudeGuard
 }: {
   snapshot: NetworkMonitorSnapshot
+  derived?: DerivedNetworkSidebarState
   refreshing: boolean
+  showFullIp?: boolean
+  onToggleShowFullIp?: (show: boolean) => void
+  showLiveCurves?: boolean
+  onToggleShowLiveCurves?: (show: boolean) => void
+  onOpenBlockedHistory?: () => void
+  alertBanner?: ReactNode
   strictProxyEnabled?: boolean
   strictProxyUrl?: string
   strictProxyBusy?: boolean
@@ -121,26 +76,67 @@ export function NetworkEgressCard({
 }): React.JSX.Element {
   const t = useTranslate()
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [ipMasked, setIpMasked] = useState(false)
+  const [localShowFullIp, setLocalShowFullIp] = useState(showFullIp)
+  const [localShowLiveCurves, setLocalShowLiveCurves] = useState(showLiveCurves)
+  const [recoveryPulseKey, setRecoveryPulseKey] = useState(0)
+  const derived =
+    explicitDerived ??
+    deriveNetworkSidebarState({
+      snapshot,
+      lastKnownEgress: snapshot.egress,
+      initialLoading: false,
+      strictProxyEnabled: Boolean(strictProxyEnabled),
+      strictProxyUrl: strictProxyUrl ?? '',
+      proxyGuard: null,
+      alerts: []
+    })
+  const effectiveShowFullIp = onToggleShowFullIp ? showFullIp : localShowFullIp
+  const handleToggleShowFullIp = onToggleShowFullIp ?? setLocalShowFullIp
+  const effectiveShowLiveCurves = onToggleShowLiveCurves ? showLiveCurves : localShowLiveCurves
+  const handleToggleShowLiveCurves = onToggleShowLiveCurves ?? setLocalShowLiveCurves
+  const prevConnectivityRef = useRef(derived.connectivity)
   const now = useNow(30_000)
   const settingsToggleRef = useRef<HTMLButtonElement | null>(null)
   const handleCloseSettings = useCallback(() => setSettingsOpen(false), [])
-  const { egress } = snapshot
-  const status = egressStatusOf(egress)
 
-  const title =
-    status === 'region-changed'
-      ? t('components.rightSidebar.network.statusRegionChanged', 'Region changed')
-      : status === 'normal'
-        ? t('components.rightSidebar.network.statusNormal', 'Normal')
-        : status === 'direct'
-          ? t('components.rightSidebar.network.statusDirect', 'Direct')
-          : t('components.rightSidebar.network.statusOffline', 'Not connected')
+  useEffect(() => {
+    const prev = prevConnectivityRef.current
+    prevConnectivityRef.current = derived.connectivity
+    if (
+      derived.connectivity === 'connected' &&
+      (prev === 'unavailable' || prev === 'partial-restricted' || prev === 'region-changed')
+    ) {
+      setRecoveryPulseKey((k) => k + 1)
+    }
+  }, [derived.connectivity])
 
-  const displayedIp = egress?.ip ? (ipMasked ? maskIpAddress(egress.ip) : egress.ip) : ''
-  const responseMs = summaryResponseLatencyMs(snapshot)
-  const downloadRate = formatDownloadRate(snapshot.downloadBytesPerSec)
-  const effectiveNow = Math.max(now, snapshot.updatedAt || 0, egress?.ipStableSince || 0)
+  const { connectivity, egressStatus, effectiveEgress, egressFreshness, metricsValid } = derived
+  const ipMasked = !effectiveShowFullIp
+
+  const statusTitle =
+    connectivity === 'checking'
+      ? t('components.rightSidebar.network.statusChecking', 'Checking')
+      : connectivity === 'connected'
+        ? t('components.rightSidebar.network.statusConnected', 'Proxy connected')
+        : connectivity === 'partial-restricted'
+          ? t('components.rightSidebar.network.statusPartialRestricted', 'Some apps restricted')
+          : connectivity === 'unavailable'
+            ? t('components.rightSidebar.network.statusUnavailable', 'Proxy unavailable')
+            : connectivity === 'region-changed'
+              ? t('components.rightSidebar.network.statusRegionChanged', 'Region changed')
+              : t('components.rightSidebar.network.statusDirectMode', 'Direct mode')
+
+  const dotTone =
+    connectivity === 'connected'
+      ? 'ok'
+      : connectivity === 'partial-restricted' ||
+          connectivity === 'unavailable' ||
+          connectivity === 'region-changed'
+        ? 'warn'
+        : 'neutral'
+
+  const responseMs = metricsValid ? summaryResponseLatencyMs(snapshot) : null
+  const effectiveNow = Math.max(now, snapshot.updatedAt || 0, effectiveEgress?.ipStableSince || 0)
   const hasRealProxyAppIcon = isSafeProxyAppIconDataUrl(snapshot.proxyAppIconDataUrl)
   const fallbackProxyClientName = snapshot.proxyClientName?.trim() ?? ''
   const proxyAppDisplayName =
@@ -156,21 +152,67 @@ export function NetworkEgressCard({
 
   return (
     <header
-      className="flex max-h-[65%] shrink-0 flex-col overflow-y-auto scrollbar-sleek [&>div]:shrink-0 [&>[data-network-proxy-node-pin-bar]]:mx-3.5 [&>[data-network-proxy-node-pin-bar]]:mb-2"
+      className="flex shrink-0 flex-col bg-[var(--network-surface)] px-5 @max-[335px]:px-3.5"
       data-network-egress-card=""
+      data-network-connectivity={connectivity}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
+      <div className="flex min-h-[46px] items-center justify-between gap-2 pt-3 pb-1.5">
         <button
           type="button"
           onClick={onRefresh}
           disabled={refreshing}
           aria-busy={refreshing}
-          data-network-egress-status={status}
+          data-network-egress-status={egressStatus}
           title={t('components.rightSidebar.network.refreshEgress', 'Refresh exit check')}
-          className="flex h-10 min-w-0 items-center gap-2.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70"
+          className="flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-[7px] text-left transition-opacity duration-120 hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70"
         >
+          <span className="relative grid size-[17px] shrink-0 place-items-center" aria-hidden>
+            <span
+              className={cn(
+                'absolute inset-0 rounded-full opacity-20',
+                dotTone === 'ok'
+                  ? 'bg-[var(--network-status-ok-dot)]'
+                  : dotTone === 'warn'
+                    ? 'bg-[var(--network-warn-dot)]'
+                    : 'bg-[var(--network-text-muted)]'
+              )}
+            />
+            {recoveryPulseKey > 0 && dotTone === 'ok' && (
+              <span
+                key={recoveryPulseKey}
+                className="network-status-pulse-once absolute inset-0 rounded-full border border-[var(--network-status-ok-dot)]"
+              />
+            )}
+            <span
+              className={cn(
+                'relative size-[8.5px] rounded-full',
+                dotTone === 'ok'
+                  ? 'bg-[var(--network-status-ok-dot)]'
+                  : dotTone === 'warn'
+                    ? 'bg-[var(--network-warn-dot)]'
+                    : 'bg-[var(--network-text-muted)]'
+              )}
+            />
+          </span>
+
+          <span className="min-w-0 truncate text-[16px] font-semibold leading-5 text-[var(--network-text-primary)]">
+            {statusTitle}
+          </span>
+
+          {strictProxyEnabled && (
+            <span
+              data-network-strict-proxy-badge=""
+              className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[var(--network-hover)] px-1.5 py-0.5 text-[10.5px] font-medium leading-3 text-[var(--network-status-ok-text)]"
+            >
+              <Lock size={9.5} aria-hidden />
+              <span>{t('components.rightSidebar.network.strictProxyBadge', 'Proxy locked')}</span>
+            </span>
+          )}
+        </button>
+
+        <div className="flex shrink-0 items-center gap-1">
           <span
-            className="grid size-7 shrink-0 place-items-center rounded-md bg-muted"
+            className="grid size-6 shrink-0 place-items-center rounded-[6px]"
             data-network-proxy-icon=""
             data-network-proxy-app-name={proxyAppDisplayName || undefined}
             title={proxyIconTitle}
@@ -179,117 +221,50 @@ export function NetworkEgressCard({
               <img
                 src={snapshot.proxyAppIconDataUrl}
                 alt={proxyIconTitle}
-                className="block size-7 shrink-0 rounded-md object-contain"
+                className="block size-5 shrink-0 rounded-[4px] object-contain"
                 data-network-proxy-app-img=""
                 draggable={false}
               />
             ) : (
               <ProxyClientGlyph
                 clientName={snapshot.proxyAppName || snapshot.proxyClientName}
-                status={status}
+                status={egressStatus}
               />
             )}
           </span>
-          <span className="min-w-0">
-            <span className="flex items-center gap-1.5">
-              <span
-                className={cn(
-                  'block text-[13px] font-semibold leading-[18px]',
-                  STATUS_TITLE[status]
-                )}
-              >
-                {title}
-              </span>
-              {strictProxyEnabled && (
-                <span
-                  data-network-strict-proxy-badge=""
-                  className="rounded bg-status-success-background px-1.5 py-0.5 text-2xs font-medium leading-none text-status-success"
-                >
-                  {t('components.rightSidebar.network.strictProxyBadge', 'Proxy locked')}
-                </span>
-              )}
-            </span>
-            <span
-              className="block truncate text-xs leading-4 text-muted-foreground tabular-nums"
-              data-network-egress-line=""
-            >
-              {displayedIp || snapshot.proxyClientName}
-            </span>
-          </span>
-        </button>
-
-        <div className="flex shrink-0 items-center gap-2">
+          <SignalBars status={egressStatus} />
           <button
             ref={settingsToggleRef}
             type="button"
             aria-expanded={settingsOpen}
+            aria-label={t('components.rightSidebar.network.settings', 'Settings')}
+            title={t('components.rightSidebar.network.settings', 'Settings')}
             data-network-settings-toggle=""
             onClick={() => setSettingsOpen((open) => !open)}
-            className="shrink-0 rounded-md border border-border bg-card px-2 py-1 text-xs shadow-xs font-medium text-foreground/80 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={cn(
+              'grid size-7 shrink-0 place-items-center rounded-[7px] text-[var(--network-text-secondary)] transition-colors duration-120 hover:bg-[var(--network-hover)] hover:text-[var(--network-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              settingsOpen && 'bg-[var(--network-hover)] text-[var(--network-text-primary)]'
+            )}
           >
-            {t('components.rightSidebar.network.settings', 'Settings')}
+            <Settings size={16} strokeWidth={1.75} aria-hidden />
           </button>
-          <SignalBars status={status} />
         </div>
       </div>
 
-      <div
-        className="@container grid grid-cols-[0.9fr_1fr_1.25fr] divide-x divide-border border-b border-border [&>div]:py-2 [&>div]:pr-1 [&>div]:pl-3 [&>div:first-child]:pl-3.5"
-        data-network-metrics-strip=""
-      >
-        <div className="min-w-0">
-          <div className="truncate text-2xs leading-4 text-muted-foreground">
-            {t('components.rightSidebar.network.metricResponse', 'Latency')}
-          </div>
-          <div
-            className="truncate mt-0.5 text-[13px] font-semibold leading-[18px] text-foreground tabular-nums"
-            data-network-metric-response=""
-          >
-            {typeof responseMs === 'number'
-              ? t('components.rightSidebar.network.milliseconds', '{{value}} ms', {
-                  value: responseMs
-                })
-              : '--'}
-          </div>
-        </div>
-        <div className="min-w-0">
-          <div className="truncate text-2xs leading-4 text-muted-foreground">
-            {t('components.rightSidebar.network.metricDownload', 'Download')}
-          </div>
-          <div
-            className="truncate mt-0.5 text-[13px] font-semibold leading-[18px] text-foreground tabular-nums"
-            data-network-metric-download=""
-          >
-            {downloadRate}
-          </div>
-        </div>
-        <div className="min-w-0">
-          <div className="truncate text-2xs leading-4 text-muted-foreground">
-            {t('components.rightSidebar.network.ipUnchanged', 'IP unchanged')}
-          </div>
-          <div
-            className="truncate mt-0.5 text-[13px] font-semibold leading-[18px] text-foreground tabular-nums"
-            data-network-metric-stable=""
-          >
-            <DurationText duration={stableDuration(egress?.ipStableSince, effectiveNow)} t={t} />
-          </div>
-        </div>
-      </div>
-
-      <NetworkEgressSeenCard
-        snapshot={snapshot}
-        now={effectiveNow}
-        ipMasked={ipMasked}
-        onToggleMask={() => setIpMasked((masked) => !masked)}
-      />
-
-      {proxyNodePinBar}
+      {alertBanner}
 
       <NetworkEgressSettingsDrawer
         open={settingsOpen}
         toggleRef={settingsToggleRef}
         onClose={handleCloseSettings}
         fallbackLabel={snapshot.proxyClientName}
+        showFullIp={effectiveShowFullIp}
+        onToggleShowFullIp={handleToggleShowFullIp}
+        showLiveCurves={effectiveShowLiveCurves}
+        onToggleShowLiveCurves={handleToggleShowLiveCurves}
+        blockedHistoryCount={derived.hasBlockedHistory ? derived.blockedCount : 0}
+        onOpenBlockedHistory={onOpenBlockedHistory}
+        proxyNodePinBar={proxyNodePinBar}
         claudeGuardControl={
           onToggleClaudeGuard ? (
             <NetworkClaudeGuardControl
@@ -308,6 +283,22 @@ export function NetworkEgressCard({
         onToggleStrictProxy={onToggleStrictProxy}
         onSaveStrictProxyUrl={onSaveStrictProxyUrl}
         residueCleaner={residueCleaner}
+      />
+
+      <NetworkEgressSeenCard
+        egress={effectiveEgress}
+        freshness={egressFreshness}
+        now={effectiveNow}
+        ipMasked={ipMasked}
+        onToggleMask={() => handleToggleShowFullIp(ipMasked)}
+      />
+
+      <NetworkMetricsStrip
+        metricsValid={metricsValid}
+        responseMs={responseMs}
+        downloadBytesPerSec={snapshot.downloadBytesPerSec}
+        ipStableSince={effectiveEgress?.ipStableSince}
+        effectiveNow={effectiveNow}
       />
     </header>
   )

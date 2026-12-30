@@ -36,6 +36,10 @@ export type NetworkEgress = {
   city?: string
   /** Region/state name reported by exit geolocation, e.g. "California". */
   region?: string
+  /** Exit geolocation latitude in degrees (-90..90), when reported by the probe source. */
+  latitude?: number
+  /** Exit geolocation longitude in degrees (-180..180), when reported by the probe source. */
+  longitude?: number
   /** Two-letter ISO country code where the IP block/carrier is registered (WHOIS/ASN), e.g. "ES". */
   registeredCountryCode?: string
   /** Localized country name for the registered region, e.g. "西班牙". */

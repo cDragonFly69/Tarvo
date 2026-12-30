@@ -225,6 +225,11 @@ export function mergeMultiSourceEgressSignals(
     pickByOrder(entries, LOCATION_AUTHORITY_ORDER, (s) => s.countryName)?.value
   const city = pickByOrder(entries, LOCATION_AUTHORITY_ORDER, (s) => s.city)?.value
   const region = pickByOrder(entries, LOCATION_AUTHORITY_ORDER, (s) => s.region)?.value
+  const coords = pickByOrder(entries, LOCATION_AUTHORITY_ORDER, (s) =>
+    typeof s.latitude === 'number' && typeof s.longitude === 'number'
+      ? { latitude: s.latitude, longitude: s.longitude }
+      : undefined
+  )?.value
   const timezone = pickByOrder(entries, LOCATION_AUTHORITY_ORDER, (s) => s.timezone)?.value
   const routeCidr = pickByOrder(entries, ROUTE_AUTHORITY_ORDER, (s) => s.routeCidr)?.value
   const asn = pickByOrder(entries, ASN_AUTHORITY_ORDER, (s) => s.asn)?.value
@@ -281,6 +286,7 @@ export function mergeMultiSourceEgressSignals(
     ...(countryName ? { countryName } : {}),
     ...(city ? { city } : {}),
     ...(region ? { region } : {}),
+    ...(coords ? coords : {}),
     ...(timezone ? { timezone } : {}),
     ...(routeCidr ? { routeCidr } : {}),
     ...(asn ? { asn } : {}),

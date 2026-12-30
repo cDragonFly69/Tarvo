@@ -35,6 +35,7 @@ export function useClaudeGuardWatchdog(
   explicitProxyGuardApi?: ClaudeProxyGuardBridge
 ): {
   api: ClaudeGuardApi | undefined
+  activeAlerts: ClaudeGuardAlert[]
   visibleAlerts: ClaudeGuardAlert[]
   proxyGuard: ClaudeProxyGuardState | null
   recheckingProxyGuard: boolean
@@ -226,6 +227,7 @@ export function useClaudeGuardWatchdog(
 
   return {
     api,
+    activeAlerts: combinedAlerts,
     visibleAlerts,
     proxyGuard,
     recheckingProxyGuard,

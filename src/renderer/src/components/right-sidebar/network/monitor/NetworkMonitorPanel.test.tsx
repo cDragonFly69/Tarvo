@@ -183,6 +183,7 @@ describe('NetworkMonitorPanel', () => {
     expect(document.querySelector('[data-network-agent="deepseek"]')).toBeNull()
     expect(document.querySelector('[data-network-agent="zcode"]')).toBeNull()
     expect(document.querySelector('[data-network-settings-panel]')).toBeNull()
+    fireEvent.click(document.querySelector('[data-network-agent-expand="claude"]')!)
     expect(screen.getByTitle('anthropic.com · 经代理转发（安全）')).toBeTruthy()
     expect(api.refreshNetworkEgress).toHaveBeenCalled()
   })
@@ -201,6 +202,8 @@ describe('NetworkMonitorPanel', () => {
     }
     const view = render(<NetworkMonitorPanel api={api} visible />)
     await screen.findAllByText('91.245.92.38')
+    fireEvent.click(document.querySelector('[data-network-agent-expand="claude"]')!)
+    fireEvent.click(screen.getByTitle('anthropic.com · 经代理转发（安全）'))
     act(() => {
       listener?.({
         ...SNAPSHOT,
@@ -245,10 +248,11 @@ describe('NetworkMonitorPanel', () => {
     }
     const { container } = render(<NetworkMonitorPanel api={api} visible />)
     await screen.findAllByText('91.245.92.38')
+    fireEvent.click(container.querySelector('[data-network-agent-expand="claude"]')!)
+    fireEvent.click(container.querySelector('[data-network-agent-expand="antigravity"]')!)
     const rowA = screen.getByTitle('anthropic.com · 经代理转发（安全）')
     const rowB = screen.getByTitle('googleapis.com · 经代理转发（安全）')
     expect(rowA.getAttribute('aria-expanded')).toBe('false')
-    expect(container.querySelectorAll('[data-network-connection-detail]').length).toBe(2)
     expect(container.querySelectorAll('[data-network-connection][data-expanded=true]').length).toBe(
       0
     )
@@ -320,6 +324,7 @@ describe('NetworkMonitorPanel', () => {
       render(<NetworkMonitorPanel api={api} visible />)
       await screen.findAllByText('91.245.92.38')
       expect(screen.queryByText('US')).toBeNull()
+      fireEvent.click(document.querySelector('[data-network-agent-expand="claude"]')!)
       const row = screen.getByTitle('example.com · 经代理转发（安全）')
       fireEvent.click(row)
       const detail = row
@@ -354,9 +359,11 @@ describe('NetworkMonitorPanel', () => {
     }
     const view = render(<NetworkMonitorPanel api={api} visible />)
     await screen.findAllByText('91.245.92.38')
-    const firstList = view.container.querySelector('[data-network-recent-list]') as HTMLElement
+    const firstList = view.container.querySelector('[data-network-agent-list]') as HTMLElement
+    fireEvent.click(view.container.querySelector('[data-network-agent-expand="claude"]')!)
+    fireEvent.click(view.container.querySelector('[data-network-agent-expand="antigravity"]')!)
     view.rerender(<NetworkMonitorPanel api={api} visible />)
-    expect(view.container.querySelector('[data-network-recent-list]')).toBe(firstList)
+    expect(view.container.querySelector('[data-network-agent-list]')).toBe(firstList)
     expect(firstList.querySelectorAll('[data-network-connection]').length).toBe(2)
   })
 
@@ -374,6 +381,7 @@ describe('NetworkMonitorPanel', () => {
     }
     render(<NetworkMonitorPanel api={api} visible />)
     await screen.findAllByText('91.245.92.38')
+    fireEvent.click(document.querySelector('[data-network-agent-expand="claude"]')!)
     const row = screen.getByTitle('anthropic.com · 经代理转发（安全）')
     fireEvent.click(row)
     expect(row.getAttribute('aria-expanded')).toBe('true')

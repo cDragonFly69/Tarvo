@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRightLeft, CheckCircle2, ListFilter, RefreshCw, X } from 'lucide-react'
+import { ArrowRightLeft, CheckCircle2, ChevronRight, RefreshCw, ShieldAlert, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ClaudeProxyGuardState } from '../../../../../../shared/network/managed-network'
 import type { ClaudeGuardAlert } from '../../../../../../shared/security/claude-guard-types'
@@ -19,6 +19,8 @@ export function NetworkClaudeGuardBanner({
   clearingBlockedLog = false,
   trustingEgress = false,
   switchingSystemProxy = false,
+  externalDetailsOpen = false,
+  onExternalDetailsOpenChange,
   onRecheckProxyGuard,
   onClearBlockedLog,
   onTrustEgress,
@@ -31,6 +33,8 @@ export function NetworkClaudeGuardBanner({
   clearingBlockedLog?: boolean
   trustingEgress?: boolean
   switchingSystemProxy?: boolean
+  externalDetailsOpen?: boolean
+  onExternalDetailsOpenChange?: (open: boolean) => void
   onRecheckProxyGuard?: () => void
   onClearBlockedLog?: () => void
   onTrustEgress?: () => void
@@ -38,7 +42,14 @@ export function NetworkClaudeGuardBanner({
   onDismiss: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [internalDetailsOpen, setInternalDetailsOpen] = useState(false)
+  const [guidanceExpanded, setGuidanceExpanded] = useState(false)
+
+  const detailsOpen = internalDetailsOpen || externalDetailsOpen
+  const setDetailsOpen = (open: boolean): void => {
+    setInternalDetailsOpen(open)
+    onExternalDetailsOpenChange?.(open)
+  }
 
   useEffect(() => {
     if (alerts.length === 0 || detailsOpen) {
@@ -62,17 +73,31 @@ export function NetworkClaudeGuardBanner({
   const showSwitchSystemProxy = Boolean(
     proxyGuard?.blocked && onSwitchToSystemProxy && proxyGuard?.suggestedSystemProxyUrl
   )
+  const showStrictEnable = proxyGuard?.reason === 'strict-proxy-off'
+  const hasInlineRecoveryActions =
+    hasProxyStalledAlert && (showTrustEgress || showSwitchSystemProxy || showStrictEnable)
   const blockedCount = resolveBlockedDisplayCount(proxyGuard)
-  const detailsButtonLabel =
-    blockedCount > 0
+
+  const primaryCompactLabel = hasProxyStalledAlert
+    ? blockedCount > 0
       ? t(
-          'components.rightSidebar.network.claudeBlockViewDetailsCount',
-          'View blocked details ({{count}})',
-          {
-            count: blockedCount
-          }
+          'components.rightSidebar.network.blockedCompactCount',
+          'Blocked {{count}} Claude requests',
+          { count: blockedCount }
         )
-      : t('components.rightSidebar.network.claudeBlockViewDetails', 'View blocked details')
+      : t('components.rightSidebar.network.blockedCompactGeneric', 'Claude requests blocked')
+    : alerts[0]?.kind === 'direct-bypass'
+      ? t(
+          'components.rightSidebar.network.claudeGuardDirectBypass',
+          'A Claude process is connecting directly without the proxy. Check your proxy switch.'
+        )
+      : alerts[0]?.kind === 'same-ip-multi-account'
+        ? t(
+            'components.rightSidebar.network.claudeGuardSameIpMultiAccount',
+            '{{count}} Claude accounts are online on the same exit IP. Stagger usage or bind separate proxies.',
+            { count: alerts[0].count }
+          )
+        : ''
 
   return (
     <>
@@ -80,46 +105,102 @@ export function NetworkClaudeGuardBanner({
         <div
           role="status"
           data-claude-guard-banner=""
-          className="mx-3 mt-2.5 flex shrink-0 items-start gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-2 text-[11px] leading-4 text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-200"
+          className="flex shrink-0 flex-col gap-1.5 pt-1 pb-2 transition-[opacity,transform] duration-200 motion-reduce:transition-none"
         >
-          <AlertTriangle
-            size={14}
-            className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400"
-            aria-hidden
-          />
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="space-y-1">
-              {alerts.map((alert) => {
-                const text =
-                  alert.kind === 'proxy-stalled'
-                    ? getPlainBlockBannerText(t, proxyGuard?.reason, proxyGuard)
-                    : alert.kind === 'direct-bypass'
-                      ? t(
-                          'components.rightSidebar.network.claudeGuardDirectBypass',
-                          'A Claude process is connecting directly without the proxy. Check your proxy switch.'
-                        )
-                      : t(
-                          'components.rightSidebar.network.claudeGuardSameIpMultiAccount',
-                          '{{count}} Claude accounts are online on the same exit IP. Stagger usage or bind separate proxies.',
-                          { count: alert.count }
-                        )
-                return (
-                  <p key={alert.kind} data-claude-guard-alert={alert.kind} className="break-words">
-                    {text}
-                  </p>
-                )
-              })}
-            </div>
-            {hasProxyStalledAlert && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                if (hasProxyStalledAlert) {
+                  setDetailsOpen(true)
+                } else {
+                  setGuidanceExpanded((prev) => !prev)
+                }
+              }}
+              data-claude-guard-view-details=""
+              className="flex min-h-[34px] min-w-0 flex-1 items-center gap-1.5 rounded-[8px] bg-[var(--network-warn-bg)] px-2.5 py-1.5 text-left text-[12px] font-medium leading-4 text-[var(--network-warn-text)] transition-opacity duration-120 hover:opacity-90 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ShieldAlert size={14} className="shrink-0" aria-hidden />
+              <span className="min-w-0 flex-1 truncate tabular-nums">{primaryCompactLabel}</span>
+              <ChevronRight size={13} className="shrink-0 opacity-75" aria-hidden />
+            </button>
+
+            {hasProxyStalledAlert && onRecheckProxyGuard && (
+              <button
+                type="button"
+                disabled={recheckingProxyGuard}
+                onClick={onRecheckProxyGuard}
+                data-claude-guard-recheck=""
+                className="inline-flex h-[34px] shrink-0 items-center gap-1 rounded-[8px] border border-[var(--network-divider)] bg-[var(--network-surface)] px-2.5 text-[12px] font-medium text-[var(--network-text-primary)] transition-colors duration-120 hover:bg-[var(--network-hover)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+              >
+                {recheckingProxyGuard && (
+                  <RefreshCw size={12} aria-hidden className="shrink-0 motion-safe:animate-spin" />
+                )}
+                <span>
+                  {recheckingProxyGuard
+                    ? t('components.rightSidebar.network.rechecking', 'Checking…')
+                    : t('components.rightSidebar.network.claudeBlockRecheck', 'Recheck')}
+                </span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onDismiss}
+              data-claude-guard-banner-close=""
+              aria-label={t(
+                'components.rightSidebar.network.claudeGuardDismiss',
+                'Dismiss reminder'
+              )}
+              title={t('components.rightSidebar.network.claudeGuardDismiss', 'Dismiss reminder')}
+              className="grid size-7 shrink-0 place-items-center rounded-[7px] text-[var(--network-text-secondary)] transition-colors duration-120 hover:bg-[var(--network-hover)] hover:text-[var(--network-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X size={13} aria-hidden />
+            </button>
+          </div>
+
+          {/* Keep alert semantics accessible and show recovery controls when applicable. */}
+          <div
+            className={cn(
+              'space-y-1.5 text-[11.5px] leading-4 text-[var(--network-text-secondary)]',
+              !hasInlineRecoveryActions &&
+                !guidanceExpanded &&
+                alerts.length === 1 &&
+                hasProxyStalledAlert
+                ? 'sr-only'
+                : 'px-0.5'
+            )}
+          >
+            {alerts.map((alert) => {
+              const text =
+                alert.kind === 'proxy-stalled'
+                  ? getPlainBlockBannerText(t, proxyGuard?.reason, proxyGuard)
+                  : alert.kind === 'direct-bypass'
+                    ? t(
+                        'components.rightSidebar.network.claudeGuardDirectBypass',
+                        'A Claude process is connecting directly without the proxy. Check your proxy switch.'
+                      )
+                    : t(
+                        'components.rightSidebar.network.claudeGuardSameIpMultiAccount',
+                        '{{count}} Claude accounts are online on the same exit IP. Stagger usage or bind separate proxies.',
+                        { count: alert.count }
+                      )
+              return (
+                <p key={alert.kind} data-claude-guard-alert={alert.kind} className="break-words">
+                  {text}
+                </p>
+              )
+            })}
+            {hasInlineRecoveryActions && (
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                {proxyGuard?.reason === 'strict-proxy-off' && <ClaudeStrictProxyEnableButton />}
+                {showStrictEnable && <ClaudeStrictProxyEnableButton />}
                 {showSwitchSystemProxy && (
                   <button
                     type="button"
                     disabled={switchingSystemProxy}
                     onClick={onSwitchToSystemProxy}
                     data-claude-guard-switch-system-proxy=""
-                    className="inline-flex h-6 items-center gap-1 rounded-md border border-emerald-600/40 bg-emerald-500/20 px-2 text-[11px] font-medium text-emerald-950 transition-colors hover:bg-emerald-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 dark:border-emerald-300/35 dark:bg-emerald-400/20 dark:text-emerald-100 dark:hover:bg-emerald-400/30"
+                    className="inline-flex h-7 items-center gap-1 rounded-[7px] border border-emerald-600/35 bg-emerald-500/12 px-2 text-[11.5px] font-medium text-[var(--network-status-ok-text)] transition-colors hover:bg-emerald-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                   >
                     <ArrowRightLeft size={12} aria-hidden className="shrink-0" />
                     <span>
@@ -136,7 +217,7 @@ export function NetworkClaudeGuardBanner({
                     disabled={trustingEgress}
                     onClick={onTrustEgress}
                     data-claude-guard-trust-egress=""
-                    className="inline-flex h-6 items-center gap-1 rounded-md border border-amber-700/45 bg-amber-500/25 px-2 text-[11px] font-medium text-amber-950 transition-colors hover:bg-amber-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 dark:border-amber-300/45 dark:bg-amber-400/25 dark:text-amber-50 dark:hover:bg-amber-400/35"
+                    className="inline-flex h-7 items-center gap-1 rounded-[7px] bg-[var(--network-warn-bg)] px-2 text-[11.5px] font-medium text-[var(--network-warn-text)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                   >
                     <CheckCircle2 size={12} aria-hidden className="shrink-0" />
                     <span>
@@ -147,46 +228,9 @@ export function NetworkClaudeGuardBanner({
                     </span>
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => setDetailsOpen(true)}
-                  data-claude-guard-view-details=""
-                  className="inline-flex h-6 items-center gap-1 rounded-md border border-amber-600/35 bg-amber-500/15 px-2 text-[11px] font-medium text-amber-950 transition-colors hover:bg-amber-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-amber-300/35 dark:bg-amber-400/15 dark:text-amber-100 dark:hover:bg-amber-400/25"
-                >
-                  <ListFilter size={12} aria-hidden className="shrink-0" />
-                  <span>{detailsButtonLabel}</span>
-                </button>
-                {onRecheckProxyGuard && (
-                  <button
-                    type="button"
-                    disabled={recheckingProxyGuard}
-                    onClick={onRecheckProxyGuard}
-                    data-claude-guard-recheck=""
-                    className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-[11px] font-medium text-amber-800/90 transition-colors hover:bg-amber-500/20 hover:text-amber-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 dark:text-amber-200/90 dark:hover:bg-amber-400/20 dark:hover:text-amber-50"
-                  >
-                    <RefreshCw
-                      size={11}
-                      aria-hidden
-                      className={cn('shrink-0', recheckingProxyGuard && 'animate-spin')}
-                    />
-                    <span>
-                      {t('components.rightSidebar.network.claudeBlockRecheck', 'Recheck')}
-                    </span>
-                  </button>
-                )}
               </div>
             )}
           </div>
-          <button
-            type="button"
-            onClick={onDismiss}
-            data-claude-guard-banner-close=""
-            aria-label={t('components.rightSidebar.network.claudeGuardDismiss', 'Dismiss reminder')}
-            title={t('components.rightSidebar.network.claudeGuardDismiss', 'Dismiss reminder')}
-            className="shrink-0 rounded p-0.5 text-amber-700/80 transition-colors hover:bg-amber-500/20 hover:text-amber-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-amber-300/80 dark:hover:text-amber-100"
-          >
-            <X size={13} aria-hidden />
-          </button>
         </div>
       )}
       <ClaudeProxyBlockedDetailsDialog
