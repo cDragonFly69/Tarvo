@@ -40,7 +40,7 @@ type Props = {
   executionHostId?: ExecutionHostId
   className?: string
   sessionList?: boolean
-  singleSessionMeta?: CompactAgentSessionMeta
+  sessionMeta?: CompactAgentSessionMeta
 }
 
 export default React.memo(function WorktreeCardAgents({
@@ -48,7 +48,7 @@ export default React.memo(function WorktreeCardAgents({
   executionHostId,
   className,
   sessionList,
-  singleSessionMeta
+  sessionMeta
 }: Props) {
   const { roots, allRoots } = useWorktreeCardAgentRoots(worktreeId, executionHostId)
   return roots.length ? (
@@ -59,7 +59,7 @@ export default React.memo(function WorktreeCardAgents({
       hostFiltered={roots !== allRoots}
       className={className}
       sessionList={sessionList}
-      singleSessionMeta={singleSessionMeta}
+      sessionMeta={sessionMeta}
     />
   ) : null
 })
@@ -80,7 +80,7 @@ function WorktreeCardAgentsBody({
   hostFiltered,
   className,
   sessionList,
-  singleSessionMeta
+  sessionMeta
 }: Props & { roots: readonly string[]; hostFiltered: boolean }) {
   const t = useTranslate(),
     languageRevision = useUiLanguageRevision()
@@ -119,7 +119,7 @@ function WorktreeCardAgentsBody({
       agentActivityDisplayMode,
       showAgentModels,
       sessionList,
-      singleSessionMeta,
+      sessionMeta,
       expansion,
       focusedPaneKey,
       onActivate,
@@ -135,7 +135,7 @@ function WorktreeCardAgentsBody({
       agentActivityDisplayMode,
       showAgentModels,
       sessionList,
-      singleSessionMeta,
+      sessionMeta,
       expansion,
       focusedPaneKey,
       onActivate,
@@ -320,7 +320,7 @@ const AgentBranch = React.memo(function AgentBranch({
           {...common}
           showModel={false}
           sessionList={context.sessionList}
-          sessionMeta={root ? context.singleSessionMeta : undefined}
+          sessionMeta={root && !context.targets ? context.sessionMeta : undefined}
           parentConversationDescription={
             opensClaudeParentConversation(row)
               ? t('auto.lib.claudeAgentRowView.openParentConversation', 'Open parent conversation')

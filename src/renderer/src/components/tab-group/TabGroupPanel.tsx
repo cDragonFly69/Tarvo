@@ -2,6 +2,7 @@ import { Suspense, useCallback, useMemo, useRef } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useDroppable } from '@dnd-kit/core'
 import { useAppStore } from '../../store/index'
+import { CompactWorkspaceTools } from '../tab-bar/CompactWorkspaceTools'
 import TabBar from '../tab-bar/TabBar'
 
 import { TabBarQuickCommandsButton } from '../tab-bar/quick-commands/TabBarQuickCommandsButton'
@@ -79,6 +80,7 @@ export default function TabGroupPanel({
   hoveredTabInsertion?: HoveredTabInsertion | null
 }): React.JSX.Element {
   const t = useTranslate()
+  const compact = useAppStore((s) => s.settings?.topBarStyle !== 'tabs')
   const rightSidebarOpen = useAppStore((state) => state.rightSidebarOpen)
   const reserveRightTitlebarSpace = reserveClosedExplorerToggleSpace && !rightSidebarOpen
   const model = useTabGroupWorkspaceModel({ groupId, worktreeId })
@@ -105,16 +107,9 @@ export default function TabGroupPanel({
       ) === groupId
   )
   const worktreeClientHostedRows = useClientHostedBrowserRows(worktreeId)
-  const clientHostedRows = ownsClientHostedRows
-    ? worktreeClientHostedRows
-    : EMPTY_CLIENT_HOSTED_ROWS
   const { setNodeRef: setBodyDropRef } = useDroppable({
     id: getTabPaneBodyDroppableId(groupId),
-    data: {
-      kind: 'pane-body',
-      groupId,
-      worktreeId
-    },
+    data: { kind: 'pane-body', groupId, worktreeId },
     disabled: !isTabDragActive
   })
   const setBodyRef = useCallback(
@@ -136,15 +131,16 @@ export default function TabGroupPanel({
   const attachEditorFileDropOwner = useEditorGroupFileDropOwner({ worktreeId, groupId })
   const backdropActive = useWindowBackdropActive()
   // Why: per-group anchor-name lets the worktree-level overlay position panes via CSS anchor positioning, so moving a tab between groups re-targets the anchor instead of remounting xterm (loses alt-screen TUI state) or reloading `<webview>`.
-  const bodyAnchorName = tabGroupBodyAnchorName(groupId)
   // Why: memoize so a fresh style object each render doesn't break downstream memoization keyed on referential equality.
   const bodyAnchorStyle = useMemo(
-    () => ({ anchorName: bodyAnchorName }) as React.CSSProperties,
-    [bodyAnchorName]
+    () => ({ anchorName: tabGroupBodyAnchorName(groupId) }),
+    [groupId]
   )
 
   const tabBar = (
     <TabBar
+      key={compact ? 'compact' : 'tabs'}
+      compact={compact}
       tabs={terminalTabs}
       activeTabId={
         activeTab?.contentType === 'terminal'
@@ -201,7 +197,9 @@ export default function TabGroupPanel({
       onTogglePaneExpand={commands.toggleTerminalPaneExpand}
       editorFiles={editorItems}
       browserTabs={browserItems}
-      clientHostedBrowserRows={clientHostedRows}
+      clientHostedBrowserRows={
+        ownsClientHostedRows ? worktreeClientHostedRows : EMPTY_CLIENT_HOSTED_ROWS
+      }
       groupActiveTabId={activeTab?.id ?? null}
       agentSessionTabs={agentSessionItems}
       activeFileId={
@@ -308,7 +306,7 @@ export default function TabGroupPanel({
               <div className="min-w-10 flex-1 h-full">{tabBar}</div>
               {/* Keep window-drag space only after the tab floor and all controls fit (175px + 40px handle).
                   A pinned bot Home beside other tabs adds a second 40px floor. */}
-              {reserveRightTitlebarSpace ? (
+              {reserveRightTitlebarSpace && !compact ? (
                 <div className="workspace-tab-drag-handle w-10 min-w-0 @max-[215px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[255px]/tab-strip:hidden" />
               ) : null}
               <div
@@ -325,11 +323,15 @@ export default function TabGroupPanel({
                   className="contents @max-[175px]/tab-strip:invisible @max-[175px]/tab-strip:absolute @max-[175px]/tab-strip:end-0 @max-[175px]/tab-strip:top-0 @max-[175px]/tab-strip:block group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[215px]/tab-strip:invisible group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[215px]/tab-strip:absolute group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[215px]/tab-strip:end-0 group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[215px]/tab-strip:top-0 group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[215px]/tab-strip:block"
                 >
                   <TabBarQuickCommandsButton
+                    compact={compact}
                     worktreeId={worktreeId}
                     groupId={groupId}
                     isFocused={isFocused}
                   />
                 </div>
+                {compact && (
+                  <CompactWorkspaceTools worktreeId={worktreeId} split={hasSplitGroups} />
+                )}
                 {hasSplitGroups ? (
                   <div className="contents @max-[126px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[166px]/tab-strip:hidden">
                     <TabGroupPaneActionsMenu

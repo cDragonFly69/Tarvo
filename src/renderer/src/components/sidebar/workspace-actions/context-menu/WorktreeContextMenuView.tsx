@@ -1,4 +1,5 @@
-import { useId, useState } from 'react'
+import { RowActionsMenu } from '../../workspace-card/activity/CompactAgentRowQuickActions'
+import { useCallback, useId, useState, useMemo } from 'react'
 import { TavroChatDeleteMenuItem } from '@/components/agent/TavroChatDeleteMenuItem'
 import type { TavroChatDeleteTarget } from '@/lib/agent-session/chat-deletion/tavro-chat-delete'
 import { useAppStore } from '@/store'
@@ -91,6 +92,52 @@ export default function WorktreeContextMenuView({ model }: { model: WorktreeCont
   const [openedAgentRow, setOpenedAgentRow] = useState<{
     chat: TavroChatDeleteTarget | null
   } | null>(null)
+  const [quickRow, setQuickRow] = useState<{
+    id: string
+    trigger: HTMLElement
+    items: React.ReactNode
+  } | null>(null)
+  const closeMenu = useCallback(() => {
+    setMenuOpenState(false)
+    setQuickRow(null)
+  }, [setMenuOpenState])
+  const rowMenu = useMemo<React.ContextType<typeof RowActionsMenu>>(
+    () => ({
+      activeId: menuOpen ? quickRow?.id : undefined,
+      close: closeMenu,
+      open: (id, trigger, items) => {
+        if (menuOpen && quickRow?.id === id) {
+          closeMenu()
+          return
+        }
+        const bounds = scopeRef.current?.getBoundingClientRect()
+        if (!bounds) {
+          return
+        }
+        const button = trigger.getBoundingClientRect()
+        window.dispatchEvent(new Event(CLOSE_ALL_CONTEXT_MENUS_EVENT))
+        contextMenuOpenedAtRef.current = null
+        setDeveloperMenuRevealed(false)
+        setOpenedAgentRow(null)
+        setQuickRow({ id, trigger, items })
+        setContextWorktrees([worktree])
+        setMenuPoint({ x: button.left - bounds.left, y: button.bottom - bounds.top })
+        setMenuOpenState(true)
+      }
+    }),
+    [
+      menuOpen,
+      quickRow,
+      closeMenu,
+      scopeRef,
+      contextMenuOpenedAtRef,
+      setDeveloperMenuRevealed,
+      setContextWorktrees,
+      setMenuPoint,
+      setMenuOpenState,
+      worktree
+    ]
+  )
   const sleepItems = (
     <WorkspaceSleepMenuItems
       isMultiContext={isMultiContext}
@@ -103,6 +150,7 @@ export default function WorktreeContextMenuView({ model }: { model: WorktreeCont
     />
   )
   function openContextMenu(event: React.MouseEvent<HTMLDivElement>, fromPortal = false): void {
+    setQuickRow(null)
     event.preventDefault()
     contextMenuOpenedAtRef.current = Date.now()
     window.dispatchEvent(new Event(CLOSE_ALL_CONTEXT_MENUS_EVENT))
@@ -150,9 +198,13 @@ export default function WorktreeContextMenuView({ model }: { model: WorktreeCont
       }}
     >
       <WorktreeContextMenuPortalScope.Provider value={portalScope}>
-        {children}
+        <RowActionsMenu.Provider value={rowMenu}>{children}</RowActionsMenu.Provider>
       </WorktreeContextMenuPortalScope.Provider>
-      <DropdownMenu open={menuOpen} onOpenChange={setMenuOpenState} modal={false}>
+      <DropdownMenu
+        open={menuOpen}
+        onOpenChange={(next) => (next ? setMenuOpenState(true) : closeMenu())}
+        modal={false}
+      >
         <DropdownMenuTrigger asChild>
           <button
             aria-hidden
@@ -165,6 +217,11 @@ export default function WorktreeContextMenuView({ model }: { model: WorktreeCont
           className={cn('min-w-52', contentClassName)}
           sideOffset={0}
           align="start"
+          onInteractOutside={(event) => {
+            if (event.target instanceof Node && quickRow?.trigger.contains(event.target)) {
+              event.preventDefault()
+            }
+          }}
           onPointerUpCapture={suppressOpeningPointerEvent}
           onPointerDownCapture={(event) => {
             if (event.button === 0) {
@@ -175,6 +232,12 @@ export default function WorktreeContextMenuView({ model }: { model: WorktreeCont
           onClickCapture={suppressOpeningPointerEvent}
           onCloseAutoFocus={handleCloseAutoFocus}
         >
+          {quickRow && (
+            <>
+              {quickRow.items}
+              <DropdownMenuSeparator />
+            </>
+          )}
           {/* Why: the highlighted card already names a single worktree. */}
           {isMultiContext && (
             <DropdownMenuLabel>
@@ -231,7 +294,7 @@ export default function WorktreeContextMenuView({ model }: { model: WorktreeCont
           {!isMultiContext && (
             <WorktreeNotificationMuteMenuItem worktreeId={worktree.id} disabled={isDeleting} />
           )}
-          {(!openedAgentRow || openedAgentRow.chat) && (
+          {!quickRow && (!openedAgentRow || openedAgentRow.chat) && (
             <>
               {openedAgentRow?.chat ? (
                 <TavroChatDeleteMenuItem

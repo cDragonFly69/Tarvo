@@ -3,8 +3,7 @@ import { LoaderCircle } from 'lucide-react'
 
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
-import { openDraftAgentSession } from '@/lib/workspace/creation/draft-agent-session-flow'
-import { isGitRepoKind } from '../../../../../../shared/repository/repo-kind'
+import { compactSessionActions } from '../activity/compact-session-actions'
 import { worktreeBaseRefFamily } from '../../../../../../shared/worktree/base-refs/base-ref'
 import { isDefaultBranchWorkspace } from '../../../../../../shared/worktree/visibility/workspace-kinds'
 import WorktreeContextMenu from '../../workspace-actions/context-menu/WorktreeContextMenu'
@@ -99,40 +98,13 @@ export function WorktreeCardSurface({
     const branchSubtitle = rawBranchRef
       ? (worktreeBaseRefFamily(rawBranchRef) ?? rawBranchRef)
       : null
-    const canBranch = Boolean(repo && !isFolderWorktree && isGitRepoKind(repo))
     return {
+      ...compactSessionActions(worktree, repo, sessionsOnly),
       branchSubtitle: sessionsOnly ? branchSubtitle : null,
       workspaceTitle: card.visibleCardTitle,
       isActiveWorktree: sessionsOnly ? isActiveSurface : false,
       isChildWorktree,
-      isPinned: Boolean(worktree.isPinned),
-      onTogglePin: () =>
-        useAppStore
-          .getState()
-          .setWorktreesPinnedAndReveal(
-            [{ id: worktree.id, hostId: worktree.hostId }],
-            !worktree.isPinned
-          ),
-      onStartRename: affiliateListMode ? undefined : () => card.setRenamingWorktreeId(worktree.id),
-      onJoinCollaborator: repo
-        ? () =>
-            openDraftAgentSession({
-              repo,
-              trigger: 'workspace-collaborator',
-              initialCodeMode: 'join-workspace',
-              initialTargetWorktreeId: worktree.id
-            })
-        : undefined,
-      onCreateChildWorktree:
-        canBranch && repo
-          ? () =>
-              openDraftAgentSession({
-                repo,
-                trigger: 'workspace-child-branch',
-                initialCodeMode: 'new-child-workspace',
-                initialParentWorktreeId: worktree.id
-              })
-          : undefined
+      onStartRename: affiliateListMode ? undefined : () => card.setRenamingWorktreeId(worktree.id)
     }
   }, [
     isFlatProgressiveSurface,
@@ -161,14 +133,10 @@ export function WorktreeCardSurface({
       worktreeId={worktree.id}
       executionHostId={worktree.hostId}
       sessionList
-      singleSessionMeta={progressiveSessionMeta}
+      sessionMeta={progressiveSessionMeta}
     />
   ) : progressiveMultiSession ? (
-    <WorktreeCardMultiSessionGroup
-      card={card}
-      rootCount={roots.length}
-      groupMeta={progressiveSessionMeta}
-    />
+    <WorktreeCardMultiSessionGroup card={card} groupMeta={progressiveSessionMeta} />
   ) : newCardStyle ? (
     // One roll-up per card feeds the status lane, the title and the title's right-hand slot.
     <WorktreeCardTitleStatusProvider card={card}>{templateContent}</WorktreeCardTitleStatusProvider>
