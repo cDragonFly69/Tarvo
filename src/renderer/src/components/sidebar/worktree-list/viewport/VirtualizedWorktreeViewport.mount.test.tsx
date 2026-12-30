@@ -313,7 +313,7 @@ describe('VirtualizedWorktreeViewport full-mount regression (BUG-019)', () => {
     expect(screen.getByText('Tavro')).toBeTruthy()
     expect(screen.getByText('Kernex')).toBeTruthy()
     expect(screen.getByText('EmptyProj')).toBeTruthy()
-    expect(screen.getByText('Release Bot')).toBeTruthy()
+    expect(container.querySelector('[data-sidebar-bots-entry]')).not.toBeNull()
 
     // Switch groupBy filter ('repo' -> 'none' -> 'repo') and collapse/expand without throwing
     act(() => {

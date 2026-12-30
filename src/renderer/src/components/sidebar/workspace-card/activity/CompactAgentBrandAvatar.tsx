@@ -24,13 +24,19 @@ export function CompactAgentBranchSubtitle({
 /** Model avatar represents the agent/model only; execution and unread states live on the right. */
 export function CompactAgentBrandAvatar({
   agentType,
-  state
+  state,
+  statusDot = false
 }: {
   agentType: string
   state?: AgentDotState
+  /** Session lists carry live state on the icon, so the row's right side stays a quiet time. */
+  statusDot?: boolean
   unread?: boolean
   reviewReady?: boolean
 }): React.JSX.Element {
+  const kind = statusDot ? resolveCompactAgentStatusPresentation(state ?? 'idle', {}).kind : null
+  const needsUser = kind === 'permission' || kind === 'input'
+  const running = kind === 'working' || kind === 'monitoring'
   return (
     <span
       data-compact-agent-avatar=""
@@ -39,6 +45,16 @@ export function CompactAgentBrandAvatar({
       className="relative grid size-[18px] shrink-0 place-items-center bg-transparent"
     >
       <AgentTypeIcon agentType={agentType} size={14} />
+      {needsUser || running ? (
+        <span
+          aria-hidden="true"
+          data-compact-status-icon={kind}
+          className={cn(
+            'absolute -right-0.5 -bottom-0.5 size-2 rounded-full ring-2 ring-worktree-sidebar',
+            needsUser ? 'bg-agent-question' : 'bg-status-success motion-safe:animate-pulse'
+          )}
+        />
+      ) : null}
     </span>
   )
 }
@@ -55,23 +71,12 @@ function isLiveExecutionKind(kind: CompactAgentStatusKind): boolean {
 
 function renderExecutionStatusGlyph({
   kind,
-  settling,
-  minimal = false
+  settling
 }: {
   kind: CompactAgentStatusKind
   settling: boolean
-  minimal?: boolean
 }): React.JSX.Element | null {
   if (kind === 'working' || kind === 'monitoring') {
-    if (minimal) {
-      return (
-        <span
-          aria-hidden="true"
-          data-compact-status-icon={kind}
-          className="size-1.5 shrink-0 rounded-full bg-foreground/60 motion-safe:animate-pulse"
-        />
-      )
-    }
     return (
       <span
         aria-hidden="true"
@@ -90,9 +95,7 @@ function renderExecutionStatusGlyph({
         aria-hidden="true"
         data-compact-status-icon={kind}
         className={cn(
-          minimal
-            ? 'size-1.5 shrink-0 rounded-full bg-foreground/60 motion-safe:animate-pulse'
-            : 'size-2 shrink-0 rounded-full bg-amber-500 motion-safe:animate-pulse',
+          'size-2 shrink-0 rounded-full bg-agent-question motion-safe:animate-pulse',
           settling && 'sidebar-status-settle'
         )}
       />
@@ -148,7 +151,7 @@ export function CompactAgentStatusPill({
     shortTime ? shortTime : null
   ].filter(Boolean)
 
-  const icon = renderExecutionStatusGlyph({ kind, settling, minimal })
+  const icon = minimal ? null : renderExecutionStatusGlyph({ kind, settling })
   const trimmedDraftPreview = draftPreview?.trim() || null
   const showDraft = Boolean(hasDraft || trimmedDraftPreview)
 

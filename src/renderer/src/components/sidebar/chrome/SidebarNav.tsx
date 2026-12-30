@@ -8,6 +8,7 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 import { useBotsEnabled } from '@/lib/bot-catalog'
 import { SidebarModeBrand } from '@/app-shell/chrome/SidebarModeBrand'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
+import { launchActiveProjectChat } from '@/lib/workspace/creation/project-direct-session-launch'
 import { SidebarBotsNavEntry } from '../../bots/SidebarBotsNavEntry'
 
 export function shouldShowMobileButton(
@@ -49,7 +50,9 @@ const SidebarNav = React.memo(function SidebarNav({ onOpenBot }: { onOpenBot?: (
   const filterRepoIds = useAppStore((s) => s.filterRepoIds)
   const handleNewSession = React.useCallback((): void => {
     const repoId = filterRepoIds.length === 1 ? filterRepoIds[0] : undefined
-    openModal('new-workspace-composer', repoId ? { repoId } : undefined)
+    if (!launchActiveProjectChat({ repoId, anyProject: true })) {
+      openModal('new-workspace-composer', repoId ? { repoId } : undefined)
+    }
   }, [filterRepoIds, openModal])
   const newSessionLabel = t('sidebar.nav.newChat', 'New chat')
   const searchAriaLabel = botsEnabled

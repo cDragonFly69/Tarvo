@@ -16,6 +16,7 @@ import { basename } from '@/lib/path'
 import type { ProjectHeaderHostContext } from './project-header-host-context'
 import type { getSidebarHeaderVisual } from './header-visuals'
 import { ProjectHeaderHostLabel } from './ProjectHeaderHostLabel'
+import { RepoMark } from '@/components/repo/RepoMark'
 import { RepoForkIndicator } from '@/components/repo/repo-fork-indicator'
 import { FolderPathStatusIndicator } from './FolderPathStatusIndicator'
 import { RepoScanUnavailableIndicator } from './RepoScanUnavailableIndicator'
@@ -54,6 +55,11 @@ function RepoHeaderFolder({
   repo: Repo
   expanded?: boolean
 }): React.JSX.Element {
+  const icon = repo.repoIcon
+  // Letters are only a fallback mark; a folder reads better than a made-up monogram here.
+  if (icon && icon.type !== 'letters' && !(icon.type === 'lucide' && icon.name === 'Folder')) {
+    return <RepoMark repo={repo} />
+  }
   return <ProjectLinearIcon kind={isGitRepoKind(repo) ? 'git' : 'folder'} expanded={expanded} />
 }
 

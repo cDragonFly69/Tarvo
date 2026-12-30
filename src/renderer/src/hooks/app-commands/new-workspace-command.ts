@@ -34,7 +34,7 @@ export function openNewWorkspaceFromShortcut(
     return
   }
   const data = buildNewWorkspaceShortcutModalData(state)
-  if (!data.linkedWorkItem && launchActiveProjectChat()) {
+  if (!data.linkedWorkItem && launchActiveProjectChat({ anyProject: true })) {
     return
   }
   state.openModal('new-workspace-composer', data)

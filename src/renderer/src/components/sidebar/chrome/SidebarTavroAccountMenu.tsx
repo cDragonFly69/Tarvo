@@ -20,6 +20,8 @@ import { SidebarAccountMenuContent, SidebarSettingsMenuContent } from './Sidebar
 import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
 import { SidebarProxyStatus } from './SidebarProxyStatus'
 import { SidebarRestartConfirm } from './SidebarRestartConfirm'
+import { SidebarUpdateBar } from './SidebarUpdateBar'
+import { useSidebarAppUpdate } from './use-sidebar-app-update'
 import { useAppBundleRestartPrompt } from './use-app-bundle-restart-prompt'
 
 export function SidebarTavroAccountMenu(): React.JSX.Element {
@@ -33,6 +35,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
   const [signingOut, setSigningOut] = useState(false)
   const [pinnedQuotaSlot, setPinnedQuotaSlot] = useState<HTMLDivElement | null>(null)
   const restartPrompt = useAppBundleRestartPrompt()
+  const update = useSidebarAppUpdate(restartPrompt)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
 
   const cloud = useAppStore((state) =>
@@ -69,6 +72,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
 
   return (
     <>
+      {update ? <SidebarUpdateBar update={update} /> : null}
       <div ref={setPinnedQuotaSlot} data-sidebar-pinned-quota-slot="" />
       <Popover open={restartPrompt.open} onOpenChange={restartPrompt.setOpen}>
         <PopoverAnchor className="block h-0 w-full" />
@@ -91,7 +95,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
         data-sidebar-settings-row=""
         className="flex h-11 flex-nowrap items-center justify-between gap-2"
       >
-        <div className="flex min-w-0 items-center gap-2" data-sidebar-footer-left="">
+        <div className="flex min-w-0 flex-1 items-center" data-sidebar-footer-left="">
           <Popover
             open={popoverView === 'account'}
             onOpenChange={(open) => setPopoverView(open ? 'account' : null)}
@@ -104,7 +108,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
                 data-sidebar-tavro-account-state={account ? 'signed-in' : 'signed-out'}
                 aria-label={triggerLabel}
                 title={triggerLabel}
-                className="grid size-8 shrink-0 place-items-center rounded-full text-worktree-sidebar-foreground/80 transition-colors hover:bg-worktree-sidebar-foreground/[0.06] data-[state=open]:bg-worktree-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg pr-2 pl-1 text-left text-[13px] font-medium text-worktree-sidebar-foreground/85 transition-colors hover:bg-worktree-sidebar-foreground/[0.06] data-[state=open]:bg-worktree-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {account ? (
                   <TavroProfileAvatar
@@ -121,6 +125,9 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
                     <UserRound className="size-3.5" />
                   </span>
                 )}
+                <span data-sidebar-tavro-account-name="" className="min-w-0 flex-1 truncate">
+                  {triggerLabel}
+                </span>
               </button>
             </PopoverTrigger>
             <PopoverContent
@@ -144,9 +151,9 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
               />
             </PopoverContent>
           </Popover>
-          <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} />
         </div>
         <div className="flex shrink-0 items-center gap-0.5" data-sidebar-footer-right="">
+          <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} />
           <SidebarProxyStatus />
           <Popover
             open={popoverView === 'settings' || popoverView === 'updates'}
@@ -158,9 +165,16 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
                 data-sidebar-settings-button=""
                 title={t('sidebar.accountMenu.preferences', 'Preferences')}
                 aria-label={t('sidebar.accountMenu.preferences', 'Preferences')}
-                className="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-worktree-sidebar-foreground/[0.06] hover:text-foreground data-[state=open]:bg-worktree-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="relative grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-worktree-sidebar-foreground/[0.06] hover:text-foreground data-[state=open]:bg-worktree-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Settings aria-hidden className="size-4" strokeWidth={1.75} />
+                {update ? (
+                  <span
+                    aria-hidden
+                    data-sidebar-update-dot=""
+                    className="absolute top-1 right-1 size-2 rounded-full bg-status-warning ring-2 ring-worktree-sidebar"
+                  />
+                ) : null}
               </button>
             </PopoverTrigger>
             <PopoverContent

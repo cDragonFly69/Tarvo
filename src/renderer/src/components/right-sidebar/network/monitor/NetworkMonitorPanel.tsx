@@ -68,11 +68,7 @@ export function NetworkMonitorPanel({
   const monitorRef = useRef(resolveMonitorBridge())
   const claudeGuard = useClaudeGuardWatchdog(visible, claudeGuardApi)
   const requestSeqRef = useRef(0)
-  const trafficStoreRef = useRef<NetworkTrafficSeriesStore | null>(null)
-  if (!trafficStoreRef.current) {
-    trafficStoreRef.current = new NetworkTrafficSeriesStore()
-  }
-  const trafficStore = trafficStoreRef.current
+  const [trafficStore] = useState(() => new NetworkTrafficSeriesStore())
 
   useEffect(() => () => trafficStore.clear(), [trafficStore])
 

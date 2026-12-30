@@ -502,7 +502,6 @@
       "tasks": "Aufgaben"
     },
     "sessions": {
-      "botHistoryBadge": "Bot-Verlauf",
       "showLess": "Weniger anzeigen",
       "showMore": "Mehr anzeigen (+{{count}})"
     }

@@ -9,6 +9,7 @@ import { useBotChatPersona } from '../../bots/bot-chat-persona'
 import { createNativeChatComposerWorkspaceSelector } from '../composer/controls/native-chat-composer-workspace'
 import { NativeChatEmptyState, type NativeChatEmptyWorkspaceContext } from './NativeChatEmptyState'
 import { useNativeChatDailyHeatmapPoints } from './NativeChatDailyHeatmap'
+import { BlankChatProjectPicker } from './BlankChatProjectPicker'
 import { NativeChatInstallHero } from './NativeChatInstallHero'
 import type { NativeChatInstallSlotState } from './NativeChatInstallSlot'
 import { useNativeChatTabOwnerWorktreeId } from '../pane/ownership/use-native-chat-tab-owner'
@@ -61,6 +62,11 @@ export function NativeChatEmptyPane(props: {
       agent={agent}
       persona={persona}
       workspaceContext={workspaceContext}
+      projectPicker={
+        persona || !workspaceContext ? null : (
+          <BlankChatProjectPicker tabId={tabId} projectName={workspaceContext.name} />
+        )
+      }
       dailyActivity={dailyActivity}
       onSelectStarter={onSelectStarter}
     />

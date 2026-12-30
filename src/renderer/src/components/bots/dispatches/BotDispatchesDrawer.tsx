@@ -36,7 +36,7 @@ import { dispatchIdentity, useDispatchRouteIdentities } from './use-dispatch-rou
 import { WorkerHandoverBanner } from '../WorkerHandoverBanner'
 import { workerHandoverOpener } from '../worker-handover-open'
 
-export function BotDispatchesTriggerButton({ bot }: { bot: Bot }): React.JSX.Element {
+export function BotDispatchesTriggerButton({ bot }: { bot: Bot }): React.JSX.Element | null {
   const t = useTranslate()
   const grouped = usePageDispatches()
   const key = getBotDrawerKey(bot)
@@ -61,6 +61,9 @@ export function BotDispatchesTriggerButton({ bot }: { bot: Bot }): React.JSX.Ele
           : t('bots.dispatches.unifiedIdle', 'Background tasks ({{count}})', {
               count: grouped.totalCount
             })
+  if (grouped.totalCount === 0) {
+    return null
+  }
   const dotClass =
     needsYouCount > 0
       ? 'bg-agent-question motion-safe:animate-pulse'

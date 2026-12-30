@@ -163,6 +163,17 @@ export function deriveNetworkSidebarState(input: {
     }
   }
 
+  // Rows keep showing past blocks; the headline speaks only for an app whose newest request was blocked.
+  const newestByApp = new Map<NetworkMonitorAgentId, NetworkRecentConnection>()
+  for (const conn of snapshot.recentConnections) {
+    const newest = newestByApp.get(conn.agent)
+    if (!newest || conn.lastSeenAt > newest.lastSeenAt) {
+      newestByApp.set(conn.agent, conn)
+    }
+  }
+  const blockedNow =
+    isClaudeBlocked || [...newestByApp.values()].some((conn) => conn.routeType === 'blocked')
+
   const restrictedAppIds = [...restrictedApps.keys()]
 
   let connectivity: NetworkConnectivityState
@@ -179,7 +190,7 @@ export function deriveNetworkSidebarState(input: {
     !hasLiveEgress
   ) {
     connectivity = 'unavailable'
-  } else if (restrictedApps.size > 0) {
+  } else if (blockedNow) {
     connectivity = 'partial-restricted'
   } else if (egressStatus === 'region-changed') {
     connectivity = 'region-changed'

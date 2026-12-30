@@ -3,6 +3,8 @@ import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { getNewWorkspaceDialogEligibleRepos } from '../../../../../shared/new-workspace/new-workspace-dialog-repo'
+import { isRepoHidden } from '../../../../../shared/project/catalog/hidden-projects'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import { isDefaultBranchWorkspace } from '../../../../../shared/worktree/visibility/workspace-kinds'
@@ -12,6 +14,10 @@ import { beginStructuredAgentSessionProvisionalLaunch } from '@/lib/agent-sessio
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import { openDraftAgentSession, resolveDraftRepoWorktrees } from './draft-agent-session-flow'
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
+import {
+  rememberBlankProjectChat,
+  reopenBlankProjectChat
+} from '@/lib/agent-session/launch/blank-project-chat'
 import {
   recentChatSelection,
   rememberChatSelection,
@@ -27,6 +33,7 @@ import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
 import { selectKnownWorktreeById } from '@/store/workspaces/selection/known-worktree-selection'
 import { selectRepoByIdForActiveWorkspace } from '@/store/repos/active-workspace-repository'
 import { selectRepoSshGateInput } from '@/lib/workspace/catalog/repo-ssh-connection'
+import { isBotPage } from '@/components/bots/bot-workspace'
 import { getSelectedRepoSshGate } from './new-workspace-ssh-gate'
 
 const CORE_QUICK_SESSION_AGENTS: readonly TuiAgent[] = [
@@ -126,12 +133,25 @@ export function projectSessionChoices(repo: Repo) {
   return { agents, native, preferred }
 }
 
-export function launchActiveProjectChat(): boolean {
+/** `anyProject`: with no project in view (a bot's home), start in the last one used instead of declining. */
+export function launchActiveProjectChat(
+  options: { repoId?: string; anyProject?: boolean } = {}
+): boolean {
+  const { repoId: preferredRepoId, anyProject = false } = options
   const state = useAppStore.getState()
-  const active = selectKnownWorktreeById(state, state.activeWorktreeId)
+  const current = selectKnownWorktreeById(state, state.activeWorktreeId)
+  // The sidebar's New chat always starts in a project; a bot's own page has its + for that bot.
+  const onBotPage =
+    anyProject && state.activeWorktreeId !== null && isBotPage(state.activeWorktreeId)
+  const active =
+    onBotPage || (preferredRepoId && current?.repoId !== preferredRepoId) ? null : current
   const repo =
-    selectRepoByIdForActiveWorkspace(state, active?.repoId ?? state.activeRepoId) ??
-    (!active && !state.activeRepoId ? state.repos[0] : undefined)
+    (preferredRepoId ? state.repos.find((entry) => entry.id === preferredRepoId) : undefined) ??
+    (onBotPage
+      ? undefined
+      : selectRepoByIdForActiveWorkspace(state, active?.repoId ?? state.activeRepoId)) ??
+    (!active && !state.activeRepoId ? state.repos[0] : undefined) ??
+    (anyProject ? lastProjectWithChat(state.repos) : undefined)
   if (
     !repo ||
     getSelectedRepoSshGate(selectRepoSshGateInput(state, routeHostStatuses({}), repo))
@@ -143,14 +163,23 @@ export function launchActiveProjectChat(): boolean {
   return true
 }
 
+let lastChatRepoId: string | null = null
+
+function lastProjectWithChat(repos: readonly Repo[]): Repo | undefined {
+  const listed = getNewWorkspaceDialogEligibleRepos(repos).filter((repo) => !isRepoHidden(repo))
+  return listed.find((repo) => repo.id === lastChatRepoId) ?? listed[0]
+}
+
 export function launchProjectDirectAgentSession(input: {
   repo: Repo
   agent?: TuiAgent
   target?: Worktree
   pinHost?: boolean
+  onChatOpened?: (tabId: string) => void
 }): void {
   const executionHostId = getRepoExecutionHostId(input.repo)
   const target = input.target ?? resolveProjectMainWorktree(input.repo, executionHostId)
+  lastChatRepoId = input.repo.id
   const { native, preferred } = projectSessionChoices(input.repo)
   const agent = input.agent ?? preferred
   if (!target || !agent) {
@@ -170,6 +199,10 @@ export function launchProjectDirectAgentSession(input: {
     executionHostId
   })
 
+  const place = { worktreeId: target.id, executionHostId }
+  if (!input.agent && !input.onChatOpened && reopenBlankProjectChat(place)) {
+    return
+  }
   if (!native.includes(agent)) {
     launchAgentInNewTabWithOutcome({
       requestId: createBrowserUuid(),
@@ -200,6 +233,12 @@ export function launchProjectDirectAgentSession(input: {
     },
     target: { worktreeId: target.id, executionHostId },
     focusIntent: captureNativeChatComposerFocusIntent(),
+    onTabOpenSettled: (tabId) => {
+      rememberBlankProjectChat(place, tabId)
+      if (tabId) {
+        input.onChatOpened?.(tabId)
+      }
+    },
     activate: true
   })
 }

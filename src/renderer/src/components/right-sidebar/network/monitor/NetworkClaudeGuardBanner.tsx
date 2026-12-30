@@ -9,6 +9,7 @@ import { ClaudeStrictProxyEnableButton } from '../../../notifications/ClaudeStri
 import {
   canTrustEgressState,
   getPlainBlockBannerText,
+  getPlainBlockReasonLabel,
   resolveBlockedDisplayCount
 } from '../../../notifications/claude-proxy-guard-copy'
 
@@ -78,14 +79,27 @@ export function NetworkClaudeGuardBanner({
     hasProxyStalledAlert && (showTrustEgress || showSwitchSystemProxy || showStrictEnable)
   const blockedCount = resolveBlockedDisplayCount(proxyGuard)
 
+  const blockReason = proxyGuard?.blocked ? getPlainBlockReasonLabel(t, proxyGuard.reason) : null
   const primaryCompactLabel = hasProxyStalledAlert
-    ? blockedCount > 0
-      ? t(
-          'components.rightSidebar.network.blockedCompactCount',
-          'Blocked {{count}} Claude requests',
-          { count: blockedCount }
-        )
-      : t('components.rightSidebar.network.blockedCompactGeneric', 'Claude requests blocked')
+    ? blockReason
+      ? [
+          blockReason,
+          blockedCount > 0
+            ? t('components.rightSidebar.network.blockedTimes', 'Blocked: {{count}}', {
+                count: blockedCount,
+                defaultValue_one: 'Blocked: {{count}}'
+              })
+            : null
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : blockedCount > 0
+        ? t(
+            'components.rightSidebar.network.blockedCompactCount',
+            'Blocked {{count}} Claude requests',
+            { count: blockedCount }
+          )
+        : t('components.rightSidebar.network.blockedCompactGeneric', 'Claude requests blocked')
     : alerts[0]?.kind === 'direct-bypass'
       ? t(
           'components.rightSidebar.network.claudeGuardDirectBypass',

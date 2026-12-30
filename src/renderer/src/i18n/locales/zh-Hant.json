@@ -613,7 +613,6 @@
       "tasks": "工作"
     },
     "sessions": {
-      "botHistoryBadge": "機器人歷程",
       "showLess": "收合",
       "showMore": "顯示更多 (+{{count}})"
     }

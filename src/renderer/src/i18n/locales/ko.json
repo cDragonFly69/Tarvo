@@ -24489,7 +24489,6 @@
       "tasks": "작업"
     },
     "sessions": {
-      "botHistoryBadge": "봇 기록",
       "showLess": "접기",
       "showMore": "더 보기 (+{{count}})"
     }

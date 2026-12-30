@@ -24096,7 +24096,6 @@
       "tasks": "タスク"
     },
     "sessions": {
-      "botHistoryBadge": "ボットの履歴",
       "showLess": "折りたたむ",
       "showMore": "もっと表示 (+{{count}})"
     }

@@ -1,4 +1,4 @@
-import { createContext, useContext, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
@@ -143,11 +143,7 @@ export function NetworkLiveSparklineProvider({
   visible: boolean
   children: ReactNode
 }): React.JSX.Element {
-  const schedulerRef = useRef<Scheduler | null>(null)
-  if (!schedulerRef.current) {
-    schedulerRef.current = createSparklineScheduler()
-  }
-  const scheduler = schedulerRef.current
+  const [scheduler] = useState(createSparklineScheduler)
 
   useLayoutEffect(() => {
     if (!visible) {

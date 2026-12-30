@@ -27,7 +27,12 @@ const REPO_ICON_FILE_STEMS = [
   // Tauri bundle icon.
   'src-tauri/icons/icon',
   'app-icon',
-  'icon'
+  'icon',
+  'web/public/logo',
+  'web/public/favicon',
+  'electron/icon',
+  'resources/icon',
+  'build/icon'
 ] as const
 
 const REPO_ICON_FILE_EXTENSIONS = ['.png', '.webp'] as const

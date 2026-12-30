@@ -13,6 +13,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
 import type { Bot } from '../../../../../shared/bot-types'
 import { drillIntoBotDispatch, openBotDispatchItemDetail } from './bot-dispatch-navigation'
+import { BotItemQuickComment } from '../items/BotItemQuickComment'
 import { usePageDispatches, type BotDispatchEntry } from './bot-dispatches-model'
 import { WorkerIdentityLabel } from '@/components/worker-identity/WorkerIdentityLabel'
 import { dispatchIdentity, useDispatchRouteIdentities } from './use-dispatch-route-identities'
@@ -40,6 +41,7 @@ export function BotInlineDispatchesBar({ bot }: { bot: Bot }): React.JSX.Element
   const t = useTranslate()
   const { active } = usePageDispatches()
   const [expanded, setExpanded] = useState(false)
+  const [commenting, setCommenting] = useState(false)
   const [selected, setSelected] = useState<string>()
   const routes = useDispatchRouteIdentities(active)
   const lead = active.find((entry) => entry.id === selected) ?? active[0]
@@ -111,8 +113,37 @@ export function BotInlineDispatchesBar({ bot }: { bot: Bot }): React.JSX.Element
               </>
             )}
           </Button>
+          {!expanded && lead.itemUid ? (
+            <>
+              <Button
+                variant="ghost-muted"
+                size="sm"
+                aria-expanded={commenting}
+                onClick={() => setCommenting(!commenting)}
+              >
+                {t('bots.items.comment.label', 'Comment')}
+              </Button>
+              <Button
+                variant="ghost-muted"
+                size="sm"
+                onClick={() => openBotDispatchItemDetail(bot, lead.itemUid)}
+              >
+                {t('bots.needsYou.view', 'View')}
+              </Button>
+            </>
+          ) : null}
           {!expanded && open(lead)}
         </div>
+        {commenting && !expanded && lead.itemUid ? (
+          <div className="border-t border-border px-2 pt-2">
+            <BotItemQuickComment
+              key={lead.itemUid}
+              bot={bot}
+              uid={lead.itemUid}
+              onSent={() => setCommenting(false)}
+            />
+          </div>
+        ) : null}
         {expanded && (
           <div
             data-bot-inline-dispatches-list=""

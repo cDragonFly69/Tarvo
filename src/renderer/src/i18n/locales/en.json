@@ -23,7 +23,9 @@
     "more": "More actions",
     "closeSession": "Close session",
     "remove": "Remove workspace…",
-    "rename": "Rename workspace"
+    "rename": "Rename workspace",
+    "openTabs_other": "{{count}} tabs",
+    "openTabs_one": "{{count}} tab"
   },
   "gitPipeline": {
     "dialog": "Git branch status",
@@ -1154,7 +1156,6 @@
     },
     "nav": {
       "newChat": "New chat",
-      "newSession": "New session",
       "tasks": "Tasks"
     },
     "toolbar": {
@@ -1206,7 +1207,6 @@
       "hideSleeping": "Hide sleeping"
     },
     "sessions": {
-      "botHistoryBadge": "Bot history",
       "showLess": "Show less",
       "showMore": "Show more (+{{count}})"
     },
@@ -1217,7 +1217,23 @@
       "restartSafe": "No running chats detected.",
       "restartAnyway": "Restart anyway",
       "restartNow": "Restart",
-      "later": "Later"
+      "later": "Later",
+      "barInstalled": "New version installed",
+      "barAvailable": "New version available",
+      "barDownloading": "Downloading update {{percent}}%",
+      "barReady": "Update ready",
+      "barFailed": "Update failed",
+      "barUpdate": "Update",
+      "barDismiss": "Hide this reminder"
+    },
+    "approvals": {
+      "bar_one": "{{count}} request needs you",
+      "bar_other": "{{count}} requests need you",
+      "fold": "Fold",
+      "openChat": "Open chat",
+      "previous": "Previous request",
+      "next": "Next request",
+      "waitingInChat": "Waiting for your reply in the chat"
     }
   },
   "app": {
@@ -22488,13 +22504,10 @@
     "rightSidebar": {
       "network": {
         "settings": "Settings",
-        "seenBySites": "Sites see",
         "tabTitle": "Network",
         "leakTitle": "Leak check",
         "leakDns": "DNS · {{status}}",
-        "leakDnsCompact": "DNS {{status}}",
         "leakIpv6": "IPv6 · {{status}}",
-        "leakIpv6Compact": "IPv6 {{status}}",
         "milliseconds": "{{value}} ms",
         "advancedRouting": "Advanced network routing",
         "leakChecking": "Checking…",
@@ -22504,7 +22517,6 @@
         "leakFailed": "Check failed",
         "leakUnavailable": "Unavailable",
         "leakPartial": "Partial check",
-        "ipUnchanged": "IP unchanged",
         "pendingCheck": "Waiting for a check",
         "yourOwnIp": "Your own IP",
         "naturallyDirect": "Already direct",
@@ -22512,8 +22524,6 @@
         "gradeLine": "{{country}}, grade {{grade}}",
         "statusRegionChanged": "Region changed",
         "statusNormal": "Normal",
-        "statusDirect": "Direct",
-        "statusOffline": "Not connected",
         "stableJustNow": "Just now",
         "stableMinutes": "{{count}} min",
         "stableHours": "{{hours}} h {{minutes}} m",
@@ -22552,8 +22562,6 @@
         "nodePinRestore": "Restore original",
         "nodePinSaving": "Applying…",
         "nodePinError": "Could not update the proxy node. Make sure your proxy app is running and try again.",
-        "metricResponse": "Latency",
-        "metricDownload": "Download",
         "copyIp": "Copy IP",
         "ipCopied": "IP copied",
         "hideIp": "Hide IP",
@@ -22585,9 +22593,6 @@
         "abuseBogon": "Reserved address",
         "abuseCrawler": "Crawler node",
         "abuseListSeparator": ", ",
-        "colService": "Service",
-        "colLive": "Live",
-        "colResponse": "Latency",
         "closeSettings": "Close settings",
         "claudeGuardDirectBypass": "A Claude process is connecting directly without the proxy. Check your proxy switch.",
         "claudeGuardSameIpMultiAccount": "{{count}} Claude accounts are online on the same exit IP. Stagger usage or bind separate proxies.",
@@ -22719,7 +22724,10 @@
         "connectionSubdomains": "Subdomains",
         "domainCopied": "Domain copied",
         "copyDomain": "Copy domain",
-        "copied": "Copied"
+        "copied": "Copied",
+        "statusClaudePaused": "Claude paused",
+        "blockedTimes_one": "Blocked: {{count}}",
+        "blockedTimes_other": "Blocked: {{count}}"
       }
     },
     "onboarding": {
@@ -23682,7 +23690,8 @@
             "noActivity": "No recorded activity yet",
             "less": "Less",
             "more": "More"
-          }
+          },
+          "chooseProject": "Choose a project"
         }
       },
       "copyMessage": {
@@ -29751,9 +29760,10 @@
       "bannerLabel": "Needs you",
       "all_one": "All {{count}}",
       "all_other": "All {{count}}",
-      "respondNow": "Respond now",
       "request": "A request needs your approval",
-      "all": "All {{count}}"
+      "all": "All {{count}}",
+      "handle": "Handle",
+      "view": "View"
     },
     "configurationRepair": "This bot is paused because its model selection or working hours could not be read. Save those settings again, then enable the bot.",
     "modelSource": {
@@ -29976,7 +29986,6 @@
       "collapseAll": "Collapse all bots"
     },
     "directory": {
-      "sidebarEntry": "All bots",
       "title": "All bots",
       "subtitle": "Open a bot to chat directly, or create a new one for a recurring task.",
       "searchPlaceholder": "Search bots…",
@@ -29985,11 +29994,11 @@
       "emptyDescription": "Create a bot to handle ongoing chats, scheduled follow-ups, or team handoffs.",
       "noMatches": "No bots match your search.",
       "paused": "Paused",
-      "activeTasks_one": "1 active task",
       "activeTasks_other": "{{count}} active tasks",
       "groups": "Bot groups",
-      "groupMembers_one": "1 bot",
-      "groupMembers_other": "{{count}} bots"
+      "groupMembers_other": "{{count}} bots",
+      "activeTasks_one": "{{count}} active task",
+      "groupMembers_one": "{{count}} bot"
     },
     "errors": {
       "nameTaken": "Another bot already has that name.",
@@ -32866,7 +32875,8 @@
         "keep": "Cancel",
         "confirm": "Set Waiting"
       },
-      "duration": "{{count}} min"
+      "duration": "{{count}} min",
+      "backToChat": "Back to chat"
     },
     "search": {
       "open": "Search bots",
@@ -33154,6 +33164,13 @@
     "sidebar": {
       "activeWorkers": "Active worker chats: {{count}}",
       "botWorking": "Bot is working"
+    },
+    "switcher": {
+      "title": "Switch bot",
+      "search": "Switch to…",
+      "none": "No bot with that name",
+      "manage": "Manage all",
+      "to": "Switch to {{name}}"
     }
   },
   "plugins": {

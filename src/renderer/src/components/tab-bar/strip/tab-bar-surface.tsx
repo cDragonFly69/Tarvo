@@ -1,3 +1,5 @@
+import { BotSwitcher } from '@/components/bots/BotSwitcher'
+import { isHostedBotChatTab } from '../../../../../shared/bots/bot-home-tab'
 import React from 'react'
 import { CompactTabSwitcher } from './CompactTabSwitcher'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
@@ -125,6 +127,12 @@ export function renderTabBarSurface(
     subscribeToStripResize
   } = tabStripNavigation
   const singleTab = orderedItems.length + clientHostedBrowserRows.length === 1
+  // Split groups without the bot's own chat keep their plain titles.
+  const homeBot =
+    bot &&
+    orderedItems.some((item) => item.type === 'agent-session' && isHostedBotChatTab(item.data, bot))
+      ? bot
+      : null
   const includeTopTabBorder = tabStripChrome !== 'floating-panel'
   const renderItems = (
     segments: readonly TabStripSegment[],
@@ -144,8 +152,10 @@ export function renderTabBarSurface(
 
   return (
     <div ref={surfaceRef} className="flex items-stretch h-full overflow-hidden flex-1 min-w-0">
+      {props.compact && homeBot ? <BotSwitcher bot={homeBot} /> : null}
       {props.compact ? (
         <CompactTabSwitcher
+          home={homeBot}
           strip={strip}
           activeId={activeVisibleTabId}
           hostedId={activeClientHostedBrowserRowId}

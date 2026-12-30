@@ -927,7 +927,6 @@
       "tasks": "Tarefas"
     },
     "sessions": {
-      "botHistoryBadge": "Histórico do bot",
       "showLess": "Mostrar menos",
       "showMore": "Mostrar mais (+{{count}})"
     }

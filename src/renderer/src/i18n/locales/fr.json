@@ -24060,7 +24060,6 @@
       "tasks": "Tâches"
     },
     "sessions": {
-      "botHistoryBadge": "Historique du bot",
       "showLess": "Voir moins",
       "showMore": "Voir plus (+{{count}})"
     }

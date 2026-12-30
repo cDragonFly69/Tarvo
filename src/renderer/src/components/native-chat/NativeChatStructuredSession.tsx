@@ -242,7 +242,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
       <NativeChatSlackMirrorContext.Provider value={slackMirror}>
         <NativeChatCrewContext.Provider value={crew}>
           <BotStageSurface
-            bot={botStage.pageBot}
+            {...botStage.surface}
             surface={surface}
             working={controller.isWorking}
             agent={props.agent}

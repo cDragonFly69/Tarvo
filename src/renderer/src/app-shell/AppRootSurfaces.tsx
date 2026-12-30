@@ -130,11 +130,16 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
   const dictationState = useAppStore((s) => s.dictationState)
   const updateStatus = useAppStore((s) => s.updateStatus)
   const appRailVisible = useAppStore(selectAppRailVisible)
+  const sidebarOpen = useAppStore((s) => s.sidebarOpen)
   const activeContextualTourId = useAppStore((s) => s.activeContextualTourId)
   const hasSshCredentialRequest = useAppStore((s) => s.sshCredentialQueue.length > 0)
 
   const shouldMountSetupGuideTelemetryObserver = persistedUIReady
-  const shouldMountUpdateCard = shouldMountUpdateCardForStatus(updateStatus, appRailVisible)
+  const shouldMountUpdateCard = shouldMountUpdateCardForStatus(
+    updateStatus,
+    // The open sidebar carries the update bar, so the card would say it twice.
+    appRailVisible || sidebarOpen
+  )
   const shouldMountDictationController = voiceEnabled || dictationState !== 'idle'
   const renderPetOverlay = shouldRenderPetOverlay({ persistedUIReady, petEnabled, petVisible })
 

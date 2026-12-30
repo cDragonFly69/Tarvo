@@ -62,7 +62,7 @@ function useProjectWorktreeRootSessions(
       if (worktreeIds.length === 0) {
         return () => {}
       }
-      const unsubscribers = worktreeIds.map((id) => projection.subscribe(`roots\0${id}`, listener))
+      const unsubscribers = worktreeIds.map((id) => projection.subscribe(`list\0${id}`, listener))
       return () => {
         for (const unsubscribe of unsubscribers) {
           unsubscribe()
@@ -226,7 +226,7 @@ export const ProjectFlatSessionList = React.memo(function ProjectFlatSessionList
       data-project-flat-sessions={row.sectionKey}
       role="group"
       aria-label={row.repo.displayName || row.repo.path}
-      className="flex min-w-0 flex-col gap-0.5 pl-2 pr-1.5 pb-1"
+      className="relative flex min-w-0 flex-col gap-0.5 pl-6 pr-1.5 pb-1 before:pointer-events-none before:absolute before:top-0.5 before:bottom-2 before:left-[15.5px] before:w-px before:bg-worktree-sidebar-border"
     >
       {projection.visibleSessions.map((item) => (
         <ProjectFlatSessionItem

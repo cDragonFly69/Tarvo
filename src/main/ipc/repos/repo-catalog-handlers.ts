@@ -9,6 +9,7 @@ import {
 import type { TavroRuntimeService } from '../../runtime/tavro-runtime'
 import { enrichRepoGitUsernames } from '../../workspaces/catalog/repo-git-username-enrichment'
 import { enrichMissingRepoGitRemoteIdentities } from '../../workspaces/catalog/repo-git-remote-identity-enrichment'
+import { enrichMissingRepoIcons } from '../../repository-icons/repo-icon-enrichment'
 import { invalidateAuthorizedRootsCache } from '../worktrees/removal/registered-worktree-roots-cache'
 import { notifyReposChanged } from './repos-changed-notification'
 import { scheduleCurrentWorktreeBaseDirectoryWatcherSync } from '../worktrees/creation/worktree-base-directory-watcher'
@@ -43,6 +44,7 @@ export function registerRepoCatalogHandlers(
     enrichMissingRepoGitRemoteIdentities(store, { onChanged: broadcastReposChanged })
     // Git/gh username discovery must not block synchronous listing; completion triggers a refresh (#7225).
     enrichRepoGitUsernames(store, { onChanged: broadcastReposChanged })
+    void enrichMissingRepoIcons(store, broadcastReposChanged)
     return visibleRepos(store)
   })
 

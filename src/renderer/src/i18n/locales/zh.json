@@ -23,7 +23,9 @@
     "more": "更多操作",
     "closeSession": "关闭会话",
     "remove": "移除工作区…",
-    "rename": "重命名工作区"
+    "rename": "重命名工作区",
+    "openTabs_one": "{{count}} 个标签",
+    "openTabs_other": "{{count}} 个标签"
   },
   "gitPipeline": {
     "dialog": "Git 分支状态",
@@ -21376,13 +21378,10 @@
     "rightSidebar": {
       "network": {
         "settings": "设置",
-        "seenBySites": "网站看到的",
         "tabTitle": "网络",
         "leakTitle": "泄漏检测",
         "leakDns": "DNS · {{status}}",
-        "leakDnsCompact": "DNS {{status}}",
         "leakIpv6": "IPv6 · {{status}}",
-        "leakIpv6Compact": "IPv6 {{status}}",
         "milliseconds": "{{value}} ms",
         "advancedRouting": "高级网络路由",
         "leakChecking": "检测中…",
@@ -21392,7 +21391,6 @@
         "leakFailed": "检测失败",
         "leakUnavailable": "无法检测",
         "leakPartial": "部分已检测",
-        "ipUnchanged": "IP 保持不变",
         "pendingCheck": "待检测",
         "yourOwnIp": "你自己的 IP",
         "naturallyDirect": "本来就直连",
@@ -21400,8 +21398,6 @@
         "gradeLine": "{{country}}，评分 {{grade}}",
         "statusRegionChanged": "地区跳变",
         "statusNormal": "正常",
-        "statusDirect": "直连",
-        "statusOffline": "未连接",
         "stableJustNow": "刚刚",
         "stableMinutes": "{{count}} 分钟",
         "stableHours": "{{hours}} 小时 {{minutes}} 分",
@@ -21440,8 +21436,6 @@
         "nodePinRestore": "恢复原设置",
         "nodePinSaving": "正在切换…",
         "nodePinError": "节点切换没有成功，请确认代理软件正在运行后重试",
-        "metricResponse": "响应",
-        "metricDownload": "下载",
         "copyIp": "复制 IP",
         "ipCopied": "已复制 IP",
         "hideIp": "隐藏 IP",
@@ -21473,9 +21467,6 @@
         "abuseBogon": "保留或无效地址",
         "abuseCrawler": "爬虫节点",
         "abuseListSeparator": "、",
-        "colService": "服务",
-        "colLive": "实时",
-        "colResponse": "延迟",
         "closeSettings": "关闭设置",
         "claudeGuardDirectBypass": "检测到有 Claude 进程未走代理直连公网，建议检查代理开关",
         "claudeGuardSameIpMultiAccount": "当前出口 IP 下有 {{count}} 个 Claude 账号同时在线，建议错开使用或分账号绑定代理",
@@ -21607,7 +21598,10 @@
         "connectionSubdomains": "包含子域名",
         "domainCopied": "已复制域名",
         "copyDomain": "复制域名",
-        "copied": "已复制"
+        "copied": "已复制",
+        "statusClaudePaused": "Claude 已暂停",
+        "blockedTimes_one": "已拦 {{count}} 次",
+        "blockedTimes_other": "已拦 {{count}} 次"
       }
     },
     "native-chat": {
@@ -22277,7 +22271,8 @@
             "noActivity": "暂无使用记录",
             "less": "少",
             "more": "多"
-          }
+          },
+          "chooseProject": "选择项目"
         }
       },
       "copyMessage": {
@@ -25952,7 +25947,6 @@
     },
     "nav": {
       "newChat": "新对话",
-      "newSession": "新建会话",
       "tasks": "任务"
     },
     "toolbar": {
@@ -26004,7 +25998,6 @@
       "hideSleeping": "隐藏休眠项"
     },
     "sessions": {
-      "botHistoryBadge": "Bot 历史",
       "showLess": "收起",
       "showMore": "展开显示 (+{{count}})"
     },
@@ -26015,7 +26008,23 @@
       "restartSafe": "没有检测到正在运行的对话",
       "restartAnyway": "仍要重启",
       "restartNow": "重启",
-      "later": "稍后"
+      "later": "稍后",
+      "barInstalled": "新版本已装好",
+      "barAvailable": "有新版本",
+      "barDownloading": "正在下载更新 {{percent}}%",
+      "barReady": "新版本已就绪",
+      "barFailed": "更新失败",
+      "barUpdate": "更新",
+      "barDismiss": "收起提醒"
+    },
+    "approvals": {
+      "fold": "收起",
+      "openChat": "打开对话",
+      "previous": "上一件",
+      "next": "下一件",
+      "waitingInChat": "在对话里等你回复",
+      "bar_one": "{{count}} 件事需要你处理",
+      "bar_other": "{{count}} 件事需要你处理"
     }
   },
   "editor": {
@@ -29327,8 +29336,9 @@
     "needsYou": {
       "bannerLabel": "需你确认",
       "all_other": "全部 {{count}} 项",
-      "respondNow": "立即处理",
-      "request": "有待你确认的请求"
+      "request": "有待你确认的请求",
+      "handle": "处理",
+      "view": "查看"
     },
     "configurationRepair": "模型选择或工作时间配置无法读取，此 Bot 已暂停。请重新保存这两项设置，再启用 Bot。",
     "modelSource": {
@@ -30666,7 +30676,8 @@
         "placeholder": "在等待…",
         "titleMany": "{{count}} 个事项在等待什么？",
         "titleOne": "{{title}} 在等待什么？"
-      }
+      },
+      "backToChat": "返回对话"
     },
     "usageLimit": {
       "continuesAt": "将于 {{time}} 继续",
@@ -32028,8 +32039,8 @@
     "section": {
       "scrollLeft": "向左滚动 · 隐藏 {{amount}} 个",
       "scrollRight": "向右滚动 · 隐藏 {{amount}} 个",
-      "title": "Bots",
-      "newBot": "新建 bot",
+      "title": "机器人",
+      "newBot": "新建机器人",
       "startFromScratch": "从空白开始",
       "emptyCardTitle": "你的 AI 队友",
       "emptyTemplates": "模板",
@@ -32041,7 +32052,6 @@
       "collapseAll": "折叠所有 bots"
     },
     "directory": {
-      "sidebarEntry": "全部智能体",
       "title": "全部智能体",
       "subtitle": "点击任意智能体直接打开对话，或新建一个智能体处理日常任务。",
       "searchPlaceholder": "搜索智能体…",
@@ -32050,9 +32060,11 @@
       "emptyDescription": "创建一个智能体来处理持续对话、定时跟进或团队协作。",
       "noMatches": "没有找到匹配的智能体。",
       "paused": "已暂停",
-      "activeTasks": "{{count}} 个进行中的任务",
       "groups": "智能体群组",
-      "groupMembers": "{{count}} 个智能体"
+      "activeTasks_one": "{{count}} 个进行中的任务",
+      "activeTasks_other": "{{count}} 个进行中的任务",
+      "groupMembers_one": "{{count}} 个机器人",
+      "groupMembers_other": "{{count}} 个机器人"
     },
     "agentSwitch": {
       "title": "将 {{name}} 切换到 {{agent}}？",
@@ -32714,6 +32726,13 @@
     "sidebar": {
       "activeWorkers": "{{count}} 个工作对话运行中",
       "botWorking": "Bot 正在工作中"
+    },
+    "switcher": {
+      "title": "切换机器人",
+      "search": "切换到…",
+      "none": "没有叫这个名字的机器人",
+      "manage": "管理全部",
+      "to": "切换到 {{name}}"
     }
   },
   "speechModelUpdate": {

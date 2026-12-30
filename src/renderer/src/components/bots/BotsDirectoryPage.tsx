@@ -200,7 +200,8 @@ export default function BotsDirectoryPage(): React.JSX.Element {
                       ? t('bots.directory.paused', 'Paused')
                       : fact.activeWorkerCount > 0
                         ? t('bots.directory.activeTasks', '{{count}} active tasks', {
-                            count: fact.activeWorkerCount
+                            count: fact.activeWorkerCount,
+                            defaultValue_one: '{{count}} active task'
                           })
                         : getAgentLabel(bot.agent)
                     return (
@@ -262,7 +263,8 @@ export default function BotsDirectoryPage(): React.JSX.Element {
                         </span>
                         <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                           {t('bots.directory.groupMembers', '{{count}} bots', {
-                            count: group.members.length
+                            count: group.members.length,
+                            defaultValue_one: '{{count}} bot'
                           })}
                         </span>
                       </div>

@@ -1,3 +1,4 @@
+import { forgetBlankProjectChat } from '@/lib/agent-session/launch/blank-project-chat'
 import type { AgentJournalCursor } from '../../../../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalSubmission } from '../../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type {
@@ -136,6 +137,7 @@ export async function attemptStructuredAgentSessionSend(args: {
     return { kind: 'not-sent', parts: NOT_SENT }
   }
   args.beforeIssue()
+  forgetBlankProjectChat(entry.sessionId)
   const params = structuredAgentSessionMessageSendMutation({
     sessionId: entry.sessionId,
     clientOperationId: entry.clientMessageId,

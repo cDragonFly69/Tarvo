@@ -18,7 +18,7 @@ export function shouldMountUpdateCardForStatus(
     }
     return true
   }
-  // When the app rail is visible, AppRailAccountMenu and AppRailUpdateButton own normal check/download/restart UX.
+  // When the app rail is visible, the sidebar update bar owns normal check/download/restart UX.
   if (status.requiredByTeam || status.requiredByTavro) {
     return true
   }

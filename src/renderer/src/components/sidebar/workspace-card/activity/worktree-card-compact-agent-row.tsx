@@ -8,6 +8,7 @@ import {
 } from '@/components/agent/status/AgentStateDot'
 import { AgentChildRowContent } from '@/components/agent/status/AgentChildRowContent'
 import type { DashboardAgentRow as DashboardAgentRowData } from '@/components/dashboard/rows/dashboard-agent-row'
+import { defaultAgentChatLabel } from '../../../../../../shared/agent-session/conversation-naming/agent-session-chat-label'
 import { sanitizeSidebarSessionTitle } from '../../../../../../shared/agent-status/presentation/sanitize-sidebar-session-title'
 import { CompactAgentBrandAvatar, CompactAgentStatusPill } from './CompactAgentBrandAvatar'
 import { resolveCompactAgentStatusPresentation } from './compact-agent-status-presentation'
@@ -46,7 +47,11 @@ function getCompactAgentPrimary(
   const cleanName = sanitizeSidebarSessionTitle(conversationName)
   const cleanPrompt = sanitizeSidebarSessionTitle(getAgentRowPrimaryText(agent.entry))
   const cleanWorkspace = sanitizeSidebarSessionTitle(workspaceTitle)
-  return cleanName || cleanPrompt || cleanWorkspace || agentStateLabel(getAgentDotState(agent))
+  // "Claude Chat" names every unnamed chat; what the user asked tells them apart.
+  const named = cleanName === defaultAgentChatLabel(agent.agentType) ? '' : cleanName
+  return (
+    named || cleanPrompt || cleanName || cleanWorkspace || agentStateLabel(getAgentDotState(agent))
+  )
 }
 
 /** What the agent itself reported, or null when it has said nothing yet. */
@@ -312,7 +317,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
         </>
       ) : (
         <>
-          {sessionList ? null : hideIcon ? (
+          {hideIcon ? (
             <AgentStateDot
               state={dotState}
               size="sm"
@@ -328,6 +333,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
                 state={dotState}
                 unread={isUnvisited}
                 reviewReady={reviewReady}
+                statusDot={sessionList}
               />
             </span>
           )}

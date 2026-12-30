@@ -506,7 +506,6 @@
       "tasks": "Görevler"
     },
     "sessions": {
-      "botHistoryBadge": "Bot geçmişi",
       "showLess": "Daha az göster",
       "showMore": "Daha fazla göster (+{{count}})"
     }

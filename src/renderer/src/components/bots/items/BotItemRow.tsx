@@ -1,5 +1,5 @@
 // Hover or keyboard focus swaps the age for Done, Snooze, and More on open items.
-import { memo, useId } from 'react'
+import { createContext, memo, useContext, useId } from 'react'
 import { Check, CircleCheck, CircleSlash, Clock, MoreHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -130,6 +130,9 @@ function sameRowProps(prev: BotItemRowProps, next: BotItemRowProps): boolean {
   )
 }
 
+/** The item the bot's Home shows now, whose row stays lit. */
+export const BotShownItem = createContext<string | null>(null)
+
 export type BotItemRowAction = { kind: 'open' } | { kind: 'done' } | { kind: 'cancel' }
 
 function BotItemRowView({
@@ -154,6 +157,7 @@ function BotItemRowView({
   const snoozeLabel = t('bots.items.snooze.menu', 'Snooze')
   // Needs you's question, or what Waiting waits on, shows in the row's hover card; the row stays one
   // line like the others.
+  const shown = useContext(BotShownItem) === item.uid
   const question = !stale && !snoozed && item.status === 'needs_you' ? item.question : null
   const wait = !snoozed && item.status === 'waiting' ? item.wait : null
   const questionId = useId()
@@ -167,9 +171,10 @@ function BotItemRowView({
       ref={rowRef}
       role={listItem ? 'listitem' : undefined}
       data-bot-item={item.number}
+      aria-current={shown ? 'true' : undefined}
       className={cn(
         'group/item relative flex min-w-0 items-start gap-2 rounded-sm px-2 py-1 hover:bg-accent has-[:focus-visible]:bg-accent has-[[aria-expanded=true]]:bg-accent has-[[data-state=open]]:bg-accent',
-        selected && 'bg-accent'
+        (selected || shown) && 'bg-accent'
       )}
     >
       <span className="group/check flex h-5 w-4 shrink-0 items-center justify-center">

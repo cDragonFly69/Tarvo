@@ -127,6 +127,6 @@ describe('BotHomeBanner & unified task pill', () => {
         <BotDispatchesTriggerButton bot={bot} />
       </BotDispatchContext>
     )
-    expect(pill()?.textContent).toContain('Background tasks (0)')
+    expect(pill()).toBeNull()
   })
 })

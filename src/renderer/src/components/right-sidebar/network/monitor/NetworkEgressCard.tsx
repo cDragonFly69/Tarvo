@@ -119,7 +119,9 @@ export function NetworkEgressCard({
       : connectivity === 'connected'
         ? t('components.rightSidebar.network.statusConnected', 'Proxy connected')
         : connectivity === 'partial-restricted'
-          ? t('components.rightSidebar.network.statusPartialRestricted', 'Some apps restricted')
+          ? derived.isClaudeBlocked
+            ? t('components.rightSidebar.network.statusClaudePaused', 'Claude paused')
+            : t('components.rightSidebar.network.statusPartialRestricted', 'Some apps restricted')
           : connectivity === 'unavailable'
             ? t('components.rightSidebar.network.statusUnavailable', 'Proxy unavailable')
             : connectivity === 'region-changed'

@@ -10,13 +10,29 @@ import type { NativeChatHostOutage } from '../../native-chat/host-access/use-nat
 import type { Bot } from '../../../../../shared/bot-types'
 import { useOwningBotForSubsession } from './bot-dispatch-navigation'
 import { BotDispatchContext, useBotDispatches } from './bot-dispatches-model'
+import { BotHomeItem } from '../items/BotHomeItem'
 import { BotErrorScope } from './BotErrorDisclosure'
 export function BotStageSurface({
   bot,
+  isHome,
   ...props
-}: React.ComponentProps<typeof NativeChatSurface> & { bot: Bot | null }): React.JSX.Element {
-  const surface = <NativeChatSurface {...props} />
-  return bot ? <BotPageScope bot={bot}>{surface}</BotPageScope> : surface
+}: React.ComponentProps<typeof NativeChatSurface> & {
+  bot: Bot | null
+  /** The bot's own chat, which also shows its items. */
+  isHome: boolean
+}): React.JSX.Element {
+  if (!bot) {
+    return <NativeChatSurface {...props} />
+  }
+  const { children, ...surface } = props
+  return (
+    <BotPageScope bot={bot}>
+      <NativeChatSurface {...surface}>
+        {children}
+        {isHome ? <BotHomeItem bot={bot} /> : null}
+      </NativeChatSurface>
+    </BotPageScope>
+  )
 }
 
 export function BotPageScope({
@@ -101,6 +117,7 @@ export function useBotStageChrome(args: {
   return {
     botServerDown,
     subsessionBot,
+    surface: { bot: pageBot, isHome: pageBot?.chatSessionId === args.pane.sessionId },
     topBanner: (
       <BotStageTopChrome
         subsessionBot={subsessionBot}

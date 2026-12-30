@@ -7,7 +7,6 @@ import {
 
 import React, { useMemo, useState } from 'react'
 import { useAppStore } from '@/store'
-import { botRefKey } from '@/lib/bot-hosts'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import { useNow } from '@/lib/window-activity/use-now'
 import { useTranslate } from '@/i18n/use-translate'
@@ -34,7 +33,6 @@ import { BotGroupItemsPanel } from './BotGroupItemsPanel'
 import { setBotSettingsPlace, useBotSettingsPlace } from './settings-view/bot-settings-place'
 import { BotSettingsView } from './settings-view/BotSettingsView'
 import {
-  BOT_ITEM_GROUP_IDS,
   BOT_ITEM_NO_FILTER,
   botItemsByDispatch,
   type BotItemFilter
@@ -42,13 +40,10 @@ import {
 import { BotItemsFilterButton, BotItemsFilterChips } from './items/BotItemsFilter'
 import { BotItemsSection } from './items/BotItemsSection'
 import { BotItemsReadFailed } from './items/BotItemsReadFailed'
-import { BotItemActivityContext } from './items/BotItemWorkers'
-import { BotItemPane } from './items/BotItemPane'
-import { useBotItemOpenRequest } from './items/bot-item-open'
-import { botItemWalkReturnRow } from '../../../../shared/bots/bot-item-walk'
+import { openBotItem, useShownBotItem } from './items/bot-item-open'
+import { BotShownItem } from './items/BotItemRow'
 import { useBotItems } from './items/use-bot-items'
 import { useBotItemsSeenAtOpen } from './items/use-bot-items-seen-mark'
-import { useBotItemWalk } from './items/use-bot-item-walk'
 import { useBotItemBackFocus } from './items/use-bot-item-back-focus'
 import { useBotItemsShownList } from './items/use-bot-items-shown-list'
 import { useRightSidebarGutterResize } from '@/components/right-sidebar/layout/right-sidebar-gutter-resize'
@@ -122,43 +117,18 @@ function BotActivityTab({ bot }: { bot: Bot }): React.JSX.Element {
   const items = useBotItems(bot)
   const read = items.read
   const seenAtOpen = useBotItemsSeenAtOpen(bot, read, items.landed)
-  const [filter, setFilterState] = useState<BotItemFilter>(BOT_ITEM_NO_FILTER)
-  // The row Back returns focus to; another filter shows other rows.
-  const [returnTo, setReturnTo] = useState<string | null>(null)
-  const setFilter = (next: BotItemFilter): void => {
-    setReturnTo(null)
-    setFilterState(next)
-  }
+  const [filter, setFilter] = useState<BotItemFilter>(BOT_ITEM_NO_FILTER)
   const picture = useBotPictureSetting(bot, (updates) => updateBotReporting(bot, updates))
   // "Today at…" and "next" roll over with the clock; a minute is fine-grained enough.
   const clock = useNow(60_000)
   // Read above the list/item switch: an open item walks this list, and Back finds its row in it.
   const list = useBotItemsShownList(bot, read, filter, clock, seenAtOpen ?? '')
-  const walk = useBotItemWalk(list, botRefKey(bot))
-  const drawerKey = getBotDrawerKey(bot)
-  const drawerOpen = useBotDispatchesDrawerOpen(drawerKey)
-  const [fromDispatches, setFromDispatches] = useState(false)
-  const openItem = (uid: string): void => {
-    setBotDispatchesDrawerOpen(null)
-    setFromDispatches(drawerOpen)
-    setReturnTo(null)
-    walk.open(uid)
-  }
-  const back = (): void => {
-    const left = walk.close()
-    const listed = BOT_ITEM_GROUP_IDS.flatMap((id) => list.groups[id].map((item) => item.uid))
-    setReturnTo(left ? botItemWalkReturnRow(left.walk, left.uid, listed) : null)
-  }
-  useBotItemOpenRequest(bot, (uid) => {
-    if (uid) {
-      openItem(uid)
-    } else if (walk.uid) {
-      back()
-    }
-  })
+  const drawerOpen = useBotDispatchesDrawerOpen(getBotDrawerKey(bot))
+  const shownUid = useShownBotItem(bot)
   const scroll = React.useRef<HTMLDivElement | null>(null)
   const gutterResize = useRightSidebarGutterResize(scroll)
-  useBotItemBackFocus(walk.uid !== null, scroll)
+  // Back in the conversation, the row that opened the item takes focus.
+  useBotItemBackFocus(shownUid !== null, scroll)
   const automationRows = useMemo(
     () => botAutomationCardRows(bot, activity, clock),
     [bot, activity, clock]
@@ -216,37 +186,14 @@ function BotActivityTab({ bot }: { bot: Bot }): React.JSX.Element {
     return (
       <BotDispatchesDrawer
         bot={bot}
-        onItem={openItem}
+        onItem={(uid) => openBotItem(bot, uid)}
         onOverview={() => {
           setBotDispatchesDrawerOpen(null)
-          if (walk.uid) {
-            back()
+          if (shownUid) {
+            openBotItem(bot, null)
           }
         }}
       />
-    )
-  }
-  if (walk.uid) {
-    const uid = walk.uid
-    return (
-      <BotItemActivityContext value={activity}>
-        <BotItemPane
-          bot={bot}
-          uid={uid}
-          listed={read?.items.find((item) => item.uid === uid)}
-          walk={walk}
-          offline={offline}
-          backLabel={
-            fromDispatches ? t('bots.dispatches.drawerTitle', 'Dispatched sessions') : undefined
-          }
-          onBack={() => {
-            back()
-            if (fromDispatches) {
-              setBotDispatchesDrawerOpen(drawerKey)
-            }
-          }}
-        />
-      </BotItemActivityContext>
     )
   }
   return (
@@ -276,21 +223,23 @@ function BotActivityTab({ bot }: { bot: Bot }): React.JSX.Element {
         {read ? <BotItemsFilterChips filter={filter} onFilter={setFilter} /> : null}
         {read && items.refreshFailed ? <BotItemsReadFailed stale onRetry={items.retry} /> : null}
         {/* Asks lead Needs you in every item-read state: loading, failed or empty. */}
-        <BotItemsSection
-          bot={bot}
-          list={list}
-          seenEventId={seenAtOpen}
-          filter={filter}
-          onFilter={setFilter}
-          now={clock}
-          focusUid={returnTo}
-          onOpen={(item) => openItem(item.uid)}
-          botRead={items}
-          asks={asks}
-          offline={offline}
-          focusFallback={scroll}
-          scroller={scroll}
-        />
+        <BotShownItem value={shownUid}>
+          <BotItemsSection
+            bot={bot}
+            list={list}
+            seenEventId={seenAtOpen}
+            filter={filter}
+            onFilter={setFilter}
+            now={clock}
+            focusUid={shownUid}
+            onOpen={(item) => openBotItem(bot, item.uid)}
+            botRead={items}
+            asks={asks}
+            offline={offline}
+            focusFallback={scroll}
+            scroller={scroll}
+          />
+        </BotShownItem>
         <BotUpcomingSection
           bot={bot}
           rows={automationRows}

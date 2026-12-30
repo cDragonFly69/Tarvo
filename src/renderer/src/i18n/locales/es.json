@@ -25351,7 +25351,6 @@
       "tasks": "Tareas"
     },
     "sessions": {
-      "botHistoryBadge": "Historial del bot",
       "showLess": "Mostrar menos",
       "showMore": "Mostrar más (+{{count}})"
     }

@@ -45,6 +45,7 @@ export function NativeChatEmptyState({
   agent,
   persona,
   workspaceContext,
+  projectPicker,
   dailyActivity,
   heatmapAnchorDate,
   onSelectStarter,
@@ -57,6 +58,8 @@ export function NativeChatEmptyState({
   agent?: NativeChatSession['agent']
   persona?: NativeChatPersona | null
   workspaceContext?: NativeChatEmptyWorkspaceContext | null
+  /** Takes the workspace name's place where the unsent chat can still move to another project. */
+  projectPicker?: React.ReactNode
   dailyActivity?: readonly DailyHeatmapPoint[] | null
   heatmapAnchorDate?: Date
   onSelectStarter?: (prompt: string) => void
@@ -131,10 +134,14 @@ export function NativeChatEmptyState({
                 data-empty-workspace-context=""
                 className="inline-flex max-w-full items-center gap-1.5 font-mono text-2xs text-chat-foreground-faint"
               >
-                <Folder aria-hidden="true" className="size-3.5 shrink-0" />
-                <span className="truncate" title={workspaceContext.name}>
-                  {workspaceContext.name}
-                </span>
+                {projectPicker ?? (
+                  <>
+                    <Folder aria-hidden="true" className="size-3.5 shrink-0" />
+                    <span className="truncate" title={workspaceContext.name}>
+                      {workspaceContext.name}
+                    </span>
+                  </>
+                )}
                 {!workspaceContext.isFolder && workspaceContext.branch ? (
                   <>
                     <span aria-hidden="true" className="mx-1 h-3 w-px shrink-0 bg-border" />

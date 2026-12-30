@@ -89,10 +89,12 @@ export function CompactAgentRowHoverSlot({
       <span
         data-compact-hover-actions-overlay=""
         className={cn(
-          'absolute inset-y-0 right-1.5 z-10 inline-flex items-center pl-6 transition-opacity duration-150 bg-gradient-to-l to-transparent',
+          'absolute inset-y-0 right-1 z-10 inline-flex items-center rounded-r-lg pl-1 transition-opacity duration-150',
+          // Opaque behind the icons, fading only to their left, so the title never shows through.
+          'before:pointer-events-none before:absolute before:inset-y-0 before:right-full before:w-6 before:bg-gradient-to-l before:from-[var(--row-tools-surface)] before:to-transparent bg-[var(--row-tools-surface)]',
           highlighted
-            ? 'from-[var(--worktree-sidebar-active,var(--worktree-sidebar-accent))] via-[var(--worktree-sidebar-active,var(--worktree-sidebar-accent))]'
-            : 'from-worktree-sidebar via-worktree-sidebar/95 can-hover:group-hover/compact-agent-row:from-worktree-sidebar-accent can-hover:group-hover/compact-agent-row:via-worktree-sidebar-accent/95 group-focus-within/compact-agent-row:from-worktree-sidebar-accent group-focus-within/compact-agent-row:via-worktree-sidebar-accent/95',
+            ? '[--row-tools-surface:var(--worktree-sidebar-active,var(--worktree-sidebar-accent))]'
+            : '[--row-tools-surface:var(--worktree-sidebar-accent)]',
           quickMenuOpen
             ? 'pointer-events-auto opacity-100'
             : 'pointer-events-none opacity-0 can-hover:group-hover/compact-agent-row:pointer-events-auto can-hover:group-hover/compact-agent-row:opacity-100 group-focus-within/compact-agent-row:pointer-events-auto group-focus-within/compact-agent-row:opacity-100'
@@ -184,19 +186,6 @@ export function CompactAgentRowQuickActions({
       onMouseDown={stopEvent}
       onPointerDown={stopEvent}
     >
-      {meta.onCreateChildWorktree && (
-        <Button
-          type="button"
-          variant="muted-field-icon"
-          size="icon-xs"
-          title={branch}
-          aria-label={branch}
-          className={buttonClass}
-          onClick={withMenuClose(meta.onCreateChildWorktree)}
-        >
-          <GitBranch className="size-3.5 text-callout-important" />
-        </Button>
-      )}
       {menu ? (
         trigger
       ) : (

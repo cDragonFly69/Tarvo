@@ -1,5 +1,9 @@
 # 源码来源登记
 
+## 2026-12-30 审批条与新对话
+
+只读参考 [Kettu](https://github.com/KettuAI/Kettu)（AGPL-3.0）的交互行为：左栏底部审批条、空白新对话。代码为 Tavro 自行实现，未拷入上游源码或资源。
+
 ## 2026-12-21 聊天阅读与侧栏配色
 
 只读对照 [T3 Code 主分支快照](https://github.com/pingdotgg/t3code/tree/02b153c6c44999ff9090b3e8dc7fae4560b01032/apps/web/src)（MIT）的 `index.css`、`ChatMarkdown.tsx`、`chat/MarkdownFileLink.tsx` 和 `chat/TimelineOverlays.tsx`。复用 Tavro 的文件路由、语言图标和滚动时间线，配色按本次需求调整。未引入上游源码或依赖。

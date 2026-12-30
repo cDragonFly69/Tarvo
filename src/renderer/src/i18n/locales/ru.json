@@ -528,7 +528,6 @@
       "tasks": "Задачи"
     },
     "sessions": {
-      "botHistoryBadge": "История бота",
       "showLess": "Свернуть",
       "showMore": "Показать ещё (+{{count}})"
     }

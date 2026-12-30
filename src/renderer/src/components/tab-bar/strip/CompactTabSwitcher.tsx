@@ -33,6 +33,7 @@ import { getClientHostedBrowserRowLabel } from '../browser-tabs/client-hosted-br
 import { BotAvatar } from '../../bots/BotAvatar'
 import { useBotForWorkspace } from '../../bots/bot-workspace'
 import { isHostedBotChatTab } from '../../../../../shared/bots/bot-home-tab'
+import type { Bot } from '../../../../../shared/bot-types'
 import type { RenderedTabStrip } from './rendered-tab-strip'
 
 type Props = {
@@ -45,6 +46,8 @@ type Props = {
   groupId: string
   groupActiveTabId: string | null
   onCreate: () => void
+  /** The bot whose switcher already titles this bar: its Home needs no second name. */
+  home: Bot | null
 }
 
 function TerminalIcon({ tab }: { tab: Extract<TabBarItem, { type: 'terminal' }>['data'] }) {
@@ -157,6 +160,7 @@ export function CompactTabSwitcher({
   actions,
   generated,
   onCreate,
+  home,
   ...group
 }: Props) {
   const t = useTranslate()
@@ -167,9 +171,24 @@ export function CompactTabSwitcher({
   const active = orderedItems.find((i) => i.id === activeId)
   const label = t('workspaceBar.switch', 'Switch tabs')
   const close = t('workspaceBar.close', 'Close tab')
+  const onHome =
+    !hosted &&
+    home !== null &&
+    active?.type === 'agent-session' &&
+    isHostedBotChatTab(active.data, home)
+  if (onHome && orderedItems.length === 1 && clientHostedBrowserRows.length === 0) {
+    return null
+  }
   const trigger = (
     <>
-      {hosted ? (
+      {onHome ? (
+        <span className="truncate font-normal text-muted-foreground">
+          {t('workspaceBar.openTabs', '{{count}} tabs', {
+            count: orderedItems.length + clientHostedBrowserRows.length,
+            defaultValue_one: '{{count}} tab'
+          })}
+        </span>
+      ) : hosted ? (
         <>
           <Laptop className="mr-1.5 size-4" />
           <span className="truncate">{getClientHostedBrowserRowLabel(hosted, t)}</span>

@@ -2349,3 +2349,7 @@ Claude 与 Codex 的停止和历史记录已使用对应静态图标，预览文
 Node/Web 类型检查均通过，定向 Vitest 10 个文件 70 项通过，构建前后四视图真实组件渲染均为 4/4。构建使用 Node 24.22.3、pnpm 12.18.0、本机缓存 Electron 45.4.1 归档及固定 Apple Development 证书。最终版本 `1.4.217-local.1797864467455.9edbbe4df2fd`，深度签名通过，主程序、Rust 运行时及 Electron Framework 为 arm64，Rust 能力 109/109，三目标模板和 `mysql2`/`pg` 均通过。`app.asar` SHA-256：`d908f4bcaa671e82f7157d548fd424167e0192a7dd42216e4eed6441555e53f4`。
 
 新包已原子替换 `/Applications/Tavro.app`，隔离 profile 启动存活 10 秒并优雅退出；profile 派生 daemon 已清理，用户原主进程 PID 77958 未触碰。详细报告与证据见[Wave 22 交付报告](../reports/2026-12-21-wave22-shield-thinking-t3ui-quota-install.md)及对应 assets 目录。未公证、未做可见窗口人工逐项点击、未推送。
+
+## 2026-12-30 机器人界面与左栏
+
+机器人可在聊天标题处切换，活动详情和评论移到中间；左栏加入审批弹窗、项目图标和更新提醒。见[实测与检查记录](../reports/2026-12-30-bot-ui-and-sidebar.md)。
