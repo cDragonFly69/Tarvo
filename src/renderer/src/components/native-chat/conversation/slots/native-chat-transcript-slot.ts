@@ -1,4 +1,5 @@
 import type {
+  NativeChatBlock,
   NativeChatMessage,
   NativeChatSubagentEntry
 } from '../../../../../../shared/native-chat/native-chat-types'
@@ -61,6 +62,7 @@ export type NativeChatMessageSlot = {
    *  Absent when anything else follows (a notice, a task or subagent row, the turn's bar, diff
    *  rollup or PR card), where the controls keep their own height. */
   actionsHang?: boolean
+  /** The turn's changed files, under its last row once it settles. */
   turnDiff: NativeChatTurnDiff | undefined
   turnTasks?: NativeChatTaskList
   hasTurnTaskSummary?: boolean
@@ -69,8 +71,12 @@ export type NativeChatMessageSlot = {
   estimatedHeight: number
   /** Members of an unbroken work run, with message as its head. */
   workRun?: readonly NativeChatMessage[]
-  /** The last work run of its turn: its summary header carries the turn's clock. */
-  trailingWorkRun?: boolean
+  /** Its turn folds or was cut short, so its runs draw their steps without a summary of their own. */
+  listsSteps?: boolean
+  /** On the row that carries the turn's bar: the steps the bar sums up. */
+  turnSteps?: readonly NativeChatBlock[]
+  /** How a turn that did not finish ended, drawn under its last row. */
+  turnEnd?: NativeChatTurnStatus
   /** Consecutive quiet item notes drawn close together, with message as the first. */
   itemNotes?: readonly NativeChatMessage[]
   /** Opens on an activity row right below the slot before's: drawn 4 px below it, not a row gap below. */

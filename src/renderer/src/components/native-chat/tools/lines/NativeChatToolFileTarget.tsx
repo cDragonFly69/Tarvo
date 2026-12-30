@@ -80,18 +80,25 @@ export function NativeChatToolFileTarget({
 export function NativeChatToolFilePill({
   path,
   label,
-  icon
+  icon,
+  openable
 }: {
   path: string
   label: string
   icon?: React.ReactNode
+  openable?: boolean
 }): React.JSX.Element {
   return (
     <span className="group/tool-target inline-flex min-w-0 max-w-full items-center gap-1.5 bg-transparent text-muted-foreground transition-colors hover:text-foreground">
       {icon ?? (
         <FileText aria-hidden="true" className="size-3 shrink-0 opacity-70" strokeWidth={1.5} />
       )}
-      <NativeChatToolFileTarget path={path} label={label} className="min-w-0 truncate" />
+      <NativeChatToolFileTarget
+        path={path}
+        label={label}
+        className="min-w-0 truncate"
+        openable={openable}
+      />
     </span>
   )
 }

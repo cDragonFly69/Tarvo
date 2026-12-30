@@ -7,9 +7,6 @@ import type {
 } from '../../../../shared/native-chat/native-chat-types'
 import { NativeChatMarkdown } from './markdown/NativeChatMarkdown'
 import { NativeChatAgentContext } from './native-chat-agent-context'
-import { NativeChatThinkingMotion } from './messages/reasoning/NativeChatThinkingMotion'
-import { NativeChatTurnActivityLine } from './messages/reasoning/NativeChatTurnActivityLine'
-import { NativeChatReasoningRow } from './messages/reasoning/NativeChatReasoningRow'
 import {
   NativeChatDisclosureContext,
   useNativeChatDisclosures
@@ -31,7 +28,7 @@ const BODY_MARKDOWN = `我先说明一点：下面是根据仓库时间线与回
 
 1. 正文使用 500 Medium 与 \`leading-relaxed\`，标题 600 与加粗 700 层次分明；
 2. 合并分支前运行 \`git merge --no-ff\`，并复查 \`pnpm verify\` 的输出；
-3. Antigravity 与 Codex、Claude 统一使用 WorkLog 摘要行与三行实时预览。`
+3. 所有智能体使用同一套步骤列表与状态行。`
 
 const PREVIEW_FILE =
   'src/renderer/src/components/native-chat/tools/runs/NativeChatActivityPreview.tsx'
@@ -143,9 +140,6 @@ const expandedBlocks: NativeChatBlock[] = [
   ...readBlocks('expanded-read', PREVIEW_FILE, false, 1200)
 ]
 
-const LIVE_STARTED_AT = Date.now() - 604_000
-const EXPANDED_STARTED_AT = Date.now() - 8_000
-
 function Showcase(): React.JSX.Element {
   const store = useNativeChatDisclosures()
   const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
@@ -168,9 +162,7 @@ function Showcase(): React.JSX.Element {
             </div>
           </section>
           <section className="grid gap-2" data-showcase-section="live">
-            <div className="text-xs font-medium text-chat-foreground-faint">
-              活动流摘要行与实时预览
-            </div>
+            <div className="text-xs font-medium text-chat-foreground-faint">运行中的步骤</div>
             <div className="text-sm font-medium leading-relaxed text-chat-foreground">
               我会先核对命令结果，再检查消息发送状态。
             </div>
@@ -182,7 +174,6 @@ function Showcase(): React.JSX.Element {
               trailing
               followsProse={false}
               disclosureId="typography-live"
-              turnStartedAt={LIVE_STARTED_AT}
             />
           </section>
           <section className="grid gap-2" data-showcase-section="expanded">
@@ -194,8 +185,6 @@ function Showcase(): React.JSX.Element {
               trailing={false}
               followsProse={false}
               disclosureId="typography-expanded"
-              turnStartedAt={EXPANDED_STARTED_AT}
-              turnWorkedSeconds={8}
             />
           </section>
         </NativeChatDisclosureContext.Provider>
@@ -213,138 +202,4 @@ export const showcase = defineFixture({
   store,
   interact: () => setRendererUiLanguage('zh'),
   render: () => <Showcase />
-})
-
-const THINKING_PHASES = [
-  { phase: 'reasoning', label: '正在思考' },
-  { phase: 'searching', label: '搜索网页' },
-  { phase: 'working', label: '运行命令' },
-  { phase: 'using', label: '操作浏览器' },
-  { phase: 'background', label: '协作代理' },
-  { phase: 'compacting', label: '压缩对话' },
-  { phase: 'waiting', label: '等待中' }
-] as const
-
-export const thinking = defineFixture({
-  width: 520,
-  store,
-  render: () => (
-    <div className="grid gap-3 bg-background p-6 text-chat-summary text-foreground">
-      <div className="grid grid-cols-[72px_1fr_1fr] items-center gap-4 text-xs text-chat-foreground-faint">
-        <span>阶段</span>
-        <span>Claude</span>
-        <span>Codex</span>
-      </div>
-      {THINKING_PHASES.map(({ phase, label }) => (
-        <div
-          key={phase}
-          className="grid grid-cols-[72px_1fr_1fr] items-center gap-4"
-          data-thinking-phase-row={phase}
-        >
-          <span className="text-xs text-chat-foreground-faint">{phase}</span>
-          <NativeChatAgentContext value="claude">
-            <NativeChatThinkingMotion label={label} phase={phase} />
-          </NativeChatAgentContext>
-          <NativeChatAgentContext value="codex">
-            <NativeChatThinkingMotion label={label} phase={phase} />
-          </NativeChatAgentContext>
-        </div>
-      ))}
-    </div>
-  )
-})
-
-export const thinkingHistory = defineFixture({
-  width: 720,
-  store,
-  interact: () => setRendererUiLanguage('zh'),
-  render: () => (
-    <div
-      className="native-chat-appearance grid grid-cols-3 gap-4 bg-chat-canvas p-5 text-chat-foreground"
-      style={nativeChatAppearanceStyle({
-        theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light'
-      })}
-    >
-      {['claude', 'codex', 'dsh'].map((agent, index) => (
-        <NativeChatAgentContext value={agent} key={agent}>
-          <section data-agent-preview={agent} className="grid content-start gap-4">
-            <strong>{['Claude', 'Codex', 'DeepSeek'][index]}</strong>
-            <NativeChatTurnActivityLine
-              line={{
-                thinking: true,
-                stopping: false,
-                activityText: null,
-                reasoning: {
-                  message: {
-                    id: agent,
-                    role: 'reasoning',
-                    source: 'transcript',
-                    timestamp: 1000,
-                    blocks: []
-                  },
-                  markdown: '核对文件。\n再运行测试。'
-                }
-              }}
-            />
-            <NativeChatTurnActivityLine
-              line={{ thinking: false, stopping: true, activityText: null, reasoning: null }}
-            />
-            <NativeChatReasoningRow
-              message={{
-                id: `${agent}-past`,
-                role: 'reasoning',
-                timestamp: 1000,
-                completedAt: 13000,
-                state: 'completed'
-              }}
-              markdown="已核对工作区。"
-            />
-          </section>
-        </NativeChatAgentContext>
-      ))}
-    </div>
-  )
-})
-
-export const deepSeekActivity = defineFixture({
-  width: 720,
-  store,
-  interact: () => setRendererUiLanguage('zh'),
-  render: () => (
-    <NativeChatAgentContext value="dsh">
-      <div
-        className="native-chat-appearance grid gap-5 bg-chat-canvas p-6 text-chat-foreground"
-        style={nativeChatAppearanceStyle({
-          theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light'
-        })}
-      >
-        <NativeChatTurnActivityLine
-          startedAt={Date.now() - 2000}
-          line={{ thinking: true, stopping: false, activityText: null, reasoning: null }}
-        />
-        <NativeChatReasoningRow
-          message={{
-            id: 'dsh-reasoning',
-            role: 'reasoning',
-            timestamp: 1000,
-            completedAt: 6000,
-            state: 'completed'
-          }}
-          markdown="已核对注册流程和测试结果。"
-        />
-        <NativeChatToolRun
-          blocks={expandedBlocks.filter(
-            (block) => !('callId' in block && block.callId === 'expanded-search')
-          )}
-          expandSignal
-          activeTurnIsWorking={false}
-          trailing={false}
-          followsProse={false}
-          disclosureId="dsh-tools"
-          turnWorkedSeconds={5}
-        />
-        <NativeChatMarkdown content="部署步骤已整理到说明文档中。" />
-      </div>
-    </NativeChatAgentContext>
-  )
 })

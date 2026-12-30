@@ -516,67 +516,17 @@
 }
 
 [data-native-chat-activity-summary],
-[data-native-chat-tool-line],
-.native-chat-activity-preview {
+[data-native-chat-tool-line] {
   --chat-foreground-faint: var(--chat-log-ink);
 }
 
-[data-native-chat-tool-line],
-[data-native-chat-activity-preview-row] {
+[data-native-chat-tool-line] {
   min-height: var(--chat-log-row-height);
-}
-
-/* Live activity preview under the merged summary row; collapses in pure CSS once settled. */
-.native-chat-activity-preview {
-  display: grid;
-  grid-template-rows: 1fr;
-  opacity: 1;
-  transition:
-    grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 340ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes sidebar-wave {
   to {
     transform: scaleY(0.45);
-  }
-}
-
-.native-chat-activity-preview[data-state='closed'] {
-  grid-template-rows: 0fr;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.native-chat-activity-preview-clip {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.native-chat-activity-preview-rows {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding-block: 0.25rem;
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    black 0.45rem,
-    black calc(100% - 0.45rem),
-    transparent
-  );
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    black 0.45rem,
-    black calc(100% - 0.45rem),
-    transparent
-  );
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .native-chat-activity-preview {
-    transition: none;
   }
 }
 

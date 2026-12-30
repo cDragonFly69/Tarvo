@@ -21,26 +21,27 @@ import { nativeChatMessageSlotHeight } from './native-chat-message-slot-height'
 import { nativeChatTurnTaskLists } from '../../../../../../shared/native-chat/input/task-lists/native-chat-task-list-state'
 import type { NativeChatSubagentHead } from '../../subagents/native-chat-subagent-scope'
 import { compareNativeChatDisplayMessages as compareMessages } from '../../../../../../shared/native-chat/transcript/messages/native-chat-message-order'
-import { isImageOperation } from '../../../../../../shared/native-chat/transcript/images/native-chat-generated-image'
 import {
   nativeChatRowRendersProse,
   nativeChatRowSpeaksOrActs
 } from '../../../../../../shared/native-chat/transcript/folding/native-chat-trailing-run'
+import { isStructuredAgentSessionStopNote } from '../../../../../../shared/agent-session/view/structured-agent-session-stop-note-identity'
+import {
+  nativeChatTurnCutShort,
+  nativeChatTurnSteps,
+  nativeChatTurnsWithFailureRow
+} from './native-chat-turn-ending'
 import { nativeChatTranscriptWorkRuns } from '../../tools/runs/native-chat-transcript-work-runs'
 import { nativeChatBotItemNoteClusters } from '../../bot-items/native-chat-bot-item-note-clusters'
 import { markNativeChatActivityJoins } from './native-chat-activity-row-joins'
-import {
-  nativeChatAgentRowHasImages,
-  nativeChatAgentRowWords
-} from '../../messages/rows/native-chat-message-row-words'
 
 import type { NativeChatTranscriptSlotsInput } from './native-chat-transcript-input'
 import {
   nativeChatSideChatForkPoint,
-  nativeChatSlotOffersFork,
   type NativeChatSideChatForkPoint
 } from '../../messages/actions/native-chat-side-chat-fork-point'
 import { markNativeChatResponseActionsHang } from './native-chat-response-actions-hang'
+import { markNativeChatResponseHolders } from './native-chat-response-holders'
 import {
   nativeChatBotIntroTurn,
   nativeChatShownRows,
@@ -48,7 +49,7 @@ import {
 } from './native-chat-quiet-turn-rows'
 import type { Translate } from '../../../../i18n/use-translate'
 
-import type { NativeChatMessageSlot, NativeChatTranscriptSlot } from './native-chat-transcript-slot'
+import type { NativeChatTranscriptSlot } from './native-chat-transcript-slot'
 export type {
   NativeChatMessageSlot,
   NativeChatTranscriptSlot,
@@ -90,6 +91,7 @@ export function buildNativeChatTranscript(
     lifecycleWorking,
     subagentHeads = NO_SUBAGENT_HEADS,
     liveReasoningId = null,
+    liveRetryId = null,
     forkOffer
   } = input
   const settledTurnKeys = new Set(
@@ -115,15 +117,21 @@ export function buildNativeChatTranscript(
       ),
     (index) => quiet.rows.has(index)
   )
+  // A turn that did not finish keeps its steps in view: they are how the reader sees where it got to.
+  const finishedTurnKeys = new Set(
+    [...settledTurnKeys].filter(
+      (turnKey) => !nativeChatTurnCutShort(turnStatuses.completedByTurn[turnKey])
+    )
+  )
   // Without settled turns no row can fold; avoid deriving the entire history just to discard it.
   const { foldedRows, foldableTurnKeys } =
-    input.foldSettledTurns === false || settledTurnKeys.size === 0
+    finishedTurnKeys.size === 0
       ? NATIVE_CHAT_EMPTY_TURN_FOLD
       : nativeChatTurnFold({
           rows: messages.map((message, index) =>
             nativeChatTurnFoldRow(message, turnKeys[index], receipts.get(message.id))
           ),
-          settledTurnKeys,
+          settledTurnKeys: finishedTurnKeys,
           expandedTurnKeys
         })
   const bars = nativeChatTurnBarRows(messages, turnKeys)
@@ -139,6 +147,8 @@ export function buildNativeChatTranscript(
       lastRowByTurn.set(turnKey, index)
     }
   })
+  const stepsByTurn = nativeChatTurnSteps(messages, turnKeys, foldableTurnKeys)
+  const explainedFailures = nativeChatTurnsWithFailureRow(messages, turnKeys)
   const slots: NativeChatTranscriptSlot[] = []
   let nextHead = 0
   /** Heads whose first row comes before `message`; undefined flushes the rest. */
@@ -177,7 +187,15 @@ export function buildNativeChatTranscript(
           : (turnStatuses.completedByTurn[turnKey] ?? undefined)
     const endsTurn = turnKey !== undefined && lastRowByTurn.get(turnKey) === index
     const opensTurn = turnKey !== undefined && bar?.index === index
-    const turnDiff = opensTurn ? turnDiffs.get(turnKey) : undefined
+    const settled = turnKey !== undefined && settledTurnKeys.has(turnKey)
+    // A running turn's edits already count up on their own rows.
+    const turnDiff = endsTurn && settled ? turnDiffs.get(turnKey) : undefined
+    const ending = settled ? turnStatuses.completedByTurn[turnKey] : undefined
+    const cutShort = nativeChatTurnCutShort(ending)
+    const turnEnd =
+      endsTurn && cutShort && !(ending?.verdict === 'failure' && explainedFailures.has(turnKey))
+        ? ending
+        : undefined
     const plan = opensTurn ? turnTasks.get(turnKey) : undefined
     const tasks = plan?.tasks.length ? plan : undefined
     const openedPullRequests = endsTurn ? openedPullRequestsByTurn?.get(turnKey) : undefined
@@ -196,9 +214,12 @@ export function buildNativeChatTranscript(
         message.mergedInto === undefined &&
         !isNativeChatAutoContinueMessage(message) &&
         !compactCommand &&
+        // The turn's own last line says who stopped it.
+        !(cutShort && isStructuredAgentSessionStopNote(message.id)) &&
         (isNativeChatTavroCard(message) || nativeChatRowRendersContent(message.blocks)) &&
-        message.id !== liveReasoningId)
-    if (drawsRow || status || turnDiff || tasks || openedPullRequests) {
+        message.id !== liveReasoningId &&
+        message.id !== liveRetryId)
+    if (drawsRow || status || turnDiff || turnEnd || tasks || openedPullRequests) {
       slots.push({
         kind: 'message',
         message,
@@ -208,13 +229,18 @@ export function buildNativeChatTranscript(
         ...(message.id === activeReasoningId ? { liveReasoningId: message.id } : {}),
         receipt,
         status: status ?? undefined,
-        statusAbove: bar?.above === true && Boolean(status || turnDiff || tasks),
+        statusAbove: bar?.above === true && Boolean(status || tasks),
         ...(leaving.rows.has(index)
           ? { leaving: 'row' as const }
           : status !== undefined && leaving.turns.has(turnKey!) && { leaving: 'bar' as const }),
         folded,
         drawsMessage: drawsRow,
         turnFolds: turnKey !== undefined && foldableTurnKeys.has(turnKey),
+        ...(cutShort || (turnKey !== undefined && foldableTurnKeys.has(turnKey))
+          ? { listsSteps: true }
+          : {}),
+        ...(status && turnKey !== undefined ? { turnSteps: stepsByTurn.get(turnKey) } : {}),
+        ...(turnEnd ? { turnEnd } : {}),
         ...(turnKey !== undefined && automationTurns.has(turnKey) && { inAutomationTurn: true }),
         ...(turnKey !== undefined && actingTurns.has(turnKey) && { inActingTurn: true }),
         turnDiff,
@@ -238,57 +264,10 @@ export function buildNativeChatTranscript(
   }
   pushHeadsBefore(undefined)
   const drawn = nativeChatBotItemNoteClusters(
-    nativeChatTranscriptWorkRuns(slots, typography, input.groupThoughts),
+    nativeChatTranscriptWorkRuns(slots, typography),
     typography
   )
-  // One action holder per turn: its last drawn response with words, else (when folding hid them)
-  // its last drawn image response. Tools and thoughts never hold them.
-  const lastWordsByTurn = new Map<string, NativeChatMessageSlot>()
-  const lastImageByTurn = new Map<string, NativeChatMessageSlot>()
-  let newestOffered: NativeChatMessageSlot | undefined
-  for (const slot of drawn) {
-    if (slot.kind !== 'message') {
-      continue
-    }
-    if (forkOffer && nativeChatSlotOffersFork(slot, forkOffer)) {
-      newestOffered = slot
-    }
-    if (slot.turnKey === undefined) {
-      continue
-    }
-    slot.endsResponse = false
-    if (!slot.drawsMessage || slot.message.role !== 'assistant' || slot.turnKey === introTurn) {
-      continue
-    }
-    if (
-      !slot.message.blocks.some(isImageOperation) &&
-      nativeChatAgentRowWords(slot.message, t).length > 0
-    ) {
-      lastWordsByTurn.set(slot.turnKey, slot)
-    } else if (nativeChatAgentRowHasImages(slot.message, t)) {
-      lastImageByTurn.set(slot.turnKey, slot)
-    }
-  }
-  for (const slot of lastWordsByTurn.values()) {
-    slot.endsResponse = true
-  }
-  for (const [turnKey, slot] of lastImageByTurn) {
-    if (!lastWordsByTurn.has(turnKey)) {
-      slot.endsResponse = true
-    }
-  }
-  const latestResponse = drawn.findLast(
-    (slot) =>
-      slot.kind === 'message' &&
-      slot.drawsMessage &&
-      !slot.receipt &&
-      slot.message.role === 'assistant' &&
-      (slot.endsResponse === true ||
-        (slot.endsResponse === undefined && nativeChatAgentRowWords(slot.message, t).length > 0))
-  )
-  if (latestResponse?.kind === 'message') {
-    latestResponse.latestResponse = true
-  }
+  const newestOffered = markNativeChatResponseHolders(drawn, { introTurn, forkOffer, t })
   for (let index = 0; index < drawn.length - 1; index += 1) {
     const slot = drawn[index]!
     const next = drawn[index + 1]!

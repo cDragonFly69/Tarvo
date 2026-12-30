@@ -2,7 +2,6 @@ import type { BotChatIdentity } from '../../../bots/use-bot-chat-identity'
 import { BotAvatarTile } from '../../../bots/BotAvatar'
 import type { ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
-import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -49,6 +48,7 @@ function turnStatusLabel(
 export function NativeChatWorkingStatus({
   bot,
   pendingLabel,
+  summary,
   startedAt,
   workedSeconds,
   verdict,
@@ -58,6 +58,8 @@ export function NativeChatWorkingStatus({
 }: {
   bot?: BotChatIdentity | null
   pendingLabel?: string
+  /** Replaces the bare duration once settled: how long, and what was done. */
+  summary?: string
   startedAt: number | null
   workedSeconds?: number | null
   verdict?: AgentTurnOutcome
@@ -67,17 +69,15 @@ export function NativeChatWorkingStatus({
   actions?: ReactNode
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const isAntigravity = useIsAntigravityNativeChat()
   const active = workedSeconds == null && !pendingLabel
-  // Antigravity's live line owns the running clock; its turn bar must not show a second one.
-  const elapsedSeconds = useNativeChatElapsedSeconds(startedAt, active && !isAntigravity)
+  const elapsedSeconds = useNativeChatElapsedSeconds(startedAt, active)
 
   const { key, duration } = describeNativeChatTurnStatus({
     workedSeconds,
     elapsedSeconds,
     verdict
   })
-  const label = pendingLabel ?? turnStatusLabel(key, duration, t)
+  const label = pendingLabel ?? (active ? undefined : summary) ?? turnStatusLabel(key, duration, t)
   const detailsLabel = t(
     'components.native-chat.status.toggleDetails',
     NATIVE_CHAT_TURN_STATUS_COPY.toggleDetails
@@ -94,7 +94,7 @@ export function NativeChatWorkingStatus({
   ) : null
   // `tabular-nums`: the live clock reflows its own label every second otherwise.
   const className =
-    'flex min-h-7 items-center gap-2 text-xs text-chat-foreground-faint tabular-nums'
+    'flex min-h-7 min-w-0 items-center gap-1.5 text-chat-summary text-chat-foreground-faint tabular-nums'
   const caret =
     workedSeconds != null && onToggleExpanded ? (
       <ChevronRight
@@ -105,25 +105,8 @@ export function NativeChatWorkingStatus({
         aria-hidden="true"
       />
     ) : null
-  const antigravityActive = isAntigravity && active
-  const content = isAntigravity ? (
+  const content = (
     <>
-      {identity}
-      {bot?.showName ? (
-        <span className="shrink-0 text-chat-foreground-strong">{bot.name}</span>
-      ) : null}
-      {antigravityActive ? null : (
-        <>
-          <span className={cn('shrink-0', active && 'font-medium text-chat-foreground')}>
-            {label}
-          </span>
-          {caret}
-        </>
-      )}
-    </>
-  ) : (
-    <>
-      {caret}
       {!caret && active ? (
         <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center">
           <span className="size-1.5 rounded-full bg-chat-foreground animate-pulse motion-reduce:animate-none" />
@@ -133,13 +116,10 @@ export function NativeChatWorkingStatus({
       {bot?.showName ? (
         <span className="shrink-0 text-chat-foreground-strong">{bot.name}</span>
       ) : null}
-      <span className={cn('shrink-0', active && 'text-chat-foreground')}>{label}</span>
-      <span aria-hidden="true" className="h-px flex-1 bg-border" />
+      <span className={cn('min-w-0 truncate', active && 'text-chat-foreground')}>{label}</span>
+      {caret}
     </>
   )
-  if (antigravityActive && !identity && !bot?.showName && !actions) {
-    return null
-  }
   // Built inline, not in a nested function, so the React Compiler memoizes this component.
   const line =
     workedSeconds != null && onToggleExpanded ? (
@@ -148,7 +128,7 @@ export function NativeChatWorkingStatus({
         data-native-chat-turn-status="settled"
         className={cn(
           className,
-          'w-full rounded-md text-left hover:text-chat-foreground-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'
+          'w-fit max-w-full rounded-md text-left hover:text-chat-foreground-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'
         )}
         aria-label={bot ? `${bot.name}, ${label}, ${detailsLabel}` : detailsLabel}
         aria-expanded={expanded}

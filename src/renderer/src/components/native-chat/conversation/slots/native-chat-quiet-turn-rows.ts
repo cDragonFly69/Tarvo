@@ -115,6 +115,7 @@ export function nativeChatSlotLeavesWhole(slot: NativeChatTranscriptSlot): boole
       (slot.leaving === 'bar' &&
         !slot.drawsMessage &&
         !slot.turnDiff &&
+        !slot.turnEnd &&
         !slot.turnTasks &&
         !slot.openedPullRequests))
   )

@@ -22217,13 +22217,6 @@
       "useKnownId": "Usar o ID de usuário conhecido \"{{value0}}\""
     },
     "native-chat": {
-      "deepSeek": {
-        "analysis": "Análise concluída",
-        "completed": "Concluído",
-        "completedFor": "Concluído em {{duration}}",
-        "elapsed": "{{title}} · {{duration}} decorridos",
-        "thinking": "Raciocínio profundo"
-      },
       "taskList": {
         "title": "Tarefas",
         "completed": "Concluída",
@@ -22450,17 +22443,12 @@
         "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
-        "expandPassed": "Mostrar as {{count}} etapas bem-sucedidas",
         "exitCode": "saída {{value0}}",
         "milliseconds": "{{value0}}ms",
         "result": "Resultado",
-        "failedCount": "{{value0}} com falha",
-        "failedCallsLabel": "Chamadas de ferramenta com falha: {{value0}}",
         "copyDiff": "Copiar diff",
         "diffGap": "Linhas não exibidas",
         "diffTruncated": "Diff truncado",
-        "interruptedCount": "{{value0}} interrompidas",
-        "interruptedCallsLabel": "Chamadas de ferramenta interrompidas: {{value0}}",
         "showFullOutput": "Mostrar saída completa",
         "fullOutputFailed": "Não foi possível carregar a saída completa.",
         "fullOutputPartial": "Exibindo {{shown}} de {{total}}.",
@@ -22868,7 +22856,6 @@
         "openAgentSettings": "Abrir configurações",
         "cliRecheckFailed": "Não foi possível verificar os agentes instalados neste host. Tente novamente."
       },
-      "reasoning": "Raciocínio",
       "failureWords": {
         "forkOriginalMissing": "{{agent}} não encontrou esta resposta no chat original. Abra-o e faça o fork a partir de lá.",
         "forkOriginalUnavailable": "{{agent}} não consegue fazer fork desta resposta no chat original. Abra-o e faça o fork a partir de lá.",
@@ -23264,8 +23251,6 @@
       },
       "historyThinking": "Raciocínio",
       "thoughtCount": "{{count}}",
-      "thought": "Raciocínio",
-      "thoughtForDuration": "Pensou por {{duration}}",
       "explicitChatWsl": "O chat não está disponível no WSL. Abra o agente em um terminal.",
       "explicitChatSsh": "O chat não está disponível via SSH. Abra o agente em um terminal.",
       "explicitChatUnavailable": "Este espaço de trabalho não pode executar o chat. Confira a instalação do agente ou abra o agente em um terminal.",

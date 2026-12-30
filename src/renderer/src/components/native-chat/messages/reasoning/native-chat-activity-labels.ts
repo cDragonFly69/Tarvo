@@ -1,24 +1,14 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { NativeChatActiveTurnLabel } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
-import type { NativeChatActivityPhase } from './native-chat-activity-phase'
 
 const WAITING_FOR_PREFIX = 'Waiting for '
 
 // Literal keys with literal fallbacks: a dynamic key registers no catalog reference.
-export function nativeChatTurnStatusLabel(
-  key: 'stopping' | 'working',
+/** A provider activity Tavro has words for; null for one it only passes through. */
+export function nativeChatKnownActivityLabel(
+  text: string,
   t: Translate = translate
-): string {
-  switch (key) {
-    case 'stopping':
-      return t('components.native-chat.status.stopping', 'Stopping…')
-    case 'working':
-      return t('components.native-chat.status.working', 'Thinking…')
-  }
-}
-
-export function nativeChatProviderActivityLabel(text: string, t: Translate = translate): string {
+): string | null {
   switch (text) {
     case 'Drafting a response':
       return t('components.native-chat.status.activity.draftingResponse', 'Responding…')
@@ -77,33 +67,6 @@ export function nativeChatProviderActivityLabel(text: string, t: Translate = tra
           value0: text.slice(WAITING_FOR_PREFIX.length)
         })
       }
-      return text
+      return null
   }
-}
-
-export function antigravityActiveLabel(
-  resolved: NativeChatActiveTurnLabel,
-  activityPhase: NativeChatActivityPhase | null,
-  hasReasoning: boolean,
-  hasActiveTool: boolean,
-  t: Translate = translate
-): string {
-  if (resolved.source === 'status' && resolved.key === 'stopping') {
-    return nativeChatTurnStatusLabel('stopping', t)
-  }
-  if (resolved.source === 'activity' && activityPhase === 'compacting') {
-    return nativeChatProviderActivityLabel(resolved.text, t)
-  }
-  if (hasReasoning) {
-    return t('components.native-chat.status.antigravityDeepThinking', 'Thinking deeply…')
-  }
-  if (resolved.source === 'status' && resolved.key === 'thinking') {
-    return t('components.native-chat.status.antigravityThinking', 'Thinking…')
-  }
-  if (resolved.source === 'activity') {
-    return nativeChatProviderActivityLabel(resolved.text, t)
-  }
-  return hasActiveTool
-    ? t('components.native-chat.status.antigravityRunningTool', 'Running tool…')
-    : t('components.native-chat.status.antigravityWaiting', 'Thinking…')
 }

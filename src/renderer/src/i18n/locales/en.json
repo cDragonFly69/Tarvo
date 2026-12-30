@@ -22870,28 +22870,6 @@
         "expand": "Show details",
         "summary": "Completed {{count}} background updates"
       },
-      "deepSeek": {
-        "analysis": "Analysis complete",
-        "completed": "Completed",
-        "completedFor": "Completed in {{duration}}",
-        "elapsed": "{{title}}, {{duration}} elapsed",
-        "thinking": "Thinking deeply"
-      },
-      "grok": {
-        "result": "Thinking result",
-        "thoughtFor": "Thought for {{duration}}",
-        "worked": "Finished in {{duration}}",
-        "finished": "Finished",
-        "read": "Read",
-        "edit": "Edit",
-        "create": "Create",
-        "run": "Run",
-        "searchedFiles": "Searched files for “{{query}}”",
-        "searchingFiles": "Searching files for “{{query}}”",
-        "runningNow": "Running",
-        "done": "Done",
-        "failed": "Failed"
-      },
       "install": {
         "checking": "Checking whether {{agent}} is ready on this host…",
         "cliInstall": "Install",
@@ -22899,7 +22877,6 @@
         "openAgentSettings": "Open Settings",
         "cliRecheckFailed": "Could not check installed agents on this host. Try again."
       },
-      "reasoning": "Reasoning",
       "failureWords": {
         "forkOriginalMissing": "{{agent}} could not find this response in the original chat. Open it and fork from there.",
         "forkOriginalUnavailable": "{{agent}} cannot fork this response in the original chat. Open it and fork from there.",
@@ -23422,10 +23399,6 @@
         "exitCode": "exit {{value0}}",
         "milliseconds": "{{value0}}ms",
         "result": "Result",
-        "failedCount": "{{value0}} failed",
-        "failedCallsLabel": "Failed tool calls: {{value0}}",
-        "interruptedCount": "{{value0}} interrupted",
-        "interruptedCallsLabel": "Interrupted tool calls: {{value0}}",
         "showFullOutput": "Show full output",
         "fullOutputFailed": "Couldn't load the full output.",
         "fullOutputPartial": "Showing {{shown}} of {{total}}.",
@@ -23513,7 +23486,10 @@
         "runPlan_one": "Updated the plan {{count}} time",
         "runLiveBrowser_one": "Using the browser {{count}} time",
         "runLivePlan_one": "Updating the plan {{count}} time",
-        "expandPassed": "Show {{count}} passed steps"
+        "earlierSteps_one": "{{count}} earlier step",
+        "earlierSteps_other": "{{count}} earlier steps",
+        "stepInterrupted": "Stopped",
+        "stepFailed": "Failed"
       },
       "providerFrame": {
         "byteCount_one": "{{count}} byte",
@@ -23528,19 +23504,12 @@
         "thinking": "Thinking",
         "timelineWorking": "Thinking",
         "worked": "Worked",
-        "reasoning": "Reasoning",
-        "reasoned": "Reasoned",
-        "reasonedFor": "Reasoned for {{duration}}",
         "workingFor": "Thinking for {{value0}}",
         "workedFor": "Worked for {{value0}}",
         "workedForSummary": "Worked for {{value0}}",
         "interruptedAfter": "Interrupted after {{value0}}",
         "failedAfter": "Failed after {{value0}}",
         "toggleDetails": "Toggle turn details",
-        "antigravityThinking": "Thinking…",
-        "antigravityDeepThinking": "Thinking deeply…",
-        "antigravityRunningTool": "Running tool…",
-        "antigravityWaiting": "Thinking…",
         "activity": {
           "draftingResponse": "Responding…",
           "updatingPlan": "Updating the plan",
@@ -23562,7 +23531,26 @@
           "idle": "Idle",
           "waiting": "Waiting…",
           "waitingFor": "Waiting for {{value0}}"
-        }
+        },
+        "reconnecting": "Reconnecting to {{agent}}",
+        "attemptOf": "attempt {{attempt}} of {{max}}",
+        "attempt": "attempt {{attempt}}",
+        "usingTool": "Using a tool",
+        "replying": "Replying",
+        "waitingForAgent": "Waiting for {{agent}}",
+        "agent": "the agent",
+        "noOutputFor": "No new output for {{duration}}",
+        "noContentFor": "Nothing new for {{duration}}",
+        "stop": "Stop",
+        "youStopped": "You stopped it",
+        "replaced": "Interrupted by a newer message",
+        "didNotFinish": "Didn't finish",
+        "endedAfter": "{{words}} · {{duration}}",
+        "continue": "Continue",
+        "awaitingApproval": "Waiting for your approval",
+        "awaitingAnswer": "Waiting for your answer",
+        "awaitingYou": "Waiting for you",
+        "stillRunning": "Still running"
       },
       "backgroundTasks": {
         "monitoring": "Monitoring background tasks",
@@ -24075,8 +24063,6 @@
       },
       "historyThinking": "Thinking",
       "thoughtCount": "{{count}} thoughts",
-      "thought": "Thought",
-      "thoughtForDuration": "Thought for {{duration}}",
       "explicitChatWsl": "Chat is not available in WSL. Open the agent in a terminal instead.",
       "explicitChatWslAddHost": "Chat is not available in a WSL folder opened from Windows. Add the distro as a WSL host (Add a project → Add remote host → Add WSL distro) to chat there, or open the agent in a terminal.",
       "explicitChatWslMoveToHost": "Chat is not available in a WSL folder opened from Windows. Run the project on a WSL host to chat there, or open the agent in a terminal.",

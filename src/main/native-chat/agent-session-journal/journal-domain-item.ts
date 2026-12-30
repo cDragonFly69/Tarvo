@@ -1,4 +1,5 @@
 import type { JournalDomainItemWrite, JournalDomainItemCommit } from './journal-domain-item-write'
+import { withHostToolCallDuration } from '../../../shared/agent-session/journal/agent-journal-tool-call-timing'
 import { capturePRPendingAction } from '../../github/pr-watch/pr-pending-actions'
 import { PULL_REQUEST_EVENT_PRESENTATION } from '../../../shared/native-chat/transcript/notices/native-chat-pull-request-event'
 import { JournalSqlScope } from './journal-sql-scope'
@@ -185,7 +186,10 @@ export function applyJournalDomainItem(
     kind: 'item',
     itemId: rawId,
     revision,
-    body: input.body,
+    // A crash recovery ends calls long after they stopped, so it measures nothing.
+    body: input.options.recovered
+      ? input.body
+      : withHostToolCallDuration(input.body, previous, input.options.observedAt ?? savedAt),
     ...journalRowBase(epoch, sequence, input.options.fence, input.options.observedAt ?? savedAt),
     ownerFence: Number(stored?.owner_fence ?? input.options.ownerFence ?? input.options.fence),
     ...(input.options.executionOwner === undefined

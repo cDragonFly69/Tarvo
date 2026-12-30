@@ -1,4 +1,5 @@
 import { getIntlLocale, translate } from '@/i18n/i18n'
+import type { Translate } from '@/i18n/use-translate'
 import {
   continueNativeChatToolRunClause,
   nativeChatToolRunSentence as sharedRunSentence,
@@ -168,4 +169,31 @@ export function nativeChatToolRunSentence(
   { live = false }: { live?: boolean } = {}
 ): string | null {
   return sharedRunSentence(blocks, { live }, LOCALIZED_WORDS)
+}
+
+/** "Worked for 24s · read 1 file, ran 2 commands": one finished run, or a whole turn's steps. */
+export function nativeChatSettledRunSummary({
+  blocks,
+  duration,
+  fallback,
+  locale,
+  t
+}: {
+  blocks: readonly NativeChatBlock[]
+  duration: string | null
+  fallback: string | null
+  locale: string
+  t: Translate
+}): string {
+  const title = duration
+    ? t('components.native-chat.status.workedForSummary', 'Worked for {{value0}}', {
+        value0: duration
+      })
+    : t('components.native-chat.status.worked', 'Worked')
+  const detail = nativeChatToolRunSentence(blocks) ?? fallback
+  if (!detail) {
+    return title
+  }
+  // The title already says it is done; Chinese repeats that before the first clause.
+  return `${title} · ${locale.toLowerCase().startsWith('zh') ? detail.replace(/^已/u, '') : detail}`
 }

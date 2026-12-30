@@ -21430,13 +21430,6 @@
       "useKnownId": "Bilinen \"{{value0}}\" kullanıcı kimliğini kullan"
     },
     "native-chat": {
-      "deepSeek": {
-        "analysis": "Analiz tamamlandı",
-        "completed": "Tamamlandı",
-        "completedFor": "{{duration}} içinde tamamlandı",
-        "elapsed": "{{title}} · {{duration}} geçti",
-        "thinking": "Derin düşünülüyor"
-      },
       "install": {
         "checking": "{{agent}} ajanının bu ana makinede hazır olup olmadığı denetleniyor…",
         "cliInstall": "Yükle",
@@ -21444,7 +21437,6 @@
         "openAgentSettings": "Ayarları aç",
         "cliRecheckFailed": "Bu bilgisayarda kurulu ajanlar denetlenemedi. Yeniden deneyin."
       },
-      "reasoning": "Akıl yürütme",
       "failureWords": {
         "theAgent": "Ajan",
         "providerStartFailed": "{{agent}}, başlatılması tamamlanmadan durdu.",
@@ -21889,14 +21881,9 @@
         "dshPurgeDesktopOnly": "Desktop only."
       },
       "tool": {
-        "expandPassed": "Başarılı {{count}} adımı göster",
         "exitCode": "çıkış {{value0}}",
         "milliseconds": "{{value0}}ms",
         "result": "Sonuç",
-        "failedCount": "{{value0}} başarısız",
-        "failedCallsLabel": "Başarısız araç çağrıları: {{value0}}",
-        "interruptedCount": "{{value0}} kesintiye uğradı",
-        "interruptedCallsLabel": "Kesintiye uğrayan araç çağrıları: {{value0}}",
         "showFullOutput": "Çıktının tamamını göster",
         "fullOutputFailed": "Çıktının tamamı yüklenemedi.",
         "fullOutputPartial": "{{total}} öğeden {{shown}} tanesi gösteriliyor.",
@@ -22426,8 +22413,6 @@
       },
       "historyThinking": "Düşünme",
       "thoughtCount": "{{count}}",
-      "thought": "Düşündü",
-      "thoughtForDuration": "{{duration}} boyunca düşündü",
       "explicitChatWsl": "Sohbet WSL'de kullanılamıyor. Ajanı bir terminalde açın.",
       "explicitChatSsh": "Sohbet SSH üzerinden kullanılamıyor. Ajanı bir terminalde açın.",
       "explicitChatUnavailable": "Bu çalışma alanı sohbeti çalıştıramıyor. Ajan kurulumunu kontrol edin veya ajanı bir terminalde açın.",

@@ -1,4 +1,3 @@
-import type { Translate } from '@/i18n/use-translate'
 import { useNativeChatAgent } from '../../native-chat-agent-context'
 import { agentRuntimeId } from '../../../../../../shared/native-chat/agent-runtime'
 
@@ -28,36 +27,4 @@ export function resolveNativeChatThinkingStyle({ agent }: ThinkingSource): Nativ
 
 export function useNativeChatThinkingStyle(): NativeChatThinkingStyle {
   return resolveNativeChatThinkingStyle({ agent: useNativeChatAgent() })
-}
-
-export function nativeChatThinkingLabel(
-  style: NativeChatThinkingStyle,
-  live: boolean,
-  t: Translate,
-  duration?: string
-): string {
-  switch (style) {
-    case 'claude':
-    case 'gpt':
-    case 'gemini':
-    case 'grok':
-    case 'default':
-      if (duration) {
-        return t('components.native-chat.thoughtForDuration', 'Thought for {{duration}}', {
-          duration
-        })
-      }
-      return live
-        ? t('components.native-chat.status.thinking', 'Thinking')
-        : t('components.native-chat.thought', 'Thought')
-    case 'deepseek':
-      if (duration) {
-        return t('components.native-chat.status.reasonedFor', 'Reasoned for {{duration}}', {
-          duration
-        })
-      }
-      return live
-        ? t('components.native-chat.status.reasoning', 'Reasoning')
-        : t('components.native-chat.status.reasoned', 'Reasoned')
-  }
 }

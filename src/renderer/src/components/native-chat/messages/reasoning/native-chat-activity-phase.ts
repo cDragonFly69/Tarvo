@@ -61,25 +61,35 @@ function browserToolVariant(call: NativeChatToolCallBlock): ThinkingOrbVariant<'
         ? input.action
         : call.name.replaceAll('_', ' ')
   const text = raw.toLowerCase()
-  if (/\b(screenshot|snap|capture)\b/.test(text)) {
+  if (/\b(click|tap)\b/.test(text)) {
+    return 'tap'
+  }
+  if (/\b(screenshot|snap|snapshot|capture|window state|desktop state)\b/.test(text)) {
     return 'snap'
   }
   if (/\bscroll\b/.test(text)) {
     return 'scroll'
   }
-  if (/\b(type|fill|input|press|keyboard)\b/.test(text)) {
+  if (/\b(type|fill|input|press|keyboard|hotkey|set value)\b/.test(text)) {
     return 'type'
   }
   if (/\bzoom\b/.test(text)) {
     return 'zoom'
   }
-  if (/\brecord\b/.test(text)) {
+  if (/\brecord(ing)?\b/.test(text)) {
     return 'record'
   }
-  if (/\btap\b/.test(text)) {
-    return 'tap'
-  }
   return 'default'
+}
+
+/** Servers whose tools drive a screen; every other integration is a plain external tool. */
+const SCREEN_CONTROL_TOOL =
+  /(?:^|[/_])(?:cua[-_](?:driver|repl)|computer[-_]use|playwright|browser)/i
+
+function drivesScreen(call: NativeChatToolCallBlock): boolean {
+  return SCREEN_CONTROL_TOOL.test(
+    call.mcpIdentity ? `${call.mcpIdentity.server}/${call.mcpIdentity.tool}` : call.name
+  )
 }
 
 const IMAGE_PATH = /\.(?:png|jpe?g|gif|webp|bmp|heic|svg)$/i
@@ -176,7 +186,9 @@ export function resolveNativeChatToolRunLook(
     case 'todoList':
       return { phase: 'reasoning', variant: 'twins' }
     case 'mcpToolCall':
-      return { phase: 'working', variant: 'gyro' }
+      return drivesScreen(activeCall)
+        ? { phase: 'using', variant: browserToolVariant(activeCall) }
+        : { phase: 'working', variant: 'gyro' }
     case 'fileChange':
       return {
         phase: 'working',

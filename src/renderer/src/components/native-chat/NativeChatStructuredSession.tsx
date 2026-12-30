@@ -211,6 +211,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   })
 
   const bot = useNativeChatBotHome(session, controller, transport, ownerWorktreeId, hostExecution)
+  const rowActions = { pane: props, chat: submits.rows, forks, turn: bot.stopControls.composer }
   const { setup, notices } = useNativeChatStructuredPaneNotices({
     props,
     ownerWorktreeId,
@@ -277,7 +278,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                       items={controller.journalItems}
                       composerRef={composerRef}
                     >
-                      <NativeChatRowActionsProvider pane={props} chat={submits.rows} forks={forks}>
+                      <NativeChatRowActionsProvider {...rowActions}>
                         <NativeChatUsageLimitActionsProvider
                           recovery={controller}
                           pane={props}
@@ -296,7 +297,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                   find={surface.find}
                                   // A rewind or a /clear replaces the conversation; nothing the old one held carries over.
                                   key={`${controller.epoch}:${controller.contextClear.clears}`}
-                                  {...{ paneKey, session }}
+                                  {...{ paneKey, session, timedRows }}
                                   ref={submits.messageListRef}
                                   journalItems={controller.journalItems}
                                   journalSubmissions={controller.submissions}
@@ -309,14 +310,13 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                   expandSignal={false}
                                   workingStartedAt={controller.workingStartedAt}
                                   settledTurns={controller.settledTurns}
-                                  awaitingInput={prompt === null ? null : 'shown'}
+                                  awaitingInput={prompt?.body.kind ?? null}
                                   turnActivity={controller.turnActivity}
                                   stopping={bot.stopControls.stopping}
                                   structuredAttachments
                                   runtimeContext={imageRuntimeContext}
                                   deliveryNotices={deliveryNotices}
                                   {...{ turnBot, botHome: bot.kickoff }}
-                                  timedRows={timedRows}
                                 />
                               )}
                             </NativeChatWorkerApprovalTimeline>

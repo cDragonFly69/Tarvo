@@ -1,14 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
-import {
-  CLAUDE_CIRCLE_LOADERS_BY_ACTIVITY,
-  type ClaudeCircleLoaderActivity,
-  type ClaudeCircleLoaderId
-} from './claude-circle-loaders'
 
-export const CLAUDE_CIRCLE_LOADER_TURN_MS = 4000
+export const LIVE_FIGURE_TURN_MS = 4000
 /** Most commands finish in half a second; a figure needs longer than that to be seen. */
-export const CLAUDE_CIRCLE_LOADER_MIN_MS = 1200
+export const LIVE_FIGURE_MIN_MS = 1200
 
 const listeners = new Set<() => void>()
 let position = 0
@@ -26,7 +21,7 @@ function subscribe(listener: () => void): () => void {
   stopInterval ??= installWindowVisibilityInterval({
     run: advance,
     runOnInstall: false,
-    intervalMs: CLAUDE_CIRCLE_LOADER_TURN_MS
+    intervalMs: LIVE_FIGURE_TURN_MS
   })
   return () => {
     listeners.delete(listener)
@@ -42,11 +37,8 @@ function subscribe(listener: () => void): () => void {
 const subscribeNothing = (): (() => void) => () => {}
 const readPosition = (): number => position
 
-export function useClaudeCircleLoader(
-  activity: ClaudeCircleLoaderActivity,
-  paused: boolean
-): ClaudeCircleLoaderId {
-  const figures: readonly ClaudeCircleLoaderId[] = CLAUDE_CIRCLE_LOADERS_BY_ACTIVITY[activity]
+/** The figure to draw now: moves through `figures`, and holds each long enough to be seen. */
+export function useLiveFigure<Figure>(figures: readonly Figure[], paused: boolean): Figure {
   const turn = useSyncExternalStore(
     paused || figures.length === 1 ? subscribeNothing : subscribe,
     readPosition
@@ -61,7 +53,7 @@ export function useClaudeCircleLoader(
     if (due === shown) {
       return
     }
-    const wait = Math.max(0, shownAt.current + CLAUDE_CIRCLE_LOADER_MIN_MS - Date.now())
+    const wait = Math.max(0, shownAt.current + LIVE_FIGURE_MIN_MS - Date.now())
     const timer = setTimeout(() => setShown(due), wait)
     return () => clearTimeout(timer)
   }, [due, shown])

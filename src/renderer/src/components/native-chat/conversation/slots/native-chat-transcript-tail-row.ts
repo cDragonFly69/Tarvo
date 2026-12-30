@@ -3,9 +3,12 @@ import type { NativeChatAwaitingInput } from '../../../../../../shared/native-ch
 export function transcriptTailRow(
   isWorking: boolean,
   awaitingInput: NativeChatAwaitingInput | null
-): 'awaiting-input' | 'activity' | null {
+): 'awaiting-input' | 'awaiting-card' | 'activity' | null {
   if (awaitingInput === 'unshown') {
     return 'awaiting-input'
   }
-  return isWorking && awaitingInput === null ? 'activity' : null
+  if (awaitingInput !== null) {
+    return 'awaiting-card'
+  }
+  return isWorking ? 'activity' : null
 }

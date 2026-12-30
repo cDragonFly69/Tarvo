@@ -37,8 +37,9 @@ function slotDrawsAfterTranscript(slot: NativeChatTranscriptSlot): boolean {
 /** Promptless turns draw their summaries before the message; PR cards still follow it. */
 function slotDrawsAfterMessage(slot: NativeChatMessageSlot): boolean {
   return (
-    (slot.statusAbove !== true &&
-      (slot.status !== undefined || slot.turnDiff !== undefined || slot.turnTasks !== undefined)) ||
+    (slot.statusAbove !== true && (slot.status !== undefined || slot.turnTasks !== undefined)) ||
+    slot.turnDiff !== undefined ||
+    slot.turnEnd !== undefined ||
     slot.openedPullRequests !== undefined
   )
 }

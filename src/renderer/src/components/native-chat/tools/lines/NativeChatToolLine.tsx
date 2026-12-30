@@ -12,6 +12,7 @@ import {
 import { NativeChatSearchResults, NativeChatToolName } from './NativeChatToolAnnotations'
 import { NativeChatToolRunIcon } from './NativeChatToolIcon'
 import { NativeChatToolFilePill } from './NativeChatToolFileTarget'
+import { nativeChatStepPath } from './native-chat-step-path'
 import { FileLanguageIcon } from '@/components/icons/FileLanguageIcon'
 import { NativeChatDiffView } from '../diffs/NativeChatDiffView'
 import { NativeChatHighlightedCode } from '../../markdown/code/NativeChatHighlightedCode'
@@ -31,10 +32,11 @@ import {
   nativeChatToolCategoryIconName,
   nativeChatToolCategory
 } from '../../../../../../shared/native-chat/tools/native-chat-tool-icon'
-import { useNativeChatThinkingStyle } from '../../messages/reasoning/native-chat-thinking-style'
+import { useIsAntigravityNativeChat } from '../../native-chat-agent-context'
+import { AntigravityFilePill } from '../../antigravity/AntigravityFilePill'
+import { antigravityToolCategoryColor } from '../../antigravity/AntigravityFileIcon'
+import { agentJournalToolCallLifecycle } from '../../../../../../shared/agent-session/journal/agent-journal-tool-call-lifecycle'
 import { nativeChatToolCategoryBucket } from '../../../../../../shared/native-chat/tools/native-chat-tool-run-categories'
-import { NativeChatClassicToolLine } from './NativeChatClassicToolLine'
-import { GrokBuildToolLine } from '../../grok/GrokBuildToolLine'
 
 /** Mount detail separately so collapsed rows do no diff work. */
 function ToolLineDetail({
@@ -81,10 +83,8 @@ type DiffCounts = { added: number; removed: number }
 /** Keep a Read row's basename suffix (for example `:10-40`) when showing the full path. */
 function fileTargetLabel(filePath: string, target: string): string {
   const baseName = filePath.split(/[\\/]/).findLast((part) => part.length > 0) ?? ''
-  if (baseName && target.startsWith(baseName) && target.length > baseName.length) {
-    return `${filePath}${target.slice(baseName.length)}`
-  }
-  return filePath
+  const suffix = baseName && target.startsWith(baseName) ? target.slice(baseName.length) : ''
+  return `${nativeChatStepPath(filePath)}${suffix}`
 }
 
 function toolLineDiffCounts(
@@ -113,21 +113,34 @@ function toolLineDiffCounts(
   return added > 0 || removed > 0 ? { added, removed } : null
 }
 
+/** Quick steps say nothing by their time, so only the ones a reader could have waited on show it. */
+const MIN_SHOWN_DURATION_MS = 1000
+
 function ToolLineMeta({
   block,
+  failed,
   diffCounts
 }: {
   block: NativeChatToolCallBlock
+  failed: boolean
   diffCounts: DiffCounts | null
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const duration = formatToolDuration(block.durationMs, (value0) =>
-    t('components.native-chat.tool.milliseconds', '{{value0}}ms', { value0 })
-  )
-  const exitCode = Number.isSafeInteger(block.exitCode) ? block.exitCode : undefined
-  if (!diffCounts && exitCode === undefined && duration === null) {
+  const duration =
+    (block.durationMs ?? 0) >= MIN_SHOWN_DURATION_MS ? formatToolDuration(block.durationMs) : null
+  const ending =
+    agentJournalToolCallLifecycle(block) === 'interrupted'
+      ? t('components.native-chat.tool.stepInterrupted', 'Stopped')
+      : failed
+        ? t('components.native-chat.tool.stepFailed', 'Failed')
+        : null
+  if (!diffCounts && ending === null && duration === null) {
     return null
   }
+  const exitCode =
+    failed && Number.isSafeInteger(block.exitCode)
+      ? t('components.native-chat.tool.exitCode', 'exit {{value0}}', { value0: block.exitCode })
+      : undefined
   return (
     <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-2 text-chat-command tabular-nums text-chat-foreground-faint">
       {diffCounts ? (
@@ -136,12 +149,9 @@ function ToolLineMeta({
           <span className="text-chat-diff-removed">-{diffCounts.removed}</span>
         </>
       ) : null}
-      {exitCode !== undefined ? (
-        <span className={exitCode === 0 ? undefined : 'text-destructive'}>
-          {t('components.native-chat.tool.exitCode', 'exit {{value0}}', { value0: exitCode })}
-        </span>
+      {ending || duration ? (
+        <span title={exitCode}>{[ending, duration].filter(Boolean).join(' · ')}</span>
       ) : null}
-      {duration ? <span>{duration}</span> : null}
     </span>
   )
 }
@@ -159,9 +169,7 @@ export function NativeChatToolLine({
   disclosureKey?: string
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const thinkingStyle = useNativeChatThinkingStyle()
-  const isGemini = thinkingStyle === 'gemini'
-  const isGrok = thinkingStyle === 'grok'
+  const isAntigravity = useIsAntigravityNativeChat()
   const view = useMemo(
     () =>
       isToolCallBlock(block) || isToolResultBlock(block)
@@ -170,15 +178,8 @@ export function NativeChatToolLine({
     [block, result]
   )
   const isCall = isToolCallBlock(block)
-  // Antigravity command rows stay one line (preview + status) until the reader opens them.
-  // The initial value stays stable across streaming updates, so a manual toggle is not reset.
-  // Other tools still open on failure. A command's exit badge stays on the row itself.
-  const antigravityCommand = Boolean(isGemini && isCall && view?.label?.command === true)
-  const defaultExpanded = Boolean(view?.failed && !antigravityCommand)
-  const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(
-    disclosureKey,
-    defaultExpanded
-  )
+  // A failed step says so on its row; its output waits for the reader to open it.
+  const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(disclosureKey, false)
   const diffCounts = useMemo(
     () =>
       isCall && (view?.label?.filePath || view?.call)
@@ -203,69 +204,14 @@ export function NativeChatToolLine({
   const categoryBucket = nativeChatToolCategoryBucket(category)
   const fullCommand = label?.commandDetail ?? label?.fullCommand ?? null
   const hasDetail = view.hasDetail || Boolean(fullCommand)
-  const iconColor = failed ? 'text-destructive' : 'text-chat-foreground-faint'
+  const iconName = nativeChatToolCategoryIconName(category)
+  const iconColor = failed
+    ? 'text-destructive'
+    : isAntigravity
+      ? antigravityToolCategoryColor(iconName)
+      : 'text-chat-foreground-faint'
 
   const command = isCall && label?.command === true && label.target.length > 0
-  if (isGrok) {
-    const creating = isCall && block.name.trim().toLowerCase() === 'write'
-    return (
-      <GrokBuildToolLine
-        block={block}
-        isCall={isCall}
-        category={category}
-        categoryBucket={categoryBucket}
-        command={command}
-        failed={failed}
-        verb={label?.verb ?? null}
-        target={label?.target ?? resultPreview}
-        filePath={label?.filePath ?? null}
-        query={category === 'search' ? (label?.target ?? null) : null}
-        searching={sharedLabel?.verb === 'searching'}
-        creating={creating}
-        diffCounts={diffCounts}
-        hasDetail={hasDetail}
-        expanded={expanded}
-        onToggle={() => hasDetail && setExpanded(!expanded)}
-        detail={
-          <ToolLineDetail
-            block={block}
-            body={body}
-            fullCommand={fullCommand}
-            commandLanguage={label?.commandLanguage ?? null}
-            results={results}
-          />
-        }
-      />
-    )
-  }
-
-  if (isGemini) {
-    return (
-      <NativeChatClassicToolLine
-        block={block}
-        isCall={isCall}
-        name={name}
-        label={label}
-        body={body}
-        resultPreview={resultPreview}
-        failed={failed}
-        hasDetail={hasDetail}
-        expanded={expanded}
-        onToggle={() => hasDetail && setExpanded(!expanded)}
-        categoryBucket={categoryBucket}
-        detail={
-          <ToolLineDetail
-            block={block}
-            body={body}
-            fullCommand={fullCommand}
-            commandLanguage={label?.commandLanguage ?? null}
-            results={results}
-          />
-        }
-      />
-    )
-  }
-
   return (
     <div>
       <button
@@ -290,7 +236,7 @@ export function NativeChatToolLine({
           </span>
         ) : isCall ? (
           <NativeChatToolRunIcon
-            iconName={nativeChatToolCategoryIconName(category)}
+            iconName={iconName}
             className={cn('size-4 shrink-0', iconColor)}
             glyphClassName="size-3.5"
           />
@@ -301,15 +247,22 @@ export function NativeChatToolLine({
         {label?.verb && label.verb !== name ? <span className="sr-only">{name} </span> : null}
         <span
           className={cn(
-            'shrink-0',
-            failed ? 'text-destructive' : 'text-chat-foreground-faint',
+            'shrink-0 text-chat-foreground-faint',
             'transition-colors group-hover/tool-line:text-chat-foreground'
           )}
         >
           {label?.verb ??
             (isCall ? <NativeChatToolName name={name} mcpIdentity={block.mcpIdentity} /> : name)}
         </span>
-        {label?.filePath ? (
+        {label?.filePath && isAntigravity ? (
+          <span className="flex min-w-0 flex-1">
+            <AntigravityFilePill
+              filePath={label.filePath}
+              path={label.filePath}
+              label={label.target}
+            />
+          </span>
+        ) : label?.filePath ? (
           <span className="flex min-w-0 flex-1">
             <NativeChatToolFilePill
               path={label.filePath}
@@ -324,13 +277,16 @@ export function NativeChatToolLine({
           </span>
         ) : (label?.target ?? resultPreview) ? (
           <span
-            className="min-w-0 flex-1 truncate text-chat-foreground-faint transition-colors group-hover/tool-line:text-chat-foreground"
+            className={cn(
+              'min-w-0 flex-1 truncate text-chat-foreground-faint transition-colors group-hover/tool-line:text-chat-foreground',
+              isAntigravity && command && 'font-mono text-chat-code'
+            )}
             title={label?.title ?? resultPreview}
           >
             {label?.target ?? resultPreview}
           </span>
         ) : null}
-        {isCall ? <ToolLineMeta block={block} diffCounts={diffCounts} /> : null}
+        {isCall ? <ToolLineMeta block={block} failed={failed} diffCounts={diffCounts} /> : null}
         {hasDetail ? (
           <ChevronRight
             aria-hidden
