@@ -94,24 +94,25 @@ export const FeatureInteractionIdParam = lazyZodSchema(() =>
   })
 )
 
+// Bot templates was a view before it became a dialog; an older peer can still send it.
+const TOP_LEVEL_VIEW_VALUES = [
+  'terminal',
+  'settings',
+  'tasks',
+  'activity',
+  'automations',
+  'space',
+  'skills',
+  'botTemplates',
+  'artifacts',
+  'bots',
+  'mobile',
+  'knowledge',
+  'image-studio'
+] as const
+
 export const TopLevelViewSchema = lazyZodSchema(() =>
-  z
-    .enum([
-      'terminal',
-      'settings',
-      'tasks',
-      'activity',
-      'automations',
-      'space',
-      'skills',
-      // Bot templates was a view before it became a dialog; an older peer can still send it.
-      'botTemplates',
-      'artifacts',
-      'mobile',
-      'knowledge',
-      'image-studio'
-    ])
-    .transform((view) => (view === 'botTemplates' ? 'terminal' : view))
+  z.enum(TOP_LEVEL_VIEW_VALUES).transform((view) => (view === 'botTemplates' ? 'terminal' : view))
 )
 
 export const UiUpdateFields = lazyZodSchema(() =>

@@ -5,8 +5,8 @@ import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-
 import { SidebarQuotaRingButton } from './SidebarQuotaMicroRing'
 import type { SidebarQuotaBar, SidebarQuotaBarWindow } from './sidebar-account-weekly-quota'
 
-/** Beside the settings icon, more than this would squeeze the account name. */
-const MAX_VISIBLE_RINGS = 3
+/** Keep the minimal footer to one primary quota ring; full multi-account detail opens in the popover. */
+const MAX_VISIBLE_RINGS = 1
 
 export type SidebarQuotaRingItem<P extends string = string> = {
   provider: P | undefined
@@ -101,11 +101,7 @@ export function SidebarQuotaRingsStrip<P extends string>({
   onRingLeave: () => void
   onRingClick: (provider: P | undefined) => void
 }): React.JSX.Element {
-  // The +N pill takes a ring's place, so the strip never outgrows the maximum.
-  const visibleCount = rings.length > MAX_VISIBLE_RINGS ? MAX_VISIBLE_RINGS - 1 : rings.length
-  const visibleRings = rings.slice(0, visibleCount)
-  const overflowRings = rings.slice(visibleCount)
-  const overflowTitle = buildSidebarQuotaOverflowTitle(overflowRings, getProviderName, agentLabel)
+  const visibleRings = rings.slice(0, MAX_VISIBLE_RINGS)
   const setStripRef = useCallback(
     (node: HTMLDivElement | null) => {
       anchorRef.current = node
@@ -144,17 +140,6 @@ export function SidebarQuotaRingsStrip<P extends string>({
           onClick={() => onRingClick(provider)}
         />
       ))}
-      {overflowRings.length > 0 && (
-        <SidebarQuotaOverflowButton
-          count={overflowRings.length}
-          title={overflowTitle}
-          expanded={isPopoverOpen}
-          t={t}
-          onMouseEnter={() => onRingEnter(overflowRings[0]?.provider)}
-          onMouseLeave={onRingLeave}
-          onClick={() => onRingClick(overflowRings[0]?.provider)}
-        />
-      )}
     </div>
   )
 }

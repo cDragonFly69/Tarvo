@@ -121,12 +121,12 @@ describe('TitlebarLeftControls first row', () => {
     expect(back.compareDocumentPosition(forward) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('drops the traffic-light pad and history in compact fullscreen', () => {
+  it('drops the traffic-light pad in compact fullscreen while keeping history navigation controls', () => {
     const { container } = renderControls(makeLayout({ isFullScreen: true }))
     expect(container.querySelector('.titlebar-traffic-light-pad')).toBeNull()
     expect(screen.getByRole('button', { name: 'Toggle sidebar' })).not.toBeNull()
-    expect(screen.queryByRole('button', { name: 'Go back' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Go forward' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Go back' })).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Go forward' })).not.toBeNull()
   })
 
   it('keeps the switch accessible in code mode', () => {

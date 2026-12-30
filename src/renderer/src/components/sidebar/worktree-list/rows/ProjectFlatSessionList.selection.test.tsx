@@ -166,4 +166,11 @@ describe('ProjectFlatSessionList active session highlight', () => {
     })
     expect(highlightedPaneKeys(container)).toEqual([])
   })
+
+  it('hides agent and bot icons on flat session rows while keeping the minimalistic right-side timestamp', () => {
+    const { container } = renderList()
+    expect(container.querySelectorAll('[data-compact-agent-avatar]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-bot-owned-badge]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-compact-short-time]').length).toBe(3)
+  })
 })

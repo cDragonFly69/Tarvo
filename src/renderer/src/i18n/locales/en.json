@@ -1153,6 +1153,7 @@
       "newIsolatedWorktree": "New isolated worktree..."
     },
     "nav": {
+      "newChat": "New chat",
       "newSession": "New session",
       "tasks": "Tasks"
     },
@@ -29927,6 +29928,20 @@
       "new": "New bot or group",
       "expandAll": "Expand all bots",
       "collapseAll": "Collapse all bots"
+    },
+    "directory": {
+      "sidebarEntry": "All bots",
+      "title": "All bots",
+      "subtitle": "Open a bot to chat directly, or create a new one for a recurring task.",
+      "searchPlaceholder": "Search bots…",
+      "clearSearch": "Clear search",
+      "emptyTitle": "No bots yet",
+      "emptyDescription": "Create a bot to handle ongoing chats, scheduled follow-ups, or team handoffs.",
+      "noMatches": "No bots match your search.",
+      "paused": "Paused",
+      "activeTasks": "{{count}} active tasks",
+      "groups": "Bot groups",
+      "groupMembers": "{{count}} bots"
     },
     "errors": {
       "nameTaken": "Another bot already has that name.",

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { SidebarBotsNavEntry } from './SidebarBotsNavEntry'
@@ -31,7 +31,11 @@ type MockHome = {
 
 const mockState = vi.hoisted(() => ({
   bots: [] as MockBot[],
-  homes: [] as MockHome[]
+  homes: [] as MockHome[],
+  activeView: 'terminal' as string,
+  activeWorkspaceKey: null as string | null,
+  openBotsPage: vi.fn(),
+  setActiveView: vi.fn()
 }))
 
 const mockFact = {
@@ -50,8 +54,22 @@ vi.mock('@/lib/bot-catalog', () => ({
 }))
 
 vi.mock('@/store', () => ({
-  useAppStore: (selector: (s: Record<string, unknown>) => unknown) =>
-    selector({ activeView: 'terminal', activeWorkspaceKey: null, activeWorktreeId: null })
+  useAppStore: Object.assign(
+    (selector: (s: Record<string, unknown>) => unknown) =>
+      selector({
+        activeView: mockState.activeView,
+        activeWorkspaceKey: mockState.activeWorkspaceKey,
+        activeWorktreeId: null,
+        openBotsPage: mockState.openBotsPage,
+        setActiveView: mockState.setActiveView
+      }),
+    {
+      getState: () => ({
+        activeView: mockState.activeView,
+        setActiveView: mockState.setActiveView
+      })
+    }
+  )
 }))
 
 vi.mock('@/lib/bot-group-catalog', () => ({
@@ -98,6 +116,10 @@ function renderSection(): HTMLElement {
 
 describe('SidebarBotsNavEntry', () => {
   beforeEach(() => {
+    mockState.activeView = 'terminal'
+    mockState.activeWorkspaceKey = null
+    mockState.openBotsPage.mockClear()
+    mockState.setActiveView.mockClear()
     seedBots([botFixture({ id: 'bot-1', name: 'Release Bot', agent: 'codex' })])
   })
 
@@ -105,72 +127,48 @@ describe('SidebarBotsNavEntry', () => {
     cleanup()
   })
 
-  it('renders the worker count beside the working spinner without breaking the name layout', () => {
+  it('renders the bot name and activity cluster without provider brand icons', () => {
     const container = renderSection()
     const row = container.querySelector<HTMLButtonElement>('[data-sidebar-bot-row="bot-1"]')!
     const name = row.querySelector<HTMLElement>('[data-sidebar-bot-name]')
     expect(name?.className).toContain('min-w-0')
     expect(name?.className).toContain('truncate')
     expect(name?.textContent).toBe('Release Bot')
-
-    const icon = row.querySelector<HTMLElement>('[data-sidebar-bot-provider-icon="codex"]')
-    expect(icon).not.toBeNull()
-    const nameWrap = name?.parentElement
-    expect(nameWrap?.className).toContain('min-w-0')
-    expect(nameWrap?.className).toContain('flex-1')
-    expect(nameWrap?.getAttribute('class')).toContain('gap-1.5')
-    expect(nameWrap?.contains(icon!)).toBe(true)
+    expect(row.querySelector('[data-sidebar-bot-provider-icon]')).toBeNull()
 
     const activity = row.querySelector<HTMLElement>('[data-bot-activity-cluster]')!
     expect(activity).not.toBeNull()
-    expect(icon!.compareDocumentPosition(activity) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(name!.compareDocumentPosition(activity) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(row.querySelector('[data-bot-worker-count]')?.textContent).toBe('3')
     expect(row.querySelector('[data-bot-activity-spinner]')).not.toBeNull()
   })
 
-  it.each([
-    ['codex', 'Codex', 'svg'],
-    ['claude', 'Claude', 'svg'],
-    ['antigravity', 'Antigravity', 'img'],
-    ['cursor', 'Cursor', 'img'],
-    ['dsh', 'DeepSeek Harness', 'img']
-  ] as const)(
-    'renders %s as a transparent 14px brand icon after the bot name',
-    (agent, label, tagName) => {
-      seedBots([botFixture({ id: `bot-${agent}`, name: `Bot ${agent}`, agent })])
-      const container = renderSection()
-      const row = container.querySelector<HTMLElement>(`[data-sidebar-bot-row="bot-${agent}"]`)!
-      const icon = row.querySelector<HTMLElement>(`[data-sidebar-bot-provider-icon="${agent}"]`)
-
-      expect(icon).not.toBeNull()
-      expect(icon?.getAttribute('title')).toBe(label)
-      expect(icon?.getAttribute('aria-label')).toBe(label)
-      const tokens = (icon?.className ?? '').split(/\s+/).filter(Boolean)
-      expect(tokens).toEqual(
-        expect.arrayContaining(['size-3.5', 'shrink-0', 'bg-transparent', 'items-center'])
-      )
-      expect(tokens.filter((token) => /^(?:bg-card|border|shadow|rounded-md)/.test(token))).toEqual(
-        []
-      )
-
-      const brand = icon?.querySelector(tagName)
-      expect(brand).not.toBeNull()
-      expect(brand?.getAttribute('width')).toBe('14')
-      expect(brand?.getAttribute('height')).toBe('14')
-    }
-  )
-
-  it('omits the icon for missing or unrecognized drivers without a placeholder', () => {
+  it('caps inline bots to 4 while keeping the active bot visible and opens the Bots directory', () => {
     seedBots([
-      botFixture({ id: 'bot-unknown', name: 'Unknown Bot', agent: 'mystery-driver' }),
-      botFixture({ id: 'bot-missing', name: 'Missing Driver', agent: undefined })
+      botFixture({ id: 'bot-1', name: 'Bot 1' }),
+      botFixture({ id: 'bot-2', name: 'Bot 2' }),
+      botFixture({ id: 'bot-3', name: 'Bot 3' }),
+      botFixture({ id: 'bot-4', name: 'Bot 4' }),
+      botFixture({ id: 'bot-5', name: 'Bot 5' })
     ])
+    mockState.activeWorkspaceKey = 'folder:fw-bot-5'
     const container = renderSection()
-    for (const id of ['bot-unknown', 'bot-missing']) {
-      const row = container.querySelector<HTMLElement>(`[data-sidebar-bot-row="${id}"]`)!
-      const nameWrap = row.querySelector('[data-sidebar-bot-name]')?.parentElement
-      expect(row.querySelector('[data-sidebar-bot-provider-icon]')).toBeNull()
-      expect(nameWrap?.querySelector('svg,img')).toBeNull()
-    }
+    const rows = Array.from(container.querySelectorAll('[data-sidebar-bot-row]'), (el) =>
+      el.getAttribute('data-sidebar-bot-row')
+    )
+    expect(rows).toEqual(['bot-1', 'bot-2', 'bot-3', 'bot-5'])
+
+    const moreEntry = container.querySelector<HTMLButtonElement>('[data-sidebar-bots-more-entry]')!
+    expect(moreEntry).not.toBeNull()
+    expect(moreEntry.querySelector('[data-sidebar-bots-more-count]')?.textContent).toBe('5')
+    fireEvent.click(moreEntry)
+    expect(mockState.openBotsPage).toHaveBeenCalledTimes(1)
+  })
+
+  it('highlights the All bots entry when activeView is bots', () => {
+    mockState.activeView = 'bots'
+    const container = renderSection()
+    const moreEntry = container.querySelector<HTMLButtonElement>('[data-sidebar-bots-more-entry]')!
+    expect(moreEntry.getAttribute('aria-current')).toBe('page')
   })
 })

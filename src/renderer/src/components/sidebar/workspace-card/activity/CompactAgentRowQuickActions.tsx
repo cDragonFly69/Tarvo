@@ -58,12 +58,14 @@ export function CompactAgentRowHoverSlot({
   meta,
   tabId,
   paneKey,
-  restingSlot
+  restingSlot,
+  highlighted = false
 }: {
   meta: CompactAgentSessionMeta
   tabId: string
   paneKey: string
   restingSlot: React.ReactNode
+  highlighted?: boolean
 }): React.JSX.Element {
   const [localOpen, setQuickMenuOpen] = useState(false)
   const menu = React.useContext(RowActionsMenu)
@@ -74,21 +76,26 @@ export function CompactAgentRowHoverSlot({
       className="inline-flex h-5 shrink-0 items-center justify-end"
     >
       <span
+        data-compact-resting-slot=""
         className={cn(
-          'inline-flex items-center',
+          'inline-flex items-center transition-opacity duration-150',
           quickMenuOpen
-            ? 'hidden'
-            : 'can-hover:group-hover/compact-agent-row:hidden group-focus-within/compact-agent-row:hidden'
+            ? 'opacity-0'
+            : 'opacity-100 can-hover:group-hover/compact-agent-row:opacity-0 group-focus-within/compact-agent-row:opacity-0'
         )}
       >
         {restingSlot}
       </span>
       <span
+        data-compact-hover-actions-overlay=""
         className={cn(
-          'items-center',
+          'absolute inset-y-0 right-1.5 z-10 inline-flex items-center pl-6 transition-opacity duration-150 bg-gradient-to-l to-transparent',
+          highlighted
+            ? 'from-worktree-sidebar-accent via-worktree-sidebar-accent/95'
+            : 'from-worktree-sidebar via-worktree-sidebar/95',
           quickMenuOpen
-            ? 'inline-flex'
-            : 'hidden can-hover:group-hover/compact-agent-row:inline-flex group-focus-within/compact-agent-row:inline-flex'
+            ? 'pointer-events-auto opacity-100'
+            : 'pointer-events-none opacity-0 can-hover:group-hover/compact-agent-row:pointer-events-auto can-hover:group-hover/compact-agent-row:opacity-100 group-focus-within/compact-agent-row:pointer-events-auto group-focus-within/compact-agent-row:opacity-100'
         )}
       >
         <CompactAgentRowQuickActions

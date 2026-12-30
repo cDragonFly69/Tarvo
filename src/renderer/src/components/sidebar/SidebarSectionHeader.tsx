@@ -30,6 +30,8 @@ type SidebarSectionHeaderProps = {
   titleAccessory?: React.ReactNode
   tourTarget?: string
   reorderable?: boolean
+  /** Whisper-quiet 11.5px section label used by the minimal Projects header. */
+  quiet?: boolean
 }
 
 /** A top-level sidebar section's header row: its title on the left, its controls on the right. */
@@ -41,7 +43,8 @@ export function SidebarSectionHeader({
   summary,
   titleAccessory,
   tourTarget,
-  reorderable = false
+  reorderable = false,
+  quiet = false
 }: SidebarSectionHeaderProps): React.JSX.Element {
   const { setNodeRef, setActivatorNodeRef, listeners, isDragging } = useDraggable({
     id: sectionId,
@@ -58,7 +61,8 @@ export function SidebarSectionHeader({
       ref={headerRef}
       data-sidebar-section-header={fold ? sectionId : undefined}
       className={cn(
-        'group/sidebar-header mt-2 flex min-h-10 pointer-coarse:min-h-12 min-w-0 shrink-0 items-center justify-between gap-1.5 px-2',
+        'group/sidebar-header group/header flex min-w-0 shrink-0 items-center justify-between gap-1.5 px-2',
+        quiet ? 'mt-2 min-h-8 pointer-coarse:min-h-10' : 'mt-2 min-h-10 pointer-coarse:min-h-12',
         isDragging && 'pointer-events-none opacity-0',
         isOver &&
           !isDragging &&
@@ -69,7 +73,10 @@ export function SidebarSectionHeader({
         className={cn(
           'flex min-w-0 items-center gap-1',
           // The fold button spans the free header width; group/section-header lets summaries react to it.
-          fold && 'group/section-header relative min-h-10 self-stretch flex-1'
+          fold &&
+            (quiet
+              ? 'group/section-header relative min-h-8 self-stretch flex-1'
+              : 'group/section-header relative min-h-10 self-stretch flex-1')
         )}
         data-sidebar-section={fold ? sectionId : undefined}
         data-contextual-tour-target={tourTarget}
@@ -104,7 +111,10 @@ export function SidebarSectionHeader({
         <span
           // Truncate localized titles because fixed-width actions cannot shrink inside the short header row.
           className={cn(
-            'min-w-0 truncate select-none pr-0.5 text-sm font-semibold text-muted-foreground',
+            'min-w-0 truncate select-none pr-0.5',
+            quiet
+              ? 'text-[11.5px] font-medium tracking-wide text-muted-foreground/80'
+              : 'text-sm font-semibold text-muted-foreground',
             showChevron ? 'pl-0' : 'pl-2',
             fold && 'pointer-events-none'
           )}

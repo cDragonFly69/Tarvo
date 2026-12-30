@@ -167,11 +167,9 @@ describe('sidebar account card with signed-in system default accounts', () => {
         button.getAttribute('data-sidebar-account-switcher')
       ).sort()
     const all = ['antigravity', 'claude', 'codex', 'grok', 'opencode-go']
-    const capped = ['claude', 'codex']
+    const capped = ['codex']
     await waitFor(() => expect(rings()).toEqual(capped))
-    await waitFor(() =>
-      expect(container.querySelector('[data-sidebar-quota-overflow]')?.textContent).toBe('+3')
-    )
+    expect(container.querySelector('[data-sidebar-quota-overflow]')).toBeNull()
 
     async function activate(
       workspace: string,
@@ -386,7 +384,7 @@ describe('sidebar account card with signed-in system default accounts', () => {
     await waitFor(() => {
       const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')!
       expect(trigger.getAttribute('aria-label')).toContain('60%')
-      expect(container.querySelectorAll('[data-sidebar-account-switcher]')).toHaveLength(3)
+      expect(container.querySelectorAll('[data-sidebar-account-switcher]')).toHaveLength(1)
       expect(trigger.title).toContain('Codex · codex@example.com')
     })
 

@@ -331,7 +331,7 @@ function SidebarAccountSwitcherInner({
             }
           }}
           side="top"
-          align="end"
+          align="start"
           sideOffset={8}
           tone="source-picker"
           data-sidebar-quota-popover=""

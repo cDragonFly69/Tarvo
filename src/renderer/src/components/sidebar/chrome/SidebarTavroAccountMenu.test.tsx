@@ -75,9 +75,9 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     const { trigger, gear } = renderMenu()
 
     expect(trigger.getAttribute('data-sidebar-tavro-account-state')).toBe('signed-in')
-    expect(trigger.textContent).toContain('Alex Chen')
-    expect(trigger.textContent).not.toContain('Preferences')
-    expect(trigger.textContent).not.toContain('Sign in to Tavro')
+    expect(trigger.getAttribute('aria-label')).toBe('Alex Chen')
+    expect(trigger.getAttribute('title')).toBe('Alex Chen')
+    expect(trigger.querySelector('[data-sidebar-tavro-account-label]')).toBeNull()
     expect(trigger.querySelector('.rounded-full')?.textContent).toBe('A')
 
     fireEvent.click(trigger)
@@ -124,13 +124,12 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     const { trigger } = renderMenu()
 
     expect(trigger.getAttribute('data-sidebar-tavro-account-state')).toBe('signed-out')
-    expect(trigger.textContent).toContain('Sign in to Tavro')
+    expect(trigger.getAttribute('aria-label')).toBe('Sign in to Tavro')
+    expect(trigger.getAttribute('title')).toBe('Sign in to Tavro')
     const dashedAvatar = trigger.querySelector('[data-sidebar-tavro-account-dashed-avatar]')
     expect(dashedAvatar?.className).toContain('border-dashed')
     expect(dashedAvatar?.className).toContain('rounded-full')
-    expect(trigger.querySelector('[data-sidebar-tavro-account-label]')?.textContent).toBe(
-      'Sign in to Tavro'
-    )
+    expect(trigger.querySelector('[data-sidebar-tavro-account-label]')).toBeNull()
 
     fireEvent.click(trigger)
     expect(
@@ -194,10 +193,14 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     await act(async () => {
       await setRendererUiLanguage('zh')
     })
-    const { trigger, gear } = renderMenu()
+    const { trigger, gear, container } = renderMenu()
 
-    expect(trigger.textContent).toContain('登录 Tavro')
-    expect(trigger.textContent).not.toContain('偏好设置')
+    expect(trigger.getAttribute('aria-label')).toBe('登录 Tavro')
+    expect(trigger.querySelector('[data-sidebar-tavro-account-label]')).toBeNull()
+    const proxy = container.querySelector<HTMLButtonElement>('[data-sidebar-proxy-status]')!
+    expect(proxy).not.toBeNull()
+    expect(proxy.textContent?.trim()).toBe('')
+    expect(proxy.compareDocumentPosition(gear) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     fireEvent.click(trigger)
 
     const account = document.querySelector('[data-sidebar-account-menu]')!
