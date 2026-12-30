@@ -23,3 +23,14 @@
 | 深色主题：更新后右下角单行轻提示胶囊       | [01-dark-post-update-pill.png](assets/2026-12-30-kettu-release-notes/01-dark-post-update-pill.png)           |
 | 深色主题：居中宽幅更新日志弹窗与双栏分组   | [02-dark-release-notes-dialog.png](assets/2026-12-30-kettu-release-notes/02-dark-release-notes-dialog.png)   |
 | 浅色主题：居中宽幅更新日志弹窗与版本切换条 | [03-light-release-notes-dialog.png](assets/2026-12-30-kettu-release-notes/03-light-release-notes-dialog.png) |
+
+## 模型重置倒计时、遥测拦截加强与合并热部署验收
+
+在提交 `479189469` 中同步合入了另一会话已完成的 `cDragonFly69/session-account-isolation`（`d5111aade`，保证各对话账号相互独立），并新增模型重置实时倒计时与加强版 Claude 遥测拦截管控，随后将 `cDragonFly69/rust-all-fixes-and-perf-integration` 快进对齐并完成 `arm64` 签名打包与原子热部署。另一会话仍在编辑中的未提交分支 `cDragonFly69/claude-guard-and-composer-footer`（位于 `.worktrees/chat-center-ui`）已保持原样未动。
+
+- **模型重置实时倒计时（零额外请求、零封号风险）**：在 `usage-limits.ts` 补齐按模型分桶（如 Antigravity 各模型配额桶）的窗口投影，在 `KettuUsagePage.tsx` 接入既有 `useResetCountdownClock` 实现到点自动跳变；在 `UsageQuotaTabView.tsx` 与 `UsageQuotaHeroTile.tsx` 展示每个模型/窗口的「距重置还剩」实时倒计时胶囊与行内文案，不触发任何账单或个人资料探测。
+- **Claude 遥测拦截与防泄漏管控加强**：在 `claude-telemetry-hosts.ts` 与 `claude-telemetry-blocklist.ts` 将遥测黑洞规则从 6 条扩展至 24 条（覆盖 Anthropic 日志、Statsig 打点、Sentry 报错、Datadog RUM 及 OTel / PostHog / Segment / Honeycomb 第三方埋点），其中 Anthropic 一方遥测对全部受管通道阻断，第三方遥测仅作用于 Claude 流量且严格放行业务域名；在 `claude-process-guard.ts` 追加 `CLAUDE_CODE_ENABLE_TELEMETRY=0`、`DISABLE_BUG_COMMAND=1`、`OTEL_SDK_DISABLED=true`、`SENTRY_DSN=""` 并剥离继承的 `OTEL_EXPORTER_OTLP_*` 与 `DATADOG_API_KEY`；在右侧网络面板设置与连接详情中可展开查看 24 项规则、实时命中域名与 403 策略分类。
+- **自动化验证**：`oxfmt`、`oxlint --deny-warnings`、`pnpm tc:node`、`pnpm tc:web`、`pnpm verify:localization-coverage` 与 `changed-code quality`（0 告警）全部通过；6 套单测（含 `claude-anti-ban-p0.test.ts` 32/32 与 `kettu-usage-model.test.ts` 4/4）全部通过。
+- **签名打包与原子热部署**：已热部署至 `/Applications/Tavro.app`，版本 `1.4.265-local.1798638914360.479189469805`（`arm64`），`codesign --verify --deep --strict` 通过，`TeamIdentifier=GLW4LC32UW`，证书 `Apple Development: 8615085084938 (AMS33SRKPH)`，内置 CLI 返回一致版本号；`app.asar` SHA-256 为 `5f17d6c7200fb8cee9237fcd2a5de58da96e4f4abb8f508ad6817c79b3e4ed24`，主程序 `Contents/MacOS/Tavro` SHA-256 为 `c293adf631975e0c28f11650f23103bc9601726a5c94fb2cddecbef988048212`。包内隐藏窗口实机冒烟验证了右下角轻提示、居中弹窗与套餐额度页无报错渲染；旧版 `1.4.265-local.1798636227024.d5111aade534` 保留于 `/Applications/.Tavro.app.old`，当前运行进程（`PID 36201`）未中断，临时构建与冒烟目录已全部回收。
+
+重启 Tavro（`Cmd+Q` 后重新打开）即可立即生效全部更新。
