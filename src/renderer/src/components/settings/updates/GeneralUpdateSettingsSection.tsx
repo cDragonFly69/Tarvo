@@ -16,6 +16,7 @@ import {
   getUpdateCheckHint
 } from '@/app-shell/updates/update-check-click-options'
 import { GeneralRemoteServerUpdates } from './GeneralRemoteServerUpdates'
+import { GeneralAboutUpdateTitle, InstalledBundleRestartRow } from './GeneralUpdatePendingNotice'
 import { ReleaseChannelSection } from './ReleaseChannelSection'
 import { UpdateDelaySetting } from './UpdateDelaySetting'
 import { AutomaticUpdatesSetting } from './AutomaticUpdatesSetting'
@@ -58,17 +59,22 @@ function DravionAboutSection(): React.JSX.Element {
     }
   }, [])
   return (
-    <SettingsGroup title={t('settings.general.about.title', 'About')}>
-      <div className="flex items-center gap-3 py-2">
-        <img
-          src={tavroBrandIcon}
-          alt=""
-          aria-hidden="true"
-          className="size-9 shrink-0 object-contain"
-        />
-        <p className="text-sm">
-          {t('dravion.product.version', 'Tavro {{version}}', { version: version ?? '…' })}
-        </p>
+    <SettingsGroup
+      title={<GeneralAboutUpdateTitle label={t('settings.general.about.title', 'About')} />}
+    >
+      <div className="space-y-3 py-2">
+        <InstalledBundleRestartRow />
+        <div className="flex items-center gap-3">
+          <img
+            src={tavroBrandIcon}
+            alt=""
+            aria-hidden="true"
+            className="size-9 shrink-0 object-contain"
+          />
+          <p className="text-sm">
+            {t('dravion.product.version', 'Tavro {{version}}', { version: version ?? '…' })}
+          </p>
+        </div>
       </div>
     </SettingsGroup>
   )
@@ -141,7 +147,7 @@ function TavroUpdateSettingsSection({
   return (
     <SettingsGroup
       key="updates"
-      title={t('settings.general.about.title', 'About')}
+      title={<GeneralAboutUpdateTitle label={t('settings.general.about.title', 'About')} />}
       onHeaderClick={(event) => {
         if (event.altKey) {
           setChannelSwitcherRevealed((revealed) => !revealed)
@@ -160,6 +166,7 @@ function TavroUpdateSettingsSection({
         keywords={['about', 'update', 'version', 'release notes', 'download']}
         className="space-y-3 py-3"
       >
+        <InstalledBundleRestartRow />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-sm">
             {t('settings.general.about.version', 'Tavro {{version}}', {

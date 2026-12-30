@@ -213,7 +213,7 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     expect(account.textContent).toContain('关于 Tavro')
   })
 
-  it('auto-opens the restart/later card without rendering a yellow update bar when a new bundle is installed', async () => {
+  it('auto-opens the restart/later card first, switches to the yellow bar after Later, and reopens the card from the bar', async () => {
     const prevApp = window.api?.app
     let notifyUpdated: (() => void) | null = null
     window.api = {
@@ -231,25 +231,40 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
     } as typeof window.api
 
     try {
-      const { trigger } = renderMenu()
+      const { trigger, gear } = renderMenu()
       expect(document.querySelector('[data-sidebar-update-bar]')).toBeNull()
       expect(document.querySelector('[data-sidebar-restart-confirm]')).toBeNull()
+      expect(gear.querySelector('[data-sidebar-update-dot]')).toBeNull()
 
       await act(async () => {
         notifyUpdated?.()
       })
 
+      // Stage 1: only the white/black restart card opens; yellow bar stays hidden.
       expect(document.querySelector('[data-sidebar-update-bar]')).toBeNull()
+      expect(gear.querySelector('[data-sidebar-update-dot]')).not.toBeNull()
       const card = document.querySelector('[data-sidebar-restart-confirm]')
       expect(card).not.toBeNull()
       expect(card?.textContent).toContain('Restart')
       expect(card?.textContent).toContain('Later')
 
+      // Stage 2: clicking Later closes the card and reveals the yellow reminder bar.
       fireEvent.click(screen.getByRole('button', { name: 'Later' }))
       expect(document.querySelector('[data-sidebar-restart-confirm]')).toBeNull()
+      const yellowBar = document.querySelector('[data-sidebar-update-bar]')
+      expect(yellowBar).not.toBeNull()
+      expect(yellowBar?.textContent).toContain('New version installed')
 
+      // Clicking Restart on the yellow bar reopens the card and hides the bar again.
+      fireEvent.click(yellowBar!.querySelector('button')!)
+      expect(document.querySelector('[data-sidebar-restart-confirm]')).not.toBeNull()
+      expect(document.querySelector('[data-sidebar-update-bar]')).toBeNull()
+
+      // Avatar menu also shows Restart to update with a matching amber dot.
       fireEvent.click(trigger)
-      expect(document.querySelector('[data-account-menu-item="restart-to-update"]')).not.toBeNull()
+      const restartRow = document.querySelector('[data-account-menu-item="restart-to-update"]')
+      expect(restartRow).not.toBeNull()
+      expect(restartRow?.querySelector('[data-account-menu-update-dot]')).not.toBeNull()
     } finally {
       if (window.api) {
         window.api = { ...window.api, app: prevApp } as typeof window.api

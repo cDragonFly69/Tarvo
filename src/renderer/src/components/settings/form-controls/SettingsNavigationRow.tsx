@@ -4,11 +4,13 @@ export function SettingsNavigationRow({
   title,
   description,
   value,
+  indicator,
   onClick
 }: {
   title: string
   description?: string
   value?: string
+  indicator?: React.ReactNode
   onClick: () => void
 }): React.JSX.Element {
   return (
@@ -29,6 +31,7 @@ export function SettingsNavigationRow({
         ) : null}
       </span>
       <span className="flex min-w-0 max-w-[45%] items-center gap-2 text-settings-detail text-muted-foreground">
+        {indicator}
         {value ? (
           <span className="truncate" title={value}>
             {value}

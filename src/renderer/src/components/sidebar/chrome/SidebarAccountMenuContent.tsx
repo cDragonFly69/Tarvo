@@ -190,6 +190,13 @@ export function SidebarAccountMenuContent({
             item="restart-to-update"
             icon={<RotateCw className="size-4" aria-hidden />}
             label={t('sidebar.update.restartPill', 'Restart to update')}
+            hint={
+              <span
+                aria-hidden
+                data-account-menu-update-dot=""
+                className="inline-block size-2 rounded-full bg-status-warning"
+              />
+            }
             onClick={onRestartToUpdate}
           />
         ) : null}
@@ -199,10 +206,12 @@ export function SidebarAccountMenuContent({
           label={t('sidebar.accountMenu.checkUpdates', 'Check for updates')}
           hint={
             updateHint ? (
-              <span className="inline-flex items-center gap-1">
-                {!appUpdateVersion ? (
-                  <span aria-hidden className="size-1.5 rounded-full bg-primary" />
-                ) : null}
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden
+                  data-account-menu-update-dot=""
+                  className="size-2 rounded-full bg-status-warning"
+                />
                 {updateHint}
               </span>
             ) : undefined

@@ -101,4 +101,51 @@ describe('SettingsHomeTop update center', () => {
     expect(rows.some((text) => text.includes('Reveal current workspace'))).toBe(false)
     expect(container.textContent ?? '').not.toContain('Tavro account sign-in')
   })
+
+  it('mirrors the pending update dot on Downloads & updates and shows the restart bar when a bundle awaits restart', async () => {
+    let notifyUpdated: (() => void) | null = null
+    Object.assign(window, {
+      api: {
+        ...window.api,
+        app: {
+          onAppBundleUpdated: (cb: () => void) => {
+            notifyUpdated = cb
+            return () => {
+              notifyUpdated = null
+            }
+          },
+          getAppBundleUpdatedState: async () => false,
+          relaunchForUpdatedBundle: vi.fn().mockResolvedValue(undefined)
+        }
+      }
+    })
+
+    const { container } = render(
+      <TooltipProvider>
+        <SettingsHomeTop />
+      </TooltipProvider>
+    )
+    expect(container.querySelector('[data-settings-updates-row-dot]')).toBeNull()
+    expect(container.querySelector('[data-settings-bundle-restart-row]')).toBeNull()
+
+    await act(async () => {
+      notifyUpdated?.()
+    })
+
+    expect(container.querySelector('[data-settings-updates-row-dot]')).not.toBeNull()
+    expect(container.querySelector('[data-settings-bundle-restart-row]')).not.toBeNull()
+
+    // Also mirrors auto-updater available updates without a local bundle replacement.
+    cleanup()
+    useAppStore.setState({
+      updateStatus: { state: 'available', version: '2.4.0', changelog: null }
+    })
+    const availableView = render(
+      <TooltipProvider>
+        <SettingsHomeTop />
+      </TooltipProvider>
+    )
+    expect(availableView.container.querySelector('[data-settings-updates-row-dot]')).not.toBeNull()
+    expect(availableView.container.textContent).toContain('v2.4.0')
+  })
 })

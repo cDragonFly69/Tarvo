@@ -20,8 +20,10 @@ import {
 } from './sidebar-account-navigation'
 import { SidebarAccountMenuContent } from './SidebarAccountMenuContent'
 import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
+import { SidebarDeferredRestartBar } from './SidebarDeferredRestartBar'
 import { SidebarRestartConfirm } from './SidebarRestartConfirm'
 import { useAppBundleRestartPrompt } from './use-app-bundle-restart-prompt'
+import { useHasPendingAppUpdate } from '@/app-shell/updates/use-pending-app-update'
 
 export function SidebarTavroAccountMenu(): React.JSX.Element {
   const t = useTranslate()
@@ -36,12 +38,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
   const [pinnedQuotaSlot, setPinnedQuotaSlot] = useState<HTMLDivElement | null>(null)
   const restartPrompt = useAppBundleRestartPrompt()
   const triggerRef = useRef<HTMLButtonElement | null>(null)
-  const hasPendingUpdate = useAppStore(
-    (state) =>
-      restartPrompt.pending ||
-      state.updateStatus.state === 'available' ||
-      state.updateStatus.state === 'downloaded'
-  )
+  const hasPendingUpdate = useHasPendingAppUpdate(restartPrompt.pending)
 
   const cloud = useAppStore((state) =>
     state.tavroProfileAuthStatus?.state === 'connected'
@@ -77,6 +74,9 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
 
   return (
     <>
+      {restartPrompt.pending && restartPrompt.deferred && !restartPrompt.open ? (
+        <SidebarDeferredRestartBar onRestart={() => restartPrompt.setOpen(true)} />
+      ) : null}
       <div ref={setPinnedQuotaSlot} data-sidebar-pinned-quota-slot="" />
       <Popover open={restartPrompt.open} onOpenChange={restartPrompt.setOpen}>
         <PopoverAnchor className="block h-0 w-full" />
@@ -92,7 +92,7 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
           onOpenAutoFocus={(event) => event.preventDefault()}
           onInteractOutside={(event) => event.preventDefault()}
         >
-          <SidebarRestartConfirm onClose={() => restartPrompt.setOpen(false)} />
+          <SidebarRestartConfirm onClose={restartPrompt.defer} />
         </PopoverContent>
       </Popover>
       <div

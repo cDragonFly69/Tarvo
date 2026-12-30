@@ -2428,10 +2428,10 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 在 `src/renderer/src/components/sidebar/chrome/SidebarTavroAccountMenu.tsx` 保留左下角最右侧独立「设置（⚙️）」齿轮按钮（`data-sidebar-settings-button=""`），点击**直接一键打开设置页**（`openSettingsFromAccountMenu()`，不再弹出二级菜单），保留快捷键提示（`⌘,`）与有更新时的提醒黄点。
   - 在 `src/renderer/src/components/sidebar/chrome/SidebarAccountMenuContent.tsx` 统一由头像/用户名按钮（`data-sidebar-tavro-account-button=""`）承接账号与工具弹窗（`data-sidebar-account-menu=""`）：顶部展示当前头像/用户名/邮箱与「管理账号」（未登录态保留去登录入口），其下方统一放置「添加账号」「显示/隐藏 Tavro 宠物」「环境检测」「重启更新（仅待重启时）」「检查更新」（原地切换带右上角关闭按钮的更新中心浮层）与「关于 Tavro」，底部（已登录态）保留「退出登录」。
 - **重构注意事项**：
-  - **严禁**再把二级弹窗菜单挂回设置齿轮按钮，也严禁移除左下角直达设置的独立齿轮按钮；左下角更新重启仅保留白黑色 `SidebarRestartConfirm` 卡片（「重启 / 稍后」自动弹出，点「稍后」后可在头像菜单中再次触发），**严禁恢复黄色 `SidebarUpdateBar` 提醒横条**；所有用户已确认的交互修改必须直接落到源码并提交到分支，不能停留在未提交的设计稿或原型中。
+  - **严禁**再把二级弹窗菜单挂回设置齿轮按钮，也严禁移除左下角直达设置的独立齿轮按钮；左下角更新重启采用两阶段流转：检测到新包时**先仅弹出白黑色 `SidebarRestartConfirm` 卡片（「重启 / 稍后」），不叠加黄色条**；点击「稍后」收起卡片后切换为底部黄色 `SidebarDeferredRestartBar` 提醒条，点击黄条「重启」重新弹出白黑卡片。齿轮右上角的小黄点（`bg-status-warning`）必须与内部一一对应：点进设置页后，左侧「通用」导航项、首屏顶部「下载与更新」行与「新版本已安装 · 重启更新」条、以及「关于」标题均亮同款小黄点；头像菜单的「重启更新 / 检查更新」行亦带同款小黄点。所有用户已确认的交互修改必须直接落到源码并提交到分支，不能停留在未提交的设计稿或原型中。
   - 保持 Zustand / `useSyncExternalStore` selector 仅返回原始值或稳定引用，禁止返回每次新建的 `[]` / `{}` / 派生数组。
 - **回归测试**：
-  - `SidebarTavroAccountMenu.test.tsx`、`SidebarAccountPopoverCard.test.tsx`、`SidebarAccountSwitcher.test.tsx`、`AppBundleUpdatedBanner.test.tsx`、`workbench-render-smoke.test.tsx`（4 套 45 项全部通过）。
+  - `SidebarTavroAccountMenu.test.tsx`、`SidebarAccountSwitcher.test.tsx`、`SettingsHomeTop.test.tsx`、`workbench-render-smoke.test.tsx`（4 套 38 项全部通过）。
 
 ---
 
