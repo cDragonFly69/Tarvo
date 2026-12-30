@@ -1,5 +1,8 @@
 {
   "workspaceBar": {
+    "moreMenu": "More",
+    "floating": "Floating workspace",
+    "chatWidth": "Chat width",
     "description": "Show just the current tab or keep all tabs visible.",
     "search": {
       "topBar": "top bar",
@@ -858,6 +861,12 @@
     "failed": "Failed to open the file."
   },
   "sidebar": {
+    "proxyStatus": {
+      "protected": "Strict proxy is on",
+      "unprotected": "Strict proxy is off",
+      "paused": "Claude is paused until the proxy is ready",
+      "label": "Proxy"
+    },
     "quotaCard": {
       "short": "5h limit",
       "weekly": "Weekly limit",
@@ -1178,6 +1187,7 @@
       "manageAccount": "Manage account"
     },
     "projectPicker": {
+      "showLabel": "Show",
       "triggerLabel": "Filter by project",
       "searchPlaceholder": "Search projects...",
       "addProject": "Add project",

@@ -9,8 +9,8 @@ const controllerSpies = vi.hoisted(() => ({
   setMenuPoint: vi.fn()
 }))
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string, fallback?: string) => fallback ?? key })
+vi.mock('../tab-bar/workspace-bar/use-compact-top-bar', () => ({
+  useCompactTopBar: () => false
 }))
 
 vi.mock('./composition/use-status-bar-controller', () => ({

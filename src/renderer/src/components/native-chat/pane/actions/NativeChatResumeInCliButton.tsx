@@ -55,15 +55,10 @@ function createExecutionHostSelector(
   }
 }
 
-export function NativeChatResumeInCliButton({
-  tabId,
-  worktreeId,
-  nativeChat
-}: {
-  tabId: string
-  worktreeId: string
-  nativeChat: NativeChatTabSession
-}): React.JSX.Element | null {
+type ResumeInCliChat = { tabId: string; worktreeId: string; nativeChat: NativeChatTabSession }
+
+/** Null while the chat can't continue in a terminal. */
+export function useNativeChatResumeInCli({ tabId, worktreeId, nativeChat }: ResumeInCliChat) {
   const t = useTranslate()
   const tab = { id: tabId, worktreeId }
   const { sessionId, agent: nativeAgent } = nativeChat
@@ -76,11 +71,29 @@ export function NativeChatResumeInCliButton({
     executionHostScope ? { executionHostScope, sessionId: nativeChat.sessionId } : null
   )
   const agent = AI_VAULT_AGENTS.find((candidate) => candidate === nativeChat.agent)
-  const label = t(
-    'components.tab.bar.SortableTabContextMenu.switchToTerminalView',
-    'Continue in terminal'
-  )
   if (!executionHostScope || !agent) {
+    return null
+  }
+  return {
+    id: 'resume-in-cli',
+    label: t(
+      'components.tab.bar.SortableTabContextMenu.switchToTerminalView',
+      'Continue in terminal'
+    ),
+    Icon: SquareTerminal,
+    disabled: pending,
+    run: (): void => {
+      const subject = resolveTabSessionHistorySubject(useAppStore.getState(), { tab, nativeChat })
+      if (subject?.kind === 'chat') {
+        void runNativeChatCliFork({ subject, tab, agent })
+      }
+    }
+  }
+}
+
+export function NativeChatResumeInCliButton(chat: ResumeInCliChat): React.JSX.Element | null {
+  const resume = useNativeChatResumeInCli(chat)
+  if (!resume) {
     return null
   }
   return (
@@ -90,25 +103,19 @@ export function NativeChatResumeInCliButton({
           type="button"
           variant="chat-tool-inset"
           size="icon-sm"
-          aria-label={label}
-          disabled={pending}
-          aria-busy={pending || undefined}
+          aria-label={resume.label}
+          disabled={resume.disabled}
+          aria-busy={resume.disabled || undefined}
           onClick={(event) => {
             event.stopPropagation()
-            const subject = resolveTabSessionHistorySubject(useAppStore.getState(), {
-              tab,
-              nativeChat
-            })
-            if (subject?.kind === 'chat') {
-              void runNativeChatCliFork({ subject, tab, agent })
-            }
+            resume.run()
           }}
         >
           <SquareTerminal className="size-4" />
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={4}>
-        {label}
+        {resume.label}
       </TooltipContent>
     </Tooltip>
   )

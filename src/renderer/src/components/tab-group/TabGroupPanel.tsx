@@ -1,12 +1,13 @@
-import { Suspense, useCallback, useMemo, useRef } from 'react'
+import { Suspense, useCallback, useMemo } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useDroppable } from '@dnd-kit/core'
 import { useAppStore } from '../../store/index'
-import { CompactWorkspaceTools } from '../tab-bar/CompactWorkspaceTools'
+import { useCompactTopBar } from '../tab-bar/workspace-bar/use-compact-top-bar'
+import { WorkspaceBarSlot } from '../tab-bar/workspace-bar/WorkspaceBarSlot'
+import { WorkspaceBarTools } from '../tab-bar/workspace-bar/WorkspaceBarTools'
 import TabBar from '../tab-bar/TabBar'
 
-import { TabBarQuickCommandsButton } from '../tab-bar/quick-commands/TabBarQuickCommandsButton'
-import { TabGroupPaneActionsMenu } from './panel/TabGroupPaneActionsMenu'
+import { TabStripPaneTools } from './panel/TabStripPaneTools'
 import { useTabGroupWorkspaceModel } from './workspace-model/useTabGroupWorkspaceModel'
 import { closeTerminalTab } from '../terminal/tab-lifecycle/terminal-tab-actions'
 import { resolveGroupTabFromVisibleId } from './workspace-model/tab-group-visible-id'
@@ -80,13 +81,12 @@ export default function TabGroupPanel({
   hoveredTabInsertion?: HoveredTabInsertion | null
 }): React.JSX.Element {
   const t = useTranslate()
-  const compact = useAppStore((s) => s.settings?.topBarStyle !== 'tabs')
+  const compact = useCompactTopBar()
   const rightSidebarOpen = useAppStore((state) => state.rightSidebarOpen)
   const reserveRightTitlebarSpace = reserveClosedExplorerToggleSpace && !rightSidebarOpen
   const model = useTabGroupWorkspaceModel({ groupId, worktreeId })
   // A bot's page chrome sits in the top-right strip, the one that spacing flag marks, so splits show it once.
   const bot = useBotForWorkspace(reserveClosedExplorerToggleSpace ? worktreeId : null)
-  const quickCommandsSlotRef = useRef<HTMLDivElement>(null)
   const {
     activeTab,
     agentSessionItems,
@@ -249,7 +249,7 @@ export default function TabGroupPanel({
 
   // Why: actions hide before the tab bar's floor is reached; min-w-0 + clipping is only a backstop so reserved spacers stay clear.
   const actionChromeClassName = cn(
-    'flex min-w-0 items-center gap-0.5 overflow-hidden pl-1.5 pr-0.5 transition-opacity duration-150',
+    'relative flex min-w-0 items-center gap-0.5 overflow-hidden pl-1.5 pr-0.5 transition-opacity duration-150',
     !isFocused && 'opacity-50 hover:opacity-100 focus-within:opacity-100'
   )
   return (
@@ -303,6 +303,7 @@ export default function TabGroupPanel({
             ) : null}
             {/* Why: the tab-strip container excludes the reserved spacers, so width rules see only the room tabs and actions share. */}
             <div className="@container/tab-strip group/tab-strip-row flex min-w-0 flex-1 items-stretch">
+              {compact ? <WorkspaceBarSlot groupId={groupId} slot="crumb" /> : null}
               <div className="min-w-10 flex-1 h-full">{tabBar}</div>
               {/* Keep window-drag space only after the tab floor and all controls fit (175px + 40px handle).
                   A pinned bot Home beside other tabs adds a second 40px floor. */}
@@ -313,36 +314,22 @@ export default function TabGroupPanel({
                 className={actionChromeClassName}
                 style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
               >
-                {/* Why: drop an action whole (and from Tab order) once it can't fit beside the tab floor and "+", never leave a clipped focus target.
-                    175 = 40 tab + 44 "+" with margin + 8 padding + 47 quick-command trigger + 2 gap + 32 pane actions + 2 slack; 126 = 40 + 44 + 8 + 32 + 2.
-                    A pinned bot Home beside other tabs adds a second 40px floor, so each threshold moves up 40 (215 and 166).
-                    Narrow strips park it invisible at the pane's top-right edge instead of display:none, so the shortcut menu still has an anchor rect. */}
-                <div
-                  ref={quickCommandsSlotRef}
-                  data-tab-strip-quick-commands=""
-                  className="contents @max-[175px]/tab-strip:invisible @max-[175px]/tab-strip:absolute @max-[175px]/tab-strip:end-0 @max-[175px]/tab-strip:top-0 @max-[175px]/tab-strip:block group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[215px]/tab-strip:invisible group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[215px]/tab-strip:absolute group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[215px]/tab-strip:end-0 group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[215px]/tab-strip:top-0 group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[215px]/tab-strip:block"
-                >
-                  <TabBarQuickCommandsButton
-                    compact={compact}
+                {compact ? (
+                  <WorkspaceBarTools
                     worktreeId={worktreeId}
                     groupId={groupId}
                     isFocused={isFocused}
+                    showClock={reserveClosedExplorerToggleSpace}
+                    onCloseGroup={hasSplitGroups ? commands.closeGroup : undefined}
                   />
-                </div>
-                {compact && (
-                  <CompactWorkspaceTools worktreeId={worktreeId} split={hasSplitGroups} />
+                ) : (
+                  <TabStripPaneTools
+                    worktreeId={worktreeId}
+                    groupId={groupId}
+                    isFocused={isFocused}
+                    onCloseGroup={hasSplitGroups ? commands.closeGroup : undefined}
+                  />
                 )}
-                {hasSplitGroups ? (
-                  <div className="contents @max-[126px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[166px]/tab-strip:hidden">
-                    <TabGroupPaneActionsMenu
-                      isFocused={isFocused}
-                      onCloseGroup={commands.closeGroup}
-                      worktreeId={worktreeId}
-                      groupId={groupId}
-                      quickCommandsSlotRef={quickCommandsSlotRef}
-                    />
-                  </div>
-                ) : null}
               </div>
             </div>
             {/* Why: Electron drag hit-test respects no-drag only on DOM descendants, not z-index siblings, so this no-drag spacer keeps the floating right-sidebar toggle + window controls clickable. */}

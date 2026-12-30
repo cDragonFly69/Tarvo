@@ -61,17 +61,9 @@ function AgentEnvironmentButton({
   )
 }
 
-export function NativeChatEnvironmentButton({
-  tabId,
-  worktreeId,
-  sessionId,
-  agent
-}: {
-  tabId: string
-  worktreeId: string
-  sessionId: string
-  agent?: string
-}): React.JSX.Element | null {
+type ChatEnvironment = { tabId: string; worktreeId: string; sessionId: string; agent?: string }
+
+function useChatEnvironmentTarget({ tabId, worktreeId, sessionId }: ChatEnvironment) {
   const owner = useAppStore((state) => {
     const tab = state.unifiedTabsByWorktree[worktreeId]?.find(
       (entry) => entry.id === tabId && entry.entityId === sessionId
@@ -79,6 +71,34 @@ export function NativeChatEnvironmentButton({
     return tab ? structuredAgentSessionOwnerForTab(state, tab) : null
   })
   const target = useMemo(() => structuredAgentSessionTargetForHost(owner), [owner])
+  return { owner, target }
+}
+
+/** The environment check as a menu row, with the sheet it opens. */
+export function useNativeChatEnvironmentCheck(chat: ChatEnvironment) {
+  const t = useTranslate()
+  const [open, setOpen] = useState(false)
+  const { target } = useChatEnvironmentTarget(chat)
+  const { agent } = chat
+  if (!target || !isEnvironmentAgent(agent)) {
+    return { action: null, sheet: null }
+  }
+  return {
+    action: {
+      id: 'environment',
+      label: t('agentEnvironment.open', 'Environment check'),
+      Icon: ScanLine,
+      run: () => setOpen(true)
+    },
+    sheet: open ? (
+      <AgentEnvironmentSheet agent={agent} target={target} onClose={() => setOpen(false)} />
+    ) : null
+  }
+}
+
+export function NativeChatEnvironmentButton(chat: ChatEnvironment): React.JSX.Element | null {
+  const { owner, target } = useChatEnvironmentTarget(chat)
+  const { agent } = chat
   return target && isEnvironmentAgent(agent) ? (
     <AgentEnvironmentButton key={`${owner}:${agent}`} agent={agent} target={target} chat />
   ) : null

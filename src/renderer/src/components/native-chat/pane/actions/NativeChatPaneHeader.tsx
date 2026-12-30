@@ -11,6 +11,8 @@ import type { NativeChatTabSession } from '../../../tab-bar/session-actions/tab-
 import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
 import { useStructuredChatPaneActions } from './use-structured-chat-pane-actions'
 import { NativeChatResumeInCliButton } from './NativeChatResumeInCliButton'
+import { NativeChatWorkspaceBarContent } from './NativeChatWorkspaceBarContent'
+import { useWorkspaceBarSlots } from '../../../tab-bar/workspace-bar/workspace-bar-pane-content'
 import { useBotForWorkspace } from '../../../bots/bot-workspace'
 import { BotHomeBanner } from '../../../bots/home-chat/BotHomeBanner'
 import { BotDispatchesTriggerButton } from '../../../bots/dispatches/BotDispatchesDrawer'
@@ -63,17 +65,7 @@ export function useBotHomeChatForPane(
   return { bot, homeBot }
 }
 
-export function NativeChatPaneHeader({
-  tabId,
-  worktreeId,
-  groupId,
-  nativeChat,
-  focused,
-  colorScheme,
-  handOff,
-  subsession,
-  isVisible = true
-}: {
+type NativeChatPaneHeaderProps = {
   tabId: string
   worktreeId: string
   groupId: string
@@ -83,10 +75,44 @@ export function NativeChatPaneHeader({
   handOff?: NativeChatHeaderHandOff
   subsession?: NativeChatPaneHeaderSubsession
   isVisible?: boolean
-}): React.JSX.Element {
+}
+
+export function NativeChatPaneHeader(props: NativeChatPaneHeaderProps): React.JSX.Element {
+  const { tabId, worktreeId, groupId, nativeChat, handOff, subsession, isVisible = true } = props
+  const { bot, homeBot } = useBotHomeChatForPane(worktreeId, tabId, nativeChat.sessionId)
+  const inBar = useWorkspaceBarSlots(groupId).status !== undefined
+  return inBar ? (
+    <NativeChatWorkspaceBarContent
+      tabId={tabId}
+      worktreeId={worktreeId}
+      groupId={groupId}
+      nativeChat={nativeChat}
+      handOff={handOff}
+      subsession={subsession}
+      isVisible={isVisible}
+      homeBot={homeBot}
+      onBotPage={bot !== null}
+    />
+  ) : (
+    <NativeChatPaneTitleBar {...props} bot={bot} homeBot={homeBot} />
+  )
+}
+
+function NativeChatPaneTitleBar({
+  tabId,
+  worktreeId,
+  groupId,
+  nativeChat,
+  focused,
+  colorScheme,
+  handOff,
+  subsession,
+  isVisible = true,
+  bot,
+  homeBot
+}: NativeChatPaneHeaderProps & { bot: Bot | null; homeBot: Bot | null }): React.JSX.Element {
   const t = useTranslate()
   const actions = useStructuredChatPaneActions(tabId, worktreeId, groupId)
-  const { bot, homeBot } = useBotHomeChatForPane(worktreeId, tabId, nativeChat.sessionId)
   // A bot's chats stay native chats.
   const onBotPage = bot !== null
   const documentDark = useDocumentDarkTheme()

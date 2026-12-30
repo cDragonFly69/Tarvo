@@ -13,6 +13,8 @@ import {
 import { createFloatingWorkspaceTourInteractionSnapshot } from '@/components/floating-terminal/workspace/floating-workspace-tour-interaction-snapshot'
 import { persistFloatingTerminalPanelOpen } from '../state/floating-terminal-panel-view-state'
 import { useAppStore } from '../../../store/index'
+import { useCompactTopBar } from '../../tab-bar/workspace-bar/use-compact-top-bar'
+import { selectFloatingWorkspaceHasUnread } from '../../../store/workspaces/floating/floating-workspace-unread-selector'
 import { selectFloatingVisibleTabCount } from '../../../store/workspaces/floating/floating-workspace-panel-selector'
 
 export type FloatingWorkspacePanelState = ReturnType<typeof useFloatingWorkspacePanel>
@@ -35,6 +37,8 @@ export function useFloatingWorkspacePanel() {
   )
   const statusBarVisible = useAppStore((s) => s.statusBarVisible)
   const visibleTabCount = useAppStore(selectFloatingVisibleTabCount)
+  const compactTopBar = useCompactTopBar()
+  const hasUnread = useAppStore(selectFloatingWorkspaceHasUnread)
 
   // Return focus to the prior surface when hotkey-minimizing the overlay.
   const returnFocusRef = useRef<HTMLElement | null>(null)
@@ -124,7 +128,11 @@ export function useFloatingWorkspacePanel() {
   }, [settingsHydrated, enabled, setOpenWithFocus])
 
   const shouldMountPanel = enabled && (open || visibleTabCount > 0)
-  const showToggleButton = enabled && (triggerLocation === 'floating-button' || !statusBarVisible)
+  // The compact top bar lists the workspace under More; the button returns to announce unread work.
+  const showToggleButton =
+    enabled &&
+    (triggerLocation === 'floating-button' || !statusBarVisible) &&
+    (!compactTopBar || hasUnread)
   // Stable identity lets memoized root surfaces skip the App render each workspace switch causes.
   return useMemo(
     () => ({

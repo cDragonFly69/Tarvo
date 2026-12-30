@@ -19,7 +19,11 @@ import { STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS } from '../composition/status-bar-
 import { PortRow, WorkspaceGroupRows } from './ports-status-popover-rows'
 import { useTranslate } from '@/i18n/use-translate'
 
-export function PortsStatusSegment(): React.JSX.Element {
+export function PortsStatusSegment({
+  onlyWithPorts = false
+}: {
+  onlyWithPorts?: boolean
+}): React.JSX.Element | null {
   const t = useTranslate()
   const scan = useAppStore((s) => s.workspacePortScan?.result ?? null)
   const refreshing = useAppStore((s) => s.workspacePortScanRefreshing)
@@ -83,6 +87,9 @@ export function PortsStatusSegment(): React.JSX.Element {
     },
     [recordFeatureInteraction, runtimeTarget, scanOnOpen]
   )
+  if (onlyWithPorts && !open && workspacePortCount === 0 && unavailableNotices.length === 0) {
+    return null
+  }
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>

@@ -12,6 +12,7 @@ import {
   BotSubsessionUnifiedHeader,
   BotSubsessionUnifiedHeaderView
 } from './BotSubsessionUnifiedHeader'
+import { WorkspaceBarSlot } from '../../tab-bar/workspace-bar/WorkspaceBarSlot'
 import { BotStageTopChrome } from './BotStage'
 import { NativeChatPaneHeader } from '../../native-chat/pane/actions/NativeChatPaneHeader'
 
@@ -336,5 +337,19 @@ describe('BotSubsessionUnifiedHeader', () => {
     ).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
     expect(await screen.findByRole('button', { name: 'Chat settings' })).toBeTruthy()
+    cleanup()
+
+    const compact = render(
+      <TooltipProvider>
+        <WorkspaceBarSlot groupId={common.groupId} slot="crumb" />
+        <WorkspaceBarSlot groupId={common.groupId} slot="status" />
+        <NativeChatPaneHeader {...common} subsession={{ bot: BOT, target: PANE.target }} />
+      </TooltipProvider>
+    )
+    expect(compact.container.querySelector('[data-bot-subsession-header]')).toBeNull()
+    const back = compact.container.querySelector(
+      '[data-workspace-bar-slot="crumb"] [data-bot-subsession-return-button]'
+    )
+    expect(back?.textContent).toBe(BOT.name)
   })
 })

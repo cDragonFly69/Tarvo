@@ -44,7 +44,11 @@ import { isConnectedRuntimeHostState } from '../../../../../shared/remote-runtim
 import { RuntimeRepairDialog } from '../../runtime-access/RuntimeRepairDialog'
 import type { SshConnectionStatus } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 
-export function SshStatusSegment(): React.JSX.Element | null {
+export function SshStatusSegment({
+  onlyWhileActive = false
+}: {
+  onlyWhileActive?: boolean
+}): React.JSX.Element | null {
   const t = useTranslate()
   const sshConnectionStates = useAppStore((s) => s.sshConnectionStates)
   const sshTargetLabels = useAppStore((s) => s.sshTargetLabels)
@@ -171,6 +175,16 @@ export function SshStatusSegment(): React.JSX.Element | null {
     ...targets.map((target) => sshStatusForOverall(target.status)),
     ...runtimeHostRows.map((host) => runtimeHostStatusForOverall(host.state, host.blockedReason))
   ]
+  if (
+    onlyWhileActive &&
+    !menuOpen &&
+    !findOpen &&
+    !repairTarget &&
+    statuses.every((status) => status === 'disconnected') &&
+    !runtimeHostRows.some((host) => host.active)
+  ) {
+    return null
+  }
   const connectedHostCount = statuses.filter((status) => status === 'connected').length
   const openRecovery = (host: {
     id: string

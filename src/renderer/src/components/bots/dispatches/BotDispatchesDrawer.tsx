@@ -11,7 +11,7 @@ import {
   usePageDispatches,
   type BotDispatchEntry
 } from './bot-dispatches-model'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowUpRight,
   ChevronDown,
@@ -262,9 +262,24 @@ export function BotDispatchesDrawer({
   const [query, setQuery] = useState('')
   const grouped = useBotDispatches(bot)
   const results = filterDispatches(grouped, query)
+  const drawer = useRef<HTMLElement>(null)
   const close = (): void => setBotDispatchesDrawerOpen(null)
+  useEffect(() => {
+    const dismiss = (event: PointerEvent): void => {
+      if (
+        event.target instanceof Element &&
+        !drawer.current?.contains(event.target) &&
+        !event.target.closest('[data-bot-dispatches-trigger], [role="dialog"], [role="menu"]')
+      ) {
+        setBotDispatchesDrawerOpen(null)
+      }
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [])
   return (
     <aside
+      ref={drawer}
       data-bot-dispatches-drawer=""
       aria-label={t('bots.dispatches.drawerTitle', 'Dispatched sessions')}
       className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 px-5 text-foreground"
@@ -302,6 +317,7 @@ export function BotDispatchesDrawer({
       <label className="relative flex items-center">
         <Search className="pointer-events-none absolute left-3 size-4 text-muted-foreground" />
         <Input
+          autoFocus
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}

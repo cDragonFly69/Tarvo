@@ -43,7 +43,7 @@ export function getStartupErrorFallbackUI(uiHydrated: boolean): PersistedUIState
     lastActiveWorktreeId: null,
     activeView: 'terminal',
     sidebarWidth: DEFAULT_LEFT_SIDEBAR_WIDTH,
-    rightSidebarOpen: true,
+    rightSidebarOpen: false,
     rightSidebarTab: 'explorer',
     rightSidebarExplorerView: 'files',
     rightSidebarWidth: RIGHT_SIDEBAR_DEFAULT_WIDTH,

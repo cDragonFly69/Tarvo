@@ -132,7 +132,7 @@ export function getDefaultUIState(): PersistedUIState {
     activeView: 'terminal',
     sidebarWidth: DEFAULT_LEFT_SIDEBAR_WIDTH,
     _compactSidebarWidthMigrated: true,
-    rightSidebarOpen: true,
+    rightSidebarOpen: false,
     rightSidebarTab: 'explorer',
     rightSidebarExplorerView: 'files',
     rightSidebarWidth: RIGHT_SIDEBAR_DEFAULT_WIDTH,

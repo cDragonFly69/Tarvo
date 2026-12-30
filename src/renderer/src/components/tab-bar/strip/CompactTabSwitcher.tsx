@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import {
   ChevronDown,
   File,
-  GitBranch,
   Globe,
   Laptop,
   MessagesSquare,
@@ -31,6 +30,9 @@ import {
 import { useTerminalTabActivity } from '../terminal-tabs/use-terminal-tab-activity'
 import ClientHostedBrowserTabRows from '../browser-tabs/ClientHostedBrowserTabRows'
 import { getClientHostedBrowserRowLabel } from '../browser-tabs/client-hosted-browser-row-label'
+import { BotAvatar } from '../../bots/BotAvatar'
+import { useBotForWorkspace } from '../../bots/bot-workspace'
+import { isHostedBotChatTab } from '../../../../../shared/bots/bot-home-tab'
 import type { RenderedTabStrip } from './rendered-tab-strip'
 
 type Props = {
@@ -108,6 +110,15 @@ function TabLabel({
   const t = useTranslate()
   const { name } = useStructuredChatTabNaming(item.type === 'agent-session' ? item.data : undefined)
   const title = getTabDragLabel(item, generated, name, t)
+  const bot = useBotForWorkspace(item.type === 'agent-session' ? item.data.worktreeId : null)
+  if (item.type === 'agent-session' && bot && isHostedBotChatTab(item.data, bot)) {
+    return (
+      <>
+        <BotAvatar bot={bot} className="mr-1.5 size-5 shrink-0 rounded-md text-3xs" />
+        <span className={full ? 'min-w-0 flex-1 wrap-anywhere' : 'truncate'}>{bot.name}</span>
+      </>
+    )
+  }
   return (
     <>
       <TabIcon item={item} />
@@ -149,7 +160,6 @@ export function CompactTabSwitcher({
   ...group
 }: Props) {
   const t = useTranslate()
-  const countButtonRef = useRef<HTMLButtonElement>(null)
   const createAfterClose = useRef(false)
   const [open, setOpen] = useState(false)
   const { orderedItems, clientHostedBrowserRows } = strip
@@ -157,7 +167,6 @@ export function CompactTabSwitcher({
   const active = orderedItems.find((i) => i.id === activeId)
   const label = t('workspaceBar.switch', 'Switch tabs')
   const close = t('workspaceBar.close', 'Close tab')
-  const count = orderedItems.length + clientHostedBrowserRows.length
   const trigger = (
     <>
       {hosted ? (
@@ -185,27 +194,8 @@ export function CompactTabSwitcher({
           <ChevronDown className="ml-1.5 size-3.5 shrink-0 text-muted-foreground" />
         </button>
       </PopoverTrigger>
-      <div className="order-last flex min-w-fit flex-1 items-center justify-end @max-[300px]/tab-strip:hidden">
-        <button
-          type="button"
-          title={label}
-          ref={countButtonRef}
-          aria-expanded={open}
-          className="inline-flex h-6 items-center gap-1 rounded-full bg-muted/60 px-2 text-xs tabular-nums text-muted-foreground hover:bg-accent"
-          style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-          onClick={() => setOpen((previous) => !previous)}
-        >
-          <GitBranch className="size-3.5 text-callout-important" />#{count}
-        </button>
-        <span className="ml-2 h-3.5 w-px bg-border/80" />
-      </div>
       <PopoverContent
         tone="menu"
-        onInteractOutside={(event) => {
-          if (event.target instanceof Node && countButtonRef.current?.contains(event.target)) {
-            event.preventDefault()
-          }
-        }}
         onCloseAutoFocus={(event) => {
           if (createAfterClose.current) {
             event.preventDefault()

@@ -51,6 +51,7 @@ import {
   selectDetectedWorktreesByRepo,
   selectFolderWorkspaces
 } from '@/store/workspaces/catalog/workspace-record-fields'
+import { useCompactTopBar } from '../../../tab-bar/workspace-bar/use-compact-top-bar'
 import {
   SidebarActivityFilterBar,
   SidebarActivityFilterEmptyState
@@ -253,6 +254,7 @@ const WorktreeList = React.memo(function WorktreeList({
     },
     [announceProjectCollapse, toggleGroup]
   )
+  const compactTopBar = useCompactTopBar()
   const activityFilter = useSidebarActivityFocus({
     visibleWorktrees,
     sectionRows: rowModel.sectionRows,
@@ -294,12 +296,14 @@ const WorktreeList = React.memo(function WorktreeList({
         onOpenWorktreeVisibility={handleOpenWorktreeVisibility}
       />
       <div className="flex min-h-0 flex-1 flex-col">
-        <SidebarActivityFilterBar
-          mode={activityFilter.mode}
-          unreadCount={activityFilter.unreadCount}
-          activeCount={activityFilter.activeCount}
-          onModeChange={activityFilter.setMode}
-        />
+        {!compactTopBar ? (
+          <SidebarActivityFilterBar
+            mode={activityFilter.mode}
+            unreadCount={activityFilter.unreadCount}
+            activeCount={activityFilter.activeCount}
+            onModeChange={activityFilter.setMode}
+          />
+        ) : null}
         {activityFilter.isFocusEmpty ? (
           <SidebarActivityFilterEmptyState
             mode={activityFilter.mode}

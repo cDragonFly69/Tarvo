@@ -1,5 +1,8 @@
 {
   "workspaceBar": {
+    "moreMenu": "更多",
+    "floating": "浮动工作区",
+    "chatWidth": "对话宽度",
     "description": "只显示当前标签页，或始终显示所有标签页。",
     "search": {
       "topBar": "顶栏",
@@ -25636,6 +25639,12 @@
     }
   },
   "sidebar": {
+    "proxyStatus": {
+      "protected": "严格代理已开启",
+      "unprotected": "严格代理未开启",
+      "paused": "Claude 已暂停，等待代理恢复",
+      "label": "代理"
+    },
     "quotaCard": {
       "short": "5 小时限额",
       "weekly": "每周限额",
@@ -25930,6 +25939,7 @@
       "manageAccount": "管理账号"
     },
     "projectPicker": {
+      "showLabel": "显示",
       "triggerLabel": "按项目筛选",
       "searchPlaceholder": "搜索项目...",
       "addProject": "添加项目",

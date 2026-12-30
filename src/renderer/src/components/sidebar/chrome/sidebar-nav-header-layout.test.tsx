@@ -79,6 +79,7 @@ describe('SidebarNav brand row & SidebarHeader icon placement', () => {
 
     const brand = container.querySelector('[data-sidebar-brand-title]')
     expect(brand?.textContent).toBe('Tavro')
+    expect(row?.contains(brand)).toBe(true)
     expect(brand?.classList.contains('titlebar-app-name-brand')).toBe(true)
     expect(container.querySelector('[data-code-mode-slider]')).toBeNull()
 

@@ -5,6 +5,8 @@ import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { cn } from '@/lib/class-names'
+import { useCompactTopBar } from '../../tab-bar/workspace-bar/use-compact-top-bar'
+import { SidebarActivityChoices } from './SidebarActivityChoices'
 import { FilterToggleRow } from '../worktree-list/controls/FilterToggleRow'
 import { setShowSleepingWorkspacesKeepingActiveRow } from '../worktree-list/controls/sleeping-workspaces-visibility'
 import { useSidebarHostScopeOptions } from '../worktree-list/controls/use-sidebar-host-scope-options'
@@ -34,6 +36,7 @@ const hostChipClass = (active: boolean): string =>
 export function SidebarProjectDisplayControls(): React.JSX.Element {
   const t = useTranslate()
   useUiLanguageRevision()
+  const compactTopBar = useCompactTopBar()
   const sortBy = useAppStore((s) => s.sortBy)
   const setSortBy = useAppStore((s) => s.setSortBy)
   const showSleepingWorkspaces = useAppStore((s) => s.showSleepingWorkspaces)
@@ -81,6 +84,7 @@ export function SidebarProjectDisplayControls(): React.JSX.Element {
 
   return (
     <div className="flex flex-col gap-1" data-sidebar-project-display-controls="">
+      {compactTopBar ? <SidebarActivityChoices /> : null}
       <div className="flex flex-col gap-1 px-1">
         <span className="px-1 text-2xs font-medium text-muted-foreground">
           {t('sidebar.projectPicker.sortLabel', 'Sort')}

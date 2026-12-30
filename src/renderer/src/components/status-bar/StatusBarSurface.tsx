@@ -15,6 +15,7 @@ import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrom
 import { cn } from '@/lib/class-names'
 import { GitBlameStatusSegment } from './GitBlameStatusSegment'
 import { ClockStatusSegment } from './clock/ClockStatusSegment'
+import { useCompactTopBar } from '../tab-bar/workspace-bar/use-compact-top-bar'
 
 const PetStatusSegment = lazyWithRetry(() =>
   import('./PetStatusSegment').then((module) => ({ default: module.PetStatusSegment }))
@@ -88,13 +89,15 @@ function StatusBarSurfaceContent({
   } = controller
   const isTop = placement === 'top'
   const docked = !isTop && !floating
+  // The compact top bar carries the clock, and idle controls stay out of its panel's footer.
+  const compact = useCompactTopBar() && docked
   const desktop = !isPairedWebClientWindow()
-  const awake = desktop ? <CaffeinateStatusSegment /> : null
+  const awake = desktop ? <CaffeinateStatusSegment onlyWhileActive={compact} /> : null
   const hostControls = (
     <React.Suspense fallback={null}>
       {showResourceUsage ? <ResourceUsageStatusSegment /> : null}
-      {showPorts ? <PortsStatusSegment /> : null}
-      {showSsh ? <SshStatusSegment /> : null}
+      {showPorts ? <PortsStatusSegment onlyWithPorts={compact} /> : null}
+      {showSsh ? <SshStatusSegment onlyWhileActive={compact} /> : null}
     </React.Suspense>
   )
   return (
@@ -160,7 +163,7 @@ function StatusBarSurfaceContent({
         )}
         style={isTop ? ({ WebkitAppRegion: 'no-drag' } as React.CSSProperties) : undefined}
       >
-        <ClockStatusSegment />
+        {compact ? null : <ClockStatusSegment />}
       </div>
 
       <StatusBarVisibilityMenu controller={controller} />

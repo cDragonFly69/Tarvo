@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 
-import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import { useAppStore } from '@/store'
 import { getDefaultSettings } from '../../../../shared/tavro-profiles/constants'
 import { installWebPreloadApi } from '@/web/web-preload-api'
@@ -29,7 +30,7 @@ const runningWorker: BotChatTreeWorker = {
   key: 'worker:w1',
   title: 'Fix bot chat tab crash',
   state: 'running',
-  startedAt: Date.now() - 60_000,
+  startedAt: 1_800_000_000_000,
   dispatchId: 'w1'
 }
 
@@ -52,7 +53,12 @@ function renderErrors(spy: ReturnType<typeof vi.spyOn>): unknown[][] {
 
 function seedPanel(tab: 'bot-activity' | 'bot-chats'): void {
   installWebPreloadApi()
-  useAppStore.setState({ settings: { ...getDefaultSettings('/tmp'), theme: 'dark' } })
+  Reflect.set(window.api, 'ccSwitch', {
+    officialModels: async () => ({ models: [], error: null, nextCheckAt: 0 })
+  })
+  useAppStore.setState({
+    settings: { ...getDefaultSettings('/tmp'), theme: 'dark', topBarStyle: 'tabs' }
+  })
   useAppStore.setState({ ...botPanelPage(true, null), rightSidebarTab: tab })
 }
 
@@ -71,10 +77,7 @@ describe('BotChatsPanel', () => {
         <BotChatsPanel />
       </TooltipProvider>
     )
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 150))
-    })
-    expect(container.textContent).toContain('Home Chat')
+    await waitFor(() => expect(container.textContent).toContain('Home Chat'))
     const unfold = container.querySelector<HTMLButtonElement>(
       'button[aria-label="Unfold Home Chat"]'
     )
@@ -92,7 +95,9 @@ describe('BotChatsPanel', () => {
     stubBotPanel(ACTIVITY, fixtureCos, chats)()
     const { container } = render(
       <TooltipProvider>
-        <RightSidebar />
+        <ConfirmationDialogProvider>
+          <RightSidebar />
+        </ConfirmationDialogProvider>
       </TooltipProvider>
     )
     const chatsTab = container.querySelector<HTMLButtonElement>(
@@ -106,11 +111,12 @@ describe('BotChatsPanel', () => {
     await act(async () => {
       fireEvent.click(chatsTab!)
     })
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 150))
-    })
+    await waitFor(() =>
+      expect(
+        container.querySelector('input[placeholder="Search chats and workers"]')
+      ).not.toBeNull()
+    )
     expect(useAppStore.getState().rightSidebarTab).toBe('bot-chats')
-    expect(container.querySelector('input[placeholder="Search chats and workers"]')).not.toBeNull()
     const connectorsTab = container.querySelector<HTMLButtonElement>(
       '[data-activity-item-id="bot-connectors"]'
     )
@@ -118,9 +124,7 @@ describe('BotChatsPanel', () => {
     await act(async () => {
       fireEvent.click(connectorsTab!)
     })
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 150))
-    })
+
     expect(useAppStore.getState().rightSidebarTab).toBe('bot-connectors')
     const filesTab = container.querySelector<HTMLButtonElement>(
       '[data-activity-item-id="explorer"]'
@@ -129,16 +133,14 @@ describe('BotChatsPanel', () => {
     await act(async () => {
       fireEvent.click(filesTab!)
     })
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 150))
-    })
+    await waitFor(() =>
+      expect(container.querySelector('[data-tavro-explorer-shell]')).not.toBeNull()
+    )
     expect(useAppStore.getState().rightSidebarTab).toBe('explorer')
     await act(async () => {
       fireEvent.click(homeTab!)
     })
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 150))
-    })
+
     expect(useAppStore.getState().rightSidebarTab).toBe('bot-activity')
     expect(renderErrors(consoleError)).toEqual([])
   })

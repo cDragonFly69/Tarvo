@@ -131,6 +131,8 @@ describe('NativeChatComposerActions toolbar layout', () => {
     expect(trailing).not.toBe(leading)
     expect(leading.contains(permissions)).toBe(true)
     expect(leading.contains(translation)).toBe(true)
+    expect(translation.querySelector('button')).not.toBeNull()
+    expect(dictation.querySelector('button')).not.toBeNull()
     expect(trailing.contains(model)).toBe(true)
     expect(trailing.contains(dictation)).toBe(true)
     expect(

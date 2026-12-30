@@ -2,8 +2,8 @@ import { createPortal } from 'react-dom'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 import { useAppStore } from '../../../store/index'
 import { selectActiveTabForWorktree } from '../../../store/slices/tabs/active-tab-selection'
-import { CompactWorkspaceTools } from '../../tab-bar/CompactWorkspaceTools'
-import { TabBarQuickCommandsButton } from '../../tab-bar/quick-commands/TabBarQuickCommandsButton'
+import { useCompactTopBar } from '../../tab-bar/workspace-bar/use-compact-top-bar'
+import { WorkspaceBarTools } from '../../tab-bar/workspace-bar/WorkspaceBarTools'
 import TabBar from '../../tab-bar/TabBar'
 import type { TerminalController } from './use-terminal-controller'
 
@@ -14,7 +14,7 @@ function LiveTerminalTabBar(
   props: Omit<React.ComponentProps<typeof TabBar>, 'tabs'>
 ): React.JSX.Element {
   const tabs = useAppStore((state) => state.tabsByWorktree[props.worktreeId] ?? EMPTY_TERMINAL_TABS)
-  const compact = useAppStore((s) => s.settings?.topBarStyle !== 'tabs')
+  const compact = useCompactTopBar()
   const groupId = useAppStore((s) => s.activeGroupIdByWorktree[props.worktreeId])
   if (!compact) {
     return <TabBar {...props} tabs={tabs} />
@@ -23,18 +23,15 @@ function LiveTerminalTabBar(
     <div className="@container/tab-strip flex min-w-0 flex-1 items-center gap-0.5 pr-1">
       <TabBar {...props} compact tabs={tabs} />
       <div
-        className="flex items-center gap-0.5"
+        className="relative flex items-center gap-0.5"
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
       >
-        {groupId && (
-          <TabBarQuickCommandsButton
-            compact
-            worktreeId={props.worktreeId}
-            groupId={groupId}
-            isFocused
-          />
-        )}
-        <CompactWorkspaceTools worktreeId={props.worktreeId} split={false} />
+        <WorkspaceBarTools
+          worktreeId={props.worktreeId}
+          groupId={groupId ?? null}
+          isFocused
+          showClock
+        />
       </div>
     </div>
   )
