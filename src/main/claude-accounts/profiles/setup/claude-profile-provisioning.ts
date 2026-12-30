@@ -117,60 +117,63 @@ function isSharedEntry(name: string): boolean {
   )
 }
 
-/** False when the file already exists, including one Claude created concurrently. */
-function publishNewState(target: string, state: object): boolean {
-  if (lstatIfPresent(target)) {
-    return false
-  }
-  const staged = `${target}.${process.pid}.${randomUUID()}.tmp`
-  try {
-    writeFileSync(staged, `${JSON.stringify(state, null, 2)}\n`, { flag: 'wx', mode: 0o600 })
-    return publishFileWithoutOverwrite(staged, target)
-  } finally {
-    rmSync(staged, { force: true })
-  }
+type ProfileState = {
+  /** Written when the profile has no file yet. */
+  initial: object
+  /** Applied to a file that exists, keeping keys Claude added only in this account folder. */
+  merge: (current: Record<string, unknown>) => Record<string, unknown>
 }
 
-async function copyState(source: string, target: string): Promise<ClaudeProfileSurfaceOutcome> {
-  if (lstatIfPresent(target)?.isSymbolicLink()) {
-    return 'user-owned'
-  }
+/** Null when the personal config has no state to share. */
+function sharedState(source: string): ProfileState | null {
   const input = readClaudeProfileObject(source)
   if (input.kind === 'unavailable') {
     throw new ClaudeProfileSurfaceError('unreadable', 'Personal Claude state is unreadable')
   }
   if (input.kind === 'absent') {
-    return 'absent'
+    return null
   }
   const shared = selectSharedClaudeProfileState(input.value)
-  if (publishNewState(target, mergeClaudeProfileState({}, shared))) {
-    return 'synced'
+  return {
+    initial: mergeClaudeProfileState({}, shared),
+    merge: (current) => mergeClaudeProfileState(current, shared)
   }
-  // Preserve keys Claude added only in this account folder.
-  const outcome = await updateClaudeGlobalConfig(target, (current) => {
-    const config = mergeClaudeProfileState(current, shared)
-    return JSON.stringify(config) === JSON.stringify(current)
-      ? { kind: 'unchanged' }
-      : { kind: 'changed', config }
-  })
-  if (outcome === 'locked' || outcome === 'unreadable' || outcome === 'missing-config') {
-    throw new ClaudeProfileSurfaceError(
-      outcome === 'locked' ? 'locked' : 'unreadable',
-      `Profile Claude state is ${outcome}`
-    )
-  }
-  return outcome === 'updated' ? 'merged' : 'unchanged'
 }
 
-async function ensureCleanState(target: string): Promise<ClaudeProfileSurfaceOutcome> {
-  if (lstatIfPresent(target)?.isSymbolicLink()) {
+const cleanState = (): ProfileState => ({
+  initial: CLEAN_CLAUDE_PROFILE_MINIMAL_STATE,
+  merge: buildCleanClaudeProfileState
+})
+
+async function syncProfileState(
+  target: string,
+  readState: () => ProfileState | null
+): Promise<ClaudeProfileSurfaceOutcome> {
+  const entry = lstatIfPresent(target)
+  if (entry?.isSymbolicLink()) {
     return 'user-owned'
   }
-  if (publishNewState(target, CLEAN_CLAUDE_PROFILE_MINIMAL_STATE)) {
-    return 'synced'
+  const state = readState()
+  if (!state) {
+    return 'absent'
+  }
+  if (!entry) {
+    const staged = `${target}.${process.pid}.${randomUUID()}.tmp`
+    try {
+      writeFileSync(staged, `${JSON.stringify(state.initial, null, 2)}\n`, {
+        flag: 'wx',
+        mode: 0o600
+      })
+      // Publish atomically without replacing a file Claude created concurrently.
+      if (publishFileWithoutOverwrite(staged, target)) {
+        return 'synced'
+      }
+    } finally {
+      rmSync(staged, { force: true })
+    }
   }
   const outcome = await updateClaudeGlobalConfig(target, (current) => {
-    const config = buildCleanClaudeProfileState(current)
+    const config = state.merge(current)
     return JSON.stringify(config) === JSON.stringify(current)
       ? { kind: 'unchanged' }
       : { kind: 'changed', config }
@@ -247,9 +250,9 @@ export async function provisionClaudeProfile(args: {
     })
   const cleanProfile = args.cleanProfile !== false
   await runClaudeProfileSurface(report, '.claude.json', () =>
-    cleanProfile
-      ? ensureCleanState(statePath(args.profileHome))
-      : copyState(statePath(args.userConfigDir), statePath(args.profileHome))
+    syncProfileState(statePath(args.profileHome), () =>
+      cleanProfile ? cleanState() : sharedState(statePath(args.userConfigDir))
+    )
   )
   return report
 }

@@ -123,7 +123,7 @@ export class ManagedRuntimeInstallation {
 
   private async readInstalledFacts(): Promise<InstalledFacts> {
     const pin = this.runtime.pin()
-    const { release, broken, unreadable } = resolveInstalledRuntimeRelease(this.root, pin)
+    const { release, broken, unreadable } = await resolveInstalledRuntimeRelease(this.root, pin)
     if (!unreadable) {
       this.deps.onRelease?.(release?.folder ?? null)
     }
@@ -324,15 +324,14 @@ export class ManagedRuntimeInstallation {
   }
 
   private async reclaim(): Promise<void> {
-    const { release, unreadable } = resolveInstalledRuntimeRelease(this.root, this.runtime.pin())
-    if (!unreadable) {
-      this.deps.onRelease?.(release?.folder ?? null)
-    }
+    const pin = this.runtime.pin()
+    const { release, unreadable } = await resolveInstalledRuntimeRelease(this.root, pin)
     if (unreadable) {
       // Unknown active release means no release is provably stale.
       console.warn(`[managed-runtime] ${this.agent} releases unreadable; not reclaiming this run`)
       return
     }
+    this.deps.onRelease?.(release?.folder ?? null)
     await this.reclaimOlderThan(release?.version ?? null, null)
   }
 

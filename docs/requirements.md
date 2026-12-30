@@ -10,13 +10,13 @@
 
 <a id="main-thread-sync-calls"></a>
 
-### 2026-12-29 消除主线程同步调用（R97 补充，进行中）
+### 2026-12-29 消除主线程同步调用（R97 补充，代码已完成）
 
 主线程等待小程序或磁盘时，整个窗口无法响应。用户同意把这项工作单独立项，不与其他修复混做。范围是 12 个同步启动 Rust 程序的客户端、11 个同步读写磁盘的文件，以及受它们影响的 43 个文件。
 
 目标是相关的 4 项门禁在不提高基线的情况下通过，并且窗口、SSH、更新和密码功能保持原样。按功能逐项迁移，每项单独验证。起点见[门禁修复报告](reports/2026-12-29-integration-gate.md)。
 
-第 1、2 步已完成：手机、SSH 和其余纯计算的 Rust 调用改为进程内运行，见[手机连接报告](reports/2026-12-29-inprocess-rust-phone.md)和[其余调用报告](reports/2026-12-29-inprocess-rust-clients.md)。第 3 步已完成：展开 SSH `Include` 和校验更新包改为后台执行，见[报告](reports/2026-12-29-async-ssh-include-updater.md)。剩余第 4 步（同步读写磁盘的文件）。
+第 1、2 步已完成：手机、SSH 和其余纯计算的 Rust 调用改为进程内运行，见[手机连接报告](reports/2026-12-29-inprocess-rust-phone.md)和[其余调用报告](reports/2026-12-29-inprocess-rust-clients.md)。第 3 步已完成：展开 SSH `Include` 和校验更新包改为后台执行，见[报告](reports/2026-12-29-async-ssh-include-updater.md)。第 4 步已完成：剩余的同步读写磁盘和数据库调用已清除，见[报告](reports/2026-12-29-async-main-disk-access.md)。
 
 <a id="build-scratch-cleanup"></a>
 

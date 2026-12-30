@@ -59,7 +59,7 @@ function isValidWindow(value: unknown, now: number): value is RateLimitWindow {
 
 async function readStore(path: string): Promise<CacheStore> {
   try {
-    const parsed = JSON.parse(await readFile(path, 'utf8')) as Partial<CacheStore>
+    const parsed: Partial<CacheStore> | null = JSON.parse(await readFile(path, 'utf8'))
     if (
       parsed?.version === 1 &&
       parsed.entries &&

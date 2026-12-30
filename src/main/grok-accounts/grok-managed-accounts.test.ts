@@ -445,14 +445,14 @@ describe('GrokAccountService login', () => {
       userDataPath,
       resolveGrokCommand: async () => '/fake/bin/grok',
       loginDeps: {
-        spawnProcess: ((command: string, args: string[], options: { env: NodeJS.ProcessEnv }) => {
+        spawnProcess: (command, args, options) => {
           home = options.env.GROK_HOME ?? ''
           return spawnWritingAuth(() => ({ home, email: 'kept@example.com' }))!(
             command,
             args,
             options
           )
-        }) as unknown as GrokLoginSessionDeps['spawnProcess'],
+        },
         pollIntervalMs: 5,
         timeoutMs: 1000
       }

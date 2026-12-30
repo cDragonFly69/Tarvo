@@ -709,16 +709,8 @@ describe('end-to-end latency, download throughput, persistent stability, and roo
       })
       expect(attachedSingleton).toBe(earlySingleton)
 
-      const tracker = (
-        attachedSingleton as unknown as {
-          telemetry: {
-            setEgress: NetworkTelemetry['setEgress']
-            snapshot: NetworkTelemetry['snapshot']
-            stability: EgressStabilityTracker
-          }
-        }
-      ).telemetry
-      await tracker.stability.settled()
+      const tracker = attachedSingleton['telemetry']
+      await tracker['stability'].settled()
       tracker.setEgress(profile, { now: 1_000_000 + 8 * 3_600_000 })
       expect(tracker.snapshot(1_000_000 + 8 * 3_600_000).egress?.ipStableSince).toBe(1_000_000)
 
@@ -727,7 +719,7 @@ describe('end-to-end latency, download throughput, persistent stability, and roo
         { ...profile, ip: '203.0.113.55', countryCode: 'US', countryName: '美国' },
         { now: 1_000_000 + 9 * 3_600_000 }
       )
-      await tracker.stability.settled()
+      await tracker['stability'].settled()
       const nextRestart = new EgressStabilityTracker()
       await nextRestart.attachStoragePath(storagePath)
       expect(

@@ -1,7 +1,6 @@
 // Launch reads use receipts and member sizes; full hashing belongs to installation.
 
-import { lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
-import { lstat, readdir, rm, writeFile } from 'node:fs/promises'
+import { lstat, readdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
@@ -124,19 +123,21 @@ export type InstalledRuntimeReleases = {
   unreadable: boolean
 }
 
-export function resolveInstalledRuntimeRelease(
+export async function resolveInstalledRuntimeRelease(
   root: string,
   pin: ManagedRuntimePin | null
-): InstalledRuntimeReleases {
+): Promise<InstalledRuntimeReleases> {
   let names: string[]
   try {
-    names = readdirSync(root)
+    names = await readdir(root)
   } catch (error) {
     return { release: null, broken: [], unreadable: !isDefinitiveAbsence(error) }
   }
-  const reads = names
-    .filter((name) => !name.startsWith('.'))
-    .map((name) => ({ name, read: readRelease(join(root, name), name) }))
+  const reads = await Promise.all(
+    names
+      .filter((name) => !name.startsWith('.'))
+      .map(async (name) => ({ name, read: await readRelease(join(root, name), name) }))
+  )
   const releases = reads.flatMap(({ name, read }) =>
     typeof read === 'object' ? [{ name, releaseId: read.releaseId }] : []
   )
@@ -175,17 +176,19 @@ export async function runtimeReleaseMayBePublished(root: string): Promise<boolea
 }
 
 /** Require every pinned companion beside the resolved executable; never launch an isolated server file. */
-export function copyBesidePinnedMembers(
+export async function copyBesidePinnedMembers(
   command: string,
   pin: ManagedRuntimePin | null
-): string | null {
+): Promise<string | null> {
   try {
-    const real = realpathSync(command)
+    const real = await realpath(command)
     const members = pin && 'members' in pin ? pin.members : []
-    const whole = members.every((member) => {
-      const file = statSync(join(dirname(real), basename(member.path)))
-      return file.isFile() && (process.platform === 'win32' || (file.mode & 0o111) !== 0)
-    })
+    const files = await Promise.all(
+      members.map((member) => stat(join(dirname(real), basename(member.path))))
+    )
+    const whole = files.every(
+      (file) => file.isFile() && (process.platform === 'win32' || (file.mode & 0o111) !== 0)
+    )
     return whole ? real : null
   } catch {
     return null
@@ -238,34 +241,39 @@ export async function reclaimRuntimeReleases(
   return stale.filter((_, index) => results[index]?.status === 'rejected')
 }
 
-function readRelease(folder: string, version: string): ReleaseRead {
+async function readRelease(folder: string, version: string): Promise<ReleaseRead> {
   try {
     const receiptPath = join(folder, RUNTIME_RELEASE_RECEIPT)
-    const stat = lstatSync(receiptPath)
-    if (!lstatSync(folder).isDirectory() || !stat.isFile() || stat.size > RECEIPT_MAX_BYTES) {
+    const saved = await lstat(receiptPath)
+    if (!(await lstat(folder)).isDirectory() || !saved.isFile() || saved.size > RECEIPT_MAX_BYTES) {
       return 'broken'
     }
     const receipt = runtimeReleaseReceiptSchema.safeParse(
-      parseJson(readFileSync(receiptPath, 'utf8'))
+      parseJson(await readFile(receiptPath, 'utf8'))
     )
-    const whole =
-      receipt.success &&
-      receipt.data.version === version &&
-      receipt.data.platform === process.platform &&
-      receipt.data.arch === process.arch &&
-      receipt.data.members.every((member) => {
-        const segments = member.path.split('/')
-        if (segments.some((segment) => !segment || segment === '.' || segment === '..')) {
-          return false
-        }
-        const file = lstatSync(join(folder, ...segments))
-        return (
-          file.isFile() &&
-          file.size === member.bytes &&
-          (process.platform === 'win32' || (file.mode & 0o111) !== 0)
-        )
-      })
-    return whole ? { releaseId: receipt.data.releaseId } : 'broken'
+    if (
+      !receipt.success ||
+      receipt.data.version !== version ||
+      receipt.data.platform !== process.platform ||
+      receipt.data.arch !== process.arch
+    ) {
+      return 'broken'
+    }
+    for (const member of receipt.data.members) {
+      const segments = member.path.split('/')
+      if (segments.some((segment) => !segment || segment === '.' || segment === '..')) {
+        return 'broken'
+      }
+      const file = await lstat(join(folder, ...segments))
+      if (
+        !file.isFile() ||
+        file.size !== member.bytes ||
+        (process.platform !== 'win32' && (file.mode & 0o111) === 0)
+      ) {
+        return 'broken'
+      }
+    }
+    return { releaseId: receipt.data.releaseId }
   } catch (error) {
     return isDefinitiveAbsence(error) ? 'broken' : 'unreadable'
   }

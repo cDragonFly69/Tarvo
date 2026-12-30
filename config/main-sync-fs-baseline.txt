@@ -286,7 +286,6 @@
 2 src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-spawn.ts
 4 src/main/network/managed/network-settings-store.ts # reviewed pre-ready descriptor read before Electron network switches; regular file <=64 KiB, runtime saves async; docs/reports/assets/2026-12-08-rust-knowledge-compatibility/pre-ready-io-review.md
 2 src/main/node-runtime/managed-runtime-release-install.ts
-7 src/main/node-runtime/managed-runtime-release.ts
 11 src/main/notebook/python-environments.ts
 1 src/main/observability/bounded-log-file-writer.ts
 2 src/main/observability/bundle.ts
@@ -386,7 +385,6 @@
 1 src/main/qoder/workspace-trust.ts
 1 src/main/qwen-code/workspace-trust.ts # Qwen fresh-launch trust (#43989): sync read-modify-write like qoder/workspace-trust.ts so concurrent launches and the sync Qwen hook install cannot lose entries
 4 src/main/rate-limits/providers/cursor/cursor-auth.ts
-2 src/main/rate-limits/providers/grok/grok-auth.ts
 2 src/main/rate-limits/providers/opencode-go/opencode-go-api-key-source.ts
 1 src/main/rate-limits/providers/zcode/zcode-usage-credentials.ts
 3 src/main/ripgrep/bundled-ripgrep-path.ts

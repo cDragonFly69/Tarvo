@@ -124,42 +124,68 @@ export function reserveStructuredMailSend(
   row: StructuredMailSendRow,
   replacing?: string
 ): boolean {
-  return runLifecycleWriteTransaction(this.db, 'reserve_structured_mail_send', () => {
-    const reserved =
-      replacing === undefined
-        ? this.db
-            .prepare(
-              `INSERT INTO structured_mail_sends
+  return this.reserveStructuredMailSends([row], replacing)
+}
+
+/** Reserves every row or none: one held elsewhere undoes the rows before it. */
+export function reserveStructuredMailSends(
+  this: OrchestrationDb,
+  rows: readonly StructuredMailSendRow[],
+  replacing?: string
+): boolean {
+  const heldElsewhere = new Error('mail reservation changed')
+  try {
+    runLifecycleWriteTransaction(this.db, 'reserve_structured_mail_sends', () => {
+      for (const row of rows) {
+        if (!reserveRow(this, row, replacing)) {
+          throw heldElsewhere
+        }
+      }
+    })
+    return true
+  } catch (error) {
+    if (error === heldElsewhere) {
+      return false
+    }
+    throw error
+  }
+}
+
+function reserveRow(db: OrchestrationDb, row: StructuredMailSendRow, replacing?: string): boolean {
+  const reserved =
+    replacing === undefined
+      ? db.db
+          .prepare(
+            `INSERT INTO structured_mail_sends
                  (mailbox_handle, message_id, session_id, operation_id, minted_at_ms)
                VALUES (?, ?, ?, ?, ?)
                ON CONFLICT(mailbox_handle, message_id) DO NOTHING`
-            )
-            .run(
-              row.mailbox_handle,
-              row.message_id,
-              row.session_id,
-              row.operation_id,
-              row.minted_at_ms
-            ).changes === 1
-        : this.db
-            .prepare(
-              `UPDATE structured_mail_sends
+          )
+          .run(
+            row.mailbox_handle,
+            row.message_id,
+            row.session_id,
+            row.operation_id,
+            row.minted_at_ms
+          ).changes === 1
+      : db.db
+          .prepare(
+            `UPDATE structured_mail_sends
                   SET session_id = ?, operation_id = ?, minted_at_ms = ?
                 WHERE mailbox_handle = ? AND message_id = ? AND operation_id = ?`
-            )
-            .run(
-              row.session_id,
-              row.operation_id,
-              row.minted_at_ms,
-              row.mailbox_handle,
-              row.message_id,
-              replacing
-            ).changes === 1
-    if (reserved) {
-      this.markAsDelivered([row.message_id], row.mailbox_handle)
-    }
-    return reserved
-  })
+          )
+          .run(
+            row.session_id,
+            row.operation_id,
+            row.minted_at_ms,
+            row.mailbox_handle,
+            row.message_id,
+            replacing
+          ).changes === 1
+  if (reserved) {
+    db.markAsDelivered([row.message_id], row.mailbox_handle)
+  }
+  return reserved
 }
 
 function deleteCurrentAttempt(db: OrchestrationDb, row: StructuredMailSendRow): boolean {
@@ -228,6 +254,7 @@ export type StructuredMailSendStoreMethods = {
   holdsStructuredMailSendOperation: typeof holdsStructuredMailSendOperation
   getStructuredMailSendMailboxesForSession: typeof getStructuredMailSendMailboxesForSession
   reserveStructuredMailSend: typeof reserveStructuredMailSend
+  reserveStructuredMailSends: typeof reserveStructuredMailSends
   releaseStructuredMailSend: typeof releaseStructuredMailSend
   retireStructuredMailSend: typeof retireStructuredMailSend
 }
@@ -242,6 +269,7 @@ export function attachStructuredMailSendStore(ctor: { prototype: object }): void
     holdsStructuredMailSendOperation,
     getStructuredMailSendMailboxesForSession,
     reserveStructuredMailSend,
+    reserveStructuredMailSends,
     releaseStructuredMailSend,
     retireStructuredMailSend
   })

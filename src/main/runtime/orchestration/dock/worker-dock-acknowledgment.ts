@@ -61,47 +61,28 @@ export function acknowledgeClosedBotItemDispatches(
   if (refs.length === 0) {
     return 0
   }
-  const refsJson = JSON.stringify(refs)
-  let totalChanges = 0
-  const affectedSources = new Set<string>()
-  runLifecycleWriteTransaction(db.db, 'worker_dock_acknowledge_closed_items', () => {
-    const candidates = db.db
-      .prepare(
-        `SELECT f.source, f.dispatch_id, f.settlement
-         FROM worker_dock_facts f
-         JOIN dispatch_contexts d ON d.id = f.dispatch_id
-         WHERE f.source IS NOT NULL
-           AND f.settlement IS NOT NULL
-           AND f.state IN ('failed', 'stopped', 'abandoned')
-           AND d.origin_ref IN (SELECT value FROM json_each(?))
-           AND NOT EXISTS (
-             SELECT 1 FROM worker_dock_acknowledgments a
-             WHERE a.source = f.source AND a.dispatch_id = f.dispatch_id AND a.settlement = f.settlement
-           )`
-      )
-      .all(refsJson) as { source: string; dispatch_id: string; settlement: string }[]
-    if (candidates.length === 0) {
-      return
-    }
-    const insert = db.db.prepare(
+  // One statement, so the read and its inserts commit together.
+  const acknowledged = db.db
+    .prepare(
       `INSERT OR IGNORE INTO worker_dock_acknowledgments(source, dispatch_id, settlement)
-       VALUES (?, ?, ?)`
+       SELECT f.source, f.dispatch_id, f.settlement
+       FROM worker_dock_facts f
+       JOIN dispatch_contexts d ON d.id = f.dispatch_id
+       WHERE f.source IS NOT NULL
+         AND f.settlement IS NOT NULL
+         AND f.state IN ('failed', 'stopped', 'abandoned')
+         AND d.origin_ref IN (SELECT value FROM json_each(?))
+       RETURNING source`
     )
-    for (const row of candidates) {
-      const result = insert.run(row.source, row.dispatch_id, row.settlement)
-      if (result.changes > 0) {
-        totalChanges += Number(result.changes)
-        affectedSources.add(row.source)
-      }
-    }
-  })
-  if (totalChanges > 0) {
-    for (const source of affectedSources) {
+    .all(JSON.stringify(refs))
+    .flatMap(({ source }) => (typeof source === 'string' ? [source] : []))
+  if (acknowledged.length > 0) {
+    for (const source of new Set(acknowledged)) {
       db.workerDockSources.acknowledgmentChanged(source, false)
     }
     db.crewChanges.notify(new Set(['topology']))
   }
-  return totalChanges
+  return acknowledged.length
 }
 
 /** Lists bot item UIDs referenced by unacknowledged failed dispatches in the dock. */

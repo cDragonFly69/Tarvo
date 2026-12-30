@@ -59,8 +59,8 @@ export async function installRuntimeRelease(input: RuntimeReleaseInstall): Promi
   const folder = join(root, pin.version)
   await mkdir(root, { recursive: true })
   if (existsSync(folder)) {
-    const receiptCurrent = (): boolean =>
-      resolveInstalledRuntimeRelease(root, pin).release?.current === true
+    const receiptCurrent = async (): Promise<boolean> =>
+      (await resolveInstalledRuntimeRelease(root, pin)).release?.current === true
     publish({ phase: 'verifying' })
     // Without member hashes, only a receipt for this exact archive proves a copy whole.
     const whole =
@@ -73,11 +73,11 @@ export async function installRuntimeRelease(input: RuntimeReleaseInstall): Promi
               return false
             }
           )
-        : receiptCurrent()
+        : await receiptCurrent()
     if (whole) {
       await validate(input, folder)
       signal.throwIfAborted()
-      if (!receiptCurrent()) {
+      if (!(await receiptCurrent())) {
         // Complete members without a valid receipt need repair to escape damaged status.
         await rm(join(folder, RUNTIME_RELEASE_RECEIPT), { force: true })
         await writeRuntimeReleaseReceipt(folder, pin)

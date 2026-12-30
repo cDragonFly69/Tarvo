@@ -65,12 +65,12 @@ export async function resolveAcpLaunchCommand(
   }
   const pin = managedRuntime.pin()
   const root = options.dataDirectory && managedRuntime.root(options.dataDirectory)
-  const release = root ? resolveInstalledRuntimeRelease(root, pin).release : null
+  const release = root ? (await resolveInstalledRuntimeRelease(root, pin)).release : null
   if (release) {
     return { ...resolve(release.folder), version: release.version }
   }
   const { command } = resolve(pathEnv)
-  const pinned = command !== spec.command && copyBesidePinnedMembers(command, pin)
+  const pinned = command !== spec.command && (await copyBesidePinnedMembers(command, pin))
   return { command: pinned || spec.command, prefixArgs: [] }
 }
 

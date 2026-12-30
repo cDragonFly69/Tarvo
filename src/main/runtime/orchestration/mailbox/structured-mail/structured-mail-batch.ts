@@ -12,7 +12,6 @@ import {
 } from '../../../../../shared/agent-session/journal/agent-session-message-source'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { StructuredMailSendRow } from '../../db/messages/structured-mail-send-store'
-import { runLifecycleWriteTransaction } from '../../db/lifecycle-write-transaction-runner'
 import { structuredMailMessage, structuredMailSource } from './structured-mail-source'
 
 type Input = Parameters<typeof structuredMailMessage>[0]
@@ -102,20 +101,5 @@ export function reserveMailBatch(
   if (rows.length === 1) {
     return db.reserveStructuredMailSend(rows[0]!, again?.row.operation_id) ? rows : null
   }
-  const conflict = new Error('mail batch reservation changed')
-  try {
-    return runLifecycleWriteTransaction(db.db, 'reserve_mail_batch', () => {
-      for (const row of rows) {
-        if (!db.reserveStructuredMailSend(row)) {
-          throw conflict
-        }
-      }
-      return rows
-    })
-  } catch (error) {
-    if (error === conflict) {
-      return null
-    }
-    throw error
-  }
+  return db.reserveStructuredMailSends(rows) ? rows : null
 }
