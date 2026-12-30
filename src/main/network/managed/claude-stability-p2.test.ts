@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
-import type { AddressInfo } from 'node:net'
+import { nodeProxyFetch } from '../node-proxy-fetch'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_MANAGED_NETWORK_SETTINGS } from '../../../shared/network/managed-network'
 import { checkClaudeController, restoreClaudeNode } from './claude-controller'
@@ -11,12 +11,16 @@ const openServers: Server[] = []
 
 async function startMockServer(
   handler: (req: IncomingMessage, res: ServerResponse) => void
-): Promise<{ url: string; port: number }> {
+): Promise<{ url: string; port: number; server: Server }> {
   const server = createServer(handler)
   openServers.push(server)
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-  const { port } = server.address() as AddressInfo
-  return { url: `http://127.0.0.1:${port}`, port }
+  const address = server.address()
+  if (!address || typeof address === 'string') {
+    throw new Error('Expected a TCP listener')
+  }
+  const { port } = address
+  return { url: `http://127.0.0.1:${port}`, port, server }
 }
 
 afterEach(async () => {
@@ -224,7 +228,7 @@ describe('ClaudeDohResolver (encrypted IPv4-only DNS fallback)', () => {
     const requests: string[] = []
     let primaryFails = true
 
-    const { url: mockDohBase } = await startMockServer((req, res) => {
+    const { url: mockDohBase, server } = await startMockServer((req, res) => {
       const parsed = new URL(req.url ?? '/', 'http://127.0.0.1')
       const provider = parsed.searchParams.get('provider') ?? ''
       const host = parsed.searchParams.get('name') ?? ''
@@ -248,24 +252,24 @@ describe('ClaudeDohResolver (encrypted IPv4-only DNS fallback)', () => {
       )
     })
 
-    const fetchSpy = vi.fn(async (targetUrl: string, init, _env, options) => {
-      // Verify tunnel hook is always provided so queries route through the proxy chain.
-      expect(typeof options?.tunnel).toBe('function')
+    const tunnels: string[] = []
+    server.on('connect', (req, socket) => {
+      tunnels.push(req.url ?? '')
+      socket.write('HTTP/1.1 200 Connection Established\r\n\r\n')
+      server.emit('connection', socket)
+    })
+    const resolver = new ClaudeDohResolver(async (targetUrl, init, env, options) => {
       const parsed = new URL(targetUrl)
       expect(parsed.searchParams.get('type')).toBe('A')
-      const localUrl = new URL(mockDohBase)
+      const localUrl = new URL('http://resolver.invalid:443')
       localUrl.searchParams.set('provider', parsed.hostname)
       localUrl.searchParams.set('name', parsed.searchParams.get('name') ?? '')
-      return fetch(localUrl.href, {
-        headers: init?.headers,
-        signal: init?.signal
-      })
+      return nodeProxyFetch(localUrl.href, init, env, options)
     })
 
-    const resolver = new ClaudeDohResolver(fetchSpy as never)
-
     // Primary fails (503) -> falls back to secondary (dns.google) -> returns public IPv4 only.
-    const ip1 = await resolver.resolve('api.anthropic.com', 'http://127.0.0.1:7890')
+    const ip1 = await resolver.resolve('api.anthropic.com', mockDohBase)
+    expect(tunnels).toEqual(['1.1.1.1:443', '8.8.8.8:443'])
     expect(ip1).toBe('160.79.104.10')
     expect(requests).toEqual([
       'cloudflare-dns.com:api.anthropic.com',
@@ -273,14 +277,14 @@ describe('ClaudeDohResolver (encrypted IPv4-only DNS fallback)', () => {
     ])
 
     // Second call hits memory cache without issuing network queries.
-    const ip2 = await resolver.resolve('api.anthropic.com', 'http://127.0.0.1:7890')
+    const ip2 = await resolver.resolve('api.anthropic.com', mockDohBase)
     expect(ip2).toBe('160.79.104.10')
     expect(requests).toHaveLength(2)
 
     // Clearing cache forces fresh query; primary succeeds now.
     primaryFails = false
     resolver.clear()
-    const ip3 = await resolver.resolve('api.anthropic.com', 'http://127.0.0.1:7890')
+    const ip3 = await resolver.resolve('api.anthropic.com', mockDohBase)
     expect(ip3).toBe('160.79.104.10')
     expect(requests).toHaveLength(3)
     expect(requests[2]).toBe('cloudflare-dns.com:api.anthropic.com')
@@ -297,7 +301,7 @@ describe('ClaudeDohResolver (encrypted IPv4-only DNS fallback)', () => {
       )
     })
 
-    const resolver = new ClaudeDohResolver(fetchSpy as never)
+    const resolver = new ClaudeDohResolver(fetchSpy)
     const ip = await resolver.resolve('api.anthropic.com', 'http://127.0.0.1:7890')
     expect(ip).toBeNull()
   })
