@@ -1,14 +1,8 @@
 import type { TrackedNetworkEntry } from './network-monitor'
 import { hostMatches } from './network-policy'
+import { CLAUDE_TELEMETRY_BLOCKED_HOSTS } from '../../../shared/network/claude-telemetry-hosts'
 
-export const CLAUDE_TELEMETRY_BLOCKED_HOSTS = [
-  'statsig.anthropic.com',
-  'event-logging.anthropic.com',
-  'o1158394.ingest.sentry.io',
-  'o1158394.ingest.us.sentry.io',
-  'datadoghq.com',
-  'datadoghq.eu'
-] as const
+export { CLAUDE_TELEMETRY_BLOCKED_HOSTS }
 
 export function isClaudeTelemetryHost(host: string): boolean {
   return hostMatches(host, CLAUDE_TELEMETRY_BLOCKED_HOSTS)

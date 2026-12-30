@@ -169,4 +169,67 @@ describe('network-monitor-state', () => {
     // Unknown owner (`other`) stays standalone, never guessed into an app.
     expect(model.unattributedConnections.map((c) => c.domain)).toEqual(['mystery.example.test'])
   })
+
+  it('keeps Claude row healthy when only background telemetry domains are filtered under a healthy proxy', () => {
+    const telemetrySnapshot: NetworkMonitorSnapshot = {
+      ...BASE_SNAPSHOT,
+      totals: { blocked: 4, direct: 0 },
+      recentConnections: [
+        ...BASE_SNAPSHOT.recentConnections,
+        {
+          domain: 'api.anthropic.com',
+          agent: 'claude',
+          routeType: 'proxied',
+          countryCode: 'US',
+          count: 8,
+          lastSeenAt: 1100,
+          bytesTotal: 512_000,
+          latencyMs: 420
+        },
+        {
+          domain: 'datadoghq.com',
+          agent: 'claude',
+          routeType: 'blocked',
+          countryCode: '',
+          count: 3,
+          lastSeenAt: 1200,
+          bytesTotal: 0,
+          latencyMs: null
+        },
+        {
+          domain: 'statsig.anthropic.com',
+          agent: 'claude',
+          routeType: 'blocked',
+          countryCode: '',
+          count: 1,
+          lastSeenAt: 1250,
+          bytesTotal: 0,
+          latencyMs: null
+        }
+      ]
+    }
+
+    const derived = deriveNetworkSidebarState({
+      snapshot: telemetrySnapshot,
+      lastKnownEgress: LIVE_EGRESS,
+      initialLoading: false,
+      strictProxyEnabled: true,
+      strictProxyUrl: 'http://127.0.0.1:7890',
+      proxyGuard: {
+        blocked: false,
+        reason: null,
+        proxyEndpoint: 'http://127.0.0.1:7890',
+        blockedAt: null,
+        recoveredAt: null,
+        blockedRequestCount: 0,
+        blockedCount: 0,
+        recentBlockedRequests: []
+      },
+      alerts: []
+    })
+
+    expect(derived.connectivity).toBe('connected')
+    expect(derived.isClaudeBlocked).toBe(false)
+    expect(derived.restrictedApps.has('claude')).toBe(false)
+  })
 })

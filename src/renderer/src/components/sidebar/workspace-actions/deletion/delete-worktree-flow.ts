@@ -94,9 +94,10 @@ export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOpt
     state.worktreeLineageById
   )
   const hasLineageChildren = deleteLineage.descendants.length > 0
-  // Skip-confirm preferences never authorize discarding unsaved editor text.
+  // Skip-confirm preferences never authorize discarding unsaved editor text or bypassing session-only close choice.
   const skipConfirm =
     !options.forceConfirm &&
+    !options.sessionToClose &&
     (state.settings?.skipDeleteWorktreeConfirm ?? false) &&
     collectRemovalUnsavedFiles(useAppStore.getState, [target]).length === 0
   if (skipConfirm && !hasLineageChildren) {
@@ -106,6 +107,7 @@ export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOpt
   state.openModal('delete-worktree', {
     worktreeId,
     worktreeDeleteIdentities: toWorktreeDeleteIdentities([target]),
+    ...(options.sessionToClose ? { sessionToClose: options.sessionToClose } : {}),
     ...(hasLineageChildren
       ? {
           lineageDeleteIdentities: toWorktreeDeleteIdentities(deleteLineage.deleteAllTargets),
@@ -115,7 +117,7 @@ export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOpt
           ])
         }
       : {}),
-    ...(hasLineageChildren ? { allowSkipConfirm: false } : {})
+    ...(hasLineageChildren || options.sessionToClose ? { allowSkipConfirm: false } : {})
   })
 }
 

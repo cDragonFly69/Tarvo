@@ -1,5 +1,6 @@
 import { Globe } from 'lucide-react'
 import type { NetworkRecentConnection } from '../../../../../../shared/security/network-monitor-types'
+import { isClaudeTelemetryDomain } from '../../../../../../shared/network/claude-telemetry-hosts'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { GitHubMark, NetworkAgentGlyph } from './NetworkAgentGlyph'
@@ -46,8 +47,12 @@ export function NetworkActivityDomainRow({
         : t('components.rightSidebar.network.openedBy', 'Opened by {{source}}', {
             source: openedBy
           })
-  const title = `${item.domain} · ${NETWORK_ROUTE_LABELS[item.routeType]}`
   const isBlocked = item.routeType === 'blocked'
+  const isTelemetryFiltered =
+    isBlocked && item.agent === 'claude' && isClaudeTelemetryDomain(item.domain)
+  const title = isTelemetryFiltered
+    ? `${item.domain} · ${t('components.rightSidebar.network.telemetryFiltered', 'Telemetry filtered')}`
+    : `${item.domain} · ${NETWORK_ROUTE_LABELS[item.routeType]}`
   const seriesId = `domain:${item.agent}:${item.domain}:${item.routeType}`
 
   return (
@@ -89,16 +94,24 @@ export function NetworkActivityDomainRow({
             {subtitle}
           </span>
         </span>
-        {showLiveCurves && (
-          <NetworkLiveSparkline
-            seriesId={seriesId}
-            blocked={isBlocked}
-            disconnected={disconnected}
-            label={t('components.rightSidebar.network.activity', '{{name}} activity', {
-              name: friendlyServiceName(item.domain)
-            })}
-          />
-        )}
+        {showLiveCurves &&
+          (isTelemetryFiltered ? (
+            <span
+              data-network-telemetry-filtered=""
+              className="justify-self-center whitespace-nowrap text-[11px] font-medium text-[var(--network-text-secondary)]"
+            >
+              {t('components.rightSidebar.network.telemetryFiltered', 'Telemetry filtered')}
+            </span>
+          ) : (
+            <NetworkLiveSparkline
+              seriesId={seriesId}
+              blocked={isBlocked}
+              disconnected={disconnected}
+              label={t('components.rightSidebar.network.activity', '{{name}} activity', {
+                name: friendlyServiceName(item.domain)
+              })}
+            />
+          ))}
         <span className="justify-self-end whitespace-nowrap text-[12.5px] tabular-nums text-[var(--network-text-secondary)]">
           {!disconnected && !isBlocked && typeof item.latencyMs === 'number'
             ? t('components.rightSidebar.network.milliseconds', '{{value}} ms', {

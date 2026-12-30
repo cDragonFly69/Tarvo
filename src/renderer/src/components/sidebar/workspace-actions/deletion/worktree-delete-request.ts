@@ -14,15 +14,24 @@ export type WorktreeBatchDeleteOptions = {
 /** `hostId` rides along because `id` alone repeats across hosts (STA-4343). */
 export type WorktreeDeleteIdentity = Pick<Worktree, 'id' | 'instanceId' | 'hostId'>
 
+export type WorktreeSessionCloseTarget = {
+  tabId: string
+  paneKey: string
+}
+
 export type WorktreeDeleteOptions = {
   forceConfirm?: boolean
   expectedInstanceId?: string
   /** Pin deletion to the confirmed host because workspace IDs repeat across hosts. */
   expectedHostId?: ExecutionHostId
+  /** Set when opened by closing the last session in an isolated worktree so the dialog offers closing the session only. */
+  sessionToClose?: WorktreeSessionCloseTarget
 }
 
 export type WorktreeDeleteWithToastOptions = {
   force?: boolean
+  /** When false, removes only the worktree directory and keeps the local branch intact. */
+  deleteBranch?: boolean
   onForceDeleted?: (target: WorktreeRemovalTarget) => void
   onPreservedBranch?: (branch: PreservedBranchCleanup) => void
   suppressPreservedBranchToast?: boolean
@@ -71,6 +80,20 @@ export function resolveWorktreeBatchDeleteTargets(
     }
   }
   return targets
+}
+
+export function readWorktreeSessionCloseTarget(value: unknown): WorktreeSessionCloseTarget | null {
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    !('tabId' in value) ||
+    !('paneKey' in value) ||
+    typeof value.tabId !== 'string' ||
+    typeof value.paneKey !== 'string'
+  ) {
+    return null
+  }
+  return { tabId: value.tabId, paneKey: value.paneKey }
 }
 
 export function readWorktreeDeleteIdentities(value: unknown): WorktreeDeleteIdentity[] {

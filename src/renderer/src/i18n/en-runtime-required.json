@@ -4328,6 +4328,7 @@
         "unsavedFiles_one": "{{count}} unsaved file",
         "unsavedFiles_other": "{{count}} unsaved files"
       },
+      "sessionDecoupledDescription": "This session runs in an isolated worktree. You can close only the session and keep the worktree and branch, or remove the worktree now (unmerged branches are always kept).",
       "withChildrenTitle_one": "Delete {{name}} and {{count}} child workspace?",
       "withChildrenTitle_other": "Delete {{name}} and {{count}} child workspaces?"
     }

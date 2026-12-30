@@ -19,7 +19,7 @@ export const RowActionsMenu = React.createContext<{
 } | null>(null)
 
 export type CompactAgentSessionMeta = {
-  onRemoveWorkspace?: () => void
+  onRemoveWorkspace?: (tabId?: string, paneKey?: string) => void
   onCloseSession?: (tabId: string, paneKey: string) => void
   /** Non-default Git branch or isolated worktree label shown as a quiet secondary line. */
   branchSubtitle?: string | null
@@ -222,7 +222,7 @@ export function CompactAgentRowQuickActions({
           onClick={withMenuClose(
             meta.onCloseSession
               ? () => meta.onCloseSession?.(tabId, paneKey)
-              : meta.onRemoveWorkspace
+              : () => meta.onRemoveWorkspace?.(tabId, paneKey)
           )}
         >
           <Archive className="size-3.5" />

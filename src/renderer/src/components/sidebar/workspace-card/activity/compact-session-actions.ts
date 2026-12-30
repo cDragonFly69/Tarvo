@@ -24,7 +24,7 @@ export function compactSessionActions(
       ? (tabId, paneKey) => closeWorktreeAgentTab(worktree, tabId, paneKey)
       : undefined,
     onRemoveWorkspace: workspaceRow
-      ? () => {
+      ? (tabId, paneKey) => {
           if (scope?.type === 'folder') {
             void deleteFolderWorkspaceUnlessUnsaved(
               useAppStore.getState,
@@ -36,7 +36,8 @@ export function compactSessionActions(
           runWorktreeDelete(worktree.id, {
             expectedHostId: worktree.hostId,
             expectedInstanceId: worktree.instanceId,
-            forceConfirm: true
+            forceConfirm: true,
+            ...(tabId && paneKey ? { sessionToClose: { tabId, paneKey } } : {})
           })
         }
       : undefined,

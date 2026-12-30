@@ -15,6 +15,8 @@ export type RemoveWorktreeOptions = {
   allowUnverifiedPtyStop?: boolean
   // Only explicit Delete anyway after archive-hook refusal waives it; ordinary confirmation/force never does (#19334).
   allowFailedArchiveHook?: boolean
+  /** When false, removes only the worktree folder and explicitly preserves its local branch. */
+  deleteBranch?: boolean
   snapshotPruneBatchId?: string
   /** Fresh cleanup-scan evidence for a same-id owner not represented in the catalog. */
   sameIdSurvivingHostId?: ExecutionHostId

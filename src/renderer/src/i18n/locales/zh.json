@@ -21525,6 +21525,7 @@
         "colLatency": "延迟",
         "rowBlocked": "已拦截",
         "rowPartiallyRestricted": "部分受限",
+        "telemetryFiltered": "已过滤遥测",
         "blockedCompactCount": "已拦截 {{count}} 次 Claude 请求",
         "blockedCompactGeneric": "已拦截 Claude 请求",
         "rechecking": "检测中…",
@@ -27340,7 +27341,10 @@
       "parentWorkspace": "父工作区",
       "workspaceDetails": "所选工作区的详细信息",
       "workspaceKept": "将保留",
-      "workspacesToReview": "要检查的工作区"
+      "workspacesToReview": "要检查的工作区",
+      "closeSessionOnly": "仅关闭会话",
+      "removeKeepBranch": "只删工作树",
+      "sessionDecoupledDescription": "此会话位于独立工作树中。你可以仅关闭会话（保留工作树和分支），也可以顺便删除工作树；未合并的分支会自动保留。"
     }
   },
   "mediaPreview": {

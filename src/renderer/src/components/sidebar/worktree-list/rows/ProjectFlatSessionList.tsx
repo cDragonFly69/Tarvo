@@ -14,6 +14,7 @@ import { opensClaudeParentConversation } from '@/lib/agent-session/navigation/cl
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { useBotListedWorktreeIdentities } from '@/components/bots/use-bot-listed-worktree-identities'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
+import { isDefaultBranchWorkspace } from '../../../../../../shared/worktree/visibility/workspace-kinds'
 import { useWorktreeAgentActivation } from '../../workspace-card/activity/use-worktree-agent-activation'
 import { useFocusedAgentPaneKey } from '../../workspace-card/activity/focused-agent-row-highlight'
 import {
@@ -168,18 +169,24 @@ export const ProjectFlatSessionList = React.memo(function ProjectFlatSessionList
       aria-label={row.repo.displayName || row.repo.path}
       className="relative flex min-w-0 flex-col gap-0.5 pl-6 pr-1.5 pb-1 before:pointer-events-none before:absolute before:top-0.5 before:bottom-2 before:left-[15.5px] before:w-px before:bg-worktree-sidebar-border"
     >
-      {projection.visibleSessions.map((item) => (
-        <ProjectFlatSessionItem
-          repo={row.repo}
-          workspaceRow={
-            !item.isBotHistory && sessionsByWorktreeId.get(item.worktree.id)?.length === 1
-          }
-          groupedOwner={!!owner}
-          key={item.paneKey}
-          item={item}
-          now={now}
-        />
-      ))}
+      {projection.visibleSessions.map((item) => {
+        const isLocalMainCheckout =
+          item.worktree.isMainWorktree || isDefaultBranchWorkspace(item.worktree, row.repo)
+        return (
+          <ProjectFlatSessionItem
+            repo={row.repo}
+            workspaceRow={
+              !isLocalMainCheckout &&
+              !item.isBotHistory &&
+              sessionsByWorktreeId.get(item.worktree.id)?.length === 1
+            }
+            groupedOwner={!!owner}
+            key={item.paneKey}
+            item={item}
+            now={now}
+          />
+        )
+      })}
       {projection.hasMore ? (
         <button
           type="button"

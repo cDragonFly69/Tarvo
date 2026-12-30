@@ -36,6 +36,8 @@ export function DeleteWorktreeDialogFooter({
   onForceDelete,
   onSavingChange,
   onDelete,
+  onCloseSessionOnly,
+  onDeleteKeepBranch,
   onAlwaysDelete
 }: {
   start?: ReactNode
@@ -47,6 +49,10 @@ export function DeleteWorktreeDialogFooter({
   onForceDelete: () => void
   onSavingChange: (saving: boolean) => void
   onDelete: () => void
+  /** Closes only the chat session while leaving the worktree directory and Git branch untouched. */
+  onCloseSessionOnly?: () => void
+  /** Deletes only the worktree directory and explicitly preserves its local Git branch. */
+  onDeleteKeepBranch?: () => void
   /** Saves the skip-confirmation preference; omitted where skipping is not allowed. */
   onAlwaysDelete?: () => Promise<void>
 }): JSX.Element {
@@ -125,6 +131,28 @@ export function DeleteWorktreeDialogFooter({
           ? t('auto.components.sidebar.DeleteWorktreeDialogFooter.cf95e3b5bb', 'Close')
           : t('auto.components.sidebar.DeleteWorktreeDialogFooter.c0e972d726', 'Cancel')}
       </DialogCancel>
+      {!isMainWorktree && onCloseSessionOnly ? (
+        <Button
+          size="sm"
+          variant="outline"
+          data-delete-dialog-close-session-only=""
+          onClick={onCloseSessionOnly}
+          disabled={busy}
+        >
+          {t('worktree.delete.closeSessionOnly', 'Close session only')}
+        </Button>
+      ) : null}
+      {!isMainWorktree && onDeleteKeepBranch ? (
+        <Button
+          size="sm"
+          variant="outline"
+          data-delete-dialog-keep-branch=""
+          onClick={onDeleteKeepBranch}
+          disabled={busy || deleteDisabled}
+        >
+          {t('worktree.delete.removeKeepBranch', 'Delete worktree only')}
+        </Button>
+      ) : null}
       {isMainWorktree ? null : (
         <Button
           size="sm"

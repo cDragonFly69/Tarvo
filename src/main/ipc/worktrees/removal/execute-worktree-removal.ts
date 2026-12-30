@@ -108,7 +108,7 @@ export async function executeWorktreeRemoval(
   }
   const canonicalWorktreePath = registeredWorktree.path
 
-  const deleteBranch = removedMeta?.preserveBranchOnDelete !== true
+  const deleteBranch = args.deleteBranch ?? removedMeta?.preserveBranchOnDelete !== true
 
   try {
     assertWorktreeUnlockedForRemoval(registeredWorktree)

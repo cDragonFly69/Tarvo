@@ -71,6 +71,7 @@ async function requestWorktreeRemoval(
         : {}),
       allowUnverifiedPtyStop: options?.allowUnverifiedPtyStop === true,
       allowFailedArchiveHook: options?.allowFailedArchiveHook === true,
+      ...(typeof options?.deleteBranch === 'boolean' ? { deleteBranch: options.deleteBranch } : {}),
       skipArchive,
       ...snapshotPruneBatch
     })

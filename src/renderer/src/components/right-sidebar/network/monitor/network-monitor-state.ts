@@ -8,6 +8,7 @@ import type {
   NetworkMonitorSnapshot,
   NetworkRecentConnection
 } from '../../../../../../shared/security/network-monitor-types'
+import { isClaudeTelemetryDomain } from '../../../../../../shared/network/claude-telemetry-hosts'
 import { egressStatusOf } from './network-monitor-presentation'
 
 export type NetworkConnectivityState =
@@ -152,27 +153,38 @@ export function deriveNetworkSidebarState(input: {
     restrictedApps.set('claude', 'blocked')
   }
 
+  const isBackgroundTelemetryFilter = (conn: NetworkRecentConnection): boolean =>
+    conn.routeType === 'blocked' &&
+    conn.agent === 'claude' &&
+    !isClaudeBlocked &&
+    isClaudeTelemetryDomain(conn.domain)
+
+  const isServiceBlock = (conn: NetworkRecentConnection): boolean =>
+    conn.routeType === 'blocked' && !isBackgroundTelemetryFilter(conn)
+
   for (const conn of snapshot.recentConnections) {
-    if (conn.routeType === 'blocked') {
+    if (isServiceBlock(conn)) {
       if (!restrictedApps.has(conn.agent)) {
         const hasNonBlocked = snapshot.recentConnections.some(
-          (other) => other.agent === conn.agent && other.routeType !== 'blocked'
+          (other) => other.agent === conn.agent && !isServiceBlock(other)
         )
         restrictedApps.set(conn.agent, hasNonBlocked ? 'partial' : 'blocked')
       }
     }
   }
 
-  // Rows keep showing past blocks; the headline speaks only for an app whose newest request was blocked.
+  // Rows keep showing past blocks; the headline speaks only for an app whose newest non-telemetry request was blocked.
   const newestByApp = new Map<NetworkMonitorAgentId, NetworkRecentConnection>()
   for (const conn of snapshot.recentConnections) {
+    if (isBackgroundTelemetryFilter(conn)) {
+      continue
+    }
     const newest = newestByApp.get(conn.agent)
     if (!newest || conn.lastSeenAt > newest.lastSeenAt) {
       newestByApp.set(conn.agent, conn)
     }
   }
-  const blockedNow =
-    isClaudeBlocked || [...newestByApp.values()].some((conn) => conn.routeType === 'blocked')
+  const blockedNow = isClaudeBlocked || [...newestByApp.values()].some(isServiceBlock)
 
   const restrictedAppIds = [...restrictedApps.keys()]
 

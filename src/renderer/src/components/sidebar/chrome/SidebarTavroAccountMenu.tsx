@@ -18,7 +18,6 @@ import {
 } from './sidebar-account-navigation'
 import { SidebarAccountMenuContent, SidebarSettingsMenuContent } from './SidebarAccountMenuContent'
 import { SidebarAccountSwitcher } from './SidebarAccountSwitcher'
-import { SidebarProxyStatus } from './SidebarProxyStatus'
 import { SidebarRestartConfirm } from './SidebarRestartConfirm'
 import { SidebarUpdateBar } from './SidebarUpdateBar'
 import { useSidebarAppUpdate } from './use-sidebar-app-update'
@@ -154,7 +153,6 @@ export function SidebarTavroAccountMenu(): React.JSX.Element {
         </div>
         <div className="flex shrink-0 items-center gap-0.5" data-sidebar-footer-right="">
           <SidebarAccountSwitcher pinnedSlot={pinnedQuotaSlot} />
-          <SidebarProxyStatus />
           <Popover
             open={popoverView === 'settings' || popoverView === 'updates'}
             onOpenChange={(open) => setPopoverView(open ? 'settings' : null)}

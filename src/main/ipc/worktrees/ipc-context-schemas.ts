@@ -28,6 +28,7 @@ export type RemoveWorktreeArgs = {
   skipArchive?: boolean
   /** Explicit failed-archive waiver; skipArchive bypasses execution, and force grants neither permission. */
   allowFailedArchiveHook?: boolean
+  deleteBranch?: boolean
   snapshotPruneBatchId?: string
 }
 

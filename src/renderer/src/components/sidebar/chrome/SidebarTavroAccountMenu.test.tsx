@@ -197,10 +197,7 @@ describe('SidebarTavroAccountMenu signed-in / signed-out states', () => {
 
     expect(trigger.getAttribute('aria-label')).toBe('登录 Tavro')
     expect(trigger.querySelector('[data-sidebar-tavro-account-label]')).toBeNull()
-    const proxy = container.querySelector<HTMLButtonElement>('[data-sidebar-proxy-status]')!
-    expect(proxy).not.toBeNull()
-    expect(proxy.textContent?.trim()).toBe('')
-    expect(proxy.compareDocumentPosition(gear) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(container.querySelector('[data-sidebar-proxy-status]')).toBeNull()
     fireEvent.click(trigger)
 
     const account = document.querySelector('[data-sidebar-account-menu]')!

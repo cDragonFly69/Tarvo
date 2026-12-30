@@ -130,6 +130,8 @@ export type WorktreeApi = {
     skipArchive?: boolean
     // Waives a failed hook, unlike skipArchive; force does not imply this approval.
     allowFailedArchiveHook?: boolean
+    /** When false, removes only the worktree directory and explicitly preserves the local branch. */
+    deleteBranch?: boolean
     snapshotPruneBatchId?: string
   }) => Promise<RemoveWorktreeResult>
   // Forget local metadata without remote Git/FS work, even when the SSH host is unavailable.
