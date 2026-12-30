@@ -104,7 +104,7 @@ export function GitPipelineTrigger({
         }}
       >
         <GitBranch className="size-3 shrink-0" aria-hidden="true" />
-        <span className="min-w-0 truncate">{branch}</span>
+        <span className={branch === branchName ? 'sr-only' : 'min-w-0 truncate'}>{branch}</span>
         {ahead !== undefined && ahead > 0 ? <span className="shrink-0">↑{ahead}</span> : null}
         {behind !== undefined && behind > 0 ? <span className="shrink-0">↓{behind}</span> : null}
       </button>

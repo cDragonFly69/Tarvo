@@ -7,9 +7,7 @@ import { APP_RAIL_DESTINATION_IDS } from '@/components/app-rail/app-rail-layout'
 import { getDefaultSettings } from '../../../../shared/tavro-profiles/constants'
 import { createAppCommandHandlers, type AppShortcutState } from './app-command-handlers'
 
-// Invariant: with the rail on, a rail page hides the workspace list, so the list commands must first return to
-// Workspaces with the list showing, writing nothing else, and only then act. A board-open event that fires while the
-// view is still the page is lost to the collapsed list.
+// Legacy rail preferences must not redirect sidebar commands away from a tool page.
 
 const OPEN_PAGE: Record<(typeof APP_RAIL_DESTINATION_IDS)[number], (s: AppState) => void> = {
   tasks: (s) => s.openTaskPage(),
@@ -62,7 +60,7 @@ afterEach(() => {
   useAppStore.setState(initial, true)
 })
 
-it('on a rail page the list commands return to Workspaces with the list showing before acting', () => {
+it('toggles the single sidebar in place and reveals it before opening the board', () => {
   for (const id of APP_RAIL_DESTINATION_IDS) {
     for (const savedOpen of [true, false]) {
       setUp(true, savedOpen)
@@ -70,9 +68,9 @@ it('on a rail page the list commands return to Workspaces with the list showing 
       expect(useAppStore.getState().activeView).toBe(id)
       expect(handlers().get('sidebar.left.toggle')?.()).toBe(true)
       expect(useAppStore.getState()).toMatchObject({
-        activeView: 'terminal',
+        activeView: id,
         sidebarBody: 'workspaces',
-        sidebarOpen: true,
+        sidebarOpen: !savedOpen,
         sidebarWidth: 312
       })
 
@@ -89,7 +87,7 @@ it('on a rail page the list commands return to Workspaces with the list showing 
       } finally {
         window.removeEventListener(TOGGLE_WORKSPACE_BOARD_EVENT, listener)
       }
-      expect(seen).toEqual([{ activeView: 'terminal', sidebarOpen: true }])
+      expect(seen).toEqual([{ activeView: id, sidebarOpen: true }])
       expect(useAppStore.getState().sidebarWidth).toBe(312)
     }
   }

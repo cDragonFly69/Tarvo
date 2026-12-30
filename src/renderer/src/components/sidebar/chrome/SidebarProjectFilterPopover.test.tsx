@@ -53,7 +53,7 @@ async function openProjectPopover(): Promise<HTMLInputElement> {
 }
 
 describe('Projects header and popover', () => {
-  it('replaces the workspace options slider with the project, new session, and activity icons', () => {
+  it('keeps project creation and filtering visible in compact mode', () => {
     const { container } = render(
       <TooltipProvider>
         <SidebarHeader />
@@ -63,10 +63,10 @@ describe('Projects header and popover', () => {
     const actions = container.querySelector<HTMLElement>('[data-sidebar-header-actions]')
     expect(actions).not.toBeNull()
     expect(actions?.querySelector('[data-sidebar-project-filter]')).not.toBeNull()
-    expect(actions?.querySelectorAll('button')).toHaveLength(2)
+    expect(actions?.querySelector('[data-sidebar-add-project]')).not.toBeNull()
     expect(actions?.querySelector('.lucide-sliders-horizontal')).toBeNull()
     expect(screen.queryByRole('button', { name: /workspace options/i })).toBeNull()
-    expect(screen.getByRole('button', { name: 'View activity' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'View activity' }).closest('.hidden')).not.toBeNull()
   })
 
   it('applies sort and sleeping changes from the projects popover to the store', async () => {

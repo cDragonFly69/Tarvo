@@ -5,14 +5,8 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { getDefaultSettings } from '../../../../shared/tavro-profiles/constants'
-import { showWorkspaceListThen } from '@/components/app-rail/app-rail-navigation'
 import { AppShellLeftColumn } from './AppShellLeftColumn'
 import { useAppChromeLayout } from './use-app-chrome-layout'
-
-// Invariant: with the rail on, the workspace list (which owns unsaved dialog drafts, dialog focus and the Workspace
-// Board) keeps its instance when views change, and across rail flag flips while the column header is mounted.
-// Accepted, not asserted: a flag flip with no header mounted (a rail page, or Landing with the list hidden) remounts
-// the list once, because the rail-off layout must stay exactly the plain one (see the component's comment).
 
 let mounts = 0
 
@@ -29,7 +23,7 @@ function Host(): React.JSX.Element {
     <AppShellLeftColumn
       layout={layout}
       titlebarLeftControls={<div />}
-      rail={<div />}
+      rail={<div data-rail-probe="" />}
       list={<ListProbe />}
     />
   )
@@ -53,10 +47,6 @@ function start(state: Partial<AppState>, railOn = true): HTMLElement {
   return container
 }
 
-function probeInColumn(container: HTMLElement): boolean {
-  return container.querySelector('[data-left-column-list] [data-list-probe]') !== null
-}
-
 beforeEach(() => {
   mounts = 0
   useAppStore.setState(initial, true)
@@ -68,40 +58,19 @@ afterEach(() => {
 
 const ACTIVE_WORKSPACE: Partial<AppState> = { activeView: 'terminal', activeWorktreeId: 'wt-1' }
 
-it('keeps the list instance from an active workspace to a rail page with the list saved closed', () => {
-  // Main moves the list from the column to a sibling here (the header unmounts), remounting it.
-  for (const open of [
-    (s: AppState) => s.openAutomationsPage(),
-    (s: AppState) => s.openTaskPage()
-  ]) {
-    mounts = 0
-    const container = start({ ...ACTIVE_WORKSPACE, sidebarOpen: false })
-    act(() => open(useAppStore.getState()))
-    expect(mounts).toBe(1)
-    expect(probeInColumn(container)).toBe(true)
-    cleanup()
-    useAppStore.setState(initial, true)
+it.each([true, false])(
+  'preserves the saved sidebar state (%s) across tools pages',
+  (sidebarOpen) => {
+    const container = start({ ...ACTIVE_WORKSPACE, sidebarOpen })
+    const state = useAppStore.getState()
+    for (const open of [state.openTaskPage, state.openAutomationsPage]) {
+      act(() => open())
+      expect(useAppStore.getState().sidebarOpen).toBe(sidebarOpen)
+      expect(container.querySelector('[data-rail-probe]')).toBeNull()
+      expect(container.querySelectorAll('[data-list-probe]')).toHaveLength(1)
+    }
   }
-})
-
-it('keeps the list instance when a list command leaves a rail page with the list saved closed', () => {
-  // The Board-command case: main moves the list from a sibling into the column as the list opens.
-  const container = start({ activeView: 'terminal', sidebarOpen: false })
-  act(() => useAppStore.getState().openTaskPage())
-  act(() => {
-    showWorkspaceListThen(useAppStore)
-  })
-  expect(useAppStore.getState()).toMatchObject({ activeView: 'terminal', sidebarOpen: true })
-  expect(mounts).toBe(1)
-  expect(probeInColumn(container)).toBe(true)
-})
-
-it('keeps the list instance from an active workspace to a rail page with the list saved open', () => {
-  const container = start({ ...ACTIVE_WORKSPACE, sidebarOpen: true })
-  act(() => useAppStore.getState().openAutomationsPage())
-  expect(mounts).toBe(1)
-  expect(probeInColumn(container)).toBe(true)
-})
+)
 
 it('keeps the list instance across rail flag flips while the header is mounted', () => {
   for (const state of [

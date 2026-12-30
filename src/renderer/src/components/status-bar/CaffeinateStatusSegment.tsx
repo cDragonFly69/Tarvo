@@ -37,7 +37,11 @@ function activityLabel(active: boolean, t: Translate = translate): string {
     : t('auto.components.status.bar.CaffeinateStatusSegment.inactive', 'Inactive')
 }
 
-export function CaffeinateStatusSegment(): React.JSX.Element | null {
+export function CaffeinateStatusSegment({
+  onlyWhileActive = false
+}: {
+  onlyWhileActive?: boolean
+}): React.JSX.Element | null {
   const t = useTranslate()
   const settings = useAppStore((state) => state.settings)
   const updateSettings = useAppStore((state) => state.updateSettings)
@@ -75,6 +79,9 @@ export function CaffeinateStatusSegment(): React.JSX.Element | null {
   const mode = serviceStatus.mode === configuredMode ? serviceStatus.mode : configuredMode
   const active =
     serviceStatus.mode === configuredMode ? serviceStatus.active : configuredMode === 'on'
+  if (onlyWhileActive && !active) {
+    return null
+  }
   const title = getAgentAwakeTitle(t)
   const statusText = `${getAgentAwakeModeLabel(mode, t)} · ${activityLabel(active, t)}`
   const ariaLabel = t(

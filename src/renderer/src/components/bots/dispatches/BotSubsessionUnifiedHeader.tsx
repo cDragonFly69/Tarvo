@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { ChevronLeft, Ellipsis, PanelRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { useAppStore } from '@/store'
+import { useCompactTopBar } from '../../tab-bar/workspace-bar/use-compact-top-bar'
 import { useTranslate } from '@/i18n/use-translate'
 import { openBotHomeTab } from '@/lib/bot-catalog'
 import { workerKeepOpenLabel } from '@/runtime/agent-orchestration/worker-auto-close'
@@ -300,18 +300,14 @@ export function BotSubsessionUnifiedHeaderView({
   )
 }
 
-export function BotSubsessionUnifiedHeader({
-  bot,
-  worktreeId,
-  pane,
-  actions
-}: {
+type BotSubsessionPane = {
   bot: Bot
   worktreeId: string
   pane: Pick<NativeChatStructuredViewProps, 'tabId' | 'sessionId' | 'target' | 'isVisible'>
-  actions: ReactNode
-}): React.JSX.Element {
-  const compact = useAppStore((s) => s.settings?.topBarStyle !== 'tabs')
+}
+
+/** What a bot's worker chat says about itself, wherever its header is drawn. */
+export function useBotSubsessionHeader({ bot, worktreeId, pane }: BotSubsessionPane) {
   const origin = useBotSubsessionReturnOrigin(worktreeId)
   const { state, nowMs, keepOpen, environmentId } = useNativeChatWorkerAutoClose({ pane })
   const tree = useBotChatTree(bot)
@@ -335,20 +331,31 @@ export function BotSubsessionUnifiedHeader({
         openBotDispatchItemDetail(bot, itemUid)
       }
     : undefined
+  return {
+    origin,
+    state,
+    nowMs,
+    environmentId,
+    onKeepOpen: keepOpen,
+    onReturn: handleReturn,
+    onDetail: handleDetail,
+    handover,
+    onOpenHandover: openHandover
+  }
+}
+
+export function BotSubsessionUnifiedHeader({
+  actions,
+  ...subsession
+}: BotSubsessionPane & { actions: ReactNode }): React.JSX.Element {
+  const compact = useCompactTopBar()
+  const header = useBotSubsessionHeader(subsession)
   return (
     <BotSubsessionUnifiedHeaderView
       compact={compact}
-      bot={bot}
-      origin={origin}
-      state={state}
-      nowMs={nowMs}
-      environmentId={environmentId}
-      onKeepOpen={keepOpen}
-      onReturn={handleReturn}
-      onDetail={handleDetail}
-      handover={handover}
-      onOpenHandover={openHandover}
+      bot={subsession.bot}
       actions={actions}
+      {...header}
     />
   )
 }

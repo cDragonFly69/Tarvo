@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react'
-import { Check, Folder, FolderPlus, Search, X } from 'lucide-react'
+import { Check, Folder, FolderPlus, ListFilter, Search, X } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { RepoMark } from '@/components/repo/RepoMark'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import type { Repo } from '../../../../../shared/repository/repo-types'
+import { useSidebarActivityFocusMode } from '../worktree-list/listing/sidebar-activity-focus-mode'
 import { SidebarProjectDisplayControls } from './SidebarProjectDisplayControls'
 
 function repoLabel(repo: Repo): string {
@@ -33,7 +34,7 @@ function SelectedCheckBadge(): React.JSX.Element {
 
 /**
  * Project & sidebar display popover:
- * - Neutral folder trigger, search field and project list
+ * - Filter trigger, search field and project list
  * - Sort, host filter and sleeping toggle in the bottom section
  */
 export function SidebarProjectFilterButton({
@@ -41,6 +42,7 @@ export function SidebarProjectFilterButton({
 }: {
   compact?: boolean
 } = {}): React.JSX.Element {
+  const activityFiltered = useSidebarActivityFocusMode((s) => s.mode !== 'all')
   const t = useTranslate()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -86,7 +88,7 @@ export function SidebarProjectFilterButton({
           className={cn(
             'relative inline-flex shrink-0 items-center justify-center rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             compact ? 'size-6' : 'size-8 rounded-lg',
-            open || !allSelected
+            open || activityFiltered || !allSelected
               ? 'border-worktree-sidebar-border bg-worktree-sidebar-foreground/[0.06] text-worktree-sidebar-foreground'
               : 'border-transparent text-worktree-sidebar-foreground/75 hover:border-worktree-sidebar-border/80 hover:bg-worktree-sidebar-foreground/[0.07] hover:text-worktree-sidebar-foreground'
           )}
@@ -94,13 +96,13 @@ export function SidebarProjectFilterButton({
           {selectedRepo ? (
             <ProjectBadgeIcon repo={selectedRepo} />
           ) : (
-            <Folder
+            <ListFilter
               className={compact ? 'size-3.5' : 'size-[17px]'}
               strokeWidth={1.75}
               aria-hidden
             />
           )}
-          {!allSelected && !selectedRepo ? (
+          {activityFiltered || (!allSelected && !selectedRepo) ? (
             <span
               aria-hidden
               className="absolute right-1 top-1 size-1.5 rounded-full bg-foreground/60"

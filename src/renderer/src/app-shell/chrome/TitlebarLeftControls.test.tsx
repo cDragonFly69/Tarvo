@@ -26,6 +26,7 @@ vi.mock('@/store/slices/ui/workspace-navigation-history', () => ({
 }))
 
 const mockState = {
+  settings: { topBarStyle: 'compact' },
   toggleSidebar: vi.fn(),
   goBackWorktree: vi.fn(),
   goForwardWorktree: vi.fn()
@@ -77,6 +78,7 @@ function renderControls(
 
 afterEach(() => {
   cleanup()
+  mockState.settings.topBarStyle = 'compact'
 })
 
 describe('TitlebarLeftControls first row', () => {
@@ -94,6 +96,7 @@ describe('TitlebarLeftControls first row', () => {
   })
 
   it('places mode switch after non-draggable history and sidebar controls', () => {
+    mockState.settings.topBarStyle = 'tabs'
     const { container } = renderControls(makeLayout())
     const pad = container.querySelector('.titlebar-traffic-light-pad')
     const toggle = screen.getByRole('button', { name: 'Toggle sidebar' })
@@ -118,12 +121,12 @@ describe('TitlebarLeftControls first row', () => {
     expect(back.compareDocumentPosition(forward) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('drops the traffic-light pad in fullscreen while keeping the same controls', () => {
+  it('drops the traffic-light pad and history in compact fullscreen', () => {
     const { container } = renderControls(makeLayout({ isFullScreen: true }))
     expect(container.querySelector('.titlebar-traffic-light-pad')).toBeNull()
     expect(screen.getByRole('button', { name: 'Toggle sidebar' })).not.toBeNull()
-    expect(screen.getByRole('button', { name: 'Go back' })).not.toBeNull()
-    expect(screen.getByRole('button', { name: 'Go forward' })).not.toBeNull()
+    expect(screen.queryByRole('button', { name: 'Go back' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Go forward' })).toBeNull()
   })
 
   it('keeps the switch accessible in code mode', () => {

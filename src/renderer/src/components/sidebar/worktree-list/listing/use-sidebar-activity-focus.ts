@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useAppStore } from '@/store'
 import { agentRowDisplayDotState } from '../../../../../../shared/agent-row-dot-state'
 import type { HostSectionRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
@@ -8,9 +8,9 @@ import {
   countUnreadBySectionKey,
   filterSectionRowsForActivityFocus,
   isWorktreeActive,
-  isWorktreeUnread,
-  type SidebarActivityFocusMode
+  isWorktreeUnread
 } from './sidebar-activity-focus-filter'
+import { useSidebarActivityFocusMode } from './sidebar-activity-focus-mode'
 
 export function useSidebarActivityFocus(args: {
   visibleWorktrees: readonly Worktree[]
@@ -18,7 +18,7 @@ export function useSidebarActivityFocus(args: {
   worktreeLineageById: Readonly<Record<string, WorktreeLineage | undefined>>
 }) {
   const { visibleWorktrees, sectionRows } = args
-  const [mode, setMode] = useState<SidebarActivityFocusMode>('all')
+  const { mode, setMode } = useSidebarActivityFocusMode()
   const agentProjection = useAppStore((s) => s.agentStatusByPaneKey.projection)
   const unreadAgentCompletionPanes = useAppStore((s) => s.unreadAgentCompletionPanes)
 

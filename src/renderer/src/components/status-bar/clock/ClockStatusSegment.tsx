@@ -21,11 +21,12 @@ import {
   SYSTEM_TIME_ZONE_OPTION
 } from './status-bar-clock-format'
 
-const CLOCK_TICK_INTERVAL_MS = 1000
+const SECOND_MS = 1000
+const MINUTE_MS = 60_000
 const CLOCK_TICK_BUFFER_MS = 20
 
-/** Drift-free 1-second ticker that pauses while the document is hidden. */
-function useAlignedSecondClock(): number {
+/** Drift-free ticker on each `intervalMs` boundary that pauses while the document is hidden. */
+function useAlignedClock(intervalMs: number): number {
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -43,8 +44,7 @@ function useAlignedSecondClock(): number {
       if (document.visibilityState === 'hidden') {
         return
       }
-      const delay =
-        CLOCK_TICK_INTERVAL_MS - (Date.now() % CLOCK_TICK_INTERVAL_MS) + CLOCK_TICK_BUFFER_MS
+      const delay = intervalMs - (Date.now() % intervalMs) + CLOCK_TICK_BUFFER_MS
       timer = window.setTimeout(() => {
         setNow(Date.now())
         schedule()
@@ -60,7 +60,7 @@ function useAlignedSecondClock(): number {
       schedule()
     }
 
-    schedule()
+    syncVisibility()
     document.addEventListener('visibilitychange', syncVisibility)
     window.addEventListener('focus', syncVisibility)
 
@@ -69,20 +69,26 @@ function useAlignedSecondClock(): number {
       document.removeEventListener('visibilitychange', syncVisibility)
       window.removeEventListener('focus', syncVisibility)
     }
-  }, [])
+  }, [intervalMs])
 
   return now
 }
 
 export type ClockStatusSegmentProps = {
   className?: string
+  /** The top bar shows hours and minutes, and a zone only when it isn't this computer's. */
+  placement?: 'status-bar' | 'top-bar'
 }
 
-export function ClockStatusSegment({ className }: ClockStatusSegmentProps): React.JSX.Element {
+export function ClockStatusSegment({
+  className,
+  placement = 'status-bar'
+}: ClockStatusSegmentProps): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
-  const now = useAlignedSecondClock()
+  const inTopBar = placement === 'top-bar'
   const [open, setOpen] = useState(false)
+  const now = useAlignedClock(inTopBar && !open ? MINUTE_MS : SECOND_MS)
   const [tooltipOpen, setTooltipOpen] = useState(false)
   const [selectedTimeZone, setSelectedTimeZone] = useState<string>(() =>
     readSavedStatusBarTimeZone()
@@ -137,33 +143,54 @@ export function ClockStatusSegment({ className }: ClockStatusSegmentProps): Reac
               {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
               className={cn(
                 'inline-flex shrink-0 cursor-pointer items-center gap-[0.5ch] rounded px-[0.5ch] py-0.5 tabular-nums text-muted-foreground opacity-100 transition-colors hover:bg-accent/70 hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground select-none',
+                inTopBar && 'h-7 gap-1.5 rounded-md px-2 text-[13px]',
                 className
               )}
               aria-label={ariaLabel}
             >
-              <span data-status-bar-clock-date="" className="hidden @[16ch]/clock:inline">
-                <span className="hidden @[21ch]/clock:inline">{numericDate.slice(0, 5)}</span>
-                {numericDate.slice(5)}
-              </span>
-              <span
-                data-status-bar-clock-time=""
-                className="font-mono tabular-nums text-foreground"
-              >
-                {timeText}
-              </span>
-              <span
-                data-status-bar-clock-tz=""
-                className={cn(
-                  'hidden text-[10.5px] text-muted-foreground/80',
-                  offsetLabel.length <= 5 ? '@[25.5ch]/clock:inline' : '@[30ch]/clock:inline'
-                )}
-              >
-                {offsetLabel}
-              </span>
+              {inTopBar ? (
+                <>
+                  <span data-status-bar-clock-time="">
+                    {formatStatusBarClockShortTime(date, locale, effectiveTimeZone)}
+                  </span>
+                  {isDifferentFromSystem ? (
+                    <span data-status-bar-clock-tz="" className="text-2xs">
+                      {offsetLabel}
+                    </span>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <span data-status-bar-clock-date="" className="hidden @[16ch]/clock:inline">
+                    <span className="hidden @[21ch]/clock:inline">{numericDate.slice(0, 5)}</span>
+                    {numericDate.slice(5)}
+                  </span>
+                  <span
+                    data-status-bar-clock-time=""
+                    className="font-mono tabular-nums text-foreground"
+                  >
+                    {timeText}
+                  </span>
+                  <span
+                    data-status-bar-clock-tz=""
+                    className={cn(
+                      'hidden text-[10.5px] text-muted-foreground/80',
+                      offsetLabel.length <= 5 ? '@[25.5ch]/clock:inline' : '@[30ch]/clock:inline'
+                    )}
+                  >
+                    {offsetLabel}
+                  </span>
+                </>
+              )}
             </button>
           </PopoverTrigger>
         </TooltipTrigger>
-        <TooltipContent side="top" align="end" sideOffset={6} className="max-w-64">
+        <TooltipContent
+          side={inTopBar ? 'bottom' : 'top'}
+          align="end"
+          sideOffset={6}
+          className="max-w-64"
+        >
           <div className="flex flex-col gap-0.5">
             <span className="font-medium tabular-nums">
               {dateText} {timeText}
@@ -187,13 +214,13 @@ export function ClockStatusSegment({ className }: ClockStatusSegmentProps): Reac
       </Tooltip>
 
       <PopoverContent
-        side="top"
+        side={inTopBar ? 'bottom' : 'top'}
         align="end"
         sideOffset={8}
-        tone="default"
+        tone="source-picker"
         {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
         data-status-bar-clock-popover=""
-        className="w-72 max-w-[calc(100vw-1rem)] p-0"
+        className="flex w-72 max-w-[calc(100vw-1rem)] max-h-(--radix-popover-content-available-height) flex-col"
       >
         <div className="flex items-center justify-between gap-2 border-b border-border/70 px-3 py-2">
           <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
@@ -242,7 +269,7 @@ export function ClockStatusSegment({ className }: ClockStatusSegmentProps): Reac
           <div className="mt-1 text-right text-[11px] text-muted-foreground">{differenceLabel}</div>
         </div>
 
-        <div className="p-1.5">
+        <div className="flex min-h-0 flex-col p-1.5">
           <div className="px-2 pb-1 pt-0.5 text-[11px] font-medium text-muted-foreground">
             {t('statusBar.clock.switchZoneHeading', 'Display Time Zone')}
           </div>

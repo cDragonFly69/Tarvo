@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { SidebarSectionHeader } from '../SidebarSectionHeader'
+import { useCompactTopBar } from '../../tab-bar/workspace-bar/use-compact-top-bar'
 import { PROJECTS_SECTION_GROUP_KEY } from '../../../../../shared/sidebar-list/sections/group-keys'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverArrow, PopoverContent } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { Sparkles, Bell } from 'lucide-react'
+import { Sparkles, Bell, Plus } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { SidebarActiveProjectChip, SidebarProjectFilterButton } from './SidebarProjectFilterPopover'
 
@@ -28,6 +29,9 @@ const SidebarHeader = React.memo(function SidebarHeader({
   const t = useTranslate()
   // Subscribe this memoized header to locale changes before using translate().
   useTranslation()
+  const compactTopBar = useCompactTopBar()
+  const openModal = useAppStore((s) => s.openModal)
+  const addProjectLabel = t('sidebar.projectPicker.addProject', 'Add project')
   const sidebarBody = useAppStore((s) => s.sidebarBody ?? 'workspaces')
   const groupBy = useAppStore((s) => s.groupBy)
   const setSidebarBody = useAppStore((s) => s.setSidebarBody)
@@ -98,7 +102,13 @@ const SidebarHeader = React.memo(function SidebarHeader({
             >
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <span className="inline-flex shrink-0">
+                  <span
+                    className={cn(
+                      'inline-flex shrink-0',
+                      // Kept for its intro and to leave the view; otherwise the rows show what is new.
+                      compactTopBar && !agentsViewActive && !introOpen && 'hidden'
+                    )}
+                  >
                     <PopoverAnchor asChild>
                       <Button
                         type="button"
@@ -166,6 +176,19 @@ const SidebarHeader = React.memo(function SidebarHeader({
             </Popover>
             {agentsViewActive ? (
               <div ref={activityOptionsTarget} className="flex shrink-0 items-center" />
+            ) : null}
+            {compactTopBar && !agentsViewActive ? (
+              <Button
+                type="button"
+                variant="ghost-muted"
+                size="icon-xs"
+                title={addProjectLabel}
+                aria-label={addProjectLabel}
+                data-sidebar-add-project=""
+                onClick={() => openModal('add-repo')}
+              >
+                <Plus className="size-4" />
+              </Button>
             ) : null}
           </div>
         }

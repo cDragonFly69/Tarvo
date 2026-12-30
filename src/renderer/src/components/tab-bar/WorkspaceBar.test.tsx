@@ -18,6 +18,9 @@ beforeEach(() => {
   installWebPreloadApi()
   Reflect.deleteProperty(window, '__TAVRO_WEB_CLIENT__')
   window.api.shell.openPath = openPath
+  Reflect.set(window.api, 'ccSwitch', {
+    officialModels: async () => ({ models: [], error: null, nextCheckAt: 0 })
+  })
   useAppStore.setState({ ...workspace.store, settings: getDefaultSettings('/home/fixture') })
   workspace.setup?.()
 })
@@ -42,16 +45,6 @@ it('indexes the top bar and both styles in appearance search', () => {
   }
 })
 
-it('toggles the switcher with the count button', async () => {
-  mount()
-  const count = screen.getByText('#6')
-  fireEvent.click(count)
-  await screen.findByRole('dialog')
-  fireEvent.pointerDown(count, { button: 0, pointerType: 'mouse' })
-  fireEvent.click(count)
-  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-})
-
 it('switches and closes a group tab and hands off to the create menu', async () => {
   const create = vi
     .spyOn(useAppStore.getState(), 'openNewTerminalTabInActiveWorkspace')
@@ -63,26 +56,30 @@ it('switches and closes a group tab and hands off to the create menu', async () 
   await waitFor(() =>
     expect(screen.getAllByTitle('Switch tabs')[0].textContent).toContain('Search across workspaces')
   )
-  fireEvent.click(screen.getByText('#6'))
-  fireEvent.click((await screen.findAllByLabelText('Close tab'))[5])
-  await screen.findByText('#5')
   fireEvent.click(screen.getAllByTitle('Switch tabs')[0])
+  fireEvent.click((await screen.findAllByLabelText('Close tab'))[5])
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  fireEvent.click(screen.getAllByTitle('Switch tabs')[0])
+  await waitFor(() => expect(screen.getAllByLabelText('Close tab')).toHaveLength(5))
   fireEvent.click(await screen.findByText('New chat or tab'))
   const menu = await screen.findByRole('menu')
   fireEvent.click(within(menu).getByLabelText('New Terminal'))
   expect(create).toHaveBeenCalledWith('g')
 })
-it('opens commands, local folder, shortcuts and the right sidebar', async () => {
+it('opens the local folder, shortcuts and the right sidebar', async () => {
   mount()
-  fireEvent.click(screen.getByLabelText('Open workspace folder'))
+  const more = async (row: string): Promise<void> => {
+    fireEvent.keyDown(screen.getByLabelText('More'), { key: 'Enter' })
+    fireEvent.click(within(await screen.findByRole('menu')).getByText(row))
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+  }
+  await more('Open workspace folder')
   expect(openPath).toHaveBeenCalledWith('/repos/atlas', 'local')
   fireEvent.click(screen.getByLabelText('Toggle right sidebar'))
   expect(useAppStore.getState().rightSidebarOpen).toBe(true)
-  fireEvent.click(screen.getByLabelText('Keyboard shortcuts'))
+  await more('Keyboard shortcuts')
   expect(useAppStore.getState().settingsNavigationTarget?.pane).toBe('shortcuts')
   expect(useAppStore.getState().activeView).toBe('settings')
-  fireEvent.keyDown(screen.getByLabelText('More quick commands'), { key: 'Enter' })
-  expect(await screen.findByRole('menu')).toBeTruthy()
 })
 it('switches appearance in both directions without losing tabs', async () => {
   mount()
@@ -104,9 +101,12 @@ it('switches appearance in both directions without losing tabs', async () => {
     </I18nProvider>
   )
   fireEvent.click(screen.getByText('Tab strip'))
-  expect(screen.queryByText('#6')).toBeNull()
+  expect(screen.queryByLabelText('More')).toBeNull()
+  expect(document.querySelector('[data-status-bar-clock]')).toBeNull()
+  expect(document.querySelector('[data-tab-strip-quick-commands]')).not.toBeNull()
   fireEvent.click(screen.getByText('Compact (default)'))
-  expect(screen.getByText('#6')).toBeTruthy()
+  expect(screen.getByLabelText('More')).toBeTruthy()
+  expect(document.querySelectorAll('[data-status-bar-clock]')).toHaveLength(1)
 })
 it.each([true, false])(
   'dispatches the four actions on a workspace row (%s) or session',
@@ -149,7 +149,9 @@ it.each([true, false])(
       )
     } else {
       expect(modal).not.toHaveBeenCalled()
-      await screen.findByText('#5')
+      await waitFor(() =>
+        expect(container.querySelectorAll('[data-workspace-agent-row]')).toHaveLength(6)
+      )
     }
   }
 )

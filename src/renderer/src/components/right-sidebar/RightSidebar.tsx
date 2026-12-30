@@ -1,4 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCompactTopBar } from '../tab-bar/workspace-bar/use-compact-top-bar'
+import { isQuietActivityItem, showCompactTab } from './activity-bar/quiet-activity-items'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
@@ -77,13 +79,34 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
   const setActivityBarPosition = useAppStore((s) => s.setActivityBarPosition)
   const [topActivityStripWidth, setTopActivityStripWidth] = useState<number | null>(null)
   const {
-    visibleItems: availableItems,
+    visibleItems: allItems,
     activeFolderWorkspaceKey,
     pluginSystemEnabled,
     pluginFetchStatus,
     installedPluginTabKeys,
     isBotPage
   } = useRightSidebarActivityItems({ rightSidebarOpen })
+  const compactTopBar = useCompactTopBar()
+  const requested = useAppStore((s) => s.rightSidebarTab)
+  const linked = useAppStore((s) => {
+    const tree = s.activeWorktreeId && s.getKnownWorktreeById(s.activeWorktreeId)
+    return Boolean(
+      tree &&
+      (tree.linkedPR ||
+        tree.linkedGitLabMR ||
+        tree.linkedBitbucketPR ||
+        tree.linkedAzureDevOpsPR ||
+        tree.linkedGiteaPR)
+    )
+  })
+  const hasReview = linked || checksStatus !== null
+  const availableItems = useMemo(
+    () =>
+      compactTopBar
+        ? allItems.filter(({ id }) => showCompactTab(id, requested, hasReview))
+        : allItems,
+    [allItems, compactTopBar, requested, hasReview]
+  )
   const { effectiveTab, selectActivityTab } = useRightSidebarTabRouting({
     visibleItems: availableItems,
     activeFolderWorkspaceKey,
@@ -181,20 +204,29 @@ function RightSidebarInner({ footer }: { footer?: React.ReactNode }): React.JSX.
       </div>
     ) : null
 
-  const topActivityLayout = useMemo(
-    () =>
-      getTopActivityBarLayout(
-        visibleItems,
-        topActivityStripWidth,
-        effectiveTab,
-        hasDesktopWindowChrome
-          ? RIGHT_SIDEBAR_WINDOWS_TOP_ACTIVITY_STRIP_PADDING
-          : RIGHT_SIDEBAR_TOP_ACTIVITY_STRIP_PADDING,
-        measureTabTitle,
-        Boolean(hiddenActiveItem)
-      ),
-    [visibleItems, topActivityStripWidth, effectiveTab, hasDesktopWindowChrome, hiddenActiveItem]
-  )
+  const topActivityLayout = useMemo(() => {
+    const quiet = compactTopBar
+      ? visibleItems.filter((item) => isQuietActivityItem(item, effectiveTab))
+      : []
+    const layout = getTopActivityBarLayout(
+      visibleItems.filter((item) => !quiet.includes(item)),
+      topActivityStripWidth,
+      effectiveTab,
+      hasDesktopWindowChrome
+        ? RIGHT_SIDEBAR_WINDOWS_TOP_ACTIVITY_STRIP_PADDING
+        : RIGHT_SIDEBAR_TOP_ACTIVITY_STRIP_PADDING,
+      measureTabTitle,
+      quiet.length > 0 || Boolean(hiddenActiveItem)
+    )
+    return { ...layout, overflowItems: [...layout.overflowItems, ...quiet] }
+  }, [
+    visibleItems,
+    topActivityStripWidth,
+    effectiveTab,
+    hasDesktopWindowChrome,
+    hiddenActiveItem,
+    compactTopBar
+  ])
 
   const sideActivityBarIcons = visibleItems.map((item) => (
     <SortableActivityButton
