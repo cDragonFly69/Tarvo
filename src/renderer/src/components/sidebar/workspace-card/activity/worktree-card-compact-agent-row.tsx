@@ -9,11 +9,7 @@ import {
 import { AgentChildRowContent } from '@/components/agent/status/AgentChildRowContent'
 import type { DashboardAgentRow as DashboardAgentRowData } from '@/components/dashboard/rows/dashboard-agent-row'
 import { sanitizeSidebarSessionTitle } from '../../../../../../shared/agent-status/presentation/sanitize-sidebar-session-title'
-import {
-  CompactAgentBranchSubtitle,
-  CompactAgentBrandAvatar,
-  CompactAgentStatusPill
-} from './CompactAgentBrandAvatar'
+import { CompactAgentBrandAvatar, CompactAgentStatusPill } from './CompactAgentBrandAvatar'
 import { resolveCompactAgentStatusPresentation } from './compact-agent-status-presentation'
 import {
   CompactAgentBotBadge,
@@ -211,6 +207,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
       {...draft}
       shortTime={shortTime}
       highlighted={highlighted}
+      minimal={sessionList}
       statusDetail={statusLine}
     />
   )
@@ -286,6 +283,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
           tabId={agent.tab.id}
           paneKey={agent.paneKey}
           restingSlot={statusTag}
+          highlighted={highlighted}
         />
       </>
     ) : (
@@ -314,7 +312,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
         </>
       ) : (
         <>
-          {hideIcon ? (
+          {sessionList ? null : hideIcon ? (
             <AgentStateDot
               state={dotState}
               size="sm"
@@ -336,7 +334,9 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="flex min-w-0 items-center gap-1.5">
               {line}
-              {sessionMeta?.bot ? <CompactAgentBotBadge bot={sessionMeta.bot} /> : null}
+              {!sessionList && sessionMeta?.bot ? (
+                <CompactAgentBotBadge bot={sessionMeta.bot} />
+              ) : null}
               {modelChip}
               {hasChildDisclosure && !childAgentsExpanded && (
                 <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] text-muted-foreground tabular-nums">
@@ -355,12 +355,6 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
               )}
               {trailingSlot}
             </span>
-            {branchSubtitle ? (
-              <CompactAgentBranchSubtitle
-                branch={branchSubtitle}
-                isChildWorktree={sessionMeta?.isChildWorktree}
-              />
-            ) : null}
           </span>
         </>
       )}
@@ -379,9 +373,9 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
         }
       }}
       className={cn(
-        'compact-agent-row agent-disclosure-row group/compact-agent-row min-w-0 cursor-pointer rounded-md px-2 py-1 text-[13px] leading-5',
+        'compact-agent-row agent-disclosure-row group/compact-agent-row relative min-w-0 cursor-pointer px-2 py-1 text-[13px] leading-5',
         'text-muted-foreground worktree-agent-row-hover',
-        sessionList && 'text-[13.5px]',
+        sessionList ? 'rounded-lg text-[13.5px]' : 'rounded-md',
         hasChildDisclosure && 'worktree-agent-lineage-parent-row',
         isLineageChild && 'worktree-agent-lineage-child-row',
         'flex min-h-8 pointer-coarse:min-h-11 gap-2',

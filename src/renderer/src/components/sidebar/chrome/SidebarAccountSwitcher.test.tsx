@@ -652,7 +652,8 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
     )
     const trigger = container.querySelector<HTMLButtonElement>('[data-sidebar-account-switcher]')!
     const rings = container.querySelectorAll<HTMLButtonElement>('[data-sidebar-account-switcher]')
-    expect(rings).toHaveLength(3)
+    expect(rings).toHaveLength(1)
+    expect(container.querySelector('[data-sidebar-quota-overflow]')).toBeNull()
     expect(trigger.parentElement?.textContent).not.toMatch(/\+\d/)
     expect(trigger.parentElement?.className).not.toMatch(/border|bg-/)
     for (const ring of rings) {
@@ -662,10 +663,7 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
       expect(ringSvg?.getAttribute('class')).toContain('inset-0')
       expect(ringSvg?.getAttribute('class')).toContain('block')
     }
-    const claudeRing = container.querySelector<HTMLButtonElement>(
-      '[data-sidebar-account-switcher="claude"]'
-    )!
-    fireEvent.mouseEnter(claudeRing)
+    fireEvent.mouseEnter(trigger)
     act(() => {
       vi.advanceTimersByTime(HOVER_OPEN_DELAY_MS)
     })
@@ -686,9 +684,9 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
       card
         .querySelector('[data-sidebar-quota-provider]')
         ?.getAttribute('data-sidebar-quota-provider')
-    ).toBe('claude')
+    ).toBe('codex')
     expect(
-      card.querySelector('[data-sidebar-quota-provider="claude"]')?.hasAttribute('data-focused')
+      card.querySelector('[data-sidebar-quota-provider="codex"]')?.hasAttribute('data-focused')
     ).toBe(true)
     // Pinning also keeps all providers visible inline.
     fireEvent.click(card.querySelector<HTMLButtonElement>('[data-sidebar-quota-pin-button]')!)
@@ -698,9 +696,9 @@ describe('SidebarAccountSwitcher three-tier progressive interaction', () => {
     expect(pinnedCard.querySelector('[data-sidebar-quota-provider="codex"]')).not.toBeNull()
     expect(pinnedCard.querySelector('[data-sidebar-quota-provider="antigravity"]')).not.toBeNull()
     expect(pinnedCard.querySelector('[data-sidebar-quota-provider="claude"]')).not.toBeNull()
-    fireEvent.click(claudeRing)
+    fireEvent.click(trigger)
     const group = document.querySelector('[data-account-provider]')!
-    expect(group.getAttribute('data-account-provider')).toBe('claude')
+    expect(group.getAttribute('data-account-provider')).toBe('codex')
     expect(group.getAttribute('aria-expanded')).toBe('true')
     expect(group.hasAttribute('data-focused')).toBe(true)
   })

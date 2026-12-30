@@ -55,12 +55,23 @@ function isLiveExecutionKind(kind: CompactAgentStatusKind): boolean {
 
 function renderExecutionStatusGlyph({
   kind,
-  settling
+  settling,
+  minimal = false
 }: {
   kind: CompactAgentStatusKind
   settling: boolean
+  minimal?: boolean
 }): React.JSX.Element | null {
   if (kind === 'working' || kind === 'monitoring') {
+    if (minimal) {
+      return (
+        <span
+          aria-hidden="true"
+          data-compact-status-icon={kind}
+          className="size-1.5 shrink-0 rounded-full bg-foreground/60 motion-safe:animate-pulse"
+        />
+      )
+    }
     return (
       <span
         aria-hidden="true"
@@ -79,7 +90,9 @@ function renderExecutionStatusGlyph({
         aria-hidden="true"
         data-compact-status-icon={kind}
         className={cn(
-          'size-2 shrink-0 rounded-full bg-amber-500 motion-safe:animate-pulse',
+          minimal
+            ? 'size-1.5 shrink-0 rounded-full bg-foreground/60 motion-safe:animate-pulse'
+            : 'size-2 shrink-0 rounded-full bg-amber-500 motion-safe:animate-pulse',
           settling && 'sidebar-status-settle'
         )}
       />
@@ -97,6 +110,7 @@ export function CompactAgentStatusPill({
   draftPreview,
   shortTime,
   highlighted = false,
+  minimal = false,
   statusDetail
 }: {
   state: AgentDotState
@@ -106,6 +120,7 @@ export function CompactAgentStatusPill({
   draftPreview?: string | null
   shortTime?: string | null
   highlighted?: boolean
+  minimal?: boolean
   /** Optional extra line (elapsed/completion detail or error reason) shown on icon hover. */
   statusDetail?: string | null
 }): React.JSX.Element | null {
@@ -133,7 +148,7 @@ export function CompactAgentStatusPill({
     shortTime ? shortTime : null
   ].filter(Boolean)
 
-  const icon = renderExecutionStatusGlyph({ kind, settling })
+  const icon = renderExecutionStatusGlyph({ kind, settling, minimal })
   const trimmedDraftPreview = draftPreview?.trim() || null
   const showDraft = Boolean(hasDraft || trimmedDraftPreview)
 
@@ -211,13 +226,19 @@ export function CompactAgentStatusPill({
       )}
       {shortTime ? (
         <span
+          data-compact-short-time=""
           className={cn(
-            'min-w-6 shrink-0 text-right text-xs tabular-nums',
+            'min-w-6 shrink-0 text-right tabular-nums',
+            minimal ? 'text-[11px]' : 'text-xs',
             showSingleUnreadDot
               ? 'font-medium text-blue-600 dark:text-blue-400'
-              : highlighted
-                ? 'text-foreground/75'
-                : 'text-muted-foreground'
+              : minimal
+                ? highlighted
+                  ? 'text-muted-foreground/80'
+                  : 'text-muted-foreground/65'
+                : highlighted
+                  ? 'text-foreground/75'
+                  : 'text-muted-foreground'
           )}
         >
           {shortTime}

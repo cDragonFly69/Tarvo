@@ -1,6 +1,5 @@
 import { useCodeNavigation } from '@/components/code-mode/code-navigation'
 import { SidebarModeSlider } from '@/components/code-mode/SidebarModeSlider'
-import { useCompactTopBar } from '@/components/tab-bar/workspace-bar/use-compact-top-bar'
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
@@ -141,10 +140,7 @@ export function TitlebarLeftControls({
     }
   }, [])
   useTitlebarControlFocusHandoff(controlsRef)
-  const compactTopBar = useCompactTopBar()
-  // The compact bar keeps their shortcuts and drops the buttons; code navigation still needs them.
-  const showHistoryControls =
-    !!codeSidebar || (!compactTopBar && shouldShowWorktreeHistoryControls(layout.activeView))
+  const showHistoryControls = !!codeSidebar || shouldShowWorktreeHistoryControls(layout.activeView)
 
   // Windows moves navigation, menu and window controls into the dedicated 34px titlebar row.
   if (hasWindowsNativeTitleBar) {

@@ -962,12 +962,12 @@
   --chart-3: var(--color-blue-600);
   --chart-4: var(--color-blue-700);
   --chart-5: var(--color-blue-800);
-  --worktree-sidebar: #f5f4f8;
-  --worktree-sidebar-active: #e9e4f5;
+  --worktree-sidebar: #f7f7f8;
+  --worktree-sidebar-active: #e4e4e7;
   --worktree-sidebar-foreground: #0a0a0a;
-  --worktree-sidebar-accent: #efecf7;
+  --worktree-sidebar-accent: #ececef;
   --worktree-sidebar-accent-foreground: #171717;
-  --worktree-sidebar-border: #e5e5e5;
+  --worktree-sidebar-border: #e5e5e7;
   --worktree-sidebar-section-divider: #d4d4d8;
   --worktree-sidebar-ring: #a1a1a1;
   --sidebar: #fafafa;

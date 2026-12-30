@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Globe } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
@@ -69,18 +70,19 @@ export function SidebarProxyStatus(): React.JSX.Element | null {
         store.setRightSidebarTab('network')
         store.setRightSidebarOpen(true)
       }}
-      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-1.5 text-xs text-muted-foreground transition-colors hover:bg-worktree-sidebar-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="relative grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-worktree-sidebar-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      {status && (
+      <Globe aria-hidden="true" className="size-4" strokeWidth={1.75} />
+      {status ? (
         <span
-          aria-hidden
+          aria-hidden="true"
+          data-sidebar-proxy-dot={status}
           className={cn(
-            'size-1.5 rounded-full',
+            'absolute right-1.5 top-1.5 size-1.5 rounded-full ring-1 ring-worktree-sidebar',
             status === 'protected' ? 'bg-status-success' : 'bg-status-warning'
           )}
         />
-      )}
-      {proxy}
+      ) : null}
     </button>
   )
 }

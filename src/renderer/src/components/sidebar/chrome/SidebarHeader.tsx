@@ -11,6 +11,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Sparkles, Bell, Plus } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { SidebarActiveProjectChip, SidebarProjectFilterButton } from './SidebarProjectFilterPopover'
+import { useSidebarActivityFocusMode } from '../worktree-list/listing/sidebar-activity-focus-mode'
 
 type SidebarHeaderProps = {
   activityBadgeTarget?: React.Ref<HTMLSpanElement>
@@ -34,6 +35,9 @@ const SidebarHeader = React.memo(function SidebarHeader({
   const addProjectLabel = t('sidebar.projectPicker.addProject', 'Add project')
   const sidebarBody = useAppStore((s) => s.sidebarBody ?? 'workspaces')
   const groupBy = useAppStore((s) => s.groupBy)
+  const hasProjectFilter = useAppStore((s) => s.filterRepoIds.length > 0)
+  const activityFiltered = useSidebarActivityFocusMode((s) => s.mode !== 'all')
+  const hasActiveFilter = hasProjectFilter || activityFiltered
   const setSidebarBody = useAppStore((s) => s.setSidebarBody)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const agentsViewActive = sidebarBody === 'agents'
@@ -80,18 +84,28 @@ const SidebarHeader = React.memo(function SidebarHeader({
         title={sidebarTitle}
         sectionId={groupBy === 'repo' ? 'projects' : 'workspaces'}
         reorderable={collapsible}
+        quiet
         fold={fold}
         tourTarget={groupBy === 'repo' ? 'projects-collapse-all' : undefined}
         // WorktreeList portals the collapse-all toggle here; it owns the rendered project rows.
         titleAccessory={
           <div
             ref={projectsCollapseTarget}
-            className="relative flex shrink-0 items-center empty:hidden"
+            className="relative flex shrink-0 items-center opacity-0 transition-opacity duration-150 group-hover/header:opacity-100 focus-within:opacity-100 empty:hidden"
           />
         }
         actions={
-          <div className="flex shrink-0 items-center gap-1" data-sidebar-header-actions="">
-            <SidebarProjectFilterButton compact />
+          <div className="flex shrink-0 items-center gap-0.5" data-sidebar-header-actions="">
+            <span
+              className={cn(
+                'inline-flex shrink-0 transition-opacity duration-150',
+                hasActiveFilter
+                  ? 'opacity-100'
+                  : 'opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100'
+              )}
+            >
+              <SidebarProjectFilterButton compact />
+            </span>
             <Popover
               open={introOpen}
               onOpenChange={(open) => {
@@ -104,9 +118,13 @@ const SidebarHeader = React.memo(function SidebarHeader({
                 <TooltipTrigger asChild>
                   <span
                     className={cn(
-                      'inline-flex shrink-0',
+                      'inline-flex shrink-0 transition-opacity duration-150',
                       // Kept for its intro and to leave the view; otherwise the rows show what is new.
-                      compactTopBar && !agentsViewActive && !introOpen && 'hidden'
+                      compactTopBar && !agentsViewActive && !introOpen && 'hidden',
+                      !compactTopBar &&
+                        !agentsViewActive &&
+                        !introOpen &&
+                        'opacity-0 group-hover/header:opacity-100 focus-within:opacity-100'
                     )}
                   >
                     <PopoverAnchor asChild>
@@ -185,6 +203,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
                 title={addProjectLabel}
                 aria-label={addProjectLabel}
                 data-sidebar-add-project=""
+                className="opacity-0 transition-opacity duration-150 group-hover/header:opacity-100 focus-visible:opacity-100"
                 onClick={() => openModal('add-repo')}
               >
                 <Plus className="size-4" />

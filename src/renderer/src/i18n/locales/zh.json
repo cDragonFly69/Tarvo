@@ -25905,6 +25905,7 @@
       "draft": "草稿"
     },
     "nav": {
+      "newChat": "新对话",
       "newSession": "新建会话",
       "tasks": "任务"
     },
@@ -31992,6 +31993,20 @@
       "new": "新建 bot 或群组",
       "expandAll": "展开所有 bots",
       "collapseAll": "折叠所有 bots"
+    },
+    "directory": {
+      "sidebarEntry": "全部智能体",
+      "title": "全部智能体",
+      "subtitle": "点击任意智能体直接打开对话，或新建一个智能体处理日常任务。",
+      "searchPlaceholder": "搜索智能体…",
+      "clearSearch": "清除搜索",
+      "emptyTitle": "暂无智能体",
+      "emptyDescription": "创建一个智能体来处理持续对话、定时跟进或团队协作。",
+      "noMatches": "没有找到匹配的智能体。",
+      "paused": "已暂停",
+      "activeTasks": "{{count}} 个进行中的任务",
+      "groups": "智能体群组",
+      "groupMembers": "{{count}} 个智能体"
     },
     "agentSwitch": {
       "title": "将 {{name}} 切换到 {{agent}}？",
