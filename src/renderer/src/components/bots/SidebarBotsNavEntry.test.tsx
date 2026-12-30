@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { SidebarBotsNavEntry } from './SidebarBotsNavEntry'
@@ -35,7 +35,10 @@ const mockState = vi.hoisted(() => ({
   activeView: 'terminal' as string,
   activeWorkspaceKey: null as string | null,
   openBotsPage: vi.fn(),
-  setActiveView: vi.fn()
+  setActiveView: vi.fn(),
+  openBotHomeTab: vi.fn().mockResolvedValue(true),
+  revealBotHome: vi.fn(),
+  toastError: vi.fn()
 }))
 
 const mockFact = {
@@ -50,7 +53,7 @@ const mockFact = {
 vi.mock('@/lib/bot-catalog', () => ({
   useBots: () => mockState.bots,
   useBotHomeWorkspaces: () => mockState.homes,
-  openBotHomeTab: vi.fn().mockResolvedValue(undefined)
+  openBotHomeTab: (...args: unknown[]) => mockState.openBotHomeTab(...args)
 }))
 
 vi.mock('@/store', () => ({
@@ -81,7 +84,12 @@ vi.mock('./BotCollapsedPreview', () => ({
     rows.map((row) => ({ ...mockFact, ...row }))
 }))
 
-vi.mock('./BotRow', () => ({ openBotHomePanelFromSidebar: vi.fn() }))
+vi.mock('./BotHoverNeedsYou', () => ({
+  revealBotHome: () => mockState.revealBotHome()
+}))
+vi.mock('sonner', () => ({
+  toast: { error: (...args: unknown[]) => mockState.toastError(...args) }
+}))
 vi.mock('./lazy-bot-dialogs', () => ({ LazyNewBotDialog: () => null }))
 vi.mock('./BotAvatar', () => ({ BotAvatar: () => <span data-testid="bot-avatar" /> }))
 
@@ -120,6 +128,9 @@ describe('SidebarBotsNavEntry', () => {
     mockState.activeWorkspaceKey = null
     mockState.openBotsPage.mockClear()
     mockState.setActiveView.mockClear()
+    mockState.openBotHomeTab.mockReset().mockResolvedValue(true)
+    mockState.revealBotHome.mockClear()
+    mockState.toastError.mockClear()
     seedBots([botFixture({ id: 'bot-1', name: 'Release Bot', agent: 'codex' })])
   })
 
@@ -170,5 +181,19 @@ describe('SidebarBotsNavEntry', () => {
     const container = renderSection()
     const moreEntry = container.querySelector<HTMLButtonElement>('[data-sidebar-bots-more-entry]')!
     expect(moreEntry.getAttribute('aria-current')).toBe('page')
+  })
+
+  it('reveals bot home only when openBotHomeTab succeeds and reports errors via toast', async () => {
+    const container = renderSection()
+    const row = container.querySelector<HTMLButtonElement>('[data-sidebar-bot-row="bot-1"]')!
+
+    fireEvent.click(row)
+    await waitFor(() => expect(mockState.revealBotHome).toHaveBeenCalledTimes(1))
+
+    mockState.revealBotHome.mockClear()
+    mockState.openBotHomeTab.mockRejectedValueOnce(new Error('offline'))
+    fireEvent.click(row)
+    await waitFor(() => expect(mockState.toastError).toHaveBeenCalledTimes(1))
+    expect(mockState.revealBotHome).not.toHaveBeenCalled()
   })
 })

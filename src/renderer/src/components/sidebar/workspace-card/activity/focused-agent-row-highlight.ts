@@ -17,7 +17,7 @@ export type FocusedAgentRowHighlightState = Pick<
   | 'terminalLayoutsByTabId'
   | 'agentStatusByPaneKey'
   | 'migrationUnsupportedByPtyId'
->
+> & { activeView?: AppState['activeView'] }
 
 // This selector runs per row on every store update, and the pane key is a hash.
 const chatPaneKeyByTab = new WeakMap<Tab, string>()
@@ -67,7 +67,12 @@ export function getFocusedAgentPaneKeyForWorktree(
   state: FocusedAgentRowHighlightState,
   worktreeId: string
 ): string | null {
-  if (state.activeWorktreeId !== worktreeId) {
+  if (
+    state.activeView === 'tasks' ||
+    state.activeView === 'activity' ||
+    state.activeView === 'bots' ||
+    state.activeWorktreeId !== worktreeId
+  ) {
     return null
   }
 

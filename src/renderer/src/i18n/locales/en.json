@@ -29939,9 +29939,11 @@
       "emptyDescription": "Create a bot to handle ongoing chats, scheduled follow-ups, or team handoffs.",
       "noMatches": "No bots match your search.",
       "paused": "Paused",
-      "activeTasks": "{{count}} active tasks",
+      "activeTasks_one": "1 active task",
+      "activeTasks_other": "{{count}} active tasks",
       "groups": "Bot groups",
-      "groupMembers": "{{count}} bots"
+      "groupMembers_one": "1 bot",
+      "groupMembers_other": "{{count}} bots"
     },
     "errors": {
       "nameTaken": "Another bot already has that name.",

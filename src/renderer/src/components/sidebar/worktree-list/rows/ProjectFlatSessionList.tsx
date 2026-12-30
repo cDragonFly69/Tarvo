@@ -169,14 +169,6 @@ const ProjectFlatSessionItem = React.memo(function ProjectFlatSessionItem({
               : undefined
           }
         />
-        {isBotHistory ? (
-          <span
-            data-bot-history-badge=""
-            className="pointer-events-none group-hover/flat-session:hidden group-focus-within/flat-session:hidden group-has-[[data-quick-actions-open]]/flat-session:hidden absolute right-2 top-1/2 -translate-y-1/2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
-          >
-            {t('sidebar.sessions.botHistoryBadge', 'Bot history')}
-          </span>
-        ) : null}
       </div>
     </WorktreeContextMenu>
   )

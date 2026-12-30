@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Bot as BotIcon, Plus, Search, Users, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { openBotHomeTab, useBotHomeWorkspaces, useBots } from '@/lib/bot-catalog'
@@ -12,17 +13,45 @@ import type { BotGroup } from '../../../../shared/bots/bot-group'
 import { BotAvatar } from './BotAvatar'
 import { BotActivityIndicator } from './BotActivityIndicator'
 import { useBotPreviewFacts } from './BotCollapsedPreview'
-import { openBotHomePanelFromSidebar } from './BotRow'
+import { revealBotHome } from './BotHoverNeedsYou'
+import { botErrorMessage } from './bot-presentation'
 import { getHostKeyedBotSidebarEntries } from './bot-sidebar-entry-keys'
 import { LazyNewBotDialog } from './lazy-bot-dialogs'
 
 export default function BotsDirectoryPage(): React.JSX.Element {
   const t = useTranslate()
+  const closeBotsPage = useAppStore((s) => s.closeBotsPage)
   const bots = useBots()
   const groups = useBotGroups()
   const folderWorkspaces = useBotHomeWorkspaces(bots, groups)
   const [query, setQuery] = useState('')
   const [newBotOpen, setNewBotOpen] = useState(false)
+
+  useEffect(() => {
+    if (newBotOpen) {
+      return
+    }
+    function onKeyDown(event: KeyboardEvent): void {
+      if (event.key !== 'Escape' || event.defaultPrevented) {
+        return
+      }
+      const target = event.target
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target instanceof HTMLElement && target.isContentEditable)
+      ) {
+        event.preventDefault()
+        target.blur()
+        return
+      }
+      event.preventDefault()
+      closeBotsPage()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [closeBotsPage, newBotOpen])
 
   const botRows = useMemo(
     () =>
@@ -55,13 +84,16 @@ export default function BotsDirectoryPage(): React.JSX.Element {
 
   const handleOpenBot = (bot: Bot): void => {
     void openBotHomeTab(bot)
-    openBotHomePanelFromSidebar(bot, () => {})
-    useAppStore.getState().setActiveView('terminal')
+      .then((opened) => {
+        if (opened) {
+          revealBotHome()
+        }
+      })
+      .catch((error: unknown) => toast.error(botErrorMessage(error)))
   }
 
   const handleOpenGroup = (group: BotGroup): void => {
-    void openBotGroup(group)
-    useAppStore.getState().setActiveView('terminal')
+    void openBotGroup(group).catch((error: unknown) => toast.error(botErrorMessage(error)))
   }
 
   return (

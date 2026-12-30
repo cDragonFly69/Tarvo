@@ -101,7 +101,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
                 'inline-flex shrink-0 transition-opacity duration-150',
                 hasActiveFilter
                   ? 'opacity-100'
-                  : 'opacity-0 group-hover/header:opacity-100 focus-within:opacity-100'
+                  : 'opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100'
               )}
             >
               <SidebarProjectFilterButton compact />
@@ -118,9 +118,13 @@ const SidebarHeader = React.memo(function SidebarHeader({
                 <TooltipTrigger asChild>
                   <span
                     className={cn(
-                      'inline-flex shrink-0',
+                      'inline-flex shrink-0 transition-opacity duration-150',
                       // Kept for its intro and to leave the view; otherwise the rows show what is new.
-                      compactTopBar && !agentsViewActive && !introOpen && 'hidden'
+                      compactTopBar && !agentsViewActive && !introOpen && 'hidden',
+                      !compactTopBar &&
+                        !agentsViewActive &&
+                        !introOpen &&
+                        'opacity-0 group-hover/header:opacity-100 focus-within:opacity-100'
                     )}
                   >
                     <PopoverAnchor asChild>

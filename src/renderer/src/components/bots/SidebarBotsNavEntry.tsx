@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { LayoutGrid, Plus } from 'lucide-react'
+import { toast } from 'sonner'
 import { cn } from '@/lib/class-names'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -13,7 +14,8 @@ import {
 import type { Bot } from '../../../../shared/bot-types'
 import { BotAvatar } from './BotAvatar'
 import { useBotPreviewFacts } from './BotCollapsedPreview'
-import { openBotHomePanelFromSidebar } from './BotRow'
+import { revealBotHome } from './BotHoverNeedsYou'
+import { botErrorMessage } from './bot-presentation'
 import { LazyNewBotDialog } from './lazy-bot-dialogs'
 import { getHostKeyedBotSidebarEntries } from './bot-sidebar-entry-keys'
 import { BotActivityIndicator } from './BotActivityIndicator'
@@ -75,10 +77,13 @@ export function SidebarBotsNavEntry({ onOpenBot }: { onOpenBot?: () => void }): 
 
   const handleOpenBot = (bot: Bot): void => {
     void openBotHomeTab(bot)
-    openBotHomePanelFromSidebar(bot, () => onOpenBot?.())
-    if (useAppStore.getState().activeView === 'bots') {
-      useAppStore.getState().setActiveView('terminal')
-    }
+      .then((opened) => {
+        if (opened) {
+          revealBotHome()
+          onOpenBot?.()
+        }
+      })
+      .catch((error: unknown) => toast.error(botErrorMessage(error)))
   }
 
   return (

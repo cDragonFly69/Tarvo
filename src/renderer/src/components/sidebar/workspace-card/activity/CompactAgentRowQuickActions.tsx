@@ -91,8 +91,8 @@ export function CompactAgentRowHoverSlot({
         className={cn(
           'absolute inset-y-0 right-1.5 z-10 inline-flex items-center pl-6 transition-opacity duration-150 bg-gradient-to-l to-transparent',
           highlighted
-            ? 'from-worktree-sidebar-accent via-worktree-sidebar-accent/95'
-            : 'from-worktree-sidebar via-worktree-sidebar/95',
+            ? 'from-[var(--worktree-sidebar-active,var(--worktree-sidebar-accent))] via-[var(--worktree-sidebar-active,var(--worktree-sidebar-accent))]'
+            : 'from-worktree-sidebar via-worktree-sidebar/95 can-hover:group-hover/compact-agent-row:from-worktree-sidebar-accent can-hover:group-hover/compact-agent-row:via-worktree-sidebar-accent/95 group-focus-within/compact-agent-row:from-worktree-sidebar-accent group-focus-within/compact-agent-row:via-worktree-sidebar-accent/95',
           quickMenuOpen
             ? 'pointer-events-auto opacity-100'
             : 'pointer-events-none opacity-0 can-hover:group-hover/compact-agent-row:pointer-events-auto can-hover:group-hover/compact-agent-row:opacity-100 group-focus-within/compact-agent-row:pointer-events-auto group-focus-within/compact-agent-row:opacity-100'

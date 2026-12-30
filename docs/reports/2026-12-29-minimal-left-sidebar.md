@@ -19,17 +19,29 @@
 
 - `pnpm tc:node` 与 `pnpm tc:web` 通过。
 - `pnpm verify:localization-coverage` 通过，并同步补齐 `en.json` 与 `zh.json` 的新文案。
-- `oxfmt --check` 与 `oxlint --deny-warnings` 对全部 33 个涉及文件返回 0 警告、0 错误。
-- 9 个 Vitest 套件共 57 项测试全部通过（含 `TitlebarLeftControls.test.tsx`、`SidebarBotsNavEntry.test.tsx`、`SidebarNav.test.tsx`、`SidebarTavroAccountMenu.test.tsx`、`SidebarAccountSwitcher.test.tsx`、`sidebar-account-system-default.test.tsx`、`CompactAgentBrandAvatar.test.tsx`、`ProjectFlatSessionList.selection.test.tsx` 与 `workbench-render-smoke.test.tsx` 4/4）。
+- `oxfmt --check` 与 `oxlint --deny-warnings` 对全部涉及文件返回 0 警告、0 错误。
+- 10 个 Vitest 套件共 60 项测试全部通过（含 `TitlebarLeftControls.test.tsx`、`SidebarBotsNavEntry.test.tsx`、`BotsDirectoryPage.test.tsx`、`SidebarNav.test.tsx`、`SidebarTavroAccountMenu.test.tsx`、`SidebarAccountSwitcher.test.tsx`、`sidebar-account-system-default.test.tsx`、`CompactAgentBrandAvatar.test.tsx`、`ProjectFlatSessionList.selection.test.tsx` 与 `workbench-render-smoke.test.tsx` 4/4）。
+
+## 代码审查加固项
+
+复核阶段完成了七项精准修复，并同步补齐回归测试与单复数文案：
+
+- **快捷操作条无缝渐变**：在 `CompactAgentRowQuickActions.tsx` 中让选中态渐变匹配 `--worktree-sidebar-active`，非选中悬停态匹配 `--worktree-sidebar-accent`，消除色块接缝。
+- **异步打开智能体与异常兜底**：在 `BotsDirectoryPage.tsx` 与 `SidebarBotsNavEntry.tsx` 中改为等待 `openBotHomeTab` / `openBotGroup` 结果后再调用 `revealBotHome()`，失败时通过 `toast.error(botErrorMessage(err))` 提示且不强制切换视图。
+- **移除重叠历史徽标**：在 `ProjectFlatSessionList.tsx` 中移除覆盖在右侧时间戳之上的绝对定位 `data-bot-history-badge`。
+- **静默项目标题栏边角交互**：在 `SidebarHeader.tsx` 中让非紧凑模式下的活动按钮同样在静息态淡出，并为项目筛选按钮补充 `has-[[data-state=open]]:opacity-100` 以防弹窗打开期间按钮消失。
+- **清除目录页残留高亮与 `Escape` 返回**：在 `WorktreeList.tsx` 与 `focused-agent-row-highlight.ts` 中于 `activeView === 'bots'` 时清空项目卡片与会话行高亮；在 `BotsDirectoryPage.tsx` 中支持 `Escape` 关闭目录页并补齐英文 `_one` / `_other` 单复数键。
 
 ## Electron 实测与截图证据
 
 通过 `pnpm run build:electron-vite:parallel` 构建后，使用隐藏窗口（`TAVRO_BACKGROUND_LAUNCH=1`）、独立 `--user-data-dir` 与 `--use-mock-keychain`（保留真实 `HOME`）启动 Electron，在 `1280 × 800` 视口下实测深色与浅色主题。运行期间 `pageerror`、`ErrorBoundary` 与 `React #185` 均为 0。
 
-| 场景                 | 深色主题                                                                                    | 浅色主题                                                                                      |
-| -------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| 默认左侧栏           | [dark-default.png](assets/2026-12-29-minimal-left-sidebar/dark-default.png)                 | [light-default.png](assets/2026-12-29-minimal-left-sidebar/light-default.png)                 |
-| 全部智能体目录页     | [dark-bots-directory.png](assets/2026-12-29-minimal-left-sidebar/dark-bots-directory.png)   | [light-bots-directory.png](assets/2026-12-29-minimal-left-sidebar/light-bots-directory.png)   |
-| 底部单额度环弹窗     | [dark-quota-popover.png](assets/2026-12-29-minimal-left-sidebar/dark-quota-popover.png)     | [light-quota-popover.png](assets/2026-12-29-minimal-left-sidebar/light-quota-popover.png)     |
-| 底部头像账号菜单     | [dark-account-popover.png](assets/2026-12-29-minimal-left-sidebar/dark-account-popover.png) | [light-account-popover.png](assets/2026-12-29-minimal-left-sidebar/light-account-popover.png) |
-| 代理图标打开网络面板 | [dark-proxy-panel.png](assets/2026-12-29-minimal-left-sidebar/dark-proxy-panel.png)         | [light-proxy-panel.png](assets/2026-12-29-minimal-left-sidebar/light-proxy-panel.png)         |
+| 场景                      | 深色主题                                                                                    | 浅色主题                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 默认左侧栏                | [dark-default.png](assets/2026-12-29-minimal-left-sidebar/dark-default.png)                 | [light-default.png](assets/2026-12-29-minimal-left-sidebar/light-default.png)                 |
+| 展开对话行（静息 + 选中） | [dark-sessions-rest.png](assets/2026-12-29-minimal-left-sidebar/dark-sessions-rest.png)     | [light-sessions-rest.png](assets/2026-12-29-minimal-left-sidebar/light-sessions-rest.png)     |
+| 展开对话行（悬停 4 图标） | [dark-sessions-hover.png](assets/2026-12-29-minimal-left-sidebar/dark-sessions-hover.png)   | [light-sessions-hover.png](assets/2026-12-29-minimal-left-sidebar/light-sessions-hover.png)   |
+| 全部智能体目录页          | [dark-bots-directory.png](assets/2026-12-29-minimal-left-sidebar/dark-bots-directory.png)   | [light-bots-directory.png](assets/2026-12-29-minimal-left-sidebar/light-bots-directory.png)   |
+| 底部单额度环弹窗          | [dark-quota-popover.png](assets/2026-12-29-minimal-left-sidebar/dark-quota-popover.png)     | [light-quota-popover.png](assets/2026-12-29-minimal-left-sidebar/light-quota-popover.png)     |
+| 底部头像账号菜单          | [dark-account-popover.png](assets/2026-12-29-minimal-left-sidebar/dark-account-popover.png) | [light-account-popover.png](assets/2026-12-29-minimal-left-sidebar/light-account-popover.png) |
+| 代理图标打开网络面板      | [dark-proxy-panel.png](assets/2026-12-29-minimal-left-sidebar/dark-proxy-panel.png)         | [light-proxy-panel.png](assets/2026-12-29-minimal-left-sidebar/light-proxy-panel.png)         |

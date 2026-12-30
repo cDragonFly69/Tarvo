@@ -171,6 +171,13 @@ describe('ProjectFlatSessionList active session highlight', () => {
     const { container } = renderList()
     expect(container.querySelectorAll('[data-compact-agent-avatar]')).toHaveLength(0)
     expect(container.querySelectorAll('[data-bot-owned-badge]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-bot-history-badge]')).toHaveLength(0)
     expect(container.querySelectorAll('[data-compact-short-time]').length).toBe(3)
+
+    // Entering the Bots directory view clears stale focused-session highlights in the sidebar.
+    act(() => {
+      useAppStore.setState({ activeView: 'bots' })
+    })
+    expect(highlightedPaneKeys(container)).toEqual([])
   })
 })
