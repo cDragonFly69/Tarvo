@@ -252,7 +252,14 @@ export function NativeChatToolLine({
           )}
         >
           {label?.verb ??
-            (isCall ? <NativeChatToolName name={name} mcpIdentity={block.mcpIdentity} /> : name)}
+            // A stopped command has no outcome to word; the row's end says it was cut short.
+            (command ? (
+              nativeChatToolRowVerb('ran', t)
+            ) : isCall ? (
+              <NativeChatToolName name={name} mcpIdentity={block.mcpIdentity} />
+            ) : (
+              name
+            ))}
         </span>
         {label?.filePath && isAntigravity ? (
           <span className="flex min-w-0 flex-1">

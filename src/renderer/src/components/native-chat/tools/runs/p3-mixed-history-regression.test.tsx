@@ -57,6 +57,22 @@ describe('P3 mixed-session isolation, legacy history compatibility, and streamin
     }
   })
 
+  it('settles an earlier run on its own time while a later one is still working', () => {
+    const { container } = render(
+      <NativeChatToolRun
+        blocks={[{ type: 'tool-call', callId: 'stale', name: 'Read', input: {}, state: 'running' }]}
+        activeTurnIsWorking
+        trailing={false}
+        expandSignal={false}
+        segmentStartedAt={1000}
+        segmentCompletedAt={4000}
+      />
+    )
+    const header = container.querySelector('[data-native-chat-tool-run-header]')
+    expect(header?.getAttribute('data-native-chat-tool-run-state')).toBe('settled')
+    expect(header?.textContent).toContain('Worked for 3s')
+  })
+
   it('survives 40 rapid streaming rerenders across native runtimes without React #185 loops', () => {
     const runtimes = ['codex', 'claude-code', 'deepseek-harness', 'antigravity'] as const
     for (const runtime of runtimes) {

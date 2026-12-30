@@ -43,9 +43,7 @@ export function NativeChatLiveStatusRow({
             ) : null}
           </span>
           {aside ? (
-            <span className="shrink-0 whitespace-nowrap text-chat-time tabular-nums">
-              · {aside}
-            </span>
+            <span className="shrink-0 whitespace-nowrap text-chat-time tabular-nums">{aside}</span>
           ) : null}
           {trailing}
         </div>

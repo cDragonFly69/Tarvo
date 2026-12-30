@@ -1451,6 +1451,7 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - 历史活动分段耗时只能来自自身 `startedAt → completedAt`（工作流取首成员开始到末成员完成）或自身块/ aside 耗时，不得广播整轮 `turnWorkedSeconds` / `turnStartedAt` 或挂载时间；没有独立耗时时显示已完成而不能伪造或复用其他分段的秒数。
   - 新增智能体别名必须同步登记到 `agent-runtime.ts` 的 `launchers`，并保持 `NativeChatSurface` 归一化后的 `data-native-chat-agent` 与 `antigravity-chat-tokens.css` 的 `:is([data-native-chat-agent='antigravity'], [data-native-chat-agent='antigravity-cli'])` 匹配。
   - Antigravity 初版分支必须继续以 `useIsAntigravityNativeChat` / `thinkingStyle === 'gemini'` 隔离，不得影响 Claude、Codex、DeepSeek 等 Agent 的 WorkLog 路径；经典 Antigravity 保留 `data-antigravity-tool-run`、`data-antigravity-command-card`、`data-antigravity-file-pill` 契约属性与丝滑 CSS 动效，禁止改为步进或降帧动画。
+  - 【2026-12-30 更新】用户确认会话区统一后，Antigravity 只保留冰蓝气泡、四角星与文件名样式；状态行、步骤行和整轮收起与其他智能体共用一套组件，命令不再是卡片，`data-antigravity-tool-run` 与 `data-antigravity-command-card` 已移除。见[报告](reports/2026-12-30-chat-center.md)。
   - 本次未新增或修改任何返回新建数组/对象的 Zustand 或 `useSyncExternalStore` selector，无 React #185 风险；预览与耗时抽取函数保持纯函数，便于后续扩展。
 
 ---
@@ -1579,6 +1580,7 @@ Linux SSH 现在先检查目录，必要时使用经过所有者和权限验证�
   - Antigravity 活跃状态必须是唯一计时来源：回合栏在活跃态只保留头像/名称身份，不得再渲染 `workingFor`「已处理 Ns」或独立秒表；只有轮次结束才显示 settled 耗时。
   - `nativeChatLiveLine` 的 `activeTool` 只能来自当前活跃工作回合尾部仍为 `running`（或无生命周期工作态）的工具调用；已完成调用必须返回 `null`，思考态与停止态不得携带工具，防止「正在执行工具」误报。
   - Antigravity 分支继续以 `thinkingStyle === 'gemini'` / `useIsAntigravityNativeChat` 隔离，不得改变 Claude / Codex / DeepSeek 的标签、预览与 WorkLog 行为；经典冰蓝气泡、四角星思考块、工具行、文件胶囊、命令卡片与 `BUG-061` 历史步骤计时修复必须保留。
+  - 【2026-12-30 更新】用户确认会话区统一后，Antigravity 只保留冰蓝气泡、四角星与文件名样式；状态行、步骤行和整轮收起与其他智能体共用一套组件，命令不再是卡片，`data-antigravity-tool-run` 与 `data-antigravity-command-card` 已移除。见[报告](reports/2026-12-30-chat-center.md)。
   - 预览继续复用 `NativeChatActivityPreview` 的 CSS 连续过渡与 reduced-motion 分支，禁止改为步进或降帧动画；新增 entries 结果必须保持纯函数且 memo 稳定，避免每帧新数组导致渲染循环。
   - 本次未新增或修改任何返回新建数组/对象的 Zustand 或 `useSyncExternalStore` selector，无 React #185 风险。
 

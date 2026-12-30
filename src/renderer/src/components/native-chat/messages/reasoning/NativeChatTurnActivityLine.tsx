@@ -24,8 +24,10 @@ import {
   NativeChatReasoningChevron
 } from './NativeChatReasoningDisclosure'
 
-function StageClock({ since }: { since: number | null }): React.JSX.Element {
-  return <>{formatNativeChatDuration(useNativeChatElapsedSeconds(since, true))}</>
+function StageClock({ since }: { since: number | null }): React.JSX.Element | null {
+  const seconds = useNativeChatElapsedSeconds(since, true)
+  // Most steps end within a second; a "0s" on each would only flicker.
+  return seconds < 1 ? null : <>· {formatNativeChatDuration(seconds)}</>
 }
 
 /** The running turn's only status line: every agent uses the same words, place and clock. */
@@ -97,7 +99,7 @@ export function NativeChatTurnActivityLine({
             }
             label={label}
             aside={
-              status.note ??
+              (status.note ? `· ${status.note}` : null) ??
               (since === undefined ? null : (
                 <StageClock key={`${status.label}:${since}`} since={since} />
               ))
