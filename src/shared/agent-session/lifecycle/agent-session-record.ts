@@ -35,7 +35,7 @@ import {
   isOptionalAgentSessionLaunchedAccount,
   MAX_PATH_LENGTH,
   type AgentSessionAccountHome,
-  type AgentSessionLaunchedAccount
+  type AgentSessionAccountPin
 } from './accounts/agent-session-account-home'
 
 export const AGENT_SESSION_RECORD_SCHEMA_VERSION = 2 as const
@@ -106,7 +106,7 @@ export type AgentSessionLease = {
   deathEvidence: AgentSessionDeathEvidence | null
 }
 
-export type AgentSessionRecord = {
+export type AgentSessionRecord = AgentSessionAccountPin & {
   schemaVersion: typeof AGENT_SESSION_RECORD_SCHEMA_VERSION
   sessionId: string
   location: AgentSessionExecutionLocation
@@ -115,8 +115,6 @@ export type AgentSessionRecord = {
   providerHandleChain: AgentSessionProviderHandleLink[]
   providerContextBoundary?: AgentSessionProviderContextBoundary
   accountHome: AgentSessionAccountHome
-  /** Where the latest proven runtime actually launched; absent before any or from older hosts. */
-  launchedAccount?: AgentSessionLaunchedAccount
   /** Optional host-written construction observation; checked independently of record readability. */
   acquiredAccount?: unknown
   /** Initial launch directory in host path syntax. Floating sessions resume here; worktree/folder IDs resolve their durable location. */

@@ -89,6 +89,7 @@ export abstract class RuntimeStructuredAgentHost extends TavroRuntimeWithStartTu
   protected structuredAgentSessionDependencies() {
     return {
       ...this.structuredAgentCatalogDependencies(),
+      prepareOwnAccountHome: (record: AgentSessionRecord) => this.chatOwnAccountHome(record, true),
       listConversationProjection: () => this.conversationProjectionRows(),
       refreshConversationProjection: () => this.refreshConversationProjection(),
       disposeConversationProjection: () => this.disposeConversationProjection(),
@@ -300,6 +301,12 @@ export abstract class RuntimeStructuredAgentHost extends TavroRuntimeWithStartTu
   ): ReturnType<
     TavroRuntimeWithGetStructuredAgentSessionCreateSupport['resolveStructuredAgentLaunchAccountHome']
   >
+
+  abstract chatOwnAccountHome(
+    ...args: Parameters<
+      TavroRuntimeWithGetStructuredAgentSessionCreateSupport['chatOwnAccountHome']
+    >
+  ): ReturnType<TavroRuntimeWithGetStructuredAgentSessionCreateSupport['chatOwnAccountHome']>
 
   abstract prepareStructuredAgentLaunchAccountHome(
     ...args: Parameters<

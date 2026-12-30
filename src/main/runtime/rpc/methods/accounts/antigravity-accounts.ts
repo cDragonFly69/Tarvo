@@ -12,6 +12,7 @@ import {
 } from '../../../../../shared/rpc-contract/accounts/antigravity-accounts-params'
 import { AntigravityChatAuthConfigSchema } from '../../../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { getAntigravityAccountService } from '../../../../antigravity/native-account-host'
+import { removeAntigravityAccountHome } from '../../../../antigravity/antigravity-account-home'
 import { antigravityAgyTavroAccountHome } from '../../../../antigravity/antigravity-agy-tavro-home'
 import { ANTIGRAVITY_CHAT_HOME_FOLDER } from '../../../../antigravity/antigravity-chat-home'
 import { agentModelCatalogFingerprint } from '../../../../native-chat/agent-model-catalog/agent-model-catalog-fingerprint'
@@ -193,12 +194,13 @@ export const ANTIGRAVITY_ACCOUNT_METHODS = [
     name: 'accounts.antigravityRemove',
     permission: 'accounts-admin',
     params: AntigravityAccountMutationParams,
-    handler: async ({ target, accountId }, ctx) =>
-      withAntigravityChatBackend(
-        ctx.runtime,
-        target,
-        await (await getAntigravityAccountService(target)).removeAccount(accountId)
-      )
+    handler: async ({ target, accountId }, ctx) => {
+      const state = await (await getAntigravityAccountService(target)).removeAccount(accountId)
+      if (target.runtime === 'host') {
+        await removeAntigravityAccountHome(getProfileUserDataPath(), accountId)
+      }
+      return withAntigravityChatBackend(ctx.runtime, target, state)
+    }
   }),
   defineMethod({
     name: 'accounts.antigravityChatSignInStart',

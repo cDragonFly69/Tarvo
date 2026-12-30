@@ -58,22 +58,34 @@ export function antigravityKeyringFallbackMarker(home: string): string {
   return join(home, '.gemini', 'antigravity-cli', 'cache', 'antigravity-keyring-unavailable')
 }
 
+const loginFile = (home: string, slot: CredentialSlot) =>
+  createAntigravityFileCredentialBackend(
+    join(home, '.gemini', 'antigravity-cli', agyTokenFile(slot))
+  )
+
+/** agy's login as the files it keeps under `home` where it uses no keyring. */
+export function createAntigravityFileLoginBackend(home: string): AntigravityCredentialBackend {
+  return slottedCredentials(agyLoginSlots(home, true), {
+    legacy: loginFile(home, 'legacy'),
+    unified: loginFile(home, 'unified')
+  })
+}
+
 export function createAntigravityHostCredentialBackend(home: string): AntigravityCredentialBackend {
   if (process.platform === 'win32') {
     return createAntigravityWindowsCredentialBackend(getAntigravityWindowsHome(process.env))
   }
-  const root = join(home, '.gemini', 'antigravity-cli')
   const fileOnly =
     isAntigravityFileStorageHost(process.env) ||
     (process.platform === 'linux' && isAntigravityContainerOrWslHost())
-  const store = (slot: CredentialSlot) => {
-    const file = createAntigravityFileCredentialBackend(join(root, agyTokenFile(slot)))
-    return fileOnly ? file : desktopBackend(home, slot, file)
+  if (fileOnly) {
+    return createAntigravityFileLoginBackend(home)
   }
-  if (!fileOnly && process.platform !== 'darwin') {
+  const store = (slot: CredentialSlot) => desktopBackend(home, slot, loginFile(home, slot))
+  if (process.platform !== 'darwin') {
     return store('legacy')
   }
-  return slottedCredentials(agyLoginSlots(home, fileOnly), {
+  return slottedCredentials(agyLoginSlots(home, false), {
     legacy: store('legacy'),
     unified: store('unified')
   })

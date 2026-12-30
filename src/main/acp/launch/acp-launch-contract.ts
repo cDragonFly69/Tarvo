@@ -17,6 +17,7 @@ import type { AcpSignInWatch } from '../process/acp-agent-connection'
 import type { AcpLaunchGate } from './acp-launch-gate'
 import type { PublishSharedToolProcessSessionEnv } from '../../runtime/agent-session/environment/shared-tool-process-session-env'
 import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AcpModelDiscovery } from '../discovery/acp-model-discovery-policy'
 import type {
   Implementation,
@@ -185,6 +186,16 @@ export type AcpHostBackend = {
   /** The spec a pinned home launches, when the host program runs differently per home (its own
    *  home, or one Tavro owns); absent or null launches `spec`. */
   specFor?(home: AgentSessionAccountHome): AcpLaunchSpec | null
+  /** The saved account's own home a start of this chat runs in, so chats can use different accounts
+   *  at once; null runs it in the home the record pins. */
+  savedAccountHome?(
+    record: AgentSessionRecord,
+    host: {
+      stateDirectory: string
+      env: Readonly<Record<string, string | undefined>>
+      settings: AcpHostBackendSettings
+    }
+  ): Promise<AgentSessionAccountHome | null>
   /** Other specs `specFor` may answer, whose model listings the catalog also weighs. */
   otherSpecs?: readonly AcpLaunchSpec[]
   /** The account home pinning a new chat to `spec`, or null when the host should not run it. It

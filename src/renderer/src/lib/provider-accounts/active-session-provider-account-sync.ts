@@ -4,6 +4,9 @@ import { launchStateLifecycle } from '@/lib/agent-session/launch/structured-agen
 import type { CcSwitchApi, CcSwitchSelection } from '../../../../shared/cc-switch/cc-switch-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { ANTIGRAVITY_ACCOUNT_PREFIX } from '@/components/native-chat/session/options/controls/antigravity-account-providers'
+import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { executionHostIdForStructuredTarget } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
+import { followSelectedAccount } from './chat-selected-account-follow'
 import {
   clearPendingProviderAccountSwitch,
   providerAccountSourceMatches,
@@ -104,6 +107,7 @@ async function syncSessionTarget(args: {
   }
   if (!route) {
     clearPendingProviderAccountSwitch(target.sessionId)
+    await followSelectedAccount(target.sessionId)
     return target.sessionId
   }
   if (provider === 'antigravity' && route.app === 'antigravity') {
@@ -127,6 +131,7 @@ async function syncSessionTarget(args: {
         ...(route.model ? { nativeModel: route.model } : {}),
         ...(route.effort ? { nativeEffort: route.effort } : {})
       })
+      await followSelectedAccount(target.sessionId)
       clearPendingProviderAccountSwitch(target.sessionId)
     } catch {
       clearPendingProviderAccountSwitch(target.sessionId)
@@ -162,6 +167,8 @@ export async function syncActiveSessionProviderAccountSwitch(args: {
   provider: ProviderAccountProvider
   accountId: string
   api?: CcSwitchApi
+  /** The host whose selection changed; this computer when absent. */
+  host?: RuntimeClientTarget
 }): Promise<string | null> {
   const api = args.api ?? (typeof window === 'undefined' ? undefined : window.api?.ccSwitch)
   let sessionId: string | null = null
@@ -171,7 +178,16 @@ export async function syncActiveSessionProviderAccountSwitch(args: {
     const isLocalSession =
       target !== null &&
       (target.executionHostId === undefined || target.executionHostId === LOCAL_EXECUTION_HOST_ID)
-    if (target && isLocalSession) {
+    if (args.host?.kind === 'environment') {
+      if (
+        target?.agent !== args.provider ||
+        target.executionHostId !== executionHostIdForStructuredTarget(args.host)
+      ) {
+        return null
+      }
+      await followSelectedAccount(target.sessionId, args.host)
+      sessionId = target.sessionId
+    } else if (target && isLocalSession) {
       sessionId = await syncSessionTarget({
         target,
         provider: args.provider,

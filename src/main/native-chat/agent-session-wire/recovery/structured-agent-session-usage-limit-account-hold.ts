@@ -8,6 +8,7 @@ import type { StructuredAgentSessionHostDeps } from '../host/structured-agent-se
 import type { AgentSessionRecordStore } from '../../../runtime/agent-session/records/agent-session-record-store'
 import {
   agentSessionAccountHomePath,
+  pinnedAgentSessionAccountHome,
   type AgentSessionAccountHome
 } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import {
@@ -69,7 +70,7 @@ export class UsageLimitAccountHolds {
     this.relaunched.beginPass(now)
   }
 
-  /** Re-attributed each pass: the account a chat continues on follows the host's selection. The
+  /** Re-attributed each pass: the person can move a chat to another account while it waits. The
    *  account the cut hit is the one its turn's runtime launched under, when the record still names
    *  that launch. */
   async attribute(
@@ -94,8 +95,13 @@ export class UsageLimitAccountHolds {
     try {
       // WSL readings never reach this host, so a WSL launch keeps the cut's own reset.
       if (record?.location.wslDistro === null) {
-        // Off WSL a launch home follows only the provider's selection, never the chat.
-        const target = JSON.stringify([binding.witness, record.provider])
+        // Chats on one account share the answer; each chat stays on the account it ran on.
+        const target = JSON.stringify([
+          binding.witness,
+          record.provider,
+          record.ccSwitch?.route.providerId ?? null,
+          pinnedAgentSessionAccountHome(record)
+        ])
         let launch = this.launchHomes.get(target)
         if (!launch) {
           launch = (async () => (await host.launchAccountHome?.(record)) ?? null)()

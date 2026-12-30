@@ -262,8 +262,15 @@ export class ClaudeProfileRouter {
     return report
   }
 
-  launchEnv(): ClaudeEnvPatch {
-    const home = this.routedHome()
+  /** The launch of a chat that stays on the account at `home` while another one is selected. */
+  ownAccountLaunch(home: string): { accountId: string | null; envPatch: ClaudeEnvPatch } {
+    const account = this.args
+      .getSettings()
+      .claudeManagedAccounts.find(({ id }) => this.accountHome(id) === home)
+    return { accountId: account?.id ?? null, envPatch: this.launchEnv(account ? home : null) }
+  }
+
+  launchEnv(home = this.routedHome()): ClaudeEnvPatch {
     return {
       [CLAUDE_PROFILE_POINTER_ENV]: this.pointerPath,
       // Preserve the user's inherited CLAUDE_CONFIG_DIR for System default.

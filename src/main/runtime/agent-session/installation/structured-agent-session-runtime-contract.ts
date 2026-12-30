@@ -148,6 +148,8 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
   launchAccountHome?: StructuredAgentSessionHostDeps['launchAccountHome']
   /** See `StructuredAgentSessionHostDeps.launchTools`. */
   launchTools?: StructuredAgentSessionHostDeps['launchTools']
+  /** The prepared account of a chat that stays on one other than the selected; null follows it. */
+  prepareOwnAccountHome?: (record: AgentSessionRecord) => Promise<AgentSessionAccountHome | null>
   /** That account home, prepared for a start of `record` in `launchDirectory`. */
   prepareLaunchAccountHome?: (
     record: AgentSessionRecord,

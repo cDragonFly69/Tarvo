@@ -8,6 +8,7 @@ import {
   subscriptionAccountId
 } from '../../../../shared/cc-switch/cc-switch-subscriptions'
 import { HOST_SYSTEM_DEFAULT_USAGE_IDS } from '../../../../shared/agent-accounts/host-system-default-usage'
+import { followSelectedAccount } from './chat-selected-account-follow'
 import { ANTIGRAVITY_ACCOUNT_PREFIX } from '@/components/native-chat/session/options/controls/antigravity-account-providers'
 
 export type ProviderAccountProvider = 'antigravity' | 'claude' | 'codex'
@@ -217,6 +218,9 @@ export async function reconcilePendingProviderAccountSwitch(
           sessionId,
           route: { ...route, providerId: pending.targetProviderId }
         })
+    if (pending.clearRoute) {
+      await followSelectedAccount(sessionId)
+    }
     pendingSwitches.delete(sessionId)
     publishProviderAccountSync({ kind: 'session-route-changed', sessionId })
     return next

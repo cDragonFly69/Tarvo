@@ -1,3 +1,4 @@
+import { antigravityAccountIdForHome } from '../antigravity/antigravity-account-home'
 import type { Bot } from '../../shared/bot-types'
 import type { BotWorkerMention } from '../../shared/bots/bot-worker-mention'
 import {
@@ -121,7 +122,8 @@ export async function readBotWorkerRoutes(
         if (state) {
           const id = providerId
             ? antigravityGatewayAccountId(providerId)
-            : (state.selectedAccountId ??
+            : (antigravityAccountIdForHome(record.launchedAccount?.accountHome ?? null) ??
+              state.selectedAccountId ??
               state.activeAccountId ??
               (state.currentAccount ? 'current' : undefined))
           providerId ??= id ? `antigravity-account:${id}` : undefined

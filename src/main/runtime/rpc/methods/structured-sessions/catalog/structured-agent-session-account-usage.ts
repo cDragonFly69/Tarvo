@@ -6,6 +6,7 @@ import {
 import type { AgentSessionRecord } from '../../../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import { requireLegacyAgentSessionAccountHome } from '../../../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { sessionAccountReading, usageAccountId } from './session-account-reading'
 import type {
   ProviderRateLimits,
   RateLimitState
@@ -13,8 +14,7 @@ import type {
 import {
   agentToRateLimitProvider,
   hasExplicitAgentApiKeyEnv,
-  isCcSwitchApiKeyRoute,
-  readAgentRateLimits
+  isCcSwitchApiKeyRoute
 } from '../../../../../../shared/agent-usage/rate-limits/agent-rate-limit-lookup'
 import { readNativeCliRoute } from '../../../../../cc-switch/native-cli-route'
 import { getProviderDisplayName } from '../../../../../../shared/agent-usage/display/usage-provider-windows'
@@ -103,9 +103,9 @@ function resolveNonCodexUsageAccount(
   reading: ProviderRateLimits | null
 ): AgentSessionUsageAccount {
   if (record.provider === 'claude') {
-    const activeId = settings.activeClaudeManagedAccountId
-    const managed = activeId
-      ? (settings.claudeManagedAccounts ?? []).find((account) => account.id === activeId)
+    const accountId = usageAccountId(record, settings)
+    const managed = accountId
+      ? (settings.claudeManagedAccounts ?? []).find((account) => account.id === accountId)
       : undefined
     if (managed) {
       const displayName = getManagedAccountDisplayName(
@@ -219,7 +219,11 @@ export const STRUCTURED_AGENT_SESSION_ACCOUNT_USAGE_METHODS = [
           return payAsYouGoAccountUsage(record, getProviderDisplayName(record.provider))
         }
         const state = await rateLimitService?.getState()
-        const reading = readAgentRateLimits(state, record.provider)
+        const reading = sessionAccountReading(
+          state,
+          record.provider,
+          usageAccountId(record, settings)
+        )
         if (reading && reading.status !== 'unavailable') {
           return {
             status: 'ok',

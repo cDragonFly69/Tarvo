@@ -41,6 +41,8 @@ export type AcpStructuredLaunch = StructuredAgentCommand & {
   launchModel?: string
   /** The launched program's version, when its check or managed release names it. */
   version?: string
+  /** The saved account's own home this launch runs in; absent on the program's shared login. */
+  accountHome?: AgentSessionAccountHome
   /** The home this launch moved the chat to, which the chat keeps from now on. */
   launchedAccountHome?: AgentSessionAccountHome
   resume: {

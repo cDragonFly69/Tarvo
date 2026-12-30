@@ -16,6 +16,7 @@ import {
   ANTIGRAVITY_AGY_TAVRO_HOME_DIALECT
 } from '../acp/acp-dialects/antigravity-dialect'
 import type { AgentSessionAccountHome } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { antigravityAccountLaunch, antigravitySavedAccountHome } from './antigravity-account-home'
 import {
   agyTavroHomeArgs,
   antigravityAgyTavroAccount,
@@ -147,8 +148,17 @@ const ANTIGRAVITY_AGY_TAVRO_HOME_LAUNCH_SPEC: AcpLaunchSpec = {
   account: antigravityAgyTavroAccount
 }
 
-/** The Tavro-home spec for one home: agy is pointed at it on every launch. */
-function agyTavroHomeSpec(home: AgentSessionAccountHome): AcpLaunchSpec | null {
+/** The spec for one home: agy is pointed at it on every launch; its own home needs none. */
+function agySpecForHome(home: AgentSessionAccountHome): AcpLaunchSpec | null {
+  const saved = antigravityAccountLaunch(home)
+  if (saved) {
+    return {
+      ...ANTIGRAVITY_AGY_LAUNCH_SPEC,
+      env: { ...ANTIGRAVITY_AGY_LAUNCH_SPEC.env, ...saved.env },
+      account: saved.account,
+      args: (options) => [...ANTIGRAVITY_AGY_LAUNCH_SPEC.args(options), ...saved.args]
+    }
+  }
   const folder = antigravityTavroHomeFolder(home)
   if (!folder) {
     return null
@@ -170,7 +180,8 @@ export const ANTIGRAVITY_LAUNCH_SPEC = {
     pins: (home) => isAntigravityHostAccountHome(home) || antigravityTavroHomeFolder(home) !== null,
     ownLogin: isAntigravityHostAccountHome,
     followsSelectionBeforeFirstTurn: true,
-    specFor: agyTavroHomeSpec,
+    specFor: agySpecForHome,
+    savedAccountHome: antigravitySavedAccountHome,
     otherSpecs: [ANTIGRAVITY_AGY_TAVRO_HOME_LAUNCH_SPEC],
     // The saved method alone picks the home, so nothing here waits on agy.
     select: async (input) =>

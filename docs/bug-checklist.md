@@ -9,6 +9,14 @@
 
 ## 一、消息投递与项目上下文（Delivery & Project Context）
 
+### BUG-134：在一个会话里切换账号，其他正在执行的会话也被换到新账号
+
+2026-12-30 修复。Antigravity 在任一会话选账号都会替换全机唯一的登录并重启其他空闲会话；Claude 与 Codex 的会话默认跟随全局选中项，切换 Claude 账号还会断开全部 Claude 连接。
+
+现在会话开始后固定在 `launchedAccount` 上，只有用户主动移动它才更换。Antigravity 每个账号使用独立目录，历史仍共用。见[报告](reports/2026-12-30-chat-account-isolation.md)、[规则测试](../src/main/cc-switch/chat-own-account-home.test.ts)和[目录测试](../src/main/antigravity/antigravity-account-home.test.ts)。
+
+**重构注意事项**。任何解析会话账号的地方先问会话自己的账号，再问选中项；额度读取、等待恢复和界面显示同样如此。账号绑定独立代理出口时，Claude 会话必须继续跟随选中项。账号目录里的共享条目是链接，清理时不能跟随链接删除。
+
 ### BUG-133：代理软件后台自动测速切节点与代理远端解析失败导致 Claude 出口漂移或回落明文查询
 
 2026-12-29 加固。部分代理软件默认开启自动测速、故障转移或负载均衡策略组，会在后台静默切换出口节点导致 Claude 出口漂移；部分仅支持 IP 连接的上游代理在远端域名解析失败时也可能中断连接或诱发本机明文查询风险。

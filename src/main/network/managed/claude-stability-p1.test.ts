@@ -3,7 +3,7 @@ import { createServer as createHttpServer } from 'node:http'
 import { createServer as createTcpServer, connect as netConnect } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_MANAGED_NETWORK_SETTINGS } from '../../../shared/network/managed-network'
 import { ClaudeAccountIpHistory } from './claude-account-ip-history'
 import { ClaudeEgressGuard } from './claude-egress-guard'
@@ -15,7 +15,7 @@ import {
 } from './claude-leak-health'
 import { sanitizeProxyUrl } from './claude-proxy-blocked-log'
 import { ClaudeProxyStallGuard } from './claude-proxy-stall-guard'
-import { ManagedNetworkRouting } from './managed-network-routing'
+import { claudeAccountsHaveOwnExits, ManagedNetworkRouting } from './managed-network-routing'
 import { validateNetworkSettings } from './network-policy'
 import { NetworkService } from './network-service'
 import { connectNetworkTarget } from './network-transport'
@@ -227,6 +227,32 @@ describe('Claude stability phase 2: per-account proxy, chained proxy & same-IP s
     })
     routing.setActiveClaudeAccountId('acct-2')
     expect(routing.proxyFor('claude', 'api.anthropic.com')).toBe('http://127.0.0.1:7897')
+  })
+
+  it('cuts live Claude connections on an account switch only when the exit moves', () => {
+    const exits = (claudeAccountProxies: Record<string, unknown>) => {
+      const onRouteChanged = vi.fn()
+      const settings = validateNetworkSettings({
+        ...DEFAULT_MANAGED_NETWORK_SETTINGS,
+        claudeProxy: { mode: 'proxy', url: 'http://127.0.0.1:7897' },
+        claudeAccountProxies
+      })
+      const routing = new ManagedNetworkRouting(
+        () => settings,
+        () => true,
+        () => false,
+        () => [],
+        onRouteChanged
+      )
+      routing.setActiveClaudeAccountId('acct-1')
+      onRouteChanged.mockClear()
+      routing.setActiveClaudeAccountId('acct-2')
+      return [claudeAccountsHaveOwnExits(settings), onRouteChanged.mock.calls.length]
+    }
+    const own = { enabled: true, proxyUrl: 'http://res.example.com:1080' }
+    expect(exits({})).toEqual([false, 0])
+    expect(exits({ 'acct-1': { ...own, enabled: false } })).toEqual([false, 0])
+    expect(exits({ 'acct-1': own })).toEqual([true, 1])
   })
 
   it('tunnels two-hop chained HTTP CONNECT proxies (upstreamProxy -> exitProxy -> target)', async () => {

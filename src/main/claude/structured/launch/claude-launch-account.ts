@@ -1,17 +1,33 @@
+import type { LegacyAgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { ClaudeAccountRecipe } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-acquired-account'
 import type { ClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-router'
 import { applyClaudeEnvPatch } from '../../../claude-accounts/runtime-auth/environment'
 import { claudeConfigDirEnvPatch } from './claude-config-dir-pin'
 import { resolveStructuredClaudeAccountHomePath } from '../../../runtime/agent-session/environment/structured-agent-account-home'
 
-/** The account a launch runs under is the current selection; the receipt records what it used. */
+/** The home the record pins, and the prepared home of an account the chat stays on while another is
+ *  selected; a null `ownHome` follows the selection. */
+export type ClaudeLaunchHomes = {
+  accountHome: LegacyAgentSessionAccountHome
+  ownHome: string | null
+}
+
+/** The account a launch runs under is the chat's own (`ownHome`), else the current
+ *  selection; the receipt records what it used. */
 export async function prepareClaudeLaunchAccount(
   router: ClaudeProfileRouter | undefined,
   env: Record<string, string>,
-  recordHome: string
+  { accountHome, ownHome }: ClaudeLaunchHomes
 ): Promise<ClaudeAccountRecipe> {
   if (!router) {
-    return { route: 'system', home: recordHome, configDir: env.CLAUDE_CONFIG_DIR ?? null }
+    return { route: 'system', home: accountHome.path, configDir: env.CLAUDE_CONFIG_DIR ?? null }
+  }
+  if (ownHome) {
+    const { accountId, envPatch } = router.ownAccountLaunch(ownHome)
+    applyClaudeEnvPatch(env, envPatch)
+    return accountId
+      ? { route: 'managed', accountId, home: ownHome }
+      : { route: 'system', home: ownHome, configDir: env.CLAUDE_CONFIG_DIR ?? null }
   }
   const preparation = await router.prepareLaunch()
   const home =
@@ -33,15 +49,16 @@ export async function prepareClaudeLaunchAccount(
 export async function withClaudeLaunchAccountPin(
   router: ClaudeProfileRouter | undefined,
   env: Record<string, string>,
-  recordHome: string
+  { accountHome, ownHome }: ClaudeLaunchHomes
 ): Promise<Record<string, string>> {
   const home = router
-    ? await resolveStructuredClaudeAccountHomePath({
+    ? (ownHome ??
+      (await resolveStructuredClaudeAccountHomePath({
         launchEnv: env,
         wslDistro: null,
         purpose: 'identity',
         getClaudeConfigDirectory: () => router.systemDefaultHome()
-      })
-    : recordHome
+      })))
+    : accountHome.path
   return { ...env, ...claudeConfigDirEnvPatch(home, { env }) }
 }

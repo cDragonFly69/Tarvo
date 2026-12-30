@@ -27,6 +27,8 @@ import {
   useAntigravityProviderSources
 } from './use-antigravity-provider-sources'
 import { listedModelBrowserProviders } from './model-browser-provider-list'
+import { followSelectedAccount } from '@/lib/provider-accounts/chat-selected-account-follow'
+import { publishProviderAccountSync } from '@/lib/provider-accounts/provider-account-sync'
 import { useMergedAntigravityCatalog } from './use-merged-antigravity-catalog'
 
 export function useNativeChatModelBrowser(
@@ -192,6 +194,13 @@ export function useNativeChatModelBrowser(
       select: control.select,
       setBrowse,
       selectAntigravityAccount: antigravityCatalog.selectAccount,
+      followSelectedAccount: async () => {
+        const sessionId = control.localChatId
+        if (sessionId) {
+          await followSelectedAccount(sessionId)
+          publishProviderAccountSync({ kind: 'session-route-changed', sessionId })
+        }
+      },
       onRelist,
       route: control.selection?.route ?? undefined
     })

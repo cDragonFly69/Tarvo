@@ -185,6 +185,7 @@ export async function continueModelSourceSelection(input: {
   select: NativeChatCcSwitchControl['select']
   setBrowse: (target: NativeChatSourceBrowse | null) => void
   selectAntigravityAccount: (providerId?: string) => Promise<void>
+  followSelectedAccount?: () => Promise<void>
   onRelist?: () => void
   route?: { model: string; effort?: string }
 }): Promise<boolean> {
@@ -199,6 +200,7 @@ export async function continueModelSourceSelection(input: {
       }
       input.setBrowse(null)
       await input.selectAntigravityAccount(target.providerId)
+      await input.followSelectedAccount?.()
       input.onRelist?.()
       return true
     }

@@ -5,6 +5,8 @@ import type { OwnerUsageRateLimits } from '../usage/use-owner-usage-rate-limits'
 import { useProviderAccountList } from './use-provider-account-list'
 import { providerChatAccountControl } from './ProviderAccountChatButton'
 import React, { useCallback, useState } from 'react'
+import { syncActiveSessionProviderAccountSwitch } from '@/lib/provider-accounts/active-session-provider-account-sync'
+import { HOST_SYSTEM_DEFAULT_USAGE_IDS } from '../../../../../shared/agent-accounts/host-system-default-usage'
 import { useAppStore } from '../../../store/index'
 import type { AccountOwner } from '@/runtime/provider-accounts/ownership/wsl-host-account-owner'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
@@ -171,6 +173,11 @@ export function ClaudeSwitcherForOwner({
       if (!hasActiveRuntimeEnvironment) {
         await fetchSettings()
       }
+      await syncActiveSessionProviderAccountSwitch({
+        provider: 'claude',
+        accountId: accountId ?? HOST_SYSTEM_DEFAULT_USAGE_IDS.claude,
+        host: runtimeTarget
+      })
       const nextActiveAccountId = getClaudeStatusActiveId(next, target)
       if (runningSessions || (!chatAction && previousActiveAccountId !== nextActiveAccountId)) {
         void handleRunningClaudeSessionsAfterSwitch({

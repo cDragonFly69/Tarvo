@@ -5,7 +5,10 @@ import { subscribeCcSwitchSelection } from '@/hooks/use-cc-switch-providers'
 import { resolveSessionProviderDisplay } from '@/components/native-chat/session/options/controls/provider-auth-mode'
 import type { CcSwitchSelection } from '../../../../../shared/cc-switch/cc-switch-types'
 import { HOST_SYSTEM_DEFAULT_USAGE_IDS } from '../../../../../shared/agent-accounts/host-system-default-usage'
-import { subscriptionAccountId } from '../../../../../shared/cc-switch/cc-switch-subscriptions'
+import {
+  antigravityGatewayAccountId,
+  subscriptionAccountId
+} from '../../../../../shared/cc-switch/cc-switch-subscriptions'
 import {
   pendingProviderAccountQuotaMatch,
   subscribeProviderAccountSync
@@ -21,8 +24,22 @@ export type SessionQuotaAccountMatch = {
   email?: string | null
 }
 
-export function sessionQuotaAccounts(selection: CcSwitchSelection): ActiveSessionQuotaAccounts {
-  const app = selection.route?.app ?? (selection.nativeAccount ? 'codex' : undefined)
+export function sessionQuotaAccounts(
+  selection: CcSwitchSelection,
+  agent?: string | null
+): ActiveSessionQuotaAccounts {
+  const ownAccount = selection.route ? undefined : selection.effectiveRoute?.providerId
+  if (agent === 'antigravity' && ownAccount) {
+    const accountId = antigravityGatewayAccountId(ownAccount)
+    return accountId ? { antigravity: { accountId } } : {}
+  }
+  const app =
+    selection.route?.app ??
+    (selection.nativeAccount
+      ? 'codex'
+      : agent === 'claude' && ownAccount && subscriptionAccountId(ownAccount)
+        ? 'claude'
+        : undefined)
   if (!app) {
     return {}
   }
@@ -53,9 +70,10 @@ const NO_ACCOUNTS: ActiveSessionQuotaAccounts = {}
 
 function withPendingQuotaMatch(
   sessionId: string,
-  selection: CcSwitchSelection
+  selection: CcSwitchSelection,
+  agent: string | null
 ): ActiveSessionQuotaAccounts {
-  const next = sessionQuotaAccounts(selection)
+  const next = sessionQuotaAccounts(selection, agent)
   const pending = pendingProviderAccountQuotaMatch(sessionId, selection)
   if (pending) {
     next[pending.provider] = {
@@ -104,7 +122,7 @@ export function useActiveSessionQuotaAccounts(): {
       setSnapshot({
         sessionId: activeSessionId,
         agent: activeAgent,
-        accounts: withPendingQuotaMatch(activeSessionId, selection)
+        accounts: withPendingQuotaMatch(activeSessionId, selection, activeAgent)
       })
     }
     let disposed = false

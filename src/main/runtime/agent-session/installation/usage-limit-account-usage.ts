@@ -1,3 +1,4 @@
+import { antigravityAccountIdForHome } from '../../../antigravity/antigravity-account-home'
 import { agentSessionAccountHomePath } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -122,7 +123,12 @@ export function usageLimitAccountSources(deps: UsageLimitAccountSourceDeps): {
       if (provider === 'antigravity' || provider === 'grok') {
         const currentReading = service.usageReading(provider)
         const provenance = currentReading?.usageMetadata?.authProvenance ?? provider
-        const scope = JSON.stringify([provider, 'subscription'])
+        const accountId = antigravityAccountIdForHome(accountHome)
+        if (accountId && provenance !== `antigravity:${accountId}`) {
+          // The polled reading is another account's, so the cut's own reset decides.
+          return { scope: JSON.stringify([provider, accountId]) }
+        }
+        const scope = JSON.stringify([provider, accountId ?? 'subscription'])
         return {
           scope,
           account: {

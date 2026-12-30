@@ -1,4 +1,7 @@
-import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import type {
+  AgentSessionExecutionLocation,
+  AgentSessionRecord
+} from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { applyStructuredCodexWorkspaceTrust } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import type { StructuredAgentCliConversations } from '../../../native-chat/conversation-adoption/structured-agent-cli-conversations'
@@ -146,8 +149,16 @@ export type StructuredAgentRuntimeMetadata = StructuredAgentCliConversations & {
     request: StructuredAgentAccountHomeRequest,
     services: StructuredAgentAccountHomeServices
   ) => Promise<AgentSessionAccountHome>
-  /** Whether a start of an existing chat launches under the account `resolveAccountHome` picks now
-   *  rather than the one its record pins; absent keeps the record's. */
+  /** The saved account's own home a chat runs in while the record keeps the agent's shared one. */
+  savedAccountHome?: (
+    record: AgentSessionRecord,
+    services: Pick<
+      StructuredAgentAccountHomeServices,
+      'stateDirectory' | 'hostLaunchEnvironment' | 'hostSettings'
+    >
+  ) => Promise<AgentSessionAccountHome | null>
+  /** Whether a chat not yet pinned to an account launches under the one `resolveAccountHome` picks
+   *  now rather than its record's; absent keeps the record's. */
   launchFollowsSelection?: () => boolean
   /** A chat with no conversation yet follows the selection: its launch, model list and sign-in
    *  verdict use the account `resolveAccountHome` picks now. */
